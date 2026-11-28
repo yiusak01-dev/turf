@@ -508,7 +508,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="e3a7411808";</script>
+<script>window.__BUILD="6f127cbc18";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=fcd6ec6b"></script>
 <script>
@@ -1072,9 +1072,15 @@ async function cloudLoad(){ if(!DB||!MYID) return; let cloud=null;
 async function checkGrants(){ if(!DB||!MYID||!S||!started||!mineSave()) return; let d=null; try{ const sn=await DB.doc('grants/'+MYID).get(); d=sn&&sn.data?sn.data():null; }catch(e){ return; }
   if(!d||!Array.isArray(d.list)) return; S.grants=S.grants||[]; let got=0;
   for(const g of d.list){ if(!g||!g.id||S.grants.includes(String(g.id))) continue; S.grants.push(String(g.id)); let n=0;
+    /* take back: remove exact item ids, then wear the best of what's left in any emptied slot */
+    if(Array.isArray(g.take)){ const ids=new Set(g.take.map(String)), slots=new Set(); let k=0;
+      for(const o of S.inv) if(ids.has(o.id)){ for(const sl of Object.keys(S.eq)) if(S.eq[sl]===o.id){ delete S.eq[sl]; slots.add(sl); } k++; }
+      S.inv=S.inv.filter(o=>!ids.has(o.id));
+      for(const sl of slots){ const best=S.inv.filter(o=>ITEMS[o.b].s===sl).sort((a,b)=>(iStat(b)||iVal(b))-(iStat(a)||iVal(a)))[0]; if(best) equip(best); else if(sl==='w'||sl==='a'){ S.gear[sl]=sl+'1'; } }
+      got+=k; const m=str(g.msg,60)||`收返 ${k} 件裝備`; toast(m); log(m); feed(m); continue; }
     for(const x of (Array.isArray(g.items)?g.items:[])){ if(!x||!ITEMS[x.b]) continue; const q=clamp(Math.round(num(x.q,0,4)),0,4), o=mkItem(x.b,q,!!x.plain);
       o.e=clamp(Math.round(num(x.e,0,9)),0,ENHMAX); if(x.jp&&(ITEMS[x.b].a||ITEMS[x.b].d)){ o.jp=1; o.r=Math.round((q<4?QR[q+1][0]:QR[4][1])*rr(1.03,1.07)*1000)/1000; }
-      o.nw=now(); S.inv.push(o); if(x.equip) equip(o); n++; }
+      o.nw=now(); o.gr=String(g.id); S.inv.push(o); if(x.equip) equip(o); n++; }
     got+=n; const m=str(g.msg,60)||`收到管理員送嘅 ${n} 件裝備`; toast(m); log(m); feed(m); }
   if(got){ fxDirty(); dirtyPlayer(); save(); cloudSave(true); SFX.win&&SFX.win(); if(sheetKind==='bag') openBag(); } }
 async function cloudSave(force){ if(!DB||!MYID||!S||!mineSave()) return; if(!force&&now()-lastCloud<20000) return; lastCloud=now();
