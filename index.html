@@ -441,6 +441,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
   <div class="feed" id="feed">歡迎嚟到香港</div>
   <button class="quest" id="quest" hidden></button>
   <button class="quest trip" id="tripPill" hidden></button>
+  <button class="quest trip" id="gpsPill" hidden></button>
 </div>
 <div class="side">
   <button class="fab" id="findBtn" aria-label="搵地方"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg><span>搵地方</span></button>
@@ -814,7 +815,11 @@ const fightXP=(lv,mul)=>Math.round((3+.5*lv)*(mul||1));
 const chance=(a,d)=>clamp(1/(1+Math.exp(-(a-d)/(.2*d+4))),.05,.95);
 const RANGE=320;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const near=v=>dist(v,P)<RANGE;
+const WEB=!!window.__web;   // standalone web build (real GPS); the Claude viewer refuses geolocation
+const GPS={on:false,watch:null,fix:null,out:false,err:null,cbs:[]};
+/* web build: nothing is in reach until GPS has a fix inside Hong Kong (a paid trip still works) */
+const gpsOK=()=>!WEB||(S&&S.trip)||(GPS.fix&&!GPS.out&&!GPS.err);
+const near=v=>gpsOK()&&dist(v,P)<RANGE;
 
 /* ================= location leaderboards & 龍頭 =================
    Like Life is Crime: every location keeps its own points leaderboard. Tasks and dropped packages earn points,
@@ -1310,10 +1315,11 @@ function tap(px,py){
   let best=null,bd=24; const cand=cam.z>=.11?venuesNear(wx(px),wy(py),60/cam.z):V.filter(v=>v.k==='stn'||v.lm||(cam.z>=.045&&v.t>=4)||v.k==='flag');
   for(const v of cand){ const d=Math.hypot(sx(v.x)-px,sy(v.y)-py); if(d<bd){bd=d;best=v;} }
   if(best) return openVenue(best);
-  if(GPS.on){ toast('GPS 模式：要真係行先會郁'); return; }
+  if(GPS.on&&!(S&&S.trip)){ toast('GPS 模式：要真係行先會郁'); return; }
   walkTo(wx(px),wy(py));
 }
 function walkTo(x,y){
+  if(GPS.on&&!(S&&S.trip)){ toast('要真係行過去先得（GPS）'); return; }
   const fly=RD().fly;
   if(!fly&&!onLand(x,y)){ toast('嗰度係海，搭港鐵過去啦'); return; }
   const d=Math.hypot(x-P.x,y-P.y); if(d>3500*RD().sp){ toast('太遠喇，搭港鐵快啲'); return; }
@@ -1323,21 +1329,29 @@ function walkTo(x,y){
 $('centerBtn').onclick=()=>{ cam.follow=true; cam.z=ZOOM; };
 
 /* ================= GPS (works in the app build; the Claude viewer refuses it) ================= */
-const GPS={on:false,watch:null};
-$('gpsBtn').onclick=()=>{
-  if(GPS.on){ stopGps(); toast('已轉返手動行'); return; }
-  if(!navigator.geolocation){ toast('呢部機用唔到 GPS'); return; }
-  toast('搵緊你嘅位置…');
+const inHK=w=>w.x>=BBOX[0]-300&&w.x<=BBOX[2]+300&&w.y>=BBOX[1]-300&&w.y<=BBOX[3]+300&&districtAt(w.x,w.y)>=0;
+function startGps(){ if(GPS.watch!=null) return; if(!navigator.geolocation){ GPS.err='nogeo'; gpsNotify(); return; }
   try{ GPS.watch=navigator.geolocation.watchPosition(pos=>{
-      const w=toWorld(pos.coords.longitude,pos.coords.latitude);
-      if(w.x<BBOX[0]-2000||w.x>BBOX[2]+2000||w.y<BBOX[1]-2000||w.y>BBOX[3]+2000){ toast('你唔喺香港範圍，繼續用手動行'); stopGps(); return; }
-      if(!GPS.on){ GPS.on=true; $('gpsBtn').classList.add('on'); toast('GPS 開咗：真係行先會郁。公開位置只會顯示到大約 100 米'); }
-      if(S&&S.trip){ S.trip.hx=w.x; S.trip.hy=w.y; } else { P.x=w.x; P.y=w.y; P.dx=null; cam.follow=true; }
-    },()=>{ toast('喺呢度開唔到 GPS，裝 App 版先用得。撳地圖就可以行'); stopGps(); },{enableHighAccuracy:true,maximumAge:5000}); }
-  catch(e){ toast('喺呢度開唔到 GPS，撳地圖就可以行'); }
-};
+      const w=toWorld(pos.coords.longitude,pos.coords.latitude); GPS.err=null; GPS.fix={x:w.x,y:w.y,t:now(),acc:pos.coords.accuracy};
+      GPS.out=!inHK(w);
+      if(!GPS.on){ GPS.on=true; $('gpsBtn').classList.add('on'); }
+      if(S&&!GPS.out){ if(S.trip){ S.trip.hx=w.x; S.trip.hy=w.y; } else { P.x=w.x; P.y=w.y; P.dx=null; } }
+      gpsNotify(); gpsUI();
+    },e=>{ GPS.err=e&&e.code===1?'denied':'fail'; if(!WEB){ toast('喺呢度開唔到 GPS，撳地圖就可以行'); stopGps(); } gpsNotify(); gpsUI(); },{enableHighAccuracy:true,maximumAge:5000,timeout:20000}); }
+  catch(e){ GPS.err='fail'; gpsNotify(); } }
+function gpsNotify(){ const l=GPS.cbs.splice(0); l.forEach(f=>{ try{ f(); }catch(e){} }); }
+const gpsWait=()=>new Promise(r=>{ if(GPS.fix||GPS.err) r(); else GPS.cbs.push(r); });
 function stopGps(){ GPS.on=false; $('gpsBtn').classList.remove('on'); if(GPS.watch!=null) try{navigator.geolocation.clearWatch(GPS.watch)}catch(e){} GPS.watch=null; }
-
+/* web build: a banner when the position is missing or outside Hong Kong */
+function gpsUI(){ if(!WEB) return; const el=$('gpsPill'); if(!el) return;
+  const m=GPS.err==='denied'?'未准許用位置：去瀏覽器設定准許，再撳呢度':GPS.err?'搵唔到你嘅位置，撳呢度再試':!GPS.fix?'搵緊你嘅位置…':GPS.out?'你唔喺香港：可以搭車入去玩':'';
+  el.hidden=!m||!!(S&&S.trip&&GPS.out); el.textContent=m; }
+$('gpsBtn').onclick=()=>{
+  if(WEB){ toast(GPS.fix?`GPS 開住：真係行先會郁（準確度約 ${Math.round(GPS.fix.acc||0)} 米）`:'搵緊你嘅位置…'); return; }
+  if(GPS.on){ stopGps(); toast('已轉返手動行'); return; }
+  toast('搵緊你嘅位置…'); startGps();
+  gpsWait().then(()=>{ if(GPS.out){ toast('你唔喺香港範圍，繼續用手動行'); stopGps(); } else if(GPS.fix) toast('GPS 開咗：真係行先會郁。公開位置只會顯示到大約 100 米'); });
+};
 /* ================= sheets ================= */
 const sheet=$('sheet'); let sheetKind='', sheetKey='';
 function openSheet(kind,head,body,key){ const keep=key&&sheetKey===key&&!sheet.hidden; const st=keep&&sheet.querySelector('.bd')?sheet.querySelector('.bd').scrollTop:0;
@@ -1452,7 +1466,7 @@ function nearestStation(v){ let b=null,bd=1e9; for(const s of ST){ const d=dist(
    A car / sports car / helicopter lets you stay longer and pay less. */
 const fare=s=>Math.round((15+4*dist(s,P)/1000)*(1+.06*(S.lv-1))*(1-RD().fd));
 const stayMin=()=>({r4:20,r5:25,r6:30})[S.gear.r]||15;
-function endTrip(msg){ if(!S.trip) return; P.x=S.trip.hx; P.y=S.trip.hy; P.dx=null; cam.follow=true; cam.x=P.x; cam.y=P.y; S.trip=null; ENC=[]; tickEnc(); feed(msg); toast(msg); save(); pushPresence(true); }
+function endTrip(msg){ if(!S.trip) return; setTimeout(gpsUI,0); P.x=S.trip.hx; P.y=S.trip.hy; P.dx=null; cam.follow=true; cam.x=P.x; cam.y=P.y; S.trip=null; ENC=[]; tickEnc(); feed(msg); toast(msg); save(); pushPresence(true); }
 const mmss=ms=>{ const t=Math.max(0,Math.ceil(ms/1000)); return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`; };
 function ride(s){ if(!s) return; const f=fare(s); if(S.cash<f){ toast('錢唔夠搭車'); return; }
   S.cash-=f; closeSheet(); if(!S.trip) S.trip={hx:P.x,hy:P.y}; S.trip.until=now()+stayMin()*60000; S.trip.to=s.zh; const ang=rr(0,Math.PI*2); P.x=s.x+Math.cos(ang)*60; P.y=s.y+Math.sin(ang)*60; P.dx=null; cam.follow=true; cam.x=P.x; cam.y=P.y; cam.z=ZOOM;
@@ -2204,6 +2218,7 @@ const ready=fn=>()=>{ if(S&&started) fn(); };
 $('mtrBtn').onclick=ready(openMtr);
 $('findBtn').onclick=ready(openFind);
 $('tripPill').onclick=ready(()=>endTrip('提早返咗去自己位置'));
+$('gpsPill').onclick=()=>{ if(GPS.out&&GPS.fix&&!GPS.err){ if(S&&started) openMtr(); return; } if(GPS.watch!=null) try{navigator.geolocation.clearWatch(GPS.watch)}catch(e){} GPS.watch=null; GPS.err=null; gpsUI(); startGps(); };
 $('tCrew').onclick=ready(openCrew); $('tTurf').onclick=ready(()=>openTurf()); $('tBag').onclick=ready(()=>openBag()); $('tGang').onclick=ready(openGang); $('tRank').onclick=ready(()=>openJh()); $('meBtn').onclick=ready(openMe); $('cashBtn').onclick=ready(openWallet);
 
 /* ================= feed & toast & sound ================= */
@@ -2332,16 +2347,24 @@ const COLORS=['#ff5a46','#3b93f0','#3ccf91','#f0a020','#a45ff0','#ff6fae','#1d1a
 const HOMES=['mongkok','wanchai','causewayba','tsimshatsu','shamshuipo','kwuntong','shatin','tsuenwan','yuenlong'].filter(id=>SM[id]);
 const openOvS=h=>openOv(h,sceneURL('gang',3));
 function showSetup(){
-  let col=COLORS[rnd(COLORS.length)], home=HOMES[0], joinG=null;
+  let col=COLORS[rnd(COLORS.length)], joinG=null, busy=false;
   const nick=NICK[rnd(NICK.length)];
   let nmKeep=nick; const keep=()=>{ if($('nm')) nmKeep=$('nm').value; };
   const open=()=>gangs.filter(g=>!g.dis&&!isSolo(g.id));
-  const go=()=>{ keep();
-    const nm=(nmKeep||'').trim().replace(/[<>]/g,'').slice(0,8)||nick, h=SM[home];
+  const go=async()=>{ keep(); if(busy) return;
+    /* web build starts where you really are; the Claude version (no GPS) starts in Mong Kok */
+    let h={x:SM[HOMES[0]].x+120,y:SM[HOMES[0]].y+80};
+    if(WEB){ busy=true; const b=$('go'); b.disabled=true; b.textContent='搵緊你嘅位置…'; startGps();
+      await Promise.race([gpsWait(),new Promise(r=>setTimeout(r,25000))]); busy=false;
+      if(!GPS.fix){ b.disabled=false; b.textContent='再試一次';
+        $('gpsMsg').innerHTML=GPS.err==='denied'?'<b>爭地盤要用 GPS 先玩得。</b>請去瀏覽器或者手機設定，准許呢個網站用你嘅位置，再撳「再試一次」。':'<b>搵唔到你嘅位置。</b>開咗手機嘅定位未？去開闊少少嘅地方再試。';
+        if(GPS.watch!=null) try{navigator.geolocation.clearWatch(GPS.watch)}catch(e){} GPS.watch=null; GPS.err=null; return; }
+      if(!GPS.out) h={x:GPS.fix.x,y:GPS.fix.y}; }
+    const nm=(nmKeep||'').trim().replace(/[<>]/g,'').slice(0,8)||nick;
     const jg=joinG&&open().find(g=>g.id===joinG);
     S={v:3,born:now(),nm,gang:jg?{id:jg.id,n:jg.n,c:jg.c,ep:jg.ep||0}:{id:'solo.'+(MYID||'me'),n:'散仔',c:col,solo:1},pcol:col,jt:jg?now():0,lv:1,xp:0,cash:300,en:40,st:11,hp:100,
       crew:[makeCrew(0,1,rnd(1e9)),makeCrew(0,1,rnd(1e9)),makeCrew(1,1,rnd(1e9))],gear:{w:'w1',a:'a1',r:'r0'},bag:{c1:2,c2:1},
-      pos:{x:h.x+120,y:h.y+80},pts:{},col:{},bank:0,pk:[],rep:0,cnt:{},mdone:[],npcl:{},npcHp:{},npcHosp:{},hosp:0,buff:{},giftIn:{d:0,n:0},giftOut:{d:0,l:[]},lastGift:now(),cd:{},flags:[],priv:'public',lastHit:now(),chatSeen:now(),q:0,qs:0,qt:null,day:today(),log:[],stats:{fights:0,taken:0,recruits:0,jobs:0,pvp:0},saved:now()};
+      pos:{x:h.x,y:h.y},pts:{},col:{},bank:0,pk:[],rep:0,cnt:{},mdone:[],npcl:{},npcHp:{},npcHosp:{},hosp:0,buff:{},giftIn:{d:0,n:0},giftOut:{d:0,l:[]},lastGift:now(),cd:{},flags:[],priv:'public',lastHit:now(),chatSeen:now(),q:0,qs:0,qt:null,day:today(),log:[],stats:{fights:0,taken:0,recruits:0,jobs:0,pvp:0},saved:now()};
     P.x=S.pos.x; P.y=S.pos.y; cam.x=P.x; cam.y=P.y; cam.z=ZOOM; cam.follow=true;
     save(); closeOv(); talk([['hung',`${S.nm}？好名。跟住我，教你點樣喺呢度搵食。`]]); start(); };
   const render=()=>{ const gl=open(); openOvS(`<h1>爭<span>地盤</span></h1><p>喺真實香港地圖上面行，喺舖頭、大廈、商場同港鐵站做嘢搶分，做每個地方嘅 龍頭，同字頭兄弟爭霸全港。</p>
@@ -2349,12 +2372,11 @@ function showSetup(){
     <label>你嘅顏色</label><div class="colors" id="cols">${COLORS.map(c=>`<button style="background:${c}" data-c="${c}" aria-pressed="${c===col}" aria-label="顏色 ${c}"></button>`).join('')}</div>
     ${gl.length?`<div class="seg"><button data-mode="solo" aria-pressed="${!joinG}">做散仔先</button><button data-mode="join" aria-pressed="${!!joinG}">入朋友字頭</button></div>`:''}
     ${joinG?`<div class="list">${gl.map(g=>`<button class="lead" style="${joinG===g.id?'border-color:var(--gold)':''}" data-jg="${g.id}"><i style="background:${g.c}"></i><b>${esc(g.n)}</b>${joinG===g.id?'<span>✓</span>':''}</button>`).join('')}</div>`:'<p style="font-size:13px;margin:0;opacity:.8">新人係散仔。升到 Lv 5 可以自己開山做坐館，或者隨時入朋友字頭。</p>'}
-    <label>老巢喺邊？</label><div class="grid" id="homes">${HOMES.map(id=>`<button data-h="${id}" aria-pressed="${id===home}">${esc(SM[id].zh)}</button>`).join('')}</div>
+    ${WEB?'<p style="font-size:13px;margin:0;opacity:.85">爭地盤用你手機嘅真實位置：你喺現實行到邊，就喺嗰度爭地盤。撳開始之後請准許用位置。</p>':''}<p id="gpsMsg" style="font-size:13px;margin:0;color:#ff9db4"></p>
     <button class="btn" id="go">開始爭地盤</button>`);
     ov.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{ keep(); joinG=b.dataset.mode==='join'?(gl[0]||{}).id||null:null; render(); });
     ov.querySelectorAll('[data-jg]').forEach(b=>b.onclick=()=>{ keep(); joinG=b.dataset.jg; render(); });
     ov.querySelectorAll('#cols button').forEach(b=>b.onclick=()=>{ col=b.dataset.c; ov.querySelectorAll('#cols button').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
-    ov.querySelectorAll('#homes button').forEach(b=>b.onclick=()=>{ home=b.dataset.h; ov.querySelectorAll('#homes button').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
     $('go').onclick=go; };
   render();
 }
@@ -2378,7 +2400,7 @@ function migrateVenues(){ if((S.vmig||0)>=3) return; const M=VND.mig||{}; let n=
   for(const k of Object.keys(S.pts)){ if(VM[k]) continue; const to=M[k]; if(to&&VM[to]){ S.pts[to]=(S.pts[to]||0)+S.pts[k]; if(S.col[k]&&!S.col[to]) S.col[to]=S.col[k]; n++; } delete S.pts[k]; delete S.col[k]; }
   S.vmig=3; if(n){ dirtyPlayer(); feed(`地圖換咗真實地點，你喺舊舖頭嘅分數搬咗去附近 ${n} 個真實地點`); log(`地圖更新：${n} 個地點嘅分數搬咗去附近真實地點`); } save(); }
 function start(){
-  if(started) return; started=true; migrateGear(); if(!S.pcol) S.pcol=S.gang.c; migrateVenues();
+  if(started) return; started=true; if(WEB){ startGps(); gpsUI(); $('gpsBtn').classList.add('on'); } migrateGear(); if(!S.pcol) S.pcol=S.gang.c; migrateVenues();
   P.x=S.pos.x; P.y=S.pos.y; cam.x=P.x; cam.y=P.y;
   if(!DB) NL=S.npcl||{};
   if(S.myBlows&&!BLOWS[me()]){ BLOWS[me()]=S.myBlows; } rebuildBlows();
