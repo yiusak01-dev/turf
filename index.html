@@ -486,7 +486,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="dfdd263f66";</script>
+<script>window.__BUILD="60f563dc85";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=fcd6ec6b"></script>
 <script>
@@ -866,7 +866,8 @@ let PL={}, NL={};
 const DAY0=Date.UTC(2026,10,27);
 const growth=()=>1+.03*Math.min(20,Math.max(0,(now()-DAY0)/86400000));
 const NPCB=new Map();
-function npcBase(v){ let b=NPCB.get(v.id); if(b) return b; const R=prng(hash(v.id+'lb')); const n=6+v.t*3; let p=NPTS[v.t]*v.dm*(.8+.4*R()); const used=new Set(); b=[];
+/* places players add have no street NPCs: whoever plants it starts as 龍頭, only real players can take it */
+function npcBase(v){ let b=NPCB.get(v.id); if(b) return b; if(v.k==='flag'){ NPCB.set(v.id,[]); return NPCB.get(v.id); } const R=prng(hash(v.id+'lb')); const n=6+v.t*3; let p=NPTS[v.t]*v.dm*(.8+.4*R()); const used=new Set(); b=[];
   for(let i=0;i<n;i++){ let nm, guard=0; do{ nm=NICK[Math.floor(R()*NICK.length)]; }while(used.has(nm)&&++guard<40); used.add(nm);
     const g=R()<.65?npcOf(v):NPCK[Math.floor(R()*4)]; b.push({n:nm+(i===0?'哥':''),g,p,s:Math.floor(R()*1e9)}); p*=.66+.12*R(); }
   NPCB.set(v.id,b); return b; }
@@ -882,7 +883,8 @@ function board(v){ const out=[];
   out.sort((a,b)=>b.pts-a.pts||(tk(a)<tk(b)?-1:tk(a)>tk(b)?1:0)); return out; }
 let VERS=1; const KC=new Map();
 function bump(){ VERS++; holdersDirty=true; }
-function king(v){ const c=KC.get(v.id); if(c&&c.v===VERS&&now()-c.t<60000) return c.k; const k=board(v)[0]; KC.set(v.id,{v:VERS,t:now(),k}); return k; }
+const NOKING={k:'none',n:'未有人',g:'',gid:'',c:'#8a8296',pts:0};
+function king(v){ const c=KC.get(v.id); if(c&&c.v===VERS&&now()-c.t<60000) return c.k; const k=board(v)[0]||NOKING; KC.set(v.id,{v:VERS,t:now(),k}); return k; }
 const isKing=v=>king(v).k==='me';
 function myRank(v){ if(!S||!(S.pts[v.id]>0)) return -1; return board(v).findIndex(e=>e.k==='me'); }
 const ownerColor=v=>okColor(king(v).c);
@@ -1446,7 +1448,7 @@ const fightDisabled=()=>jailed()?`喺差館，${mins(S.jail-now())} 分鐘後放
 const pkValue=()=>Math.round(60*(1+.15*S.lv));
 function taskWhy(v,t){ return jailed()?'喺差館':!near(v)?'行近啲':S.en<t.en?'精力唔夠':t.risk&&S.hosp>now()?'入咗院':''; }
 function openVenue(v){ if(v.ty.safe) return openSchool(v);
-  const b=board(v), k=b[0], mi=b.findIndex(e=>e.k==='me'), inR=near(v), d_=dist(v,P), my=Math.round(S.pts[v.id]||0);
+  const b=board(v), k=b[0]||NOKING, mi=b.findIndex(e=>e.k==='me'), inR=near(v), d_=dist(v,P), my=Math.round(S.pts[v.id]||0);
   const lines=v.stn?[...(LINEOF[v.id]||[])].join('、'):'';
   const sub=`${esc(v.ty.n)} · ${esc(v.dz)}${lines?' · '+esc(lines):''}${v.t>=3?' · '+'★'.repeat(v.t-1):''}`;
   let h=jailed()?`<div class="note" style="border:1px solid #ff3b6b"><b>你喺差館</b>：${mins(S.jail-now())} 分鐘後放出嚟。<button class="mini red" id="bail" style="margin-left:6px">保釋 $${fmt(bailFee())}</button></div>`:'';
@@ -1885,7 +1887,7 @@ $('flagBtn').onclick=()=>{ if(!S||!started) return;
   const here=districtAt(P.x,P.y), crowd=venuesNear(P.x,P.y,70).filter(v=>dist(v,P)<70), cost=100, n=S.flags.length;
   const why=n>=3?'已經加滿 3 個':here<0?'呢度唔係陸地':nearSchool(P.x,P.y)?'學校附近唔可以加地點':crowd.length?`太近 ${esc(crowd[0].n)}，行開少少`:S.cash<cost?'錢唔夠':'';
   openSheet('flag',H('新增地點','喺你而家個位加一個新地點，例如你住嗰幢大廈',icoBox('旗',S.gang.c)),
-    `<div class="note">每人最多加 <b>3 個</b>（而家 ${n} 個）。加咗你會有 30 分起步，其他人都可以嚟爭 龍頭。<b>個名所有玩家都睇到</b>，唔好寫地址或者真名。</div>
+    `<div class="note">每人最多加 <b>3 個</b>（而家 ${n} 個）。加咗<b>你就係龍頭</b>（30 分起步，冇街頭 NPC 同你爭），只有真玩家可以嚟搶。<b>個名所有玩家都睇到</b>，唔好寫地址或者真名。</div>
      <input class="field" id="flagName" maxlength="12" placeholder="地點名，例如：金都大廈" aria-label="地點名">
      <button class="btn gold" id="plant" ${why?'disabled':''}>加地點 · $${cost}<small>${why||esc(DIST[here].n)}</small></button>
      ${n?`<div class="sec">你加咗嘅地點</div><div class="list">${S.flags.map(f=>`<div class="lead"><i style="background:${S.gang.c}"></i><b>${esc(f.n)}</b><button class="mini ghost" data-goflag="${f.k}">睇</button></div>`).join('')}</div>`:''}`);
@@ -1897,7 +1899,7 @@ async function plantFlag(){
   if(S.flags.length>=3||S.cash<100||nearSchool(P.x,P.y)) return; const di=districtAt(P.x,P.y); if(di<0) return;
   const k=(S.flagK=(S.flagK||0)+1); S.cash-=100; const f={k,n:name,x:Math.round(P.x),y:Math.round(P.y),t:now()}; S.flags.push(f);
   const id=flagId(me(),k), v=addVenue({id,n:name,k:'flag',x:f.x,y:f.y,di,by:me()}); const before=isKing(v); addPts(v,30); await writeFlags();
-  SFX.win(); feed(`你喺 ${DIST[di].n} 加咗「${name}」`); log(`加咗地點 ${name}`); kingCheck(v,before); save(); openVenue(v);
+  SFX.win(); feed(`你喺 ${DIST[di].n} 加咗「${name}」，你就係呢度嘅龍頭，其他玩家可以嚟搶`); log(`加咗地點 ${name}`); kingCheck(v,before); save(); openVenue(v);
 }
 async function removeFlag(v){ const k=+v.id.split('.').pop(); S.flags=S.flags.filter(f=>f.k!==k); delete S.pts[v.id]; delete S.col[v.id]; removeVenue(v.id); dirtyPlayer(); await writeFlags(); holdersDirty=true; save(); closeSheet(); toast('拆咗呢個地點'); }
 
@@ -2287,7 +2289,7 @@ function openJh(tab){ if(tab) jhTab=tab; computeHolders();
     body=`<div class="seg">${[['gang','字頭'],['solo','個人'],['dist','區霸'],['school','校旗']].map(([k,n])=>`<button data-rt="${k}" aria-pressed="${rankTab===k}">${n}</button>`).join('')}</div>`;
     if(rankTab==='gang'){ const cnt={}; for(const v of V){ if(v.ty.safe) continue; const g=king(v).gid; if(isSolo(g)) continue; cnt[g]=(cnt[g]||0)+1; } if(!S.gang.solo&&!cnt[myGid()]) cnt[myGid()]=0;
       body+=`<div class="list">${Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,30).map(([g,n],i)=>{ const h=holderInfo(g); return `<div class="lead ${g===myGid()?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="gemb sm" style="--bc:${okColor(h.c)}">${esc(h.n.slice(0,1))}</span><b>${esc(h.n)}${g.startsWith('npc.')?' <small style="color:var(--tx2)">電腦字頭</small>':g===myGid()?'（你哋）':''}</b><span>${n} 個</span></div>`; }).join('')}</div>`; }
-    else if(rankTab==='solo'){ const kc={}; for(const v of V){ if(v.ty.safe) continue; const k=king(v); if(k.k!=='npc') kc[k.uid]=(kc[k.uid]||0)+1; }
+    else if(rankTab==='solo'){ const kc={}; for(const v of V){ if(v.ty.safe) continue; const k=king(v); if(k.k!=='npc'&&k.uid) kc[k.uid]=(kc[k.uid]||0)+1; }
       const rows=Object.entries(PL).filter(([id])=>id!==me()).map(([id,p])=>({id,nm:p.nm,g:p.g,c:p.c,lv:p.lv,rep:p.rep,k:kc[id]||0,ar:p.ar}));
       rows.push({id:me(),nm:S.nm,g:S.gang.n,c:S.gang.c,lv:S.lv,rep:S.rep,k:kc[me()]||0,ar:S.gear.a,me:1});
       body+=`<div class="list">${rows.sort((a,b)=>b.k-a.k||b.rep-a.rep).slice(0,40).map((r,i)=>`<div class="lead ${r.me?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><img class="lav" src="${peerURL(r)}" alt=""><b>${esc(r.nm||'無名')}${r.me?'（你）':''} <small style="color:var(--tx2)">${esc(r.g||'')} · Lv ${r.lv} · 聲望 ${r.rep}</small></b><span>${r.k} 個</span></div>`).join('')}</div>`; }
