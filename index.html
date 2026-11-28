@@ -508,7 +508,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="95e698be22";</script>
+<script>window.__BUILD="e3a7411808";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=fcd6ec6b"></script>
 <script>
@@ -880,7 +880,10 @@ const rollRarity=(w=[64,28,7,1])=>{ let t=Math.random()*w.reduce((a,b)=>a+b,0); 
 const W=()=>ITEMS[S.gear.w]||ITEMS.w1, A=()=>ITEMS[S.gear.a]||ITEMS.a1, RD=()=>ITEMS[S.gear.r]||ITEMS.r0;
 const available=()=>S.crew.filter(c=>!c.g&&c.inj<now()&&!c.job);
 const squad=()=>available().sort((a,b)=>cAtk(b)-cAtk(a)).slice(0,5);
-const ENHMAX=9, ENHP=[1,1,1,.85,.7,.5,.35,.2,.1];
+/* 強化 by the level you are at: +0~+3 a miss costs only the fee; +4~+5 a miss drops one level;
+   +6~+8 a miss drops one level or (ENHB share of misses) breaks the piece */
+const ENHMAX=9, ENHP=[1,1,.95,.9,.8,.7,.55,.4,.3], ENHB=[0,0,0,0,0,0,.3,.4,.5];
+const enhRisk=e=>e<=3?'失手冇損失':e<=5?'失手跌一級':`失手跌一級，或者 ${Math.round(ENHB[e]*100)}% 機會爆`;
 const enhOf=k=>(S.enh&&S.enh[k])||0;
 const itemA=k=>Math.round((ITEMS[k].a||0)*(1+.12*enhOf(k))), itemD=k=>Math.round((ITEMS[k].d||0)*(1+.12*enhOf(k)));
 const enhCost=k=>Math.round(Math.max(300,ITEMS[k].p*.4)*Math.pow(1.75,enhOf(k)));
@@ -2197,13 +2200,14 @@ function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; s
   const btns=[];
   if(!on) btns.push({t:'換上',c:'gold',f:()=>{ equip(o); SFX.card(); save(); closeOv(); openBag(); }});
   else btns.push({t:'除低',s:s==='w'?'除低就係空手打交':s==='a'?'除低就冇衫嘅防守':'',c:'ghost',f:()=>{ delete S.eq[s]; if(s==='w'||s==='a'){ S.eqOff=S.eqOff||{}; S.eqOff[s]=1; S.gear[s]=s+'1'; } fxDirty(); dirtyPlayer(); pushPresence(true); SFX.card&&SFX.card(); toast(`除低咗 ${iName(o)}`); save(); closeOv(); openBag(); }});
-  if(e<ENHMAX) btns.push({t:`強化 +${e+1} · ${Math.round(ENHP[e]*100)}%`,s:`$${fmt(c)}${e>=5?' · ⚠️ 失手會爆，件裝備會冇咗':''}`,c:e>=5?'red':'',dis:S.cash<c,f:()=>{ if(S.cash<c) return;
-    if(e>=5&&!o._ok){ const b2=[{t:`照搏 · ${Math.round(ENHP[e]*100)}% 成功`,s:`$${fmt(c)}`,c:'red',f:()=>{ o._ok=1; itemCard(o.id); const bb=[...ov.querySelectorAll('[data-cb]')].find(x=>x.innerText.startsWith('強化')); if(bb) bb.click(); }},{t:'唔搏住',c:'ghost',f:()=>itemCard(o.id)}];
-      openOv(`<h2 style="font-size:19px">⚠️ 會爆㗎</h2><div class="note"><b>${esc(iName(o))}</b> 強化到 +${e+1}，成功率 ${Math.round(ENHP[e]*100)}%。<br><b>失手件裝備會爆咗，永久冇咗</b>，手工錢都唔退。</div>`+cardBtns(b2)); bindCard(b2); return; }
+  if(e<ENHMAX) btns.push({t:`強化 +${e+1} · ${Math.round(ENHP[e]*100)}%`,s:`$${fmt(c)} · ${enhRisk(e)}`,c:e>=6?'red':'',dis:S.cash<c,f:()=>{ if(S.cash<c) return;
+    if(e>=6&&!o._ok){ const b2=[{t:`照搏 · ${Math.round(ENHP[e]*100)}% 成功`,s:`$${fmt(c)}`,c:'red',f:()=>{ o._ok=1; itemCard(o.id); const bb=[...ov.querySelectorAll('[data-cb]')].find(x=>x.innerText.startsWith('強化')); if(bb) bb.click(); }},{t:'唔搏住',c:'ghost',f:()=>itemCard(o.id)}];
+      openOv(`<h2 style="font-size:19px">⚠️ 會爆㗎</h2><div class="note"><b>${esc(iName(o))}</b> 強化到 +${e+1}，成功率 ${Math.round(ENHP[e]*100)}%。<br>失手會跌返 +${e-1}；仲有 <b>${Math.round(ENHB[e]*100)}% 機會件裝備爆咗，永久冇咗</b>。手工錢唔退。</div>`+cardBtns(b2)); bindCard(b2); return; }
     delete o._ok; S.cash-=c; S.stats.enhSpent=(S.stats.enhSpent||0)+c;
     if(Math.random()<ENHP[e]){ o.e=e+1; SFX.level(); toast(`強化成功！+${e+1}`); if(o.e>=7) log(`${iName(o)} 強化成功`); }
-    else if(e>=5){ const nm=iName(o); S.inv=S.inv.filter(x=>x!==o); for(const k of Object.keys(S.eq)) if(S.eq[k]===o.id){ delete S.eq[k]; if(k==='w'||k==='a'){ S.eqOff=S.eqOff||{}; S.eqOff[k]=1; S.gear[k]=k+'1'; } }
+    else if(e>=6&&Math.random()<ENHB[e]){ const nm=iName(o); S.inv=S.inv.filter(x=>x!==o); for(const k of Object.keys(S.eq)) if(S.eq[k]===o.id){ delete S.eq[k]; if(k==='w'||k==='a'){ S.eqOff=S.eqOff||{}; S.eqOff[k]=1; S.gear[k]=k+'1'; } }
       SFX.lose(); const m=`強化失手，${nm} 爆咗！`; toast(m); log(m); fxDirty(); dirtyPlayer(); pushPresence(true); save(); closeOv(); openBag(); return; }
+    else if(e>=4){ o.e=e-1; SFX.lose(); toast(`強化失手，跌返 +${e-1}`); }
     else { SFX.lose(); toast('強化失手，錢冇咗，裝備冇事'); } fxDirty(); dirtyPlayer(); save(); itemCard(o.id); }});
   { const fb=fixBtn([o],()=>itemCard(o.id)); if(fb) btns.splice(on?0:1,0,fb); }
   if(s==='w'||s==='a'){ const nb=topBase(s,S.lv); if(ITEMS[nb].lv>it.lv){ const cost=Math.round(ITEMS[nb].p*QN[o.q].v*.35), nn=ITEMS[nb], gain=Math.round((nn.a||nn.d)*mulOf(o)*(1+.12*(o.e||0)))-iStat(o);
@@ -3002,7 +3006,7 @@ function showHelp(){
     <div class="note"><b>黑市</b>：背包 →「黑市」，買普通裝備同補給（跌打酒、凍檸茶、菠蘿油）。</div>
     <div class="note"><b>合成</b>：背包 →「合成」，3 件同類同品質，夾成 1 件高一級。越高級越易失手（史詩 55%、傳說 30%），失手會燒咗其中一件。</div>
     <div class="note"><b>跟級</b>：舊裝備款式追唔上你等級，撳件裝備 →「跟級」，換成你而家用得最好嘅款，品質、強化、特效全部保留。所以靚品質嘅裝備唔會因為升級就變廢。</div>
-    <div class="note"><b>強化</b>：撳件裝備 →「強化」，+1 至 +9，每級攻擊或防守多 12%。+5 以下失手只係蝕錢；<b>+5 以上失手件裝備會爆，永久冇咗</b>。+3 起裝備框會發光（品質色），+6 轉紅色，+9 七彩。</div>
+    <div class="note"><b>強化</b>：撳件裝備 →「強化」，+1 至 +9，每級攻擊或防守多 12%。+0 至 +3 搏失手冇損失；+4、+5 失手跌一級；<b>+6 以上失手會跌一級，或者有機會爆，永久冇咗</b>。+3 起裝備框會發光（品質色），+6 轉紅色，+9 七彩。</div>
     <div class="note"><b>極品</b>：每件裝備嘅數值都喺品質範圍入面隨機。每件新裝備（搞事、搜查、大茶飯、打交、黑貨箱、懸紅、小弟帶返嚟、合成，連黑市買嘅都計）都有大約 2% 機會係<b>極品</b>（金色「極」字），數值會超過高一級品質嘅最低值，例如極品稀有可以強過普通史詩。攞到會全港彈幕。</div>
     <div class="note"><b>維修</b>：每次用都會蝕耐久，用完能力減半。喺車房、大押、金行整係正價，喺其他地方叫師傅上門要雙倍。<br>${gBtn(['gar','pawn','gold'])}</div>
     <div class="note"><b>賣嘢</b>：大押、金行、找換店收三成價；喺其他地方網上放售得兩成。<br>${gBtn(['pawn','gold','fx'])}</div>
@@ -3088,7 +3092,7 @@ Object.assign(window.__turf,{codex:()=>{ const items={}; for(const [k,it] of Obj
   const tats={}; for(const [k,t] of Object.entries(TATS)) tats[k]={n:t.n,fx:t.fx,req:t.req,art:artURL(k)};
   const types={}; for(const [k,t] of Object.entries(TYPES)) types[k]={n:t.n,g:t.g,t:t.t,sp:t.sp||'',pk:t.pk||0,heal:t.heal||0,safe:t.safe||0,pawn:t.pawn||0};
   const cnt={}; for(const v of V) cnt[v.k]=(cnt[v.k]||0)+1;
-  return {items,tats,types,cnt,QN,QR,TQM,FXN,FXD,FXR,SPECIAL,TASKS,ENHP,CRAFTP,RANKS,QW:typeof QW!=='undefined'?QW:null}; },checkGrants,sharedBoxes,visibleBoxes,openBox,boxClaims,setPeers:a=>{ lobbyPeers=a; },openSchool,schoolBoard,flagFoe,flagFight,plantSchool,guardFlag,flagHolder,myFlags,scholarship,flush:()=>{ dirtyPlayer(); flushPlayer(true); },fcode,addFriendByCode,friendCard,openDM,transferCard,sendJob,claimJob,jobsReady,openFly,leashR,walkTo,turfCache,GPS,fuelKing,fare,openJh,crewCard});
+  return {items,tats,types,cnt,QN,QR,TQM,FXN,FXD,FXR,SPECIAL,TASKS,ENHP,ENHB,CRAFTP,RANKS,QW:typeof QW!=='undefined'?QW:null}; },checkGrants,sharedBoxes,visibleBoxes,openBox,boxClaims,setPeers:a=>{ lobbyPeers=a; },openSchool,schoolBoard,flagFoe,flagFight,plantSchool,guardFlag,flagHolder,myFlags,scholarship,flush:()=>{ dirtyPlayer(); flushPlayer(true); },fcode,addFriendByCode,friendCard,openDM,transferCard,sendJob,claimJob,jobsReady,openFly,leashR,walkTo,turfCache,GPS,fuelKing,fare,openJh,crewCard});
 if(S&&S.gang) start();
 else intro(()=>{ if(!S) showSetup(); });
 connect();
