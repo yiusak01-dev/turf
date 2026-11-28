@@ -486,7 +486,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="60f563dc85";</script>
+<script>window.__BUILD="5835f6600b";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=fcd6ec6b"></script>
 <script>
@@ -628,8 +628,8 @@ const FXN={crit:'爆擊率',dmg:'出拳傷害',inc:'收數',rob:'大茶飯成功
 const FXFLAT={en:1,st:1};
 const fxStr=(k,v)=>`${FXN[k]} ${k==='safe'?'−':'+'}${v}${FXFLAT[k]?'':'%'}`;
 /* one plain line per bonus, shown on the item card so nobody has to guess */
-const FXD={crit:'出拳有機會爆擊，一拳當 1.8 拳',dmg:'你每拳打中對方，扣佢多啲血',inc:'地盤每個鐘收數多啲',rob:'截貨、踩場呢啲大茶飯易成功啲',luck:'做嘢、搜查、打交易跌寶物',xp:'做咩都多啲經驗',
-  atkp:'攻擊力再加呢個百分比',defp:'防守力再加呢個百分比',combo:'有機會連打兩拳',safe:'做嘢俾差佬拉嘅機會少啲',en:'精力上限加幾點',st:'體力上限加幾點',cargo:'送貨賺多啲',pierce:'出拳無視對方部分防守'};
+const FXD={crit:'有機會打出重擊，傷害大好多',dmg:'打中人扣佢多啲血',inc:'地盤收入多啲',rob:'做大茶飯易成功啲',luck:'易啲執到裝備',xp:'升級快啲',
+  atkp:'攻擊力再高啲',defp:'防守力再高啲',combo:'有機會一次打兩下',safe:'少啲俾差佬拉',en:'精力可以儲多幾點',st:'體力可以儲多幾點',cargo:'送貨賺多啲',pierce:'打人無視對方部分防守'};
 const FXR={combo:[3,8],crit:[2,6],dmg:[4,10],inc:[2,6],rob:[3,8],luck:[4,10],xp:[2,5],atkp:[3,7],defp:[3,7],safe:[5,15],en:[3,8],st:[1,3],cargo:[5,15]};
 const TATS={t1:{n:'青龍',fx:{atkp:5},req:'升到 Lv 5',ok:()=>S.lv>=5},t2:{n:'白虎',fx:{defp:5},req:'做第一個龍頭',ok:()=>(S.stats.taken||0)>=1},
   t3:{n:'關公',fx:{crit:5},req:'升到 Lv 15',ok:()=>S.lv>=15},t4:{n:'九紋龍',fx:{inc:5},req:'同時做 10 個龍頭',ok:()=>myKings().length>=10},
@@ -2059,7 +2059,7 @@ function itemCard(id){ const o=inst(id); if(!o) return; const it=ITEMS[o.b], Q=Q
   const fxs=iFx(o).map(([k,v])=>`<span class="fxc">${fxStr(k,v)}</span>`).join('');
   const e=o.e||0, c=enhCostI(o);
   let h=cardHead(artURL(o.b),Q.c,iName(o),`${Q.n} · ${SLOTN[s]} · Lv ${it.lv}${on?' · 用緊':''}`);
-  h+=`<div class="istat">${main?`<div>${main}${broken(o)?' <span style="color:#ff3b6b">（爛咗，減半）</span>':''}</div>`:''}${fxs?`<div class="fxl">${fxs}</div><div style="color:var(--tx2);font-size:12px;line-height:1.5">${iFx(o).map(([k])=>`<span style="color:var(--tx);font-weight:700;font-size:12px">${FXN[k]}</span>：${FXD[k]||''}`).join('<br>')}</div>`:''}
+  h+=`<div class="istat">${main?`<div>${main}${broken(o)?' <span style="color:#ff3b6b">（爛咗，減半）</span>':''}</div>`:''}${fxs?`<div style="display:grid;gap:6px">${iFx(o).map(([k,v])=>`<div style="display:flex;align-items:baseline;gap:8px"><span class="fxc" style="flex:none">${fxStr(k,v)}</span><span style="color:var(--tx2);font-size:12.5px">${FXD[k]||''}</span></div>`).join('')}</div>`:''}
     ${o.dur!=null?`<div class="durl"><span>耐久 ${o.dur}/${o.dm}</span><b class="dur big"><i style="width:${Math.round(100*o.dur/o.dm)}%"></i></b></div>`:''}
     <div style="color:var(--tx2);font-size:12px">價值 $${fmt(iVal(o))}${e?` · 強化 +${e}`:''}</div></div>`+compareHTML(o);
   const btns=[];
