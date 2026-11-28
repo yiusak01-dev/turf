@@ -81,6 +81,10 @@ input{user-select:text;-webkit-user-select:text}
 .slot.on{outline:2px solid #ffd23f;outline-offset:1px}
 .slot.empty{border:2px dashed #2f2738;background:#141019;display:grid;place-items:center;color:#4a4055;font-size:20px;font-weight:900}
 .slot.empty span{font-size:16px}
+.dmk{position:fixed;z-index:60;left:0;top:calc(env(safe-area-inset-top, 0px) + 206px);white-space:nowrap;pointer-events:none;background:linear-gradient(90deg,rgba(60,20,90,.92),rgba(30,15,45,.92));border:1px solid #c77dff;color:#fff;font-size:14px;font-weight:700;border-radius:20px;padding:6px 14px 6px 6px;box-shadow:0 0 18px rgba(199,125,255,.5)}
+.dmk i{font-style:normal;font-size:11px;font-weight:900;background:#c77dff;color:#140f19;border-radius:12px;padding:2px 7px;margin-right:8px}
+.dmk.leg{border-color:#f0a020;box-shadow:0 0 22px rgba(240,160,32,.65);background:linear-gradient(90deg,rgba(90,50,5,.95),rgba(40,22,5,.95))}.dmk.leg i{background:#f0a020}
+.slot .nw{position:absolute;top:3px;left:3px;font-style:normal;font-size:11px;font-weight:900;color:#fff;background:#ff3b6b;border-radius:8px;padding:1px 5px;line-height:14px;box-shadow:0 0 0 2px #130f18;z-index:2}
 .slot .enh{position:absolute;top:2px;right:4px;font:400 12px var(--num);color:#ffd23f;text-shadow:0 1px 2px #000;font-style:normal}
 .slot .eqd{position:absolute;top:2px;left:3px;font-style:normal;font-size:10px;font-weight:900;background:#ffd23f;color:#140f19;border-radius:5px;padding:0 3px}
 .slot .cnt{position:absolute;right:4px;bottom:2px;font:400 12px var(--num);color:#fff;text-shadow:0 1px 2px #000;font-style:normal}
@@ -474,6 +478,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div class="side left">
   <button class="fab" id="chatBtn" aria-label="傾偈"><b>傾</b>傾偈<span class="dot" id="chatDot" hidden style="top:-3px;right:-3px"></span></button>
   <button class="fab" id="missBtn" aria-label="任務"><b>任</b>任務<span class="dot" id="missDot" hidden style="top:-3px;right:-3px"></span></button>
+  <button class="fab" id="logBtn" aria-label="記錄"><b>記</b>記錄<span class="dot" id="logDot" hidden style="top:-3px;right:-3px"></span></button>
   <button class="fab" id="helpBtn" aria-label="玩法"><b>?</b>玩法</button>
 </div>
 <div class="side">
@@ -495,7 +500,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="b9df12891e";</script>
+<script>window.__BUILD="57633a6d4a";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=fcd6ec6b"></script>
 <script>
@@ -680,7 +685,20 @@ function rollQ(w){ w=w.slice(); const lk=1+fx('luck')/100; for(let i=2;i<5;i++) 
   if(S.pity>=30){ for(let i=0;i<2;i++) w[i]=0; }
   let t=Math.random()*w.reduce((a,b)=>a+b,0); for(let i=0;i<5;i++){ if((t-=w[i])<=0) return i; } return 0; }
 function pickBase(slot,lvCap){ const c=Object.entries(ITEMS).filter(([k,it])=>it.s===slot&&it.p>0&&it.lv<=lvCap).sort((a,b)=>b[1].lv-a[1].lv).slice(0,3); return c.length?c[rnd(c.length)][0]:slot+'1'; }
-function giveItem(o){ S.newIt=(S.newIt||0)+1; if(S.inv.length>=INVCAP){ const cash=Math.round(iVal(o)*.3); S.cash+=cash; return `${iName(o)}（背包滿咗，自動賣咗 $${fmt(cash)}）`; } S.inv.push(o); return iName(o); }
+/* 彈幕: 史詩 or 傳說 gear scrolls across every online player's screen */
+function shoutLoot(o,how){ if(!o||o.q<3||!S) return; const d={nm:S.nm,g:S.gang.solo?'':S.gang.n,q:o.q,it:iName(o),how:how||'',where:(()=>{ let b=null,bd=RANGE; for(const v of venuesNear(P.x,P.y,RANGE)){ const d=dist(v,P); if(d<bd){ bd=d; b=v; } } return b?b.n:''; })(),x:Math.round(P.x),y:Math.round(P.y),t:now()};
+  danmaku(d,true); if(ROOM&&ROOM.emit) try{ ROOM.emit('loot',d); }catch(e){} }
+function gotLoot(d){ if(!d||typeof d!=='object') return; const q=Math.round(num(d.q,0,4)); if(q<3) return;
+  if(now()-num(d.t,0,1e15)>60000) return; danmaku({nm:str(d.nm,16),g:str(d.g,16),q,it:str(d.it,24),how:str(d.how,4),where:str(d.where,24),x:num(d.x,-1e5,1e5),y:num(d.y,-1e5,1e5)},false); }
+const DMQ=[]; let dmBusy=false;
+function danmaku(d,mine){ const far=Math.hypot(d.x-P.x,d.y-P.y), near=far<3000;
+  const txt=`${mine?'你':esc(d.nm)}${d.g&&!mine?`（${esc(d.g)}）`:''}${d.how==='合成'?' 合成出':' 攞到'} <b style="color:${QN[d.q].c}">${QN[d.q].n} · ${esc(d.it)}</b>${d.where?` · 喺${esc(d.where)}`:''}${!mine&&near?' · 就喺你附近！':''}`;
+  DMQ.push({txt,q:d.q}); if(!mine){ feed(txt.replace(/<[^>]+>/g,'')); } pumpDm(); }
+function pumpDm(){ if(dmBusy||!DMQ.length) return; dmBusy=true; const {txt,q}=DMQ.shift(); const el=document.createElement('div'); el.className='dmk'+(q>=4?' leg':''); el.innerHTML=`<i>${q>=4?'傳說':'史詩'}</i>${txt}`;
+  document.body.appendChild(el); const w=el.offsetWidth, dur=Math.max(6500,(innerWidth+w)*13);
+  el.animate([{transform:`translateX(${innerWidth}px)`},{transform:`translateX(${-w-20}px)`}],{duration:dur,easing:'linear'}).onfinish=()=>{ el.remove(); dmBusy=false; pumpDm(); };
+  if(q>=4&&SFX.level) SFX.level(); }
+function giveItem(o){ S.newIt=(S.newIt||0)+1; if(S.inv.length>=INVCAP){ const cash=Math.round(iVal(o)*.3); S.cash+=cash; return `${iName(o)}（背包滿咗，自動賣咗 $${fmt(cash)}）`; } o.nw=now(); S.inv.push(o); shoutLoot(o); return iName(o); }
 function dropGear(src,qw,slot){ const q=rollQ(qw||QW[clamp(src,0,3)]); if(q>=2) S.pity=0; else S.pity=(S.pity||0)+1;
   slot=slot||(Math.random()<.4?'w':Math.random()<.67?'a':'j'); const o=mkItem(pickBase(slot,S.lv+2),q); const lab=giveItem(o);
   if(q>=3){ log(`執到 ${iName(o)}`); SFX.level(); } return {o,lab,q}; }
@@ -702,7 +720,7 @@ function fixAll(list,mul){ let c=0; for(const o of list) c+=repairCost(o); c=Mat
 function craftGroups(){ const g={}; for(const o of S.inv){ if(Object.values(S.eq).includes(o.id)||o.q>=4) continue; const s=ITEMS[o.b].s, k=s+o.q; (g[k]=g[k]||{s,q:o.q,l:[]}).l.push(o); } return Object.values(g).filter(x=>x.l.length>=3); }
 function craft(s,q){ const grp=craftGroups().find(x=>x.s===s&&x.q===q); if(!grp) return; const use=grp.l.sort((a,b)=>ITEMS[a.b].lv-ITEMS[b.b].lv).slice(0,3);
   const fee=Math.round(use.reduce((a,o)=>a+iVal(o),0)*.1); if(S.cash<fee){ toast('錢唔夠俾手工'); return; } S.cash-=fee;
-  const lv=Math.min(S.lv+2,Math.max(...use.map(o=>ITEMS[o.b].lv))+2); S.inv=S.inv.filter(o=>!use.includes(o)); const o=mkItem(pickBase(s,lv),q+1); S.inv.push(o);
+  const lv=Math.min(S.lv+2,Math.max(...use.map(o=>ITEMS[o.b].lv))+2); S.inv=S.inv.filter(o=>!use.includes(o)); const o=mkItem(pickBase(s,lv),q+1); o.nw=now(); S.inv.push(o); shoutLoot(o,'合成');
   if(q+1>=2) S.pity=0; SFX.level(); toast(`合成咗 ${iName(o)}！`); log(`合成 ${iName(o)}`); cnt('craft'); save(); }
 /* ---- tribute from 龍頭 seats, collected with 收數 ---- */
 const TRIB=[0,.05,.1,.18,.3];
@@ -784,7 +802,7 @@ const LOADED_SAVED=S&&S.saved?S.saved:0;
 function save(){ if(S){ S.saved=now(); store.set(KEY,S); } }
 setInterval(save,5000);
 let CID=1;
-function log(m){ if(!S) return; S.log.unshift([now(),m]); if(S.log.length>40) S.log.length=40; }
+function log(m){ if(!S) return; S.log.unshift([now(),m]); if(S.log.length>80) S.log.length=80; }
 
 /* ================= avatars ================= */
 const SKIN=['#f6d2b0','#eec39a','#d9a57c','#c48a62','#a56d48'];
@@ -1064,7 +1082,7 @@ async function connect(){
       if(S) subscribeChat();
     }
     ROOM=await window.claude.use('room');
-    if(ROOM){ ROOM.onPeers(ch=>{ lobbyPeers=ch.peers; },()=>{ ROOM=null; lobbyPeers=[]; }); if(S) joinGangRoom(); }
+    if(ROOM){ ROOM.onPeers(ch=>{ lobbyPeers=ch.peers; },()=>{ ROOM=null; lobbyPeers=[]; }); if(S) joinGangRoom(); try{ ROOM.on('loot',d=>gotLoot(d)); }catch(e){} }
   }catch(e){ DB=null; ROOM=null; }
   settle();
 }
@@ -1147,6 +1165,12 @@ function openChat(tab){ if(tab) chatTab=tab; if(S.gang.solo&&chatTab==='gang') c
   chatDots(); }
 $('chatBtn').onclick=()=>{ if(S&&started) openChat(); };
 $('missBtn').onclick=()=>{ if(S&&started) openJh('miss'); };
+function openLog(){ S.logSeen=now(); const d0=today(); let last=null;
+  const rows=(S.log||[]).map(([t,m])=>{ const d=Math.floor((t+8*3600000)/86400000), head=d!==last?`<div class="sec">${d===d0?'今日':d===d0-1?'琴日':new Date(t).toLocaleDateString('zh-HK',{month:'numeric',day:'numeric'})}</div>`:''; last=d;
+    const bad=/打咗你|搶走|失咗|拉咗|入院|散咗|爛咗/.test(m), good=/做咗|升到|完成|搵到|插咗|解鎖|收到|贏/.test(m);
+    return head+`<div class="note" style="padding:8px 10px;border-left:3px solid ${bad?'#ff3b6b':good?'#3ccf91':'#3a3145'}">${esc(m)} <small style="color:var(--tx2)">${clock(t)}</small></div>`; }).join('');
+  openSheet('log',H('記錄','你做過同發生過嘅事',icoBox('記','#c77dff')),rows||'<div class="note">暫時冇嘢。</div>'); refreshDots(); }
+$('logBtn').onclick=()=>{ if(S&&started) openLog(); };
 $('helpBtn').onclick=()=>{ if(S&&started) showHelp(); };
 async function sendChat(m){ if(!DB||!MYID) return; S.myMsgs=(S.myMsgs||[]).slice(-7); S.myMsgs.push([now(),m]); try{ await DB.doc('chat/'+MYID).set({gid:S.gang.id,nm:S.nm,msgs:S.myMsgs}); }catch(e){ dbFail(); } }
 
@@ -1922,7 +1946,7 @@ function qClaimAll(kind){ const L=kind==='d'?DQ:WQ, q=qPeriod(kind); if(q.all||q
 const missionsReady=()=>MISSIONS.some((m,i)=>!S.mdone.includes(i)&&mprog(m)>=m[1])||qReady('d')||qReady('w');
 function refreshDots(){ if(!S) return;
   { const amt=Math.floor(myBoardVenues().reduce((a,v)=>a+accrued(v),0)+myFlags().reduce((a,f)=>a+scholarship(f),0)), el=$('turfAmt'); el.hidden=amt<30; el.textContent='$'+fmt(amt);
-    const nb=$('bagBdg'); nb.hidden=!S.newIt; nb.textContent=S.newIt>9?'9+':S.newIt; } $('turfDot').hidden=true; $('jhDot').hidden=!missionsReady()&&!S.dmNew&&!frPending().length; if($('missDot')) $('missDot').hidden=!missionsReady(); chatDots(); const cb=$('crewBdg'), jr=jobsReady().length; cb.hidden=!jr; cb.textContent=jr; }
+    const nb=$('bagBdg'); nb.hidden=!S.newIt; nb.textContent=S.newIt>9?'9+':S.newIt; } $('turfDot').hidden=true; $('jhDot').hidden=!missionsReady()&&!S.dmNew&&!frPending().length; if($('missDot')) $('missDot').hidden=!missionsReady(); if($('logDot')) $('logDot').hidden=!(S.log&&S.log[0]&&S.log[0][0]>(S.logSeen||0)&&sheetKind!=='log'); chatDots(); const cb=$('crewBdg'), jr=jobsReady().length; cb.hidden=!jr; cb.textContent=jr; }
 let raidT=now()+rr(150,280)*1000;
 function npcAttack(v){ const b=board(v), mi=b.findIndex(e=>e.k==='me'); if(mi<0) return 0; const r=b.find((e,i)=>e.k==='npc'&&i>mi)||b.find(e=>e.k==='npc'); if(!r) return 0;
   const pow=Math.round(vD(v)*rr(.6,1.3)); if(pow<=defPow()) return -1;
@@ -2054,7 +2078,7 @@ function compareHTML(o){ const s=ITEMS[o.b].s, cur=eqItem(s); if(Object.values(S
   return `<div class="gcmp"><b>同你用緊嘅 ${esc(iName(cur))} 比</b>${rows.join('')}</div>`; }
 function tileHTML(o,opts){ opts=opts||{}; const c=QN[o.q].c, it=ITEMS[o.b], dp=o.dur!=null?Math.round(100*o.dur/o.dm):null;
   return `<button class="slot ${o.q>=3?'glow':''} ${opts.on?'on':''}" style="--qc:${c};--qb:${c}44" ${opts.attr||''} aria-label="${esc(iName(o))}">
-    <img src="${artURL(o.b)}" alt="">${o.e?`<i class="enh">+${o.e}</i>`:''}${opts.on?'<i class="eqd">裝</i>':''}${!opts.on&&!opts.noCmp&&S?(u=>u>0?'<i class="upg">▲</i>':u<0?'<i class="upg dn">▼</i>':'')(upgradeOf(o)):''}
+    <img src="${artURL(o.b)}" alt="">${o.e?`<i class="enh">+${o.e}</i>`:''}${o.nw&&!opts.on?'<i class="nw">新</i>':''}${opts.on?'<i class="eqd">裝</i>':''}${!opts.on&&!opts.noCmp&&S?(u=>u>0?'<i class="upg">▲</i>':u<0?'<i class="upg dn">▼</i>':'')(upgradeOf(o)):''}
     ${dp!=null?`<b class="dur"><i style="width:${dp}%;background:${dp<25?'#ff3b6b':dp<50?'#ffd23f':'#3ccf91'}"></i></b>`:''}</button>`; }
 function keyTile(k,opts){ opts=opts||{}; const it=ITEMS[k], c=opts.c||'#8f98a3';
   return `<button class="slot" style="--qc:${c};--qb:${c}33" ${opts.attr||''} aria-label="${esc(it?it.n:k)}"><img src="${artURL(k)}" alt="">${opts.n?`<i class="cnt">×${opts.n}</i>`:''}${opts.tag?`<i class="tag2">${opts.tag}</i>`:''}</button>`; }
@@ -2074,7 +2098,7 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop'].includes(
       if(rc) body+=`<button class="btn jade" id="bagFix" ${S.cash<(here?rc:rc*2)?'disabled':''}>${here?'維修身上裝備':'叫師傅上門維修'} · $${fmt(here?rc:rc*2)}<small>${worn.map(o=>`${ITEMS[o.b].n} ${o.dur}/${o.dm}`).join(' · ')}${here?'':' · 去車房、大押、金行整半價'}</small></button>`; }
     const F=[['all','全部'],['w','武器'],['a','衫'],['j','飾物'],['c','補給']];
     body+=`<div class="chips">${F.map(([k,n])=>`<button data-flt="${k}" aria-pressed="${bagFilter===k}">${n}</button>`).join('')}<span class="cap">${S.inv.length}/${INVCAP}</span></div>`;
-    const gear=S.inv.filter(o=>!eqIds.has(o.id)&&(bagFilter==='all'||ITEMS[o.b].s===bagFilter)).sort((a,b)=>b.q-a.q||ITEMS[b.b].lv-ITEMS[a.b].lv);
+    const gear=S.inv.filter(o=>!eqIds.has(o.id)&&(bagFilter==='all'||ITEMS[o.b].s===bagFilter)).sort((a,b)=>(b.nw||0)-(a.nw||0)||b.q-a.q||ITEMS[b.b].lv-ITEMS[a.b].lv);
     const cons=(bagFilter==='all'||bagFilter==='c')?Object.keys(ITEMS).filter(k=>ITEMS[k].s==='c'&&S.bag[k]>0):[];
     const tiles=gear.map(o=>tileHTML(o,{attr:`data-it="${o.id}"`})).concat(cons.map(k=>keyTile(k,{n:S.bag[k],c:'#3ccf91',attr:`data-use-open="${k}"`})));
     const cells=Math.max(15,Math.ceil((tiles.length+1)/5)*5);
@@ -2109,7 +2133,7 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop'].includes(
 function cardHead(art,qc,name,sub){ return `<button class="ovx" aria-label="關閉">✕</button><div class="icard"><div class="ibig" style="--qc:${qc};--qb:${qc}55"><img src="${art}" alt=""></div><div class="ihd"><b style="color:${qc}">${esc(name)}</b><small>${sub}</small></div></div>`; }
 function cardBtns(list){ return `<div class="ibtns">${list.map((b,i)=>`<button class="btn ${b.c||''}" data-cb="${i}" ${b.dis?'disabled':''}>${b.t}${b.s?`<small>${b.s}</small>`:''}</button>`).join('')}</div>`; }
 function bindCard(list){ ov.querySelectorAll('[data-cb]').forEach(el=>el.onclick=()=>list[+el.dataset.cb].f()); }
-function itemCard(id){ const o=inst(id); if(!o) return; const it=ITEMS[o.b], Q=QN[o.q], s=it.s, on=Object.values(S.eq).includes(o.id), atPawn=svcHere(SELLK), atFix=svcHere(FIXK);
+function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; save(); } const it=ITEMS[o.b], Q=QN[o.q], s=it.s, on=Object.values(S.eq).includes(o.id), atPawn=svcHere(SELLK), atFix=svcHere(FIXK);
   const main=s==='w'?`攻擊 <b>+${iStat(o)}</b>`:s==='a'?`防守 <b>+${iStat(o)}</b>`:'';
   const fxs=iFx(o).map(([k,v])=>`<span class="fxc">${fxStr(k,v)}</span>`).join('');
   const e=o.e||0, c=enhCostI(o);
@@ -2149,7 +2173,7 @@ function shopCard(k){ const it=ITEMS[k], pr=itemPrice(k), lock=it.lv>S.lv, lim=b
   const st=it.s==='w'?`攻擊 +${it.a}`:it.s==='a'?`防守 +${it.d}`:it.s==='j'?Object.entries(it.fx).map(([a,b])=>fxStr(a,b)).join('、'):it.s==='r'?`${it.ra?`攻 +${it.ra} 守 +${it.rd} · `:''}速度 ×${it.sp}${it.fd?` · 車費 -${Math.round(it.fd*100)}%`:''}`:[it.hp?`血 +${it.hp}`:'',it.en?`精力 +${it.en}`:'',it.st?`體力 +${it.st}`:''].filter(Boolean).join(' · ');
   const btns=[{t:lock?`Lv ${it.lv} 先買得`:lim===0?'今日買晒':`買 $${fmt(pr)}`,s:lim!=null&&lim>0?`今日仲可以買 ${lim} 件`:'',c:'gold',dis:lock||S.cash<pr||lim===0,f:()=>{
       if(S.cash<pr||lock||buyLeft(k)===0) return;
-      if(['w','a','j'].includes(it.s)){ if(S.inv.length>=INVCAP){ toast('背包滿咗'); return; } S.cash-=pr; const o=mkItem(k,0,true); S.inv.push(o); const cur=eqItem(it.s); if(!cur||(cur.q===0&&iStat(cur)<iStat(o))) equip(o); }
+      if(['w','a','j'].includes(it.s)){ if(S.inv.length>=INVCAP){ toast('背包滿咗'); return; } S.cash-=pr; const o=mkItem(k,0,true); o.nw=now(); S.inv.push(o); const cur=eqItem(it.s); if(!cur||(cur.q===0&&iStat(cur)<iStat(o))) equip(o); }
       else { S.cash-=pr; S.bag[k]=(S.bag[k]||0)+1; noteBuy(k); if(it.s==='r'&&(ITEMS[S.gear.r]||{p:0}).p<it.p) S.gear.r=k; }
       SFX.coin(); toast(`買咗 ${it.n}`); save(); pushPresence(true); shopCard(k); }},{t:'返去',c:'ghost',f:()=>{ closeOv(); openBag('shop'); }}];
   openOv(cardHead(artURL(k),'#c9c4bd',`普通${it.n}`,`${SLOTN[it.s]||''} · Lv ${it.lv} · 你有 $${fmt(S.cash)}`)+`<div class="istat"><div>${st}</div></div>`+cardBtns(btns)); bindCard(btns); }
@@ -2384,7 +2408,6 @@ function openMe(){ const L=hqLv(), c=hqCost(), R=ROLE[S.gang.solo?'mem':roleOf(S
      <button class="btn gold" id="hqUp" ${S.cash>=c?'':'disabled'}>裝修到 ${L+1} 級 · $${fmt(c)}<small>永久升級：精力上限 +5、體力上限 +1、收入 +4% · ${S.cash>=c?'用身上嘅錢':'身上錢唔夠，先去銀行攞'}</small></button>
      ${WEB?'<div class="sec">帳號</div><div id="accNote"></div><button class="btn alt" id="accBtn">綁定電郵 / 登入</button>':''}
      <div class="sec">意見箱</div><div class="say"><input id="fbMe" maxlength="140" placeholder="有 bug、想加咩玩法，寫喺度…" aria-label="意見"><button class="mini gold" id="fbMeGo">送出</button></div>
-     <div class="sec">最近發生</div><div class="list">${S.log.slice(0,10).map(([t,m])=>`<div class="note" style="padding:7px 10px">${esc(m)} <small style="color:var(--tx2)">${clock(t)}</small></div>`).join('')||'<div class="note">暫時冇嘢。</div>'}</div>
      <div class="row2"><button class="btn ghost" id="sfxT">音效：${SET.sfx?'開':'關'}</button><button class="btn ghost" id="helpT">玩法</button></div>
      <div class="note" style="font-size:11.5px">地方資料：© OpenStreetMap contributors（ODbL）。地圖資料：運輸署道路網絡（DATA.GOV.HK）、Paulkit/hkmap 分區界線、fungyip/MTR 車站位置。${DISCLAIMER}</div><div class="note"><b>私隱</b>：其他玩家只會見到你嘅花名、字頭、等級、裝備同你喺各地方嘅分數。你嘅位置跟「位置私隱」設定，可以隨時收埋。</div>`,'me');
   $('hqUp').onclick=()=>{ const c=hqCost(); if(!payFrom(c)) return; S.hq=hqLv()+1; SFX.level(); toast(`私竇裝修到 ${S.hq} 級`); log(`私竇升到 ${S.hq} 級`); dirtyPlayer(); save(); openMe(); };
