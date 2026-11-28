@@ -1037,14 +1037,16 @@ async function joinGangRoom(){ if(!ROOM||!S) return; const old=GROOM; GROOM=null
 let lastPres=0;
 function pushPresence(force){ if(!S||(!force&&now()-lastPres<500)) return; lastPres=now();
   let x=P.x,y=P.y; if(GPS.on){ x=Math.round(x/100)*100; y=Math.round(y/100)*100; }
-  const full={u:SID,uid:MYID,x:Math.round(x),y:Math.round(y),nm:S.nm,gid:S.gang.id,g:S.gang.n,c:S.gang.c,lv:S.lv,d:defPow(),ar:S.gear.a,w:S.gear.w};
+  const full={u:SID,at:now(),uid:MYID,x:Math.round(x),y:Math.round(y),nm:S.nm,gid:S.gang.id,g:S.gang.n,c:S.gang.c,lv:S.lv,d:defPow(),ar:S.gear.a,w:S.gear.w};
   const none={u:SID,uid:null,x:null,y:null,nm:null,gid:null,g:null,c:null,lv:null,d:null,ar:null,w:null};
   if(ROOM) ROOM.presence(S.priv==='public'?full:none).catch(()=>{});
   if(GROOM) GROOM.presence(S.priv==='hidden'?none:full).catch(()=>{});
 }
 function visiblePeers(){ const m=new Map();
   for(const p of [...lobbyPeers,...gangPeers]){ if(p.isMe||p.kind==='agent') continue; const pr=p.presence||{}; if(typeof pr.x!=='number'||typeof pr.y!=='number') continue;
-    const k=str(pr.u,12)||p.peer; if(!m.has(k)) m.set(k,{...pr,u:k,by:p.by||str(pr.uid,64)||null}); }
+    /* one dot per player: the same account open on two phones or tabs shows only its latest position; silent ones fade out */
+    const at=num(pr.at,0,1e15); if(at&&now()-at>120000) continue; const by=p.by||str(pr.uid,64)||null, k=by||str(pr.u,12)||p.peer, o=m.get(k);
+    if(MYID&&by===MYID) continue; if(!o||at>(o.at||0)) m.set(k,{...pr,at,u:str(pr.u,12)||p.peer,by}); }
   return [...m.values()]; }
 /* each attacker keeps a doc of their recent hits; the target reads the ones naming them and pays up */
 async function recordHit(target,cash,vid,pts,dmg){ if(!DB||!MYID||!target) return; S.hitsOut=(S.hitsOut||[]).filter(h=>now()-h[1]<86400000).slice(-11); S.hitsOut.push([target,now(),Math.round(cash),vid||'',Math.round(pts||0),Math.round(dmg||0)]);
@@ -2672,7 +2674,7 @@ function loop(t){
     if(P.dx!=null){ const dx=P.dx-P.x, dy=P.dy-P.y, d=Math.hypot(dx,dy), sp=55*RD().sp*dt; if(d<sp){ P.x=P.dx; P.y=P.dy; P.dx=null; P.moving=false; } else { P.x+=dx/d*sp; P.y+=dy/d*sp; P.moving=true; } } else P.moving=false;
     S.pos.x=P.x; S.pos.y=P.y;
     S.en=Math.min(enMax(),S.en+dt/ENSEC); S.st=Math.min(stMax(),S.st+dt/STSEC); S.hp=Math.min(hpMax(),S.hp+hpMax()*HPREG*dt/60);
-    slow+=dt; if(slow>1){ slow=0; tickEnc(); raidTick(); refreshDots(); hud(); kingWatch(); bossTick(); tatTick(); tickBox(); sfWatch(); frWatch(); if(S.trip&&now()>S.trip.until) endTrip(S.trip.fly?'夠鐘返屋企喇，下次再飛嚟玩':`夠鐘喇，返咗去自己位置`);
+    slow+=dt; if(slow>1){ slow=0; tickEnc(); raidTick(); refreshDots(); hud(); kingWatch(); bossTick(); tatTick(); tickBox(); sfWatch(); frWatch(); if(now()-lastPres>30000) pushPresence(true); if(S.trip&&now()>S.trip.until) endTrip(S.trip.fly?'夠鐘返屋企喇，下次再飛嚟玩':`夠鐘喇，返咗去自己位置`);
       flushPlayer();
       if(now()-lastPres>15000) pushPresence(true); cloudSave(); }
     if(P.moving) pushPresence();
