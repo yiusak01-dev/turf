@@ -486,7 +486,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="f90b627be3";</script>
+<script>window.__BUILD="52a95ce6b6";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=fcd6ec6b"></script>
 <script>
@@ -624,9 +624,12 @@ Object.assign(WART,(()=>{ const M='#cfd6e0', K='#1a1420'; return {
 function gearFor(lv,s){ let best=s+'1', bl=-1; for(const [k,it] of Object.entries(ITEMS)) if(it.s===s&&it.lv<=lv&&it.lv>bl&&(it.a||it.d)){ best=k; bl=it.lv; } return best; }
 const QN=[{n:'普通',c:'#c9c4bd',m:1,dm:100,v:1,fx:0},{n:'精良',c:'#3ccf91',m:1.2,dm:120,v:2,fx:1},{n:'稀有',c:'#3b93f0',m:1.45,dm:140,v:4,fx:2},{n:'史詩',c:'#c77dff',m:1.75,dm:170,v:8,fx:3},{n:'傳說',c:'#f0a020',m:2.1,dm:200,v:16,fx:3}];
 /* no lifesteal / regen / reflect: they'd make people too hard to wear down in 車輪戰 */
-const FXN={crit:'爆擊',dmg:'扣血',inc:'收數',rob:'大茶飯成功',luck:'執寶',xp:'經驗',atkp:'攻擊',defp:'防守',combo:'連擊',safe:'被拉機會減',en:'精力上限',st:'體力上限',cargo:'送貨收入',pierce:'破甲'};
+const FXN={crit:'爆擊率',dmg:'出拳傷害',inc:'收數',rob:'大茶飯成功率',luck:'執寶運',xp:'經驗',atkp:'攻擊',defp:'防守',combo:'連擊率',safe:'被拉機會',en:'精力上限',st:'體力上限',cargo:'送貨收入',pierce:'破甲'};
 const FXFLAT={en:1,st:1};
-const fxStr=(k,v)=>`${FXN[k]} +${v}${FXFLAT[k]?'':'%'}`;
+const fxStr=(k,v)=>`${FXN[k]} ${k==='safe'?'−':'+'}${v}${FXFLAT[k]?'':'%'}`;
+/* one plain line per bonus, shown on the item card so nobody has to guess */
+const FXD={crit:'出拳有機會爆擊，一拳當 1.8 拳',dmg:'你每拳打中對方，扣佢多啲血',inc:'地盤每個鐘收數多啲',rob:'截貨、踩場呢啲大茶飯易成功啲',luck:'做嘢、搜查、打交易跌寶物',xp:'做咩都多啲經驗',
+  atkp:'攻擊力再加呢個百分比',defp:'防守力再加呢個百分比',combo:'有機會連打兩拳',safe:'做嘢俾差佬拉嘅機會少啲',en:'精力上限加幾點',st:'體力上限加幾點',cargo:'送貨賺多啲',pierce:'出拳無視對方部分防守'};
 const FXR={combo:[3,8],crit:[2,6],dmg:[4,10],inc:[2,6],rob:[3,8],luck:[4,10],xp:[2,5],atkp:[3,7],defp:[3,7],safe:[5,15],en:[3,8],st:[1,3],cargo:[5,15]};
 const TATS={t1:{n:'青龍',fx:{atkp:5},req:'升到 Lv 5',ok:()=>S.lv>=5},t2:{n:'白虎',fx:{defp:5},req:'做第一個龍頭',ok:()=>(S.stats.taken||0)>=1},
   t3:{n:'關公',fx:{crit:5},req:'升到 Lv 15',ok:()=>S.lv>=15},t4:{n:'九紋龍',fx:{inc:5},req:'同時做 10 個龍頭',ok:()=>myKings().length>=10},
@@ -2033,7 +2036,7 @@ function itemCard(id){ const o=inst(id); if(!o) return; const it=ITEMS[o.b], Q=Q
   const fxs=iFx(o).map(([k,v])=>`<span class="fxc">${fxStr(k,v)}</span>`).join('');
   const e=o.e||0, c=enhCostI(o);
   let h=cardHead(artURL(o.b),Q.c,iName(o),`${Q.n} · ${SLOTN[s]} · Lv ${it.lv}${on?' · 用緊':''}`);
-  h+=`<div class="istat">${main?`<div>${main}${broken(o)?' <span style="color:#ff3b6b">（爛咗，減半）</span>':''}</div>`:''}${fxs?`<div class="fxl">${fxs}</div>`:''}
+  h+=`<div class="istat">${main?`<div>${main}${broken(o)?' <span style="color:#ff3b6b">（爛咗，減半）</span>':''}</div>`:''}${fxs?`<div class="fxl">${fxs}</div><div style="color:var(--tx2);font-size:12px;line-height:1.5">${iFx(o).map(([k])=>`<span style="color:var(--tx);font-weight:700;font-size:12px">${FXN[k]}</span>：${FXD[k]||''}`).join('<br>')}</div>`:''}
     ${o.dur!=null?`<div class="durl"><span>耐久 ${o.dur}/${o.dm}</span><b class="dur big"><i style="width:${Math.round(100*o.dur/o.dm)}%"></i></b></div>`:''}
     <div style="color:var(--tx2);font-size:12px">價值 $${fmt(iVal(o))}${e?` · 強化 +${e}`:''}</div></div>`+compareHTML(o);
   const btns=[];
