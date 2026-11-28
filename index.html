@@ -500,7 +500,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="b6cc1ed04d";</script>
+<script>window.__BUILD="45cb8878f7";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=fcd6ec6b"></script>
 <script>
@@ -1491,7 +1491,9 @@ $('centerBtn').onclick=()=>{ cam.follow=true; cam.z=ZOOM; };
 const leashR=()=>({r1:175,r2:200,r3:250,r4:300,r5:350,r6:400})[S&&S.gear.r]||150;
 const inHK=w=>w.x>=BBOX[0]-300&&w.x<=BBOX[2]+300&&w.y>=BBOX[1]-300&&w.y<=BBOX[3]+300&&districtAt(w.x,w.y)>=0;
 function startGps(){ if(GPS.watch!=null) return; if(!navigator.geolocation){ GPS.err='nogeo'; gpsNotify(); return; }
-  try{ GPS.watch=navigator.geolocation.watchPosition(pos=>{
+  try{ GPS.watch=navigator.geolocation.watchPosition(onGps,onGpsErr,{enableHighAccuracy:true,maximumAge:5000,timeout:20000}); }
+  catch(e){ GPS.err='fail'; gpsNotify(); } }
+function onGps(pos){
       const w=toWorld(pos.coords.longitude,pos.coords.latitude); GPS.err=null; const first=!GPS.fix||GPS.out; GPS.fix={x:w.x,y:w.y,t:now(),acc:pos.coords.accuracy};
       GPS.out=!inHK(w);
       if(!GPS.on){ GPS.on=true; $('gpsBtn').classList.add('on'); }
@@ -1499,18 +1501,25 @@ function startGps(){ if(GPS.watch!=null) return; if(!navigator.geolocation){ GPS
         /* 散步圈: you can stroll inside a small circle around your real position; the circle follows you */
         const L=leashR(), dx=P.x-w.x, dy=P.y-w.y, d=Math.hypot(dx,dy); if(d>L){ P.x=w.x+dx/d*L; P.y=w.y+dy/d*L; }
         if(P.dx!=null&&Math.hypot(P.dx-w.x,P.dy-w.y)>L) P.dx=null; } }
-      gpsNotify(); gpsUI();
-    },e=>{ GPS.err=e&&e.code===1?'denied':'fail'; if(!WEB){ toast('喺呢度開唔到 GPS，撳地圖就可以行'); stopGps(); } gpsNotify(); gpsUI(); },{enableHighAccuracy:true,maximumAge:5000,timeout:20000}); }
-  catch(e){ GPS.err='fail'; gpsNotify(); } }
+      gpsNotify(); gpsUI(); }
+function onGpsErr(e){ if(GPS.fix&&!(e&&e.code===1)){ return; } GPS.err=e&&e.code===1?'denied':'fail'; if(!WEB){ toast('喺呢度開唔到 GPS，撳地圖就可以行'); stopGps(); } gpsNotify(); gpsUI(); }
+/* iPhone Safari quietly stops a GPS watch after the app has been in the background. Restart it whenever we come back,
+   and again if no reading has arrived for a while, so your position keeps following you. */
+function restartGps(){ if(!navigator.geolocation||(!WEB&&!GPS.on)) return; if(GPS.watch!=null) try{ navigator.geolocation.clearWatch(GPS.watch); }catch(e){} GPS.watch=null; if(GPS.err!=='denied') GPS.err=null; GPS.kick=now();
+  startGps(); try{ navigator.geolocation.getCurrentPosition(onGps,()=>{},{enableHighAccuracy:true,maximumAge:0,timeout:15000}); }catch(e){} }
+const gpsStale=()=>WEB&&GPS.fix&&now()-GPS.fix.t>45000;
+function gpsWatchdog(){ if(!WEB||document.hidden||!GPS.fix) return; gpsUI(); if(now()-GPS.fix.t>20000&&now()-(GPS.kick||0)>20000) restartGps(); }
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&WEB&&(GPS.watch!=null||GPS.fix)) restartGps(); });
+window.addEventListener('pageshow',()=>{ if(WEB&&(GPS.watch!=null||GPS.fix)) restartGps(); });
 function gpsNotify(){ const l=GPS.cbs.splice(0); l.forEach(f=>{ try{ f(); }catch(e){} }); }
 const gpsWait=()=>new Promise(r=>{ if(GPS.fix||GPS.err) r(); else GPS.cbs.push(r); });
 function stopGps(){ GPS.on=false; $('gpsBtn').classList.remove('on'); if(GPS.watch!=null) try{navigator.geolocation.clearWatch(GPS.watch)}catch(e){} GPS.watch=null; }
 /* web build: a banner when the position is missing or outside Hong Kong */
 function gpsUI(){ if(!WEB) return; const el=$('gpsPill'); if(!el) return;
-  const m=GPS.err==='denied'?'未准許用位置：去瀏覽器設定准許，再撳呢度':GPS.err?'搵唔到你嘅位置，撳呢度再試':!GPS.fix?'搵緊你嘅位置…':GPS.out?'你唔喺香港：撳呢度坐飛機嚟玩':'';
+  const m=GPS.err==='denied'?'未准許用位置：去瀏覽器設定准許，再撳呢度':GPS.err?'搵唔到你嘅位置，撳呢度再試':!GPS.fix?'搵緊你嘅位置…':GPS.out?'你唔喺香港：撳呢度坐飛機嚟玩':gpsStale()?`GPS ${Math.round((now()-GPS.fix.t)/60000)||1} 分鐘冇更新，撳呢度重新定位`:'';
   el.hidden=!m||!!(S&&S.trip&&GPS.out); el.textContent=m; }
 $('gpsBtn').onclick=()=>{
-  if(WEB){ toast(GPS.fix?`GPS 開住：真係行先會郁（準確度約 ${Math.round(GPS.fix.acc||0)} 米）`:'搵緊你嘅位置…'); return; }
+  if(WEB){ restartGps(); const a=GPS.fix?Math.round((now()-GPS.fix.t)/1000):0; toast(GPS.fix?`重新定位緊…（上次 ${a<60?a+' 秒':Math.round(a/60)+' 分鐘'}前，準確度約 ${Math.round(GPS.fix.acc||0)} 米）`:'搵緊你嘅位置…'); return; }
   if(GPS.on){ stopGps(); toast('已轉返手動行'); return; }
   toast('搵緊你嘅位置…'); startGps();
   gpsWait().then(()=>{ if(GPS.out){ toast('你唔喺香港範圍，繼續用手動行'); stopGps(); } else if(GPS.fix) toast('GPS 開咗：真係行先會郁。公開位置只會顯示到大約 100 米'); });
@@ -2708,7 +2717,7 @@ const ready=fn=>()=>{ if(S&&started) fn(); };
 $('mtrBtn').onclick=ready(()=>{ if(WEB&&GPS.out&&!(S.trip)) openFly(); else openMtr(); });
 $('findBtn').onclick=ready(openFind);
 $('tripPill').onclick=ready(()=>{ if(S.trip&&S.trip.fly) openFly(); else endTrip('提早返咗去自己位置'); });
-$('gpsPill').onclick=()=>{ if(GPS.out&&GPS.fix&&!GPS.err){ if(S&&started) openFly(); return; } if(GPS.watch!=null) try{navigator.geolocation.clearWatch(GPS.watch)}catch(e){} GPS.watch=null; GPS.err=null; gpsUI(); startGps(); };
+$('gpsPill').onclick=()=>{ if(GPS.out&&GPS.fix&&!GPS.err&&!gpsStale()){ if(S&&started) openFly(); return; } restartGps(); gpsUI(); toast('重新定位緊…'); };
 $('tCrew').onclick=ready(openCrew); $('tTurf').onclick=ready(()=>openTurf()); $('tBag').onclick=ready(()=>openBag()); $('tGang').onclick=ready(openGang); $('tRank').onclick=ready(()=>openJh()); $('meBtn').onclick=ready(openMe); $('cashBtn').onclick=ready(openWallet);
 
 /* ================= feed & toast & sound ================= */
@@ -2999,7 +3008,7 @@ function loop(t){
     if(P.dx!=null){ const dx=P.dx-P.x, dy=P.dy-P.y, d=Math.hypot(dx,dy), sp=55*RD().sp*dt; if(d<sp){ P.x=P.dx; P.y=P.dy; P.dx=null; P.moving=false; } else { P.x+=dx/d*sp; P.y+=dy/d*sp; P.moving=true; } } else P.moving=false;
     S.pos.x=P.x; S.pos.y=P.y;
     regenTo(now());
-    slow+=dt; if(slow>1){ slow=0; tickEnc(); raidTick(); refreshDots(); hud(); kingWatch(); bossTick(); tatTick(); tickBox(); sfWatch(); frWatch(); if(now()-lastPres>30000) pushPresence(true); if(S.trip&&now()>S.trip.until) endTrip(S.trip.fly?'夠鐘返屋企喇，下次再飛嚟玩':`夠鐘喇，返咗去自己位置`);
+    slow+=dt; if(slow>1){ slow=0; tickEnc(); raidTick(); refreshDots(); hud(); kingWatch(); gpsWatchdog(); bossTick(); tatTick(); tickBox(); sfWatch(); frWatch(); if(now()-lastPres>30000) pushPresence(true); if(S.trip&&now()>S.trip.until) endTrip(S.trip.fly?'夠鐘返屋企喇，下次再飛嚟玩':`夠鐘喇，返咗去自己位置`);
       flushPlayer();
       if(now()-lastPres>15000) pushPresence(true); cloudSave(); }
     if(P.moving) pushPresence();
