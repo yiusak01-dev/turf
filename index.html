@@ -468,7 +468,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <canvas id="map" aria-label="香港地圖"></canvas>
 <div class="hud">
   <div class="bar">
-    <button class="me" id="meBtn" aria-label="我嘅資料"><img id="meImg" alt=""><span class="t"><b id="meName">未入會</b><small id="meRank">新丁 · <span>Lv 1</span></small><span class="xp"><i id="xpBar"></i></span></span></button>
+    <button class="me" id="meBtn" aria-label="我嘅資料"><img id="meImg" alt=""><span class="t"><b id="meName">未入會</b><small id="meRank">新丁 · <span>Lv 1</span></small><span class="xp"><i id="xpBar"></i></span></span><span class="dot" id="meDot" hidden style="top:2px;right:2px"></span></button>
     <button class="cash" id="cashBtn" aria-label="銀行"><i></i><span id="cashTxt">$0</span></button>
   </div>
   <div class="pills">
@@ -508,7 +508,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="97e4dcd7f3";</script>
+<script>window.__BUILD="51cc26ce1b";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=1ff5e6b4"></script>
 <script>
@@ -2713,6 +2713,36 @@ function openSchool(v,refresh){ sfOpen=v; SFC.t=0; const d=dist(v,P), h=flagHold
   if($('sfRide')) $('sfRide').onclick=()=>ride({x:v.x+40,y:v.y+40,zh:v.n}); }
 /* ---- 帳號 (web build): bind email + password so progress survives a new phone or a home-screen app ---- */
 const ACC=()=>window.__web&&window.__web.acct;
+/* opened inside WhatsApp / IG / Threads / Facebook / WeChat etc.: location often fails there and the save lives in
+   that app's own browser, so point people to Safari or Chrome */
+const UA=navigator.userAgent||'', IOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), ANDROID=/Android/.test(UA);
+const INAPP=(()=>{ const m=[['WhatsApp',/WhatsApp/i],['Instagram',/Instagram/i],['Threads',/Barcelona|Threads/i],['Facebook',/FBAN|FBAV|FB_IAB|FBIOS/i],['Messenger',/Messenger/i],['微信',/MicroMessenger/i],['LINE',/Line\//i],['Telegram',/Telegram/i],['TikTok',/musical_ly|TikTok|Bytedance/i],['Snapchat',/Snapchat/i]].find(([,r])=>r.test(UA)); return m?m[0]:null; })();
+function copyLink(){ const u=location.origin+location.pathname+location.search; const done=()=>toast('複製咗條連結，貼去 '+(IOS?'Safari':'Chrome')+' 打開');
+  try{ navigator.clipboard.writeText(u).then(done,()=>{ fallback(); }); }catch(e){ fallback(); }
+  function fallback(){ const t=document.createElement('textarea'); t.value=u; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); done(); }catch(e){ toast(u); } t.remove(); } }
+const chromeIntent=()=>'intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;package=com.android.chrome;end';
+function inAppHTML(){ if(!WEB||!INAPP) return '';
+  return `<div class="note" style="border:1px solid #ffd23f;color:#ffe9a0;font-size:13px"><b>你而家喺 ${esc(INAPP)} 入面開緊。</b>呢度定位成日用唔到，進度亦會鎖死喺 ${esc(INAPP)} 入面。建議${IOS?'撳右上角「⋯」揀「喺 Safari 打開」':'用 Chrome 打開'}，或者複製連結貼去${IOS?' Safari':' Chrome'}。
+    <div class="row2" style="margin-top:8px">${ANDROID?`<a class="btn gold" href="${esc(chromeIntent())}" style="text-decoration:none">用 Chrome 開</a>`:''}<button class="btn ghost" data-copylink>複製連結</button></div></div>`; }
+const bindCopy=root=>(root||document).querySelectorAll('[data-copylink]').forEach(b=>b.onclick=e=>{ e.preventDefault(); copyLink(); });
+function locHelpHTML(){ if(INAPP) return `<b>${esc(INAPP)} 入面用唔到定位。</b>請用 ${IOS?'Safari':'Chrome'} 打開呢條連結再玩。`;
+  if(IOS) return `<b>爭地盤要用位置先玩得。</b>iPhone 咁開：<br>① 撳網址列左邊「<b>大小</b>」（aA）→「網站設定」→「位置」揀「<b>允許</b>」<br>② 如果冇得揀：去手機「設定」→「私隱與安全性」→「定位服務」打開，再落去「<b>Safari 網站</b>」揀「使用 App 期間」<br>③ 返嚟重新載入頁面，撳「再試一次」`;
+  if(ANDROID) return `<b>爭地盤要用位置先玩得。</b>Android 咁開：<br>① 由螢幕頂拉落嚟，打開「<b>定位</b>」<br>② 撳網址列左邊個圖示 →「權限」→「位置」→ 揀「<b>允許</b>」<br>③ 返嚟撳「再試一次」`;
+  return '<b>爭地盤要用位置先玩得。</b>請去瀏覽器設定准許呢個網站用你嘅位置，再撳「再試一次」。'; }
+/* after people have something to lose, ask them (gently) to bind an email: tutorial chapter done, Lv 3, or first 龍頭.
+   "遲啲先" waits at least a day, at most 3 asks, then only the red dot on the profile button stays. */
+let nudgeBusy=false, ACCST=null, accT=0;
+async function bindNudge(){ const a=ACC(); if(!a||!S||!started||nudgeBusy) return; if(S.bound) { $('meDot').hidden=true; return; }
+  if(now()-accT>120000){ nudgeBusy=true; try{ ACCST=await a.status(); }catch(e){ ACCST=null; } if(ACCST) accT=now(); nudgeBusy=false; }
+  const st=ACCST; if(!st) return; if(!st.anon&&st.hasPw){ S.bound=1; save(); $('meDot').hidden=true; return; }
+  const ready=(S.q||0)>=5||S.lv>=3||((S.stats||{}).taken||0)>=1, B=S.bindAsk||{n:0,t:0};
+  $('meDot').hidden=!(ready&&B.n>0);
+  if(!ready||B.n>=3||now()-B.t<20*3600000) return;
+  if(!ov.hidden||talking||brawling||sheetKind) return;
+  S.bindAsk={n:B.n+1,t:now()}; save(); $('meDot').hidden=false;
+  const k=myKings().length;
+  const btns=[{t:'綁定電郵',s:'一分鐘搞掂',c:'gold',f:()=>{ closeOv(); openAccount(); }},{t:'遲啲先',c:'ghost',f:closeOv}];
+  openOv(cardHead(meURL(),S.gang.c,'保住你嘅進度',`Lv ${S.lv}${k?` · ${k} 個地方做緊龍頭`:''}`)+`<div class="note">你而家 <b>Lv ${S.lv}</b>${k?`，有 <b>${k} 個地方</b>做緊龍頭`:''}。未綁定嘅話，換手機、清瀏覽器資料或者「加入主畫面」之後，進度會冇咗。<br><b>綁定電郵</b>就唔怕，喺邊部機都攞得返。</div>${inAppHTML()}`+cardBtns(btns)); bindCard(btns); bindCopy(ov); }
 const okMail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 async function accountNote(){ const a=ACC(); if(!a) return ''; const st=await a.status(); if(!st) return '<div class="note">連唔到伺服器。</div>';
   if(!st.anon&&st.email&&st.hasPw) return `<div class="note">✅ 已綁定 <b>${esc(st.email)}</b>。換手機或者加咗主畫面，撳「用電郵登入」就攞返進度。</div>`;
@@ -2745,7 +2775,7 @@ const pendPw=()=>{ try{ return sessionStorage.getItem('turf_pw')||''; }catch(e){
 const setPendPw=v=>{ try{ if(v) sessionStorage.setItem('turf_pw',v); else sessionStorage.removeItem('turf_pw'); }catch(e){} };
 async function finishBind(manual){ const a=ACC(), pw=pendPw(); if(!a) return false; if(!manual&&!pw) return false;
   try{ await window.__web.sb.auth.refreshSession(); }catch(e){} const st=await a.status(); if(!st||st.anon) return false;
-  if(pw&&!st.hasPw){ const err=await a.setPassword(pw); if(err){ toast('設定密碼唔到：'+err); return true; } setPendPw(''); toast('綁定完成！之後可以用電郵同密碼登入'); log('綁定咗帳號'); }
+  if(pw&&!st.hasPw){ const err=await a.setPassword(pw); if(err){ toast('設定密碼唔到：'+err); return true; } setPendPw(''); toast('綁定完成！之後可以用電郵同密碼登入'); S.bound=1; $('meDot').hidden=true; log('綁定咗帳號'); }
   else if(!pw&&!st.hasPw&&manual) toast('電郵確認咗！再設定埋密碼'); return true; }
 setInterval(()=>{ if(WEB&&pendPw()&&started) finishBind(false); },15000);
 /* the reset-password link lands here */
@@ -3031,7 +3061,7 @@ const COLORS=['#ff5a46','#3b93f0','#3ccf91','#f0a020','#a45ff0','#ff6fae','#1d1a
 const HOMES=['mongkok','wanchai','causewayba','tsimshatsu','shamshuipo','kwuntong','shatin','tsuenwan','yuenlong'].filter(id=>SM[id]);
 const openOvS=h=>openOv(h,sceneURL('gang',3));
 function showSetup(){
-  let col=COLORS[rnd(COLORS.length)], joinG=null, busy=false;
+  let col=COLORS[rnd(COLORS.length)], joinG=null, busy=false, chose=!WEB;
   const nick=NICK[rnd(NICK.length)];
   let nmKeep=nick; const keep=()=>{ if($('nm')) nmKeep=$('nm').value; };
   const open=()=>gangs.filter(g=>!g.dis&&!isSolo(g.id));
@@ -3041,7 +3071,7 @@ function showSetup(){
     if(WEB){ busy=true; const b=$('go'); b.disabled=true; b.textContent='搵緊你嘅位置…'; startGps();
       await Promise.race([gpsWait(),new Promise(r=>setTimeout(r,25000))]); busy=false;
       if(!GPS.fix){ b.disabled=false; b.textContent='再試一次';
-        $('gpsMsg').innerHTML=GPS.err==='denied'?'<b>爭地盤要用 GPS 先玩得。</b>請去瀏覽器或者手機設定，准許呢個網站用你嘅位置，再撳「再試一次」。':'<b>搵唔到你嘅位置。</b>開咗手機嘅定位未？去開闊少少嘅地方再試。';
+        $('gpsMsg').innerHTML=GPS.err==='denied'||INAPP?locHelpHTML():'<b>搵唔到你嘅位置。</b>開咗手機嘅定位未？去開闊少少嘅地方再試。';
         if(GPS.watch!=null) try{navigator.geolocation.clearWatch(GPS.watch)}catch(e){} GPS.watch=null; GPS.err=null; return; }
       if(!GPS.out) h={x:GPS.fix.x,y:GPS.fix.y}; }
     const nm=(nmKeep||'').trim().replace(/[<>]/g,'').slice(0,8)||nick;
@@ -3051,17 +3081,24 @@ function showSetup(){
       pos:{x:h.x,y:h.y},pts:{},col:{},bank:0,pk:[],rep:0,cnt:{},mdone:[],npcl:{},npcHp:{},npcHosp:{},hosp:0,buff:{},giftIn:{d:0,n:0},giftOut:{d:0,l:[]},lastGift:now(),cd:{},flags:[],priv:'public',lastHit:now(),chatSeen:now(),q:0,qs:0,qt:null,day:today(),log:[],stats:{fights:0,taken:0,recruits:0,jobs:0,pvp:0},saved:now()};
     P.x=S.pos.x; P.y=S.pos.y; cam.x=P.x; cam.y=P.y; cam.z=ZOOM; cam.follow=true;
     save(); closeOv(); talk([['hung',`${S.nm}？好名。跟住我，教你點樣喺呢度搵食。`]]); start(); };
-  const render=()=>{ const gl=open(); openOvS(`<h1>爭<span>地盤</span></h1><p>喺真實香港地圖上面行，喺舖頭、大廈、商場同港鐵站做嘢搶分，做每個地方嘅 龍頭，同字頭兄弟爭霸全港。</p>
+  const render=()=>{ const gl=open();
+    if(!chose){ let lost=null; try{ lost=sessionStorage.getItem('turf_lost'); }catch(e){}
+      openOvS(`<h1>爭<span>地盤</span></h1><p>喺真實香港地圖上面行，喺舖頭、大廈、商場同港鐵站做嘢搶分，做每個地方嘅 龍頭，同字頭兄弟爭霸全港。</p>${inAppHTML()}
+        ${lost?`<p style="font-size:13px;margin:0;color:#ffd23f"><b>你個登入過咗期。</b>撳「玩過・登入」攞返${lost.length>1?`「${esc(lost)}」`:'你'}嘅進度，唔好開新角色。</p>`:''}
+        <button class="btn" id="chNew">新玩家・即刻玩<small>唔使註冊，入個花名就玩得</small></button>
+        <button class="btn alt" id="chOld">玩過・用電郵登入<small>綁定咗電郵就攞返進度</small></button>`);
+      bindCopy(ov); $('chNew').onclick=()=>{ chose=true; render(); }; $('chOld').onclick=()=>openAccount(); return; }
+    openOvS(`<h1>爭<span>地盤</span></h1><p>喺真實香港地圖上面行，喺舖頭、大廈、商場同港鐵站做嘢搶分，做每個地方嘅 龍頭，同字頭兄弟爭霸全港。</p>
     <label for="nm">你個花名</label><input class="field" id="nm" maxlength="8" value="${esc(nmKeep)}">
     <label>你嘅顏色</label><div class="colors" id="cols">${COLORS.map(c=>`<button style="background:${c}" data-c="${c}" aria-pressed="${c===col}" aria-label="顏色 ${c}"></button>`).join('')}</div>
     ${gl.length?`<div class="seg"><button data-mode="solo" aria-pressed="${!joinG}">做散仔先</button><button data-mode="join" aria-pressed="${!!joinG}">入朋友字頭</button></div>`:''}
     ${joinG?`<div class="list">${gl.map(g=>`<button class="lead" style="${joinG===g.id?'border-color:var(--gold)':''}" data-jg="${g.id}"><i style="background:${g.c}"></i><b>${esc(g.n)}</b>${joinG===g.id?'<span>✓</span>':''}</button>`).join('')}</div>`:'<p style="font-size:13px;margin:0;opacity:.8">新人係散仔。升到 Lv 5 可以自己開山做坐館，或者隨時入朋友字頭。</p>'}
-    ${WEB?'<p style="font-size:13px;margin:0;opacity:.85">爭地盤用你手機嘅真實位置：你喺現實行到邊，就喺嗰度爭地盤。撳開始之後請准許用位置。</p>':''}${(()=>{ let n=null; try{ n=sessionStorage.getItem('turf_lost'); }catch(e){} return WEB&&n?`<p style="font-size:13px;margin:0;color:#ffd23f"><b>你個登入過咗期。</b>${n.length>1?`「${esc(n)}」`:'你'}嘅進度仲喺度：撳下面「玩過？綁定咗電郵就喺度登入」攞返，唔好開新角色。</p>`:''; })()}<p id="gpsMsg" style="font-size:13px;margin:0;color:#ff9db4"></p>${WEB?'<a href="#" id="setLogin" style="font-size:13px;color:var(--cyan);text-align:center">玩過？綁定咗電郵就喺度登入攞返進度</a>':''}
+    ${WEB?`<p style="font-size:13px;margin:0;opacity:.85">唔使註冊，入個花名就玩得。爭地盤用你手機嘅真實位置：你喺現實行到邊，就喺嗰度爭地盤。撳開始之後手機會問你，請揀「<b>允許</b>」。</p>${inAppHTML()}`:''}${(()=>{ let n=null; try{ n=sessionStorage.getItem('turf_lost'); }catch(e){} return WEB&&n?`<p style="font-size:13px;margin:0;color:#ffd23f"><b>你個登入過咗期。</b>${n.length>1?`「${esc(n)}」`:'你'}嘅進度仲喺度：撳下面「玩過？綁定咗電郵就喺度登入」攞返，唔好開新角色。</p>`:''; })()}<p id="gpsMsg" style="font-size:13px;margin:0;color:#ff9db4"></p>${WEB?'<a href="#" id="setLogin" style="font-size:13px;color:var(--cyan);text-align:center">玩過？綁定咗電郵就喺度登入攞返進度</a>':''}
     <button class="btn" id="go">開始爭地盤</button>`);
     ov.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{ keep(); joinG=b.dataset.mode==='join'?(gl[0]||{}).id||null:null; render(); });
     ov.querySelectorAll('[data-jg]').forEach(b=>b.onclick=()=>{ keep(); joinG=b.dataset.jg; render(); });
     ov.querySelectorAll('#cols button').forEach(b=>b.onclick=()=>{ col=b.dataset.c; ov.querySelectorAll('#cols button').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
-    $('go').onclick=go; if($('setLogin')) $('setLogin').onclick=e=>{ e.preventDefault(); keep(); openAccount(); }; };
+    bindCopy(ov); $('go').onclick=go; if($('setLogin')) $('setLogin').onclick=e=>{ e.preventDefault(); keep(); openAccount(); }; };
   render();
 }
 /* 玩法: every feature in one place — what it is, where to find it, and the nearest place for it */
@@ -3194,7 +3231,7 @@ function loop(t){
     regenTo(now());
     slow+=dt; if(slow>1){ slow=0; tickEnc(); raidTick(); refreshDots(); hud(); kingWatch(); gpsWatchdog(); bossTick(); tatTick(); tickBox(); sfWatch(); frWatch(); if(now()-lastPres>30000) pushPresence(true); if(S.trip&&now()>S.trip.until) endTrip(S.trip.fly?'夠鐘返屋企喇，下次再飛嚟玩':`夠鐘喇，返咗去自己位置`);
       flushPlayer();
-      if(now()-lastPres>15000) pushPresence(true); if(now()-lastRS>20000){ lastRS=now(); syncRooms(); } cloudSave(); }
+      if(now()-lastPres>15000) pushPresence(true); if(now()-lastRS>20000){ lastRS=now(); syncRooms(); bindNudge(); } cloudSave(); }
     if(P.moving) pushPresence();
   }
   if(cam.follow&&S&&started){ cam.x+=(P.x-cam.x)*Math.min(1,dt*6); cam.y+=(P.y-cam.y)*Math.min(1,dt*6); }
