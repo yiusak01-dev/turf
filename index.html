@@ -948,7 +948,7 @@ let pDirty=true, lastPW=0;
 function dirtyPlayer(){ pDirty=true; }
 async function flushPlayer(force){ if(!DB||!MYID||!S) return; if(!force&&(!pDirty||now()-lastPW<3000)) return; pDirty=false; lastPW=now();
   const p={}; for(const [k,n] of Object.entries(S.pts)) if(n>0) p[k]=Math.round(n);
-  const doc={nm:S.nm,gid:S.gang.id,g:S.gang.n,c:S.gang.c,lv:S.lv,rep:S.rep,ar:S.gear.a,w:S.gear.w,wq:(eqItem('w')||{q:0}).q,aq:(eqItem('a')||{q:0}).q,d:defPow(),a:atkPow(),hp:Math.round(S.hp),hm:hpMax(),hs:S.hosp>now()?S.hosp:0,cn:S.crew.length,k:myKings().length,don:Math.round(S.don||0),gep:S.gang.solo?0:(S.gang.ep||0),bx:(S.bxo||[]).slice(-30),sfs:(S.sfs||[]).slice(-10),sft:(S.sft||[]).slice(-20),sfw:(S.sfw||[]).slice(-60),fr:(S.fr||[]).slice(-100),jt:S.jt||0,kk:(S.kk||[]).slice(-30),p,t:now()};
+  const doc={nm:S.nm,gid:S.gang.id,g:S.gang.n,c:S.gang.c,lv:S.lv,rep:S.rep,ar:S.gear.a,w:S.gear.w,wq:(eqItem('w')||{q:0}).q,aq:(eqItem('a')||{q:0}).q,d:defPow(),a:atkPow(),hp:Math.round(S.hp),hm:hpMax(),hs:S.hosp>now()?S.hosp:0,cn:S.crew.length,k:myKings().length,don:Math.round(S.don||0),gep:S.gang.solo?0:(S.gang.ep||0),bx:(S.bxo||[]).slice(-30),sfd:(S.sfd||[]).filter(e=>e[1]>now()).slice(-10),sfw:(S.sfw||[]).slice(-60),fr:(S.fr||[]).slice(-100),jt:S.jt||0,kk:(S.kk||[]).slice(-30),p,t:now()};
   try{ await DB.doc('players/'+MYID).set(doc); }catch(e){ dbFail(); } }
 async function writeGang(){ if(!DB||!MYID||!S||S.gang.id!==MYID) return; try{ await DB.doc('gangs/'+MYID).set({n:S.gang.n,c:S.gang.c,t:now(),ep:S.gang.ep||0,dis:0,of:(S.gof||[]).slice(0,3),kick:(S.gkick||[]).slice(-100),note:S.gnote||''}); }catch(e){ dbFail(); } }
 async function writeFlags(){ if(DB&&MYID){ try{ await DB.doc('flags/'+MYID).set({nm:S.nm,list:S.flags.map(f=>[f.k,f.n,Math.round(f.x),Math.round(f.y),f.t])}); }catch(e){ dbFail(); } } }
@@ -960,7 +960,7 @@ function syncFlags(all){
   for(const v of V.slice()) if(v.k==='flag'&&!want.has(v.id)) removeVenue(v.id);
 }
 function cleanPlayer(d){ const p={}; if(d.p&&typeof d.p==='object'){ let n=0; for(const [k,v] of Object.entries(d.p)){ if(n++>500) break; const x=num(v,0,1e7); if(x>0) p[k]=x; } }
-  return {nm:str(d.nm,16)||'無名',gid:str(d.gid,64),g:str(d.g,16),c:okColor(d.c),lv:Math.round(num(d.lv,1,40)),rep:Math.round(num(d.rep,0,1e6)),ar:str(d.ar,4),w:str(d.w,4),wq:Math.round(num(d.wq,0,4)),aq:Math.round(num(d.aq,0,4)),d:num(d.d,0,1e5),a:d.a!=null?num(d.a,0,1e5):null,hp:d.hp!=null?num(d.hp,0,1e4):null,hm:d.hm!=null?num(d.hm,1,1e4):null,hs:num(d.hs,0,1e15),cn:Math.round(num(d.cn,0,200)),k:Math.round(num(d.k,0,1e4)),don:num(d.don,0,1e12),gep:num(d.gep,0,1e15),bx:(Array.isArray(d.bx)?d.bx.slice(-30):[]).map(x=>str(x,40)),sfs:(Array.isArray(d.sfs)?d.sfs.slice(-10):[]).filter(Array.isArray).map(e=>[str(e[0],80),num(e[1],0,1e15),str(e[2],64)]),sft:(Array.isArray(d.sft)?d.sft.slice(-20):[]).filter(Array.isArray).map(e=>[str(e[0],80),num(e[1],0,1e15),e[2]==='d'?'d':'a',Math.round(num(e[3],0,400)),num(e[4],0,1e15)]),sfw:(Array.isArray(d.sfw)?d.sfw.slice(-60):[]).filter(Array.isArray).map(e=>{ const sh={}; if(e[5]&&typeof e[5]==='object') for(const [k,v] of Object.entries(e[5]).slice(0,60)) sh[str(k,64)]=num(v,0,1); return [str(e[0],80),num(e[1],0,1e15),str(e[2],64),str(e[3],16),okColor(e[4]),sh]; }),fr:(Array.isArray(d.fr)?d.fr.slice(-100):[]).map(x=>str(x,64)),jt:num(d.jt,0,1e15),kk:(Array.isArray(d.kk)?d.kk.slice(-30):[]).filter(Array.isArray).map(k=>[str(k[0],64),num(k[1],0,1e15)]),p,t:num(d.t,0,1e15)}; }
+  return {nm:str(d.nm,16)||'無名',gid:str(d.gid,64),g:str(d.g,16),c:okColor(d.c),lv:Math.round(num(d.lv,1,40)),rep:Math.round(num(d.rep,0,1e6)),ar:str(d.ar,4),w:str(d.w,4),wq:Math.round(num(d.wq,0,4)),aq:Math.round(num(d.aq,0,4)),d:num(d.d,0,1e5),a:d.a!=null?num(d.a,0,1e5):null,hp:d.hp!=null?num(d.hp,0,1e4):null,hm:d.hm!=null?num(d.hm,1,1e4):null,hs:num(d.hs,0,1e15),cn:Math.round(num(d.cn,0,200)),k:Math.round(num(d.k,0,1e4)),don:num(d.don,0,1e12),gep:num(d.gep,0,1e15),bx:(Array.isArray(d.bx)?d.bx.slice(-30):[]).map(x=>str(x,40)),sfd:(Array.isArray(d.sfd)?d.sfd.slice(-10):[]).filter(Array.isArray).map(e=>[str(e[0],80),num(e[1],0,1e15)]),sfw:(Array.isArray(d.sfw)?d.sfw.slice(-60):[]).filter(Array.isArray).map(e=>{ const sh={}; if(e[5]&&typeof e[5]==='object') for(const [k,v] of Object.entries(e[5]).slice(0,60)) sh[str(k,64)]=num(v,0,1); return [str(e[0],80),num(e[1],0,1e15),str(e[2],64),str(e[3],16),okColor(e[4]),sh]; }),fr:(Array.isArray(d.fr)?d.fr.slice(-100):[]).map(x=>str(x,64)),jt:num(d.jt,0,1e15),kk:(Array.isArray(d.kk)?d.kk.slice(-30):[]).filter(Array.isArray).map(k=>[str(k[0],64),num(k[1],0,1e15)]),p,t:num(d.t,0,1e15)}; }
 const today=()=>Math.floor((now()+8*3600000)/86400000);
 let subChat=null;
 /* ================= cloud save: progress follows the player's account ================= */
@@ -2200,7 +2200,7 @@ function openJh(tab){ if(tab) jhTab=tab; computeHolders();
       rows.push({id:me(),nm:S.nm,g:S.gang.n,c:S.gang.c,lv:S.lv,rep:S.rep,k:kc[me()]||0,ar:S.gear.a,me:1});
       body+=`<div class="list">${rows.sort((a,b)=>b.k-a.k||b.rep-a.rep).slice(0,40).map((r,i)=>`<div class="lead ${r.me?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><img class="lav" src="${peerURL(r)}" alt=""><b>${esc(r.nm||'無名')}${r.me?'（你）':''} <small style="color:var(--tx2)">${esc(r.g||'')} · Lv ${r.lv} · 聲望 ${r.rep}</small></b><span>${r.k} 個</span></div>`).join('')}</div>`; }
     else if(rankTab==='school'){ const cnt={}; for(const h of Object.values(sfCache().holder)){ if(!VM[h[0]]) continue; const g=cnt[h[2]]||(cnt[h[2]]={n:0,nm:h[3],c:h[4],l:[]}); g.n++; g.l.push(VM[h[0]].n); }
-      body+=`<div class="note">邊個字頭插最多學校嘅校旗。去學校發起<b>搶旗戰</b>，10 分鐘內叫齊兄弟撐旗就插到。</div><div class="list">${Object.entries(cnt).sort((a,b)=>b[1].n-a[1].n).slice(0,30).map(([g,x],i)=>`<div class="lead ${g===myGid()?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="gemb sm" style="--bc:${okColor(x.c)}">${esc((x.nm||'?').slice(0,1))}</span><b>${esc(x.nm)} <small style="color:var(--tx2)">${esc(x.l.slice(0,3).join('、'))}${x.l.length>3?'…':''}</small></b><span>${x.n} 間</span></div>`).join('')||'<div class="note">未有人插校旗。</div>'}</div>`; }
+      body+=`<div class="note">邊個字頭插最多學校嘅校旗。冇人插嘅學校用精力插旗；有旗主嘅要用體力鬥低佢嘅護旗手。</div><div class="list">${Object.entries(cnt).sort((a,b)=>b[1].n-a[1].n).slice(0,30).map(([g,x],i)=>`<div class="lead ${g===myGid()?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="gemb sm" style="--bc:${okColor(x.c)}">${esc((x.nm||'?').slice(0,1))}</span><b>${esc(x.nm)} <small style="color:var(--tx2)">${esc(x.l.slice(0,3).join('、'))}${x.l.length>3?'…':''}</small></b><span>${x.n} 間</span></div>`).join('')||'<div class="note">未有人插校旗。</div>'}</div>`; }
     else { body+=`<div class="note">每區有一個<b>地標</b>。全字頭兄弟喺地標嘅分數加埋，最高分嘅字頭做嗰區<b>區霸</b>，成區收入 +15%。散仔爭唔到區霸。</div><div class="list">${DIST.slice().sort((a,b)=>(DMUL[b.n]||1)-(DMUL[a.n]||1)).map(d=>{ const h=HOLD[d.n], info=holderInfo(h.gid), lv=VM[h.lm]; return `<div class="lead ${h.gid===myGid()?'me':''}"><span class="gemb sm" style="--bc:${okColor(info.c)}">${esc((info.n||'?').slice(0,1))}</span><b>${esc(d.n)} · ${lv?esc(lv.n):''} <small style="color:var(--tx2)">${esc(info.n)} ${h.n} 分</small></b>${S.gang.solo?'':`<span style="font-size:13px">你哋 ${h.mine||0}</span>`}${lv?`<button class="mini" data-lm="${lv.id}">睇</button>`:''}</div>`; }).join('')}</div>`; }
   } else if(jhTab==='miss'){
     body=`<div class="note">做完撳「領獎」，錢直接入公事包。</div><div class="list">${MISSIONS.map((m,i)=>{ const done=S.mdone.includes(i), pr=Math.min(m[1],mprog(m)); return `<div class="mcard ${done?'done':pr>=m[1]?'ready':''}"><span class="gemb" style="--bc:${done?'#8f98a3':'#ffd23f'}">${done?'✓':'任'}</span><span class="t"><b>${esc(m[2])}</b><span class="pbar"><i style="width:${Math.round(100*pr/m[1])}%"></i></span><small>${pr}/${m[1]} · 獎 $${fmt(m[3])}</small></span>${done?'':`<button class="mini gold" data-claim="${i}" ${pr>=m[1]?'':'disabled'}>領獎</button>`}</div>`; }).join('')}</div>`;
@@ -2236,78 +2236,81 @@ function openMe(){ const L=hqLv(), c=hqCost(), R=ROLE[S.gang.solo?'mem':roleOf(S
   $('helpT').onclick=()=>{ closeSheet(); showHelp(); };
 }
 /* ================= v27 features ================= */
-/* ---- 校旗爭奪: every school has a flag; a 10-minute tug-of-war decides who holds it.
-   Nothing violent happens at schools. State lives in players docs:
-   sfs  = battles I started   [sid, startT, attackerGid]
-   sft  = my pushes            [sid, startT, side 'a'|'d', count, lastT]
-   sfw  = flags won            [sid, endT, gid, name, colour, {uid: share}]  (latest win = current holder) ---- */
-const SFDUR=10*60000, SFPROT=15*60000, SFCD=4000;
-const sfMult=n=>n<=1?1:n===2?1.25:n===3?1.5:n===4?1.75:2;
+/* ---- 校旗爭奪 v29: flags are taken the same way as 龍頭 — fight the holder's 護旗手 with 體力, wear them down
+   over several fights (they heal 2%/min), knock them out and the flag is yours. Empty flags: 插旗 with 10 精力.
+   players docs: sfw = flags won [sid, t, gid, name, colour, {uid: share}] (latest = holder), sfd = shields [sid, until] ---- */
+const SFPROT=15*60000, SHIELDMS=10*60000;
 function sfAll(key){ const out=[]; for(const [uid,p] of Object.entries(PL)){ if(uid===me()) continue; for(const e of (p[key]||[])) out.push([uid,e,p]); } for(const e of (S[key]||[])) out.push([me(),e,{nm:S.nm,gid:S.gang.id,c:S.gang.c}]); return out; }
-let SFC={t:0}; function sfCache(){ if(now()-SFC.t<1500) return SFC; const holder={}, battles={};
-  for(const [,w] of sfAll('sfw')){ const [sid,endT]=w; if(!holder[sid]||endT>holder[sid][1]) holder[sid]=w; }
-  for(const [uid,s] of sfAll('sfs')){ const [sid,t0,gid]=s; if(now()-t0>SFDUR+60000) continue; const h=holder[sid]; if(h&&t0<h[1]+SFPROT&&!(h[1]>=t0&&h[1]<=t0+SFDUR)) continue;
-    const b=battles[sid]; if(!b||t0<b.t0||(t0===b.t0&&uid<b.uid)) battles[sid]={sid,t0,gid,uid}; }
-  SFC={t:now(),holder,battles}; return SFC; }
+let SFC={t:0,holder:{}}; function sfCache(){ if(now()-SFC.t<1500) return SFC; const holder={};
+  for(const [,w] of sfAll('sfw')){ const [sid,t]=w; if(!holder[sid]||t>holder[sid][1]) holder[sid]=w; }
+  SFC={t:now(),holder}; return SFC; }
 const flagHolder=sid=>sfCache().holder[sid]||null;
-function battleState(sid){ const b=sfCache().battles[sid]; if(!b) return null; const key=sid+'|'+b.t0, h=flagHolder(sid), defGid=h&&h[1]<b.t0?h[2]:null;
-  const A={}, D={};
-  for(const [uid,e] of sfAll('sft')){ if(e[0]!==sid||e[1]!==b.t0) continue; (e[2]==='a'?A:D)[uid]=(e[3]||0); }
-  const nA=Object.keys(A).length, nD=Object.keys(D).length, held=defGid?(b.t0-h[1])/86400000:0;
-  const need=defGid?150*Math.min(2,1+held*.1):60;
-  const push=Object.values(A).reduce((a,x)=>a+x,0)*sfMult(nA)-Object.values(D).reduce((a,x)=>a+x,0)*sfMult(nD);
-  const prog=Math.max(0,Math.min(1,push/need)), end=b.t0+SFDUR, won=prog>=1, over=won||now()>end;
-  return {b,key,defGid,A,D,nA,nD,need,prog,end,won,over}; }
 const holdMul=h=>{ const d=(now()-h[1])/86400000; return 1+(d>=3?.5:0)+(d>=7?.5:0); };
-/* 獎學金: flags held pay every hour, split by how hard each holder pushed in the winning battle */
-function myFlags(){ const out=[]; for(const [sid,h] of Object.entries(sfCache().holder)){ const v=VM[sid]; if(!v) continue; const sh=(h[5]||{})[me()]; if(sh>0&&(h[2]===myGid()||h[2]==='solo.'+me())) out.push({v,h,sh}); } return out; }
+const flagKey=(sid,h)=>'flag|'+sid+'|'+Math.round(h[1]);
+const shieldOn=(sid,h)=>sfAll('sfd').some(([uid,e,p])=>e[0]===sid&&e[1]>now()&&(uid===me()?myGid():p.gid)===h[2]);
+/* the holder side's strongest member guards the flag; more members and a longer hold make it tougher */
+function flagFoe(v){ const h=flagHolder(v.id); if(!h) return null; const key=flagKey(v.id,h);
+  const mem=Object.entries(PL).filter(([u,p])=>u!==me()&&p.gid===h[2]).map(([u,p])=>p); if(h[2]===myGid()) mem.push({a:atkPow(),d:defPow(),lv:S.lv,w:S.gear.w,ar:S.gear.a});
+  const best=mem.slice().sort((a,b)=>(b.d||0)-(a.d||0))[0]||{a:40,d:40,lv:5,w:'w1'};
+  const days=(now()-h[1])/86400000, k=Math.min(2,1+.1*days)*(1+.08*Math.min(5,Math.max(0,mem.length-1))), sh=shieldOn(v.id,h)?1.5:1;
+  const lv=Math.round(best.lv||5), hm=Math.round(hmOf(lv)*3*k), st=npcState(key);
+  return {k:'flag',key,h,n:`${h[3]} 護旗手`,g:h[3],c:okColor(h[4]),lv,atk:Math.round((best.a||best.d||40)*.85*k),def:Math.round((best.d||40)*k*sh),hm,hp:Math.max(0,Math.round(hm*(1-st.f))),
+    w:ITEMS[best.w]?best.w:'w1',a:ITEMS[best.ar]?best.ar:'a1',cn:3,pts:0,king:false,shield:sh>1,img:avatarURL('flag'+v.id+h[1],okColor(h[4]),'#1a1420',true,{shades:1,suit:1}),ko:false,st}; }
+/* 獎學金: flags held pay every hour, split by how much each holder did in taking it */
+function myFlags(){ const out=[]; for(const [sid,h] of Object.entries(sfCache().holder)){ const v=VM[sid]; if(!v) continue; const sh=(h[5]||{})[me()]; if(sh>0&&h[2]===myGid()) out.push({v,h,sh}); } return out; }
 function scholarship(f){ const since=Math.max(f.h[1],(S.scol||{})[f.v.id]||0); return INC[3]*f.v.dm*holdMul(f.h)*f.sh*Math.min(24,Math.max(0,now()-since)/3600000); }
-function sfStart(v){ const h=flagHolder(v.id), st=battleState(v.id);
-  if(st&&!st.over) return; if(h&&now()<h[1]+SFPROT){ toast('啱啱插完旗，保護期未過'); return; } if(h&&(h[2]===myGid())){ toast('呢支旗係你哋嘅'); return; }
-  if(!near(v)){ toast('要喺學校附近先發起到，可以搭車過去'); return; } if(S.en<10){ toast('精力唔夠（要 10）'); return; }
-  S.en-=10; S.sfs=(S.sfs||[]).slice(-9); S.sfs.push([v.id,now(),myGid()]); SFC.t=0; dirtyPlayer(); flushPlayer(true); save(); cnt('sfstart');
-  const m=`你喺 ${v.n} 發起咗搶旗戰！10 分鐘內叫齊兄弟撐旗`; feed(m); log(m); SFX.win(); openSchool(v); }
-function sfPush(v){ const st=battleState(v.id); if(!st||st.over) return; if(!near(v)){ toast('要喺學校附近先撐到旗'); return; }
-  if(now()-(S.sfLast||0)<SFCD) return; S.sfLast=now();
-  const side=st.b.gid===myGid()?'a':st.defGid===myGid()?'d':(S.sfSide&&S.sfSide[st.key])||'a';
-  S.sft=(S.sft||[]).filter(e=>now()-e[4]<3600000).slice(-19); let e=S.sft.find(x=>x[0]===v.id&&x[1]===st.b.t0);
-  if(!e){ e=[v.id,st.b.t0,side,0,now()]; S.sft.push(e); } e[3]++; e[4]=now(); SFC.t=0; dirtyPlayer(); flushPlayer(true); SFX.coin&&SFX.coin(); sfCheckWin(v); }
-function sfCheckWin(v){ const st=battleState(v.id); if(!st||!st.won||!st.A[me()]) return; if((S.sfw||[]).some(w=>w[0]===v.id&&w[1]>=st.b.t0)) return;
-  const el=Object.entries(st.A).filter(([u])=>{ const p=u===me()?{gid:myGid()}:PL[u]; return p&&p.gid===st.b.gid; }), tot=el.reduce((a,x)=>a+x[1],0)||1, share={}; for(const [u,n] of el) share[u]=Math.round(1000*n/tot)/1000;
-  const info=holderInfo(st.b.gid); S.sfw=(S.sfw||[]).slice(-59); S.sfw.push([v.id,now(),st.b.gid,info.n,info.c,share]); SFC.t=0; dirtyPlayer(); flushPlayer(true); save();
-  const m=`${info.n} 插咗 ${v.n} 嘅校旗！`; feed(m); log(m); toast(m); SFX.level(); }
-/* alerts: someone is taking our flag, or our side started a battle */
-let sfSeen=new Set();
-function sfWatch(){ if(!S) return; const c=sfCache(); for(const b of Object.values(c.battles)){ const k=b.sid+'|'+b.t0; if(sfSeen.has(k)||now()-b.t0>SFDUR) continue; sfSeen.add(k); const v=VM[b.sid]; if(!v||b.uid===me()) continue;
-    const h=c.holder[b.sid], ours=h&&h[2]===myGid(), mates=!S.gang.solo&&b.gid===myGid();
-    if(ours){ const m=`${holderInfo(b.gid).n} 喺 ${v.n} 搶你哋校旗！10 分鐘內去撐旗`; feed(m); toast(m); SFX.lose(); log(m); S.sfAlert=b.sid; }
-    else if(mates){ const m=`兄弟喺 ${v.n} 發起搶旗戰，快啲去幫手！`; feed(m); toast(m); S.sfAlert=b.sid; } }
-  if(sheetKind==='school'&&sfOpen) openSchool(sfOpen,true); }
+function winFlag(v,share){ const info=holderInfo(myGid()); S.sfw=(S.sfw||[]).slice(-59); S.sfw.push([v.id,now(),myGid(),info.n,info.c,share]); SFC.t=0; dirtyPlayer(); flushPlayer(true); save();
+  const m=`${info.n} 插咗 ${v.n} 嘅校旗！`; feed(m); log(m); toast(m); SFX.level(); cnt('flagwin'); }
+function plantSchool(v){ if(flagHolder(v.id)) return; if(!near(v)){ toast('要喺學校附近先插到，可以搭車過去'); return; } if(S.en<10){ toast('精力唔夠（要 10）'); return; }
+  S.en-=10; winFlag(v,{[me()]:1}); openSchool(v); }
+function guardFlag(v){ const h=flagHolder(v.id); if(!h||h[2]!==myGid()) return; if(S.en<10){ toast('精力唔夠（要 10）'); return; }
+  S.en-=10; S.sfd=(S.sfd||[]).filter(e=>e[1]>now()).slice(-9); S.sfd.push([v.id,now()+SHIELDMS]); SFC.t=0; dirtyPlayer(); flushPlayer(true); save(); toast('守旗：10 分鐘內護旗手防守 +50%'); openSchool(v); }
+async function flagFight(v){ if(brawling||!near(v)||fightDisabled()) return; let F=flagFoe(v); if(!F) return;
+  if(F.h[2]===myGid()){ toast('呢支旗係你哋嘅'); return; } if(now()<F.h[1]+SFPROT){ toast('啱啱插完旗，保護期未過'); return; }
+  brawling=true; S.st-=1; closeSheet(); const L=meFighter();
+  const res=simFight(L,F,{ex:3,kL:.14,kR:.09,flee:.15});
+  await showBrawl(L,F,res,`搶校旗：${esc(v.n)}`);
+  S.hp=Math.max(0,res.lh); wear('w',1); if(res.taken>0) wear('a',1);
+  const ko=res.end==='ko'||(F.hp-res.dealt)<=0; addBlow(F.key,res.dealt/F.hm,ko,v.id,'護旗手',0); gainXP(fightXP(F.lv,ko?3:1)); S.stats.fights++;
+  brawling=false; dirtyPlayer(); const down=S.hp<=0; checkHosp(); save();
+  if(ko){ const share={}, el=(BIDX.get(F.key)||[]).filter(e=>e.uid===me()||(PL[e.uid]&&PL[e.uid].gid===myGid())); const tot=el.reduce((a,e)=>a+e.d,0)||1; for(const e of el) share[e.uid]=(share[e.uid]||0)+e.d/tot;
+    for(const k of Object.keys(share)) share[k]=Math.round(share[k]*1000)/1000; winFlag(v,share); }
+  const F2=flagFoe(v), txt=ko?'打低咗護旗手，插咗校旗！':res.end==='flee'?'頂唔順，走佬！':res.end==='down'?'畀佢打瞓咗…':`扣咗 ${res.dealt} 氣勢`;
+  $('fRes').textContent=txt;
+  const btns=[]; if(!ko&&!down&&near(v)&&F2&&F2.h[2]!==myGid()) btns.push({t:'再鬥 · 1 體力',s:fightDisabled()||`護旗手仲有 ${F2.hp}/${F2.hm}，佢每分鐘回 2%`,dis:!!fightDisabled(),f:()=>{ closeOv(); flagFight(v); }});
+  btns.push({t:'返去',c:'ghost',f:()=>{ closeOv(); openSchool(v); }});
+  $('bEnd').innerHTML=btns.map((b,i)=>`<button class="btn ${b.c||''}" data-cb="${i}" ${b.dis?'disabled':''}>${b.t}${b.s?`<small>${b.s}</small>`:''}</button>`).join(''); bindCard(btns); }
+/* alerts: someone is hitting our flag */
+let sfSeen={};
+function sfWatch(){ if(!S) return; for(const [sid,h] of Object.entries(sfCache().holder)){ if(h[2]!==myGid()) continue; const v=VM[sid]; if(!v) continue;
+    const ev=(BIDX.get(flagKey(sid,h))||[]).filter(e=>e.uid!==me()); const last=ev[ev.length-1]; if(!last||now()-last.t>5*60000||(sfSeen[sid]||0)>=last.t) continue;
+    sfSeen[sid]=last.t; if(now()-(sfSeen['a'+sid]||0)<5*60000) continue; sfSeen['a'+sid]=now();
+    const m=`${last.nm||'有人'} 喺 ${v.n} 搶你哋校旗！快啲返去守旗`; feed(m); toast(m); log(m); SFX.lose(); }
+  if(sheetKind==='school'&&sfOpen&&!sheet.hidden&&!brawling&&now()-(sfWatch.t||0)>5000&&!(document.activeElement&&document.activeElement.id==='fbIn')){ sfWatch.t=now(); openSchool(sfOpen,true); } }
 let sfOpen=null;
-function openSchool(v,refresh){ const fbv=($('fbIn')||{}).value||''; sfOpen=v; SFC.t=0; const d=dist(v,P), h=flagHolder(v.id), st=battleState(v.id), info=h?{n:h[3],c:h[4]}:null, prot=h?h[1]+SFPROT-now():0;
+function openSchool(v,refresh){ const fbv=($('fbIn')||{}).value||''; sfOpen=v; SFC.t=0; const d=dist(v,P), h=flagHolder(v.id), F=h?flagFoe(v):null, prot=h?h[1]+SFPROT-now():0, mine=h&&h[2]===myGid(), why=fightDisabled();
   let body='';
-  if(st&&!st.over){ const pa=Math.round(st.prog*100), side=st.b.gid===myGid()?'a':st.defGid===myGid()?'d':(S.sfSide&&S.sfSide[st.key])||'', cd=Math.max(0,SFCD-(now()-(S.sfLast||0)));
-    body=`<div class="sfbar"><div class="sfa" style="width:${pa}%"></div><span class="l">${esc(holderInfo(st.b.gid).n)}</span><span class="r">${st.defGid?esc(holderInfo(st.defGid).n):'冇人守'}</span></div>
-      <div class="kv"><div><b>${st.nA}</b><small>攻方現場</small></div><div><b>${mmss(st.end-now())}</b><small>剩低時間</small></div><div><b>${st.nD}</b><small>守方現場</small></div></div>
-      ${!side?`<div class="row2"><button class="btn" data-sfside="a">幫攻方</button><button class="btn alt" data-sfside="d">幫守方</button></div>`
-        :`<button class="btn ${side==='a'?'':'jade'} big" id="sfPush" ${near(v)&&cd===0?'':'disabled'}>${side==='a'?'撐旗（攻）':'撐旗（守）'}<small>${near(v)?(cd?'抖一抖…':'每 4 秒撐一下，人越多推得越快'):'要喺學校附近先撐到，撳下面搭車過去'}</small></button>`}
-      <div class="note" style="font-size:12px">推到盡頭就插旗。攻方要推夠 ${Math.round(st.need)} 下（人多有加成：2 人 ×1.25、3 人 ×1.5、5 人以上 ×2）。</div>`; }
-  else body=`${h?`<div class="note">${prot>0?`<b>保護期</b>：仲有 ${mmss(prot)} 先可以再搶。`:'而家可以發起搶旗戰。'}旗主每個鐘有<b>獎學金</b>，插得越耐越多（3 日 ×1.5、7 日 ×2）。</div>`:'<div class="note">呢支校旗冇人插。一個人都搶得到，發起搶旗戰撐夠 60 下就插旗。</div>'}
-      <button class="btn gold big" id="sfGo" ${prot>0||(h&&h[2]===myGid())||!near(v)||S.en<10?'disabled':''}>發起搶旗戰 · 10 精力<small>${h&&h[2]===myGid()?'呢支旗係你哋嘅':!near(v)?'要喺學校附近，可以搭車過去':'10 分鐘拔河，叫齊兄弟一齊撐'}</small></button>`;
-  const tripBtn=near(v)?'':`<button class="btn alt" id="sfRide">搭車過去 · $${fare({x:v.x,y:v.y})}<small>到咗可以留 ${stayMin()} 分鐘，夠打一場</small></button>`;
+  if(!h) body=`<div class="note">呢支校旗冇人插。用 10 精力就插到，之後每個鐘有<b>獎學金</b>收。</div>
+    <button class="btn gold big" id="sfPlant" ${near(v)&&S.en>=10?'':'disabled'}>插旗 · 10 精力<small>${near(v)?'插咗就係旗主':'要喺學校附近，可以搭車過去'}</small></button>`;
+  else { const hp=Math.round(100*F.hp/F.hm);
+    body=`<div class="foe"><div class="fp"><img src="${F.img}" alt=""><span class="flv">Lv ${F.lv}</span></div><div class="fi"><b>${esc(F.n)}${F.shield?' <small style="color:#3bf0ff">守旗中 +50%</small>':''}</b><div class="hpb big"><i class="${hpCls(hp)}" style="width:${hp}%"></i></div><small>氣勢 ${F.hp}/${F.hm} · 攻 ${F.atk} · 守 ${F.def} · 每分鐘回 2%</small></div></div>
+      ${mine?`<div class="note">呢支係你哋嘅校旗。有人嚟搶會通知你。守旗可以令護旗手 10 分鐘內防守 +50%。</div><button class="btn jade" id="sfGuard" ${S.en>=10?'':'disabled'}>守旗 · 10 精力<small>${F.shield?'守緊，可以續多 10 分鐘':'10 分鐘防守 +50%'}</small></button>`
+       :prot>0?`<div class="note"><b>保護期</b>：仲有 ${mmss(prot)} 先可以再搶。</div>`
+       :`<button class="btn big" id="sfFight" ${near(v)&&!why?'':'disabled'}>鬥旗 · 1 體力<small>${!near(v)?'要喺學校附近，可以搭車過去':why||'同打龍頭一樣，可以分幾次磨低佢，成班兄弟輪住鬥更快'}</small></button>`}
+      <div class="note" style="font-size:12px">旗主每個鐘有獎學金（插得越耐越多：3 日 ×1.5、7 日 ×2）。插旗後有 15 分鐘保護期。</div>`; }
+  const tripBtn=near(v)?'':`<button class="btn alt" id="sfRide">搭車過去 · $${fare({x:v.x,y:v.y})}<small>到咗可以留 ${stayMin()} 分鐘</small></button>`;
   openSheet('school',H(esc(v.n),`學校 · ${esc(v.dz)} · ${d<1000?Math.round(d)+'m':(d/1000).toFixed(1)+'km'}`,icoBox('校','#3bf0ff')),
-    ban('旗',info?okColor(info.c):'#3bf0ff',info?`旗主：${esc(info.n)}`:'未有人插旗',h?`插咗 ${dhm(now()-h[1])} · 獎學金 ×${holdMul(h)}`:'第一個插旗嘅就係旗主',st&&!st.over?[['搶旗戰','進行中']]:null)+body+tripBtn+
+    ban('旗',h?okColor(h[4]):'#3bf0ff',h?`旗主：${esc(h[3])}${mine?'（你哋）':''}`:'未有人插旗',h?`插咗 ${dhm(now()-h[1])} · 獎學金 ×${holdMul(h)}`:'第一個插旗嘅就係旗主',null)+body+tripBtn+
     `<div class="sec">你想校旗玩法點樣？</div><div class="say"><input id="fbIn" maxlength="140" placeholder="寫低你嘅意見…" aria-label="意見"><button class="mini gold" id="fbGo">送出</button></div>
-     <div class="note" style="font-size:12px">學校係安全區：冇做嘢、冇打交，150 米內唔出黑貨箱、懸紅同街頭人物。</div>
+     <div class="note" style="font-size:12px">學校 150 米內唔出黑貨箱、懸紅同街頭人物。</div>
      <a href="#" id="schReq" style="font-size:12px;color:var(--tx2);text-align:center">學校代表：申請改名或移除</a>`,'school:'+v.id);
   if(fbv) $('fbIn').value=fbv;
   $('schReq').onclick=e=>{ e.preventDefault(); openOwnerReq(v); };
   $('fbGo').onclick=()=>sendFeedback('school',v.id,$('fbIn').value).then(ok=>{ if(ok) $('fbIn').value=''; });
-  if($('sfGo')) $('sfGo').onclick=()=>sfStart(v);
-  if($('sfPush')) $('sfPush').onclick=()=>{ sfPush(v); openSchool(v); };
-  if($('sfRide')) $('sfRide').onclick=()=>ride({x:v.x+40,y:v.y+40,zh:v.n});
-  on('[data-sfside]',d=>{ S.sfSide=S.sfSide||{}; S.sfSide[st.key]=d.sfside; save(); openSchool(v); }); }
-setInterval(()=>{ if(sheetKind==='school'&&sfOpen&&!sheet.hidden){ const st=battleState(sfOpen.id); if(st&&!st.over) openSchool(sfOpen,true); else if(st&&st.won) sfCheckWin(sfOpen); } },1000);
+  if($('sfPlant')) $('sfPlant').onclick=()=>plantSchool(v);
+  if($('sfGuard')) $('sfGuard').onclick=()=>guardFlag(v);
+  if($('sfFight')) $('sfFight').onclick=()=>flagFight(v);
+  if($('sfRide')) $('sfRide').onclick=()=>ride({x:v.x+40,y:v.y+40,zh:v.n}); }
 
 /* feedback goes into the private requests doc, only the owner reads it */
 async function sendFeedback(kind,vid,text){ const t=str(String(text||'').replace(/[<>]/g,''),140).trim(); if(!t){ toast('寫低意見先'); return false; }
@@ -2668,7 +2671,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden){ save(); 
 
 cam.x=1800; cam.y=4600; cam.z=.06;
 window.__turf={gainXP:x=>gainXP(x),get QUESTS(){return QUESTS},questTick,talk,sceneURL,get RDS(){return RDS},get S(){return S},get ENC(){return ENC},get PL(){return PL},get NL(){return NL},V,VM,ST,SM,atkPow,defPow,P,cam,openVenue,doTask,doSearch,doSpecial,dropPk,board,king,isKing,myRank,addPts,collectAll,walkTo,ride,venuesNear,openBag,openRank,openJh,openGang,openTurf,openCrew,openMe,openWallet,computeHolders,joinGang,goSolo,gangMembers,gangCap,roleOf,get gangs(){return gangs},get HOLD(){return HOLD},visiblePeers,openPeer,myKings,simFight,enMax,stMax,box:()=>BOX.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),openBoxAt:i=>openBox(BOX[i]),dropGear,mkItem,equip,fx,fxDirty,wear,repairAll,ride,curBosses,bossState,bossTick,injectBlows(o){ Object.assign(BLOWS,o); rebuildBlows(); bump(); },claimKOs,openFoe,brawl,foeOf,simFight,get brawling(){return brawling},raidNow(){raidT=0;}};
-Object.assign(window.__turf,{sharedBoxes,visibleBoxes,openBox,boxClaims,openSchool,battleState,sfStart,sfPush,flagHolder,myFlags,scholarship,flush:()=>{ dirtyPlayer(); flushPlayer(true); },fcode,addFriendByCode,friendCard,openDM,transferCard,sendJob,claimJob,jobsReady,openFly,leashR,walkTo,turfCache,GPS,fuelKing,fare,openJh,crewCard});
+Object.assign(window.__turf,{sharedBoxes,visibleBoxes,openBox,boxClaims,openSchool,flagFoe,flagFight,plantSchool,guardFlag,flagHolder,myFlags,scholarship,flush:()=>{ dirtyPlayer(); flushPlayer(true); },fcode,addFriendByCode,friendCard,openDM,transferCard,sendJob,claimJob,jobsReady,openFly,leashR,walkTo,turfCache,GPS,fuelKing,fare,openJh,crewCard});
 if(S&&S.gang) start();
 else intro(()=>{ if(!S) showSetup(); });
 connect();
