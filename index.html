@@ -1344,7 +1344,7 @@ const gpsWait=()=>new Promise(r=>{ if(GPS.fix||GPS.err) r(); else GPS.cbs.push(r
 function stopGps(){ GPS.on=false; $('gpsBtn').classList.remove('on'); if(GPS.watch!=null) try{navigator.geolocation.clearWatch(GPS.watch)}catch(e){} GPS.watch=null; }
 /* web build: a banner when the position is missing or outside Hong Kong */
 function gpsUI(){ if(!WEB) return; const el=$('gpsPill'); if(!el) return;
-  const m=GPS.err==='denied'?'未准許用位置：去瀏覽器設定准許，再撳呢度':GPS.err?'搵唔到你嘅位置，撳呢度再試':!GPS.fix?'搵緊你嘅位置…':GPS.out?'你唔喺香港：可以搭車入去玩':'';
+  const m=GPS.err==='denied'?'未准許用位置：去瀏覽器設定准許，再撳呢度':GPS.err?'搵唔到你嘅位置，撳呢度再試':!GPS.fix?'搵緊你嘅位置…':GPS.out?'你唔喺香港：撳呢度坐飛機嚟玩':'';
   el.hidden=!m||!!(S&&S.trip&&GPS.out); el.textContent=m; }
 $('gpsBtn').onclick=()=>{
   if(WEB){ toast(GPS.fix?`GPS 開住：真係行先會郁（準確度約 ${Math.round(GPS.fix.acc||0)} 米）`:'搵緊你嘅位置…'); return; }
@@ -1466,9 +1466,25 @@ function nearestStation(v){ let b=null,bd=1e9; for(const s of ST){ const d=dist(
    A car / sports car / helicopter lets you stay longer and pay less. */
 const fare=s=>Math.round((15+4*dist(s,P)/1000)*(1+.06*(S.lv-1))*(1-RD().fd));
 const stayMin=()=>({r4:20,r5:25,r6:30})[S.gear.r]||15;
+/* players outside Hong Kong fly in: land at the airport and stay 1-3 days (first flight free) */
+const FLYD=[1,2,3], flyCost=d=>(S.flights||0)<1?0:Math.round((800+400*d)*(1+.06*(S.lv-1)));
+const dhm=ms=>{ const m=Math.max(0,Math.ceil(ms/60000)), d=Math.floor(m/1440), h=Math.floor(m%1440/60); return d?`${d} 日 ${h} 個鐘`:h?`${h} 個鐘 ${m%60} 分`:`${m%60} 分鐘`; };
+function openFly(){ if(!S) return; const inTrip=S.trip&&S.trip.fly;
+  openSheet('fly',H(inTrip?'喺香港玩緊':'坐飛機嚟香港',inTrip?`仲有 ${dhm(S.trip.until-now())} 就要返屋企`:'你而家唔喺香港',icoBox('機','#3bf0ff')),
+    inTrip?`<div class="note">喺香港期間可以撳地圖行，亦可以撳「搭車」去其他地方（只收車費，唔會縮短你嘅留港時間）。夠鐘會自動返去你真實嘅位置。</div>
+      <button class="btn ghost" id="flyHome">提早返屋企<small>剩低嘅日數唔會退</small></button>`
+    :`<div class="note">爭地盤要喺香港先玩得。你喺外地嘅話，可以坐飛機嚟：喺<b>機場</b>落機，之後可以撳地圖行，或者搭車去其他地方。${(S.flights||0)<1?'<b>第一次飛免費。</b>':''}</div>
+      <div class="list">${FLYD.map(d=>`<div class="lead"><i style="background:#3bf0ff"></i><b>留 ${d} 日 <small style="color:var(--tx2)">機票連酒店</small></b><button class="mini gold" data-fly="${d}" ${S.cash<flyCost(d)?'disabled':''}>${flyCost(d)?'$'+fmt(flyCost(d)):'免費'}</button></div>`).join('')}</div>
+      <div class="note" style="font-size:12px">你真係返到香港，GPS 會自動接返你嘅真實位置。</div>`,'fly');
+  if($('flyHome')) $('flyHome').onclick=()=>{ closeSheet(); endTrip('提早返咗屋企'); };
+  on('[data-fly]',d=>{ const n=+d.fly, c=flyCost(n), a=SM.airport; if(S.cash<c||!a) return; S.cash-=c; S.flights=(S.flights||0)+1; closeSheet();
+    S.trip={hx:P.x,hy:P.y,until:now()+n*86400000,to:'機場',fly:1}; const ang=rr(0,Math.PI*2); P.x=a.x+Math.cos(ang)*60; P.y=a.y+Math.sin(ang)*60; P.dx=null; cam.follow=true; cam.x=P.x; cam.y=P.y; cam.z=ZOOM;
+    cnt('fly'); const m=`坐飛機嚟到香港，可以留 ${n} 日`; feed(m); log(m); toast(m); SFX.win(); ENC=[]; tickEnc(); gpsUI(); save(); pushPresence(true); }); }
 function endTrip(msg){ if(!S.trip) return; setTimeout(gpsUI,0); P.x=S.trip.hx; P.y=S.trip.hy; P.dx=null; cam.follow=true; cam.x=P.x; cam.y=P.y; S.trip=null; ENC=[]; tickEnc(); feed(msg); toast(msg); save(); pushPresence(true); }
 const mmss=ms=>{ const t=Math.max(0,Math.ceil(ms/1000)); return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`; };
-function ride(s){ if(!s) return; const f=fare(s); if(S.cash<f){ toast('錢唔夠搭車'); return; }
+function ride(s){ if(!s) return; if(WEB&&GPS.out&&!S.trip){ openFly(); return; } const f=fare(s); if(S.cash<f){ toast('錢唔夠搭車'); return; }
+  if(S.trip&&S.trip.fly){ S.cash-=f; closeSheet(); const ang=rr(0,Math.PI*2); P.x=s.x+Math.cos(ang)*60; P.y=s.y+Math.sin(ang)*60; P.dx=null; cam.follow=true; cam.x=P.x; cam.y=P.y; cam.z=ZOOM; S.trip.to=s.zh;
+    cnt('mtr'); feed(`搭車去咗 ${s.zh}`); ENC=[]; tickEnc(); save(); pushPresence(true); return; }
   S.cash-=f; closeSheet(); if(!S.trip) S.trip={hx:P.x,hy:P.y}; S.trip.until=now()+stayMin()*60000; S.trip.to=s.zh; const ang=rr(0,Math.PI*2); P.x=s.x+Math.cos(ang)*60; P.y=s.y+Math.sin(ang)*60; P.dx=null; cam.follow=true; cam.x=P.x; cam.y=P.y; cam.z=ZOOM;
   cnt('mtr'); feed(`${RD().fly?'揸直升機飛咗':'搭車'}去 ${s.zh}，可以留 ${stayMin()} 分鐘`); ENC=[]; tickEnc(); save(); pushPresence(true); }
 const healFee=()=>5+3*S.lv;
@@ -2209,16 +2225,16 @@ let mtrLine=0;
 function openMtr(){
   const names=[...new Set(LINES.map(l=>l[0]))]; const ids=[...new Set(LINES.filter(l=>l[0]===names[mtrLine]).flatMap(l=>l[2]))];
   openSheet('mtr',H(RD().fly?'直升機':'搭車出去',RD().fly?'你有直升機，去邊都免費':`車費按距離計${RD().fd?`，你有${esc(RD().n)}慳 ${Math.round(RD().fd*100)}%`:''}`),
-    `<div class="note">到咗可以留 <b>${stayMin()} 分鐘</b>，夠鐘會自動返去你自己嘅位置${S.trip?`（而家喺${esc(S.trip.to)}，再搭會重新計時）`:''}。有私家車、跑車、直升機可以留耐啲。</div><div class="seg">${names.map((n,i)=>`<button data-ln="${i}" aria-pressed="${i===mtrLine}" style="flex:1 0 30%">${esc(n)}</button>`).join('')}</div>
+    `<div class="note">${S.trip&&S.trip.fly?'你坐緊飛機嚟玩：搭車只收車費，唔會改你嘅留港時間。':`到咗可以留 <b>${stayMin()} 分鐘</b>，夠鐘會自動返去你自己嘅位置${S.trip?`（而家喺${esc(S.trip.to)}，再搭會重新計時）`:''}。有私家車、跑車、直升機可以留耐啲。`}</div><div class="seg">${names.map((n,i)=>`<button data-ln="${i}" aria-pressed="${i===mtrLine}" style="flex:1 0 30%">${esc(n)}</button>`).join('')}</div>
      <div class="list">${ids.map(id=>{ const s=SM[id], v=VM[id]; return `<div class="lead"><i style="background:${ownerColor(v)}"></i><b>${esc(s.zh)} <small style="color:var(--muted)">${isKing(v)?'你係 龍頭':esc(king(v).g)}</small></b><button class="mini gold" data-ride="${id}" ${S.cash<fare(s)?'disabled':''}>$${fare(s)}</button></div>`; }).join('')}</div>`);
   on('[data-ln]',d=>{ mtrLine=+d.ln; openMtr(); });
   on('[data-ride]',d=>ride(SM[d.ride]));
 }
 const ready=fn=>()=>{ if(S&&started) fn(); };
-$('mtrBtn').onclick=ready(openMtr);
+$('mtrBtn').onclick=ready(()=>{ if(WEB&&GPS.out&&!(S.trip)) openFly(); else openMtr(); });
 $('findBtn').onclick=ready(openFind);
-$('tripPill').onclick=ready(()=>endTrip('提早返咗去自己位置'));
-$('gpsPill').onclick=()=>{ if(GPS.out&&GPS.fix&&!GPS.err){ if(S&&started) openMtr(); return; } if(GPS.watch!=null) try{navigator.geolocation.clearWatch(GPS.watch)}catch(e){} GPS.watch=null; GPS.err=null; gpsUI(); startGps(); };
+$('tripPill').onclick=ready(()=>{ if(S.trip&&S.trip.fly) openFly(); else endTrip('提早返咗去自己位置'); });
+$('gpsPill').onclick=()=>{ if(GPS.out&&GPS.fix&&!GPS.err){ if(S&&started) openFly(); return; } if(GPS.watch!=null) try{navigator.geolocation.clearWatch(GPS.watch)}catch(e){} GPS.watch=null; GPS.err=null; gpsUI(); startGps(); };
 $('tCrew').onclick=ready(openCrew); $('tTurf').onclick=ready(()=>openTurf()); $('tBag').onclick=ready(()=>openBag()); $('tGang').onclick=ready(openGang); $('tRank').onclick=ready(()=>openJh()); $('meBtn').onclick=ready(openMe); $('cashBtn').onclick=ready(openWallet);
 
 /* ================= feed & toast & sound ================= */
@@ -2419,7 +2435,7 @@ function loop(t){
     if(P.dx!=null){ const dx=P.dx-P.x, dy=P.dy-P.y, d=Math.hypot(dx,dy), sp=55*RD().sp*dt; if(d<sp){ P.x=P.dx; P.y=P.dy; P.dx=null; P.moving=false; } else { P.x+=dx/d*sp; P.y+=dy/d*sp; P.moving=true; } } else P.moving=false;
     S.pos.x=P.x; S.pos.y=P.y;
     S.en=Math.min(enMax(),S.en+dt/ENSEC); S.st=Math.min(stMax(),S.st+dt/STSEC); S.hp=Math.min(hpMax(),S.hp+hpMax()*HPREG*dt/60);
-    slow+=dt; if(slow>1){ slow=0; tickEnc(); raidTick(); refreshDots(); hud(); kingWatch(); bossTick(); tatTick(); tickBox(); if(S.trip&&now()>S.trip.until) endTrip(`夠鐘喇，返咗去自己位置`);
+    slow+=dt; if(slow>1){ slow=0; tickEnc(); raidTick(); refreshDots(); hud(); kingWatch(); bossTick(); tatTick(); tickBox(); if(S.trip&&now()>S.trip.until) endTrip(S.trip.fly?'夠鐘返屋企喇，下次再飛嚟玩':`夠鐘喇，返咗去自己位置`);
       flushPlayer();
       if(now()-lastPres>15000) pushPresence(true); cloudSave(); }
     if(P.moving) pushPresence();
@@ -2436,7 +2452,7 @@ function hud(){
   $('cashTxt').textContent='$'+fmt(S.cash);
   const bar=(id,v,m)=>{ $(id+'Bar').style.width=Math.min(100,v/m*100)+'%'; $(id+'Txt').textContent=Math.floor(v); };
   bar('en',S.en,enMax()); bar('st',S.st,stMax()); bar('hp',S.hp,hpMax());
-  { const tp=$('tripPill'); if(S.trip){ tp.hidden=false; tp.innerHTML=`<b>車</b><span>喺${esc(S.trip.to||'外面')} · 仲有 ${mmss(S.trip.until-now())} 就要返</span><i>返去</i>`; } else tp.hidden=true; } questTick(); pumpTalk();
+  { const tp=$('tripPill'); if(S.trip){ tp.hidden=false; tp.innerHTML=S.trip.fly?`<b>機</b><span>喺香港 · 仲有 ${dhm(S.trip.until-now())} 就要返屋企</span><i>詳情</i>`:`<b>車</b><span>喺${esc(S.trip.to||'外面')} · 仲有 ${mmss(S.trip.until-now())} 就要返</span><i>返去</i>`; } else tp.hidden=true; } questTick(); pumpTalk();
 }
 setInterval(()=>{ if(S&&started) hud(); },400);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ save(); cloudSave(true); } });
