@@ -508,9 +508,9 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="f9562a1e31";</script>
+<script>window.__BUILD="8e78f8fb54";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
-<script src="claude-shim.js?v=fcd6ec6b"></script>
+<script src="claude-shim.js?v=1ff5e6b4"></script>
 <script>
 (()=>{
 'use strict';
@@ -1059,9 +1059,14 @@ function dbFail(){ if(!dbWarned){ dbWarned=true; toast('連唔到共享地圖，
 let pDirty=true, lastPW=0;
 function dirtyPlayer(){ pDirty=true; }
 const mineSave=()=>!S||!S.uid||S.uid===MYID;
-async function flushPlayer(force){ if(!DB||!MYID||!S||!mineSave()) return; if(!force&&(!pDirty||now()-lastPW<3000)) return; pDirty=false; lastPW=now();
+/* every write reaches every online player, so only write when something others can see has changed (at most every 10 s),
+   plus a heartbeat every 5 minutes. Health alone only counts when it moves by a tenth. */
+let lastSig='';
+async function flushPlayer(force){ if(!DB||!MYID||!S||!mineSave()) return; if(!force&&((!pDirty&&now()-lastPW<300000)||now()-lastPW<10000)) return; pDirty=false;
   const p={}; for(const [k,n] of Object.entries(S.pts)) if(n>0) p[k]=Math.round(n);
   const doc={nm:S.nm,gid:S.gang.id,g:S.gang.n,c:S.gang.c,lv:S.lv,rep:S.rep,ar:S.gear.a,w:S.gear.w,wq:(eqItem('w')||{q:0}).q,aq:(eqItem('a')||{q:0}).q,d:defPow(),a:atkPow(),hp:Math.round(S.hp),hm:hpMax(),hs:S.hosp>now()?S.hosp:0,cn:S.crew.length,k:myKings().length,don:Math.round(S.don||0),gep:S.gang.solo?0:(S.gang.ep||0),bx:(S.bxo||[]).slice(-30),sfd:(S.sfd||[]).filter(e=>e[1]>now()).slice(-10),sp:Object.fromEntries(Object.entries(S.spts||{}).sort((a,b)=>b[1]-a[1]).slice(0,50)),sfw:(S.sfw||[]).slice(-60),fr:(S.fr||[]).slice(-100),jt:S.jt||0,kk:(S.kk||[]).slice(-30),p,t:now()};
+  const sig=JSON.stringify({...doc,t:0,hp:Math.round(10*doc.hp/Math.max(1,doc.hm))});
+  if(!force&&sig===lastSig&&now()-lastPW<300000) return; lastSig=sig; lastPW=now();
   try{ await DB.doc('players/'+MYID).set(doc); }catch(e){ dbFail(); } }
 async function writeGang(){ if(!DB||!MYID||!S||S.gang.id!==MYID) return; try{ await DB.doc('gangs/'+MYID).set({n:S.gang.n,c:S.gang.c,t:now(),ep:S.gang.ep||0,dis:0,of:(S.gof||[]).slice(0,3),kick:(S.gkick||[]).slice(-100),note:S.gnote||''}); }catch(e){ dbFail(); } }
 async function writeFlags(){ if(DB&&MYID){ try{ await DB.doc('flags/'+MYID).set({nm:S.nm,list:S.flags.map(f=>[f.k,f.n,Math.round(f.x),Math.round(f.y),f.t])}); }catch(e){ dbFail(); } } }
@@ -1183,7 +1188,7 @@ async function connect(){
       if(S) subscribeChat();
     }
     ROOM=await window.claude.use('room');
-    if(ROOM){ ROOM.onPeers(ch=>{ lobbyPeers=ch.peers; },()=>{ ROOM=null; lobbyPeers=[]; }); if(S) joinGangRoom(); try{ ROOM.on('loot',d=>gotLoot(d)); }catch(e){} }
+    if(ROOM){ if(S){ joinGangRoom(); syncRooms(); } try{ ROOM.on('loot',d=>gotLoot(d)); }catch(e){} }
   }catch(e){ DB=null; ROOM=null; }
   settle();
 }
@@ -1196,29 +1201,64 @@ function subscribeChat(){ if(subChat){ try{subChat()}catch(e){} subChat=null; } 
     out.sort((a,b)=>a.t-b.t); const newest=out.length?out[out.length-1]:null;
     if(newest&&newest.by!==MYID&&newest.t>(S.chatSeen||0)&&sheetKind!=='gang') $('gangDot').hidden=false; chatDots();
     chats=out.slice(-40); if(sheetKind==='gang') renderChat(); },()=>{}); }
-async function joinGangRoom(){ if(!ROOM||!S) return; const old=GROOM; GROOM=null; gangPeers=[]; try{ if(old) await old.leave(); }catch(e){}
+async function joinGangRoom(){ if(!ROOM||!S) return; const old=GROOM; GROOM=null; gangPeers=[]; PSENT.delete('gang'); try{ if(old) await old.leave(); }catch(e){}
   if(S.gang.solo){ lastPres=0; pushPresence(true); return; }
   try{ const g=await ROOM.join('g'+hash(S.gang.id).toString(36)); GROOM=g; g.onPeers(ch=>{ if(GROOM===g) gangPeers=ch.peers; },()=>{ if(GROOM===g){ GROOM=null; gangPeers=[]; } }); }catch(e){ GROOM=null; }
   lastPres=0; pushPresence(true); }
-let lastPres=0;
+let lastPres=0, lastRS=0;
+/* Who sees where I am (each list is its own room, so nobody receives positions they are not meant to see):
+   - strangers: only a rough spot (snapped to a 300 m square, nudged a little), in a room per 3 km map square near me
+   - friends: my exact spot, in my own friend room (on the web version only people on my friend list can open it)
+   - brothers in my 字頭: my exact spot, in the 字頭 room
+   The old all-of-Hong-Kong room now only carries 彈幕. */
+const PCELL=3000, FUZZ=300;
+let CROOMS=new Map(), FROOMS=new Map(), MYFR=null, roomsBusy=false, roomsAgain=false, myCell='', PSENT=new Map();
+const cellKey=(cx,cy)=>'c'+cx+'_'+cy;
+function wantCells(){ const cx=Math.floor(P.x/PCELL), cy=Math.floor(P.y/PCELL), nx=P.x-cx*PCELL<PCELL/2?-1:1, ny=P.y-cy*PCELL<PCELL/2?-1:1;
+  return {mine:cellKey(cx,cy), all:[cellKey(cx,cy),cellKey(cx+nx,cy),cellKey(cx,cy+ny),cellKey(cx+nx,cy+ny)]}; }
+function fuzzXY(x,y){ const gx=Math.floor(x/FUZZ), gy=Math.floor(y/FUZZ), r=prng(hash(SID+':'+gx+':'+gy));
+  return [Math.round(gx*FUZZ+FUZZ/2+(r()-.5)*FUZZ*.5), Math.round(gy*FUZZ+FUZZ/2+(r()-.5)*FUZZ*.5)]; }
+const showStrangers=()=>S.priv==='public', showFriends=()=>S.priv==='public'||S.priv==='friends';
+async function joinRoom(name,store){ const r=await ROOM.join(name); const rec={r,peers:[]}; store.set(name,rec);
+  r.onPeers(ch=>{ rec.peers=ch.peers; },()=>{ if(store.get(name)===rec) store.delete(name); }); return rec; }
+async function leaveRoom(name,store){ const rec=store.get(name); store.delete(name); PSENT.delete(name); if(rec) try{ await rec.r.leave(); }catch(e){} }
+/* join and leave rooms so I am in exactly the ones I should be */
+async function syncRooms(){ if(!ROOM||!S||!mineSave()) return; if(roomsBusy){ roomsAgain=true; return; } roomsBusy=true;
+  try{ const w=wantCells(); myCell=w.mine; const cells=new Set(w.all);
+    for(const n of [...CROOMS.keys()]) if(!cells.has(n)) await leaveRoom(n,CROOMS);
+    for(const n of cells) if(!CROOMS.has(n)) try{ await joinRoom(n,CROOMS); }catch(e){}
+    const frs=new Set(showFriends()?(S.fr||[]).slice(-40).map(id=>'f'+id):[]);
+    for(const n of [...FROOMS.keys()]) if(!frs.has(n)) await leaveRoom(n,FROOMS);
+    for(const n of frs) if(!FROOMS.has(n)) try{ await joinRoom(n,FROOMS); }catch(e){}
+    const mineN=MYID?'f'+MYID:''; if(MYFR&&(MYFR.name!==mineN||!showFriends())){ try{ await MYFR.r.leave(); }catch(e){} PSENT.delete(MYFR.name); MYFR=null; }
+    if(!MYFR&&mineN&&showFriends()) try{ MYFR={name:mineN,r:await ROOM.join(mineN)}; }catch(e){}
+  }finally{ roomsBusy=false; if(roomsAgain){ roomsAgain=false; setTimeout(syncRooms,0); } } }
+/* send my presence to one room, but only when it changed or every 25 s, so a walking player does not flood the server */
+function sendPres(name,r,body,minGap,force){ const k=JSON.stringify(body), o=PSENT.get(name), t=now();
+  if(!o&&body.x==null) return; /* never told this room anything: nothing to take back */
+  if(o&&o.k===k&&body.x==null) return; if(!force){ if(o&&o.k===k&&t-o.t<25000) return; if(o&&o.k!==k&&t-o.t<minGap&&body.x!=null) return; } PSENT.set(name,{k,t}); r.presence({...body,at:t}).catch(()=>{}); }
 function pushPresence(force){ if(!S||!mineSave()||(!force&&now()-lastPres<500)) return; lastPres=now();
+  if(ROOM&&wantCells().mine!==myCell) syncRooms();
   let x=P.x,y=P.y; if(GPS.on){ x=Math.round(x/100)*100; y=Math.round(y/100)*100; }
-  const full={u:SID,at:now(),uid:MYID,x:Math.round(x),y:Math.round(y),nm:S.nm,gid:S.gang.id,g:S.gang.n,c:S.gang.c,lv:S.lv,d:defPow(),ar:S.gear.a,w:S.gear.w};
+  const base={u:SID,uid:MYID,nm:S.nm,gid:S.gang.id,g:S.gang.n,c:S.gang.c,lv:S.lv,d:defPow(),ar:S.gear.a,w:S.gear.w};
+  const full={...base,x:Math.round(x),y:Math.round(y)}, [fx_,fy_]=fuzzXY(P.x,P.y), rough={...base,x:fx_,y:fy_,fz:1};
   const none={u:SID,uid:null,x:null,y:null,nm:null,gid:null,g:null,c:null,lv:null,d:null,ar:null,w:null};
-  if(ROOM) ROOM.presence(S.priv==='public'?full:none).catch(()=>{});
-  if(GROOM) GROOM.presence(S.priv==='hidden'?none:full).catch(()=>{});
+  for(const [n,rec] of CROOMS) sendPres(n,rec.r,n===myCell&&showStrangers()?rough:none,3000,force);
+  if(MYFR) sendPres(MYFR.name,MYFR.r,showFriends()?full:none,3000,force);
+  if(GROOM) sendPres('gang',GROOM,S.priv==='hidden'?none:full,3000,force);
 }
 const GHOST=new Map();
+const allPeers=()=>{ const a=[...lobbyPeers,...gangPeers]; for(const st of [CROOMS,FROOMS]) for(const rec of st.values()) a.push(...rec.peers); return a; };
 function visiblePeers(withStale){ const m=new Map();
-  for(const p of [...lobbyPeers,...gangPeers]){ if(p.isMe||p.kind==='agent') continue; const pr=p.presence||{}; if(typeof pr.x!=='number'||typeof pr.y!=='number') continue;
+  for(const p of allPeers()){ if(p.isMe||p.kind==='agent') continue; const pr=p.presence||{}; if(typeof pr.x!=='number'||typeof pr.y!=='number') continue;
     /* one dot per player: the same account open on two phones or tabs shows only its latest position; silent ones fade out */
     const at=num(pr.at,0,1e15); if(at&&now()-at>120000) continue; const by=p.by||str(pr.uid,64)||null, k=by||str(pr.u,12)||p.peer, o=m.get(k);
-    if(MYID&&by===MYID) continue; if(!o||at>(o.at||0)) m.set(k,{...pr,at,u:str(pr.u,12)||p.peer,by}); }
+    if(MYID&&by===MYID) continue; const fz=pr.fz?1:0; if(!o||(o.fz&&!fz)||(!!o.fz===!!fz&&at>(o.at||0))) m.set(k,{...pr,at,u:str(pr.u,12)||p.peer,by,fz}); }
   if(!withStale) return [...m.values()];
   /* a friend or brother whose phone went quiet (screen locked, app in background, weak signal) stays as a faded
      marker at their last spot for 10 minutes instead of blinking out. Anyone who switches to hidden is dropped at once. */
-  const sids=new Set([...lobbyPeers,...gangPeers].map(p=>str((p.presence||{}).u,12)).filter(Boolean));
-  for(const [k,pr] of m) GHOST.set(k,{...pr,seen:now()});
+  const sids=new Set(allPeers().map(p=>str((p.presence||{}).u,12)).filter(Boolean));
+  for(const [k,pr] of m) if(!pr.fz) GHOST.set(k,{...pr,seen:now()});
   const out=[...m.values()];
   for(const [k,g] of GHOST){ if(m.has(k)) continue; const age=now()-g.seen; if(age>600000||sids.has(g.u)){ GHOST.delete(k); continue; }
     if((g.by&&isFriend(g.by))||(!S.gang.solo&&g.gid===myGid())) out.push({...g,stale:age}); }
@@ -1226,13 +1266,13 @@ function visiblePeers(withStale){ const m=new Map();
 /* each attacker keeps a doc of their recent hits; the target reads the ones naming them and pays up */
 async function recordHit(target,cash,vid,pts,dmg){ if(!DB||!MYID||!target) return; S.hitsOut=(S.hitsOut||[]).filter(h=>now()-h[1]<86400000).slice(-11); S.hitsOut.push([target,now(),Math.round(cash),vid||'',Math.round(pts||0),Math.round(dmg||0)]);
   try{ await DB.doc('hits/'+MYID).set({nm:S.nm,g:S.gang.n,tos:[...new Set(S.hitsOut.map(h=>h[0]))],list:S.hitsOut}); }catch(e){ dbFail(); } }
-function gotHit(h){ if(!S||h.t<=(S.lastHit||0)) return; S.lastHit=h.t; if(now()-h.t>86400000) return;
+function gotHit(h){ if(!S||h.t<=(S.lastHit||0)||h.t>now()+600000) return; S.lastHit=h.t; if(now()-h.t>86400000) return;
   const loss=Math.min(Math.floor(S.cash*.1),Math.round(h.cash)); S.cash-=loss; const who=(h.nm||'有人')+(h.g?`（${h.g}）`:'');
   let msg=`${who} 打咗你，搶走身上 $${loss}`; const v=VM[h.vid];
-  if(v&&h.pts>0&&S.pts[v.id]){ const before=isKing(v); const lose=Math.min(S.pts[v.id],h.pts); addPts(v,-lose); msg=`${who} 喺 ${v.n} 打咗你，搶走 ${lose} 分同 $${loss}`; kingCheck(v,before); }
+  if(v&&h.pts>0&&S.pts[v.id]){ const before=isKing(v); const lose=Math.min(S.pts[v.id],h.pts,Math.ceil(S.pts[v.id]*.25)+5); addPts(v,-lose); msg=`${who} 喺 ${v.n} 打咗你，搶走 ${lose} 分同 $${loss}`; kingCheck(v,before); }
   /* their damage sticks on your health; offline time already healed some of it */
   wear('a',1);
-  if(h.dmg>0){ const healed=hpMax()*HPREG*Math.max(0,now()-h.t)/60000, d=Math.max(0,Math.round(h.dmg-healed)); if(d>0){ S.hp=Math.max(0,S.hp-d); msg+=`，-${d} 血`; } }
+  if(h.dmg>0){ h.dmg=Math.min(h.dmg,hpMax()); const healed=hpMax()*HPREG*Math.max(0,now()-h.t)/60000, d=Math.max(0,Math.round(h.dmg-healed)); if(d>0){ S.hp=Math.max(0,S.hp-d); msg+=`，-${d} 血`; } }
   feed(msg); log(msg,{v:h.vid||'',f:h.by?'p:'+h.by:'',u:h.by||''}); toast(`${h.nm||'有人'} 打咗你！`); SFX.lose(); checkHosp(); dirtyPlayer(); save(); }
 async function sendGift(uid){ if(!DB||!MYID) return; cnt('gift'); const d=today(); if(S.giftOut.d!==d) S.giftOut={d,l:[]}; if(S.giftOut.l.includes(uid)||S.giftOut.l.length>=10) return;
   S.giftOut.l.push(uid); S.giftsSent=(S.giftsSent||[]).filter(g=>now()-g[1]<86400000).slice(-19); S.giftsSent.push([uid,now()]); save();
@@ -1240,12 +1280,27 @@ async function sendGift(uid){ if(!DB||!MYID) return; cnt('gift'); const d=today(
 function gotGift(g){ if(!S||g.t<=(S.lastGift||0)) return; S.lastGift=g.t; if(now()-g.t>86400000) return; const d=today(); if(S.giftIn.d!==d) S.giftIn={d,n:0}; if(S.giftIn.n>=10) return;
   S.giftIn.n++; S.en=Math.min(enMax()+20,S.en+5); feed(`${g.nm||'兄弟'} 送咗 5 精力畀你`); save(); }
 /* 全港傾偈: everyone online, one doc per player with their last few lines */
-let wchats=[], subW=null;
+let wchats=[], subW=null, BANNED=new Set(), subBan=null;
+/* moderation: the admin's ban list (server keeps banned players' new lines from going out), my own block list,
+   and reports, which go to requests/<me> for the admin to read */
+const muted=uid=>BANNED.has(uid)||(S&&(S.blk||[]).includes(uid));
+function subscribeBans(){ if(subBan||!DB) return; subBan=DB.collection('ban').onSnapshot(snap=>{ BANNED=new Set(snap.docs.map(d=>d.id)); if(sheetKind==='chat'&&chatTab==='world') renderWorld(); },()=>{}); }
+async function writeReq(){ if(!DB||!MYID) return false; try{ await DB.doc('requests/'+MYID).set({list:(S.reqs||[]).slice(-20),fb:S.fbs||[],rp:(S.rps||[]).slice(-30)}); return true; }catch(e){ return false; } }
+function chatUserCard(uid){ const c=wchats.filter(x=>x.by===uid).slice(-1)[0]; const nm=c?c.nm:((PL[uid]||{}).nm||'玩家'); const lines=wchats.filter(x=>x.by===uid).slice(-5).map(x=>x.m);
+  const report=why=>{ S.rps=(S.rps||[]).slice(-29); S.rps.push([uid,now(),why,nm,lines]); save(); writeReq().then(ok=>toast(ok?'收到你嘅檢舉，多謝':'送唔到，遲啲再試')); };
+  const btns=[{t:`封鎖 ${nm}`,s:'佢講嘢同私訊你都唔會再見到',c:'red',f:()=>{ S.blk=(S.blk||[]).filter(x=>x!==uid).concat(uid).slice(-200); save(); closeOv(); renderWorld(); toast(`封鎖咗 ${nm}`); }},
+    {t:'檢舉：粗口、人身攻擊',c:'ghost',f:()=>{ report('abuse'); closeOv(); }},{t:'檢舉：洗版、廣告',c:'ghost',f:()=>{ report('spam'); closeOv(); }},
+    {t:'檢舉：騷擾、起底',c:'ghost',f:()=>{ report('harass'); closeOv(); }},{t:'返去',c:'ghost',f:closeOv}];
+  openOv(cardHead(peerURL({nm,c:c?c.c:'#888'}),c?c.c:'#888',nm,'全港傾偈')+cardBtns(btns)); bindCard(btns); }
 function subscribeWorld(){ if(subW||!DB) return; subW=DB.collection('wchat').onSnapshot(snap=>{ const out=[];
     for(const d of snap.docs){ const c=d.data()||{}; if(Array.isArray(c.msgs)) for(const m of c.msgs.slice(-8)) if(Array.isArray(m)) out.push({by:d.id,nm:str(c.nm,16),g:str(c.g,16),c:okColor(c.c),t:num(m[0],0,1e15),m:str(m[1],80)}); }
-    out.sort((a,b)=>a.t-b.t); wchats=out.filter(x=>now()-x.t<3*86400000).slice(-60); chatDots(); if(sheetKind==='chat'&&chatTab==='world') renderWorld(); },()=>{}); }
+    out.sort((a,b)=>a.t-b.t); wchats=out.filter(x=>now()-x.t<3*86400000).slice(-60); chatDots(); if(sheetKind==='chat'&&chatTab==='world') renderWorld(); },()=>{}); subscribeBans(); }
 async function sendWorld(m){ if(!DB||!MYID) return; S.myW=(S.myW||[]).slice(-7); S.myW.push([now(),m]); try{ await DB.doc('wchat/'+MYID).set({nm:S.nm,g:S.gang.n,c:S.pcol||S.gang.c,msgs:S.myW}); }catch(e){ dbFail(); } }
-function renderWorld(){ const el=$('wbox'); if(!el) return; el.innerHTML=wchats.length?wchats.map(c=>`<div class="msg" style="${c.by===MYID?'text-align:right':''}"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c.c};margin-right:5px;border:1px solid rgba(255,255,255,.4)"></i><b>${c.by===MYID?'你':esc(c.nm)}</b>${c.g&&c.by!==MYID?`<small style="margin:0 4px 0 0">${esc(c.g)}</small>`:''}${esc(c.m)}<small>${clock(c.t)}</small></div>`).join(''):'<div class="msg" style="color:var(--muted)">未有人講嘢，打個招呼啦。</div>'; el.scrollTop=el.scrollHeight; }
+function renderWorld(){ const el=$('wbox'); if(!el) return; const list=wchats.filter(c=>c.by===MYID||!muted(c.by));
+  el.innerHTML=list.length?list.map(c=>`<div class="msg" style="${c.by===MYID?'text-align:right':''}"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c.c};margin-right:5px;border:1px solid rgba(255,255,255,.4)"></i>${c.by===MYID?'<b>你</b>':`<b data-wu="${esc(c.by)}" style="cursor:pointer;text-decoration:underline dotted">${esc(c.nm)}</b>`}${c.g&&c.by!==MYID?`<small style="margin:0 4px 0 0">${esc(c.g)}</small>`:''}${esc(c.m)}<small>${clock(c.t)}</small></div>`).join(''):'<div class="msg" style="color:var(--muted)">未有人講嘢，打個招呼啦。</div>';
+  el.querySelectorAll('[data-wu]').forEach(b=>b.onclick=()=>chatUserCard(b.dataset.wu));
+  const nb=(S.blk||[]).length, ub=$('wUnblk'); if(ub){ ub.hidden=!nb; ub.textContent=`你封鎖咗 ${nb} 個人 · 撳呢度全部解除`; ub.onclick=()=>{ S.blk=[]; save(); renderWorld(); toast('解除咗封鎖'); }; }
+  el.scrollTop=el.scrollHeight; }
 const gangUnread=()=>!S.gang.solo&&chats.some(c=>c.by!==MYID&&c.t>(S.chatSeen||0));
 const worldUnread=()=>wchats.some(c=>c.by!==MYID&&c.t>(S.wSeen||0));
 function chatDots(){ if(!S) return; const d=$('chatDot'); if(d) d.hidden=!(worldUnread()||gangUnread()||S.dmNew); }
@@ -1253,7 +1308,7 @@ let chatTab='world';
 function openChat(tab){ if(tab) chatTab=tab; if(S.gang.solo&&chatTab==='gang') chatTab='world';
   const tabs=`<div class="btabs">${[['world','全港'],['gang','字頭'],['dm','私訊']].map(([k,n])=>`<button data-ct="${k}" aria-pressed="${chatTab===k}" style="--c:#3bf0ff">${n}${k==='world'&&worldUnread()&&chatTab!=='world'?' ●':k==='gang'&&gangUnread()?' ●':k==='dm'&&S.dmNew?' ●':''}</button>`).join('')}</div>`;
   let body='';
-  if(chatTab==='world'){ S.wSeen=now(); body=DB?`<div class="chat" id="wbox"></div><div class="say"><input id="wIn" maxlength="80" placeholder="同全港玩家講…" aria-label="訊息"><button class="mini gold" id="wGo">講</button></div><div class="note" style="font-size:11.5px">所有玩家都睇到。唔好講真名、電話、地址。</div>`:'<div class="note">要連線先傾到偈。</div>'; }
+  if(chatTab==='world'){ S.wSeen=now(); body=DB?`<div class="chat" id="wbox"></div><div class="say"><input id="wIn" maxlength="80" placeholder="同全港玩家講…" aria-label="訊息"><button class="mini gold" id="wGo">講</button></div><div class="note" style="font-size:11.5px">所有玩家都睇到。唔好講真名、電話、地址。撳人哋個名可以封鎖或者檢舉。</div><button class="mini ghost" id="wUnblk" hidden style="margin-top:6px"></button>`:'<div class="note">要連線先傾到偈。</div>'; }
   else if(chatTab==='gang'){ body=S.gang.solo?`<div class="note">你係散仔，未有字頭傾偈。入咗字頭就可以同兄弟傾。</div><button class="btn alt" id="toGang">去字頭</button>`:'<div class="note">字頭傾偈喺字頭頁。</div><button class="btn" id="toGang">打開字頭傾偈</button>'; }
   else { const rows=friendRows(); body=rows.length?`<div class="list">${rows.map(f=>{ const last=[...(S.dmi||[]).filter(m=>m[0]===f.id).map(m=>[m[1],m[2]]),...(S.dmo||[]).filter(m=>m[0]===f.id).map(m=>[m[1],'你：'+m[2]])].sort((a,b)=>b[0]-a[0])[0], un=(S.dmi||[]).some(m=>m[0]===f.id&&m[1]>((S.dmSeen||{})[f.id]||0));
       return `<div class="mcard" data-dmto="${f.id}" style="cursor:pointer"><span class="av"><img src="${peerURL(f)}" alt=""></span><span class="t"><b>${esc(f.nm)}${un?' <em style="--rc:#ff3b6b">新</em>':''}</b><small>${last?esc(str(last[1],30)):'未傾過'}</small></span></div>`; }).join('')}</div>`
@@ -2004,7 +2059,7 @@ function openPeer(pr){
   const cd=((S.pvpCd||{})[pr.u]||0)-now();
   openSheet('peer',H(esc(str(pr.nm,16)||'玩家'),`${esc(str(pr.g,16))} · ${rankOf(lv)} Lv ${lv}`,`<img src="${peerURL(pr)}" alt="" style="width:46px;height:46px;border-radius:13px;flex:none">`),
     mate?`<div class="note"><b>同門兄弟。</b>一齊出去搶地盤啦，喺字頭度可以傾偈。</div>`:
-    `<div class="kv"><div><b>${dp}</b><small>佢嘅防守</small></div><div><b>${atkPow()}</b><small>你嘅攻擊</small></div><div><b>${defPow()}</b><small>你嘅防守</small></div></div>
+    `${pr.fz?'<div class="note">陌生人只會顯示大概位置（300 米範圍內），佢唔一定喺呢個點。</div>':''}<div class="kv"><div><b>${dp}</b><small>佢嘅防守</small></div><div><b>${atkPow()}</b><small>你嘅攻擊</small></div><div><b>${defPow()}</b><small>你嘅防守</small></div></div>
      <div class="note">喺地圖上挑機唔會搶到地方分數（要喺地方龍虎榜度打先有分）。打贏有錢、經驗同聲望，佢身上啲錢會畀你搶走少少（最多一成）。</div>
      ${inR?`<button class="btn" id="pvp" ${fd||cd>0?'disabled':''}>挑機 · 1 體力${fd?`<small>${fd}</small>`:cd>0?`<small>${mins(cd)} 分鐘後先可以再搵佢</small>`:''}</button>`:`<div class="note">要行到 ${RANGE} 米內先挑得機。</div><button class="btn alt" id="goP">行過去</button>`}`);
   if($('pvp')) $('pvp').onclick=()=>pvp(pr,dp);
@@ -2102,11 +2157,11 @@ async function plantFlag(){
 async function removeFlag(v){ const k=+v.id.split('.').pop(); S.flags=S.flags.filter(f=>f.k!==k); delete S.pts[v.id]; delete S.col[v.id]; removeVenue(v.id); dirtyPlayer(); await writeFlags(); holdersDirty=true; save(); closeSheet(); toast('拆咗呢個地方'); }
 
 /* ================= privacy ================= */
-const PRIV={public:{n:'公開',i:'眼',d:'所有玩家都見到你喺地圖邊度，可以嚟同你挑機。'},gang:{n:'同門',i:'兄',d:'只有同字頭兄弟見到你。其他人見唔到你，亦搵唔到你挑機。'},hidden:{n:'隱身',i:'隱',d:'冇人見到你喺邊。你照樣做嘢、搶地盤；你搶咗嘅地盤仍然顯示係你嘅。'}};
+const PRIV={public:{n:'公開',i:'眼',d:'朋友同兄弟見到你準確位置；陌生人只見到你大概喺邊（300 米範圍），可以嚟同你挑機。'},friends:{n:'朋友',i:'友',d:'只有朋友同同字頭兄弟見到你。陌生人見唔到你，亦搵唔到你挑機。'},gang:{n:'同門',i:'兄',d:'只有同字頭兄弟見到你。其他人見唔到你，亦搵唔到你挑機。'},hidden:{n:'隱身',i:'隱',d:'冇人見到你喺邊。你照樣做嘢、搶地盤；你搶咗嘅地盤仍然顯示係你嘅。'}};
 function privUI(){ const p=S.priv; $('privTxt').textContent=PRIV[p].n; $('privBtn').classList.toggle('warn',p!=='public');
   $('privIco').setAttribute('d',p==='hidden'?'M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3 3.6M6.6 6.6C3.9 8.4 2 12 2 12s4 7 10 7c1.8 0 3.4-.5 4.8-1.3':'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z'); }
 const privOptions=()=>`<div class="priv">${Object.entries(PRIV).map(([k,p])=>`<button data-priv="${k}" aria-pressed="${S.priv===k}"><i>${p.i}</i><span><b>${p.n}</b><small>${p.d}</small></span></button>`).join('')}</div>`;
-function bindPriv(after){ on('[data-priv]',d=>{ S.priv=d.priv; privUI(); pushPresence(true); save(); toast(`位置：${PRIV[S.priv].n}`); after(); }); }
+function bindPriv(after){ on('[data-priv]',d=>{ S.priv=d.priv; privUI(); syncRooms().then(()=>pushPresence(true)); save(); toast(`位置：${PRIV[S.priv].n}`); after(); }); }
 function openPriv(){ openSheet('priv',H('位置私隱','揀邊個睇到你喺地圖上嘅位置'),privOptions()+`<div class="note">而家遊戲用嘅係你喺地圖上行嘅位置。將來 App 版開 GPS，「公開」都只會顯示到大約 100 米。</div>`); bindPriv(openPriv); }
 $('privBtn').onclick=()=>{ if(S&&started) openPriv(); };
 
@@ -2693,7 +2748,7 @@ function recoveryCheck(){ const a=ACC(); if(!a||!a.recovery) return; a.doneRecov
 async function sendFeedback(kind,vid,text){ const t=str(String(text||'').replace(/[<>]/g,''),140).trim(); if(!t){ toast('寫低意見先'); return false; }
   if(now()-(S.lastFb||0)<20000){ toast('慢慢嚟，等陣再送'); return false; } S.lastFb=now();
   S.fbs=(S.fbs||[]).slice(-19); S.fbs.push([now(),kind,vid||'',t]); save();
-  if(DB&&MYID){ try{ await DB.doc('requests/'+MYID).set({list:S.reqs||[],fb:S.fbs}); }catch(e){} }
+  if(DB&&MYID) await writeReq();
   toast('收到你嘅意見，多謝！'); return true; }
 
 /* ---- 共享黑貨箱: same boxes for everyone, 10 people can open each ---- */
@@ -2724,7 +2779,7 @@ function gotOutbox(from,h){ if(!S) return; let ch=false;
     if((S.rcv||[]).includes(k)||t<=(S.rcvT||0)-7*86400000) continue; S.rcv=(S.rcv||[]).slice(-80); S.rcv.push(k); S.cash+=a; ch=true; const m=`${str(h.nm,16)||'朋友'} 轉咗 $${fmt(a)} 畀你`; feed(m); log(m); toast(m); SFX.coin(); }
   for(const e of (Array.isArray(h.tk)?h.tk:[])){ if(!Array.isArray(e)||e[0]!==MYID) continue; const t=num(e[1],0,1e15); const k='tk|'+from+'|'+t;
     if((S.rcv||[]).includes(k)) continue; S.rcv=(S.rcv||[]).slice(-80); S.rcv.push(k); S.tix=(S.tix||0)+1; ch=true; const m=`${str(h.nm,16)||'朋友'} 送咗一張 1 日機票畀你`; feed(m); log(m); toast(m); SFX.win(); }
-  for(const e of (Array.isArray(h.dm)?h.dm:[])){ if(!Array.isArray(e)||e[0]!==MYID) continue; const t=num(e[1],0,1e15); const k='dm|'+from+'|'+t;
+  for(const e of (Array.isArray(h.dm)?h.dm:[])){ if(!Array.isArray(e)||e[0]!==MYID||muted(from)) continue; const t=num(e[1],0,1e15); const k='dm|'+from+'|'+t;
     if((S.rcv||[]).includes(k)) continue; S.rcv=(S.rcv||[]).slice(-80); S.rcv.push(k); S.dmi=(S.dmi||[]).slice(-60); S.dmi.push([from,t,str(e[2],120),str(h.nm,16)]); S.dmNew=1; ch=true; if(sheetKind!=='dm') feed(`${str(h.nm,16)||'朋友'}：${str(e[2],40)}`); }
   S.rcvT=now(); if(ch){ save(); refreshDots(); if(sheetKind==='dm'&&dmWith===from) openDM(from); } }
 const frPending=()=>Object.entries(PL).filter(([id,p])=>id!==me()&&(p.fr||[]).includes(me())&&!isFriend(id)&&!(S.frNo||[]).includes(id)).map(([id])=>id);
@@ -2800,7 +2855,7 @@ function openOwnerReq(v){
      <button class="btn" id="rqGo" ${DB?'':'disabled'}>送出申請${DB?'':'<small>要連線先送得</small>'}</button>`);
   let kind='rename'; on('[data-rq]',(d,b)=>{ kind=d.rq; sheet.querySelectorAll('[data-rq]').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
   $('rqGo').onclick=async()=>{ if(!DB||!MYID) return; S.reqs=(S.reqs||[]).slice(-9); S.reqs.push([now(),v.id,v.n,kind,str($('rqWho').value,40),str($('rqWhy').value,120),str($('rqCt').value,80)]);
-    try{ await DB.doc('requests/'+MYID).set({list:S.reqs}); toast('收到你嘅申請，多謝'); save(); openVenue(v); }catch(e){ toast('送唔到，遲啲再試'); } };
+    if(await writeReq()){ toast('收到你嘅申請，多謝'); save(); openVenue(v); } else toast('送唔到，遲啲再試'); };
 }
 /* 搵地方: search every place on the map by name, district or type */
 let findQ='';
@@ -3131,7 +3186,7 @@ function loop(t){
     regenTo(now());
     slow+=dt; if(slow>1){ slow=0; tickEnc(); raidTick(); refreshDots(); hud(); kingWatch(); gpsWatchdog(); bossTick(); tatTick(); tickBox(); sfWatch(); frWatch(); if(now()-lastPres>30000) pushPresence(true); if(S.trip&&now()>S.trip.until) endTrip(S.trip.fly?'夠鐘返屋企喇，下次再飛嚟玩':`夠鐘喇，返咗去自己位置`);
       flushPlayer();
-      if(now()-lastPres>15000) pushPresence(true); cloudSave(); }
+      if(now()-lastPres>15000) pushPresence(true); if(now()-lastRS>20000){ lastRS=now(); syncRooms(); } cloudSave(); }
     if(P.moving) pushPresence();
   }
   if(cam.follow&&S&&started){ cam.x+=(P.x-cam.x)*Math.min(1,dt*6); cam.y+=(P.y-cam.y)*Math.min(1,dt*6); }
@@ -3161,7 +3216,7 @@ Object.assign(window.__turf,{cloudSave:(f,t)=>cloudSave(f,t),codex:()=>{ const i
   const tats={}; for(const [k,t] of Object.entries(TATS)) tats[k]={n:t.n,fx:t.fx,req:t.req,art:artURL(k)};
   const types={}; for(const [k,t] of Object.entries(TYPES)) types[k]={n:t.n,g:t.g,t:t.t,sp:t.sp||'',pk:t.pk||0,heal:t.heal||0,safe:t.safe||0,pawn:t.pawn||0};
   const cnt={}; for(const v of V) cnt[v.k]=(cnt[v.k]||0)+1;
-  return {items,tats,types,cnt,QN,QR,TQM,FXN,FXD,FXR,SPECIAL,TASKS,ENHP,ENHB,CRAFTP,RANKS,QW:typeof QW!=='undefined'?QW:null}; },checkGrants,sharedBoxes,visibleBoxes,openBox,boxClaims,setPeers:a=>{ lobbyPeers=a; },openSchool,schoolBoard,flagFoe,flagFight,plantSchool,guardFlag,flagHolder,myFlags,scholarship,flush:()=>{ dirtyPlayer(); flushPlayer(true); },fcode,addFriendByCode,friendCard,openDM,transferCard,sendJob,claimJob,jobsReady,openFly,leashR,walkTo,turfCache,GPS,fuelKing,fare,openJh,crewCard});
+  return {items,tats,types,cnt,QN,QR,TQM,FXN,FXD,FXR,SPECIAL,TASKS,ENHP,ENHB,CRAFTP,RANKS,QW:typeof QW!=='undefined'?QW:null}; },checkGrants,sharedBoxes,visibleBoxes,openBox,boxClaims,setPeers:a=>{ lobbyPeers=a; },rooms:()=>({cells:[...CROOMS.keys()],fr:[...FROOMS.keys()],my:MYFR&&MYFR.name,cell:myCell}),setRoomPeers:(n,peers)=>{ const r=CROOMS.get(n)||FROOMS.get(n); if(r) r.peers=peers; },syncRooms:()=>syncRooms(),pushPresence,openSchool,schoolBoard,flagFoe,flagFight,plantSchool,guardFlag,flagHolder,myFlags,scholarship,flush:()=>{ dirtyPlayer(); flushPlayer(true); },fcode,addFriendByCode,friendCard,openDM,transferCard,sendJob,claimJob,jobsReady,openFly,leashR,walkTo,turfCache,GPS,fuelKing,fare,openJh,crewCard});
 if(S&&S.gang) start();
 else intro(()=>{ if(!S) showSetup(); });
 connect();

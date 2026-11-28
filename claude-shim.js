@@ -16,7 +16,8 @@ function key(path){ const p=String(path).split('/'); if(p[0]==='data'&&p[1]==='u
 /* ---------- db ---------- */
 const CACHE=new Map();   // coll -> {rows: Map(id -> data), ready: Promise, subs: Set}
 let live=null;
-function startLive(){ if(live) return; live=sb.channel('docs-live').on('postgres_changes',{event:'*',schema:'public',table:'docs'},ev=>{
+function startLive(){ if(live) return; /* only the shared collections: private saves and requests never need to reach other phones */
+  live=sb.channel('docs-live').on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'coll=in.(players,blows,wchat,chat,gifts,flags,hits,gangs,npc,ban)'},ev=>{
     const row=ev.eventType==='DELETE'?ev.old:ev.new; if(!row||!row.coll) return; const c=CACHE.get(row.coll); if(!c) return;
     if(ev.eventType==='DELETE') c.rows.delete(row.id); else c.rows.set(row.id,row.data); notify(c); }).subscribe(); }
 function notify(c){ if(c.t) return; c.t=setTimeout(()=>{ c.t=null; for(const s of c.subs) s.fire(); },80); }
@@ -43,7 +44,8 @@ const db={
 /* ---------- rooms: Realtime presence ---------- */
 const MYKEY=Math.random().toString(36).slice(2,12);
 function makeRoom(name){ let uid=null, peersCb=null, errCb=null, last={}, ok=false;
-  const ch=sb.channel('room:'+name,{config:{presence:{key:MYKEY},broadcast:{self:false}}});
+  /* friend rooms (f<uid>) are private: the server only lets the owner and people on the owner's friend list in */
+  const ch=sb.channel('room:'+name,{config:{private:/^f[0-9a-f-]{36}$/.test(name),presence:{key:MYKEY},broadcast:{self:false}}});
   const handlers={};
   const emitPeers=()=>{ if(!peersCb) return; const st=ch.presenceState(); const peers=[];
     for(const [k,metas] of Object.entries(st)){ const m=metas[metas.length-1]||{}; peers.push({peer:k,isMe:k===MYKEY,kind:'user',presence:m.p||{},by:m.by||null}); }
