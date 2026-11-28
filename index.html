@@ -508,7 +508,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="2991b52a50";</script>
+<script>window.__BUILD="e37e6475f7";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=fcd6ec6b"></script>
 <script>
@@ -588,7 +588,12 @@ const ITEMS={
   r6:{n:'直升機',s:'r',sp:5,fd:1,p:120000,lv:32,fly:1},
   c1:{n:'跌打酒',s:'c',hp:40,p:60,lv:1}, c2:{n:'凍檸茶',s:'c',en:15,p:80,lv:1}, c3:{n:'凍鴛鴦',s:'c',en:35,p:160,lv:3},
   c4:{n:'菠蘿油',s:'c',st:4,p:120,lv:2}, c5:{n:'燉雞湯',s:'c',hp:100,st:3,p:320,lv:8},
-  x1:{n:'香蕉',s:'c',buff:'banana',p:0,lv:1}
+  x1:{n:'香蕉',s:'c',buff:'banana',p:0,lv:1},
+  /* 奇兵: odd weapons, only from drops (about 1 in 15 weapon drops) */
+  w20:{n:'牙刷',s:'w',a:4,p:120,lv:2,odd:1,fx:{crit:4}}, w21:{n:'鼻毛剪',s:'w',a:9,p:700,lv:5,odd:1,fx:{crit:8}},
+  w22:{n:'鐵鑊',s:'w',a:18,p:2400,lv:9,odd:1,fx:{dmg:8}}, w23:{n:'水槍',s:'w',a:22,p:3600,lv:11,odd:1,fx:{combo:10}},
+  w24:{n:'BB槍',s:'w',a:30,p:7000,lv:15,odd:1,fx:{crit:8}}, w25:{n:'手槍',s:'w',a:77,p:50000,lv:33,odd:1,fx:{pierce:12}},
+  w26:{n:'霰彈槍',s:'w',a:91,p:72000,lv:38,odd:1,fx:{dmg:15}}
 };
 const SLOTN={w:'武器',a:'衫',r:'交通',c:'補給'};
 /* refills get dearer as you level, and the black market only sells a few a day, so cash can't buy unlimited levels */
@@ -641,6 +646,13 @@ Object.assign(WART,(()=>{ const M='#cfd6e0', K='#1a1420'; return {
  w15:`<path d="M40 14h40v30H48z" fill="${M}" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="72" cy="22" r="3" fill="${K}"/><path d="M42 40L18 60" stroke="#5a3a22" stroke-width="7" stroke-linecap="round"/><path d="M50 18h28" stroke="#fff" stroke-width="2" opacity=".6"/>`,
  w16:`<path d="M24 54C40 34 66 16 88 10c-4 10-20 26-56 50z" fill="${M}" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 66l16-12 6 6-16 12z" fill="#2a2018" stroke="${K}" stroke-width="2"/>`,
  w17:`<path d="M26 52C46 36 68 22 90 12" fill="none" stroke="${M}" stroke-width="5" stroke-linecap="round"/><path d="M28 50C48 34 70 20 90 12" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/><ellipse cx="26" cy="53" rx="7" ry="3" transform="rotate(-36 26 53)" fill="#ffd23f"/><path d="M24 54L8 66" stroke="#1d1a22" stroke-width="6" stroke-linecap="round"/><path d="M22 56L10 65" stroke="#b3122e" stroke-width="2" stroke-dasharray="2 2"/>`,
+ w20:`<path d="M10 58L66 22" stroke="#3bf0ff" stroke-width="7" stroke-linecap="round"/><path d="M10 58L66 22" stroke="#fff" stroke-width="2" opacity=".5"/><rect x="62" y="10" width="22" height="9" rx="2" transform="rotate(-33 73 14)" fill="#f3ece0" stroke="${K}" stroke-width="2"/><g stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M64 12l-3-6M69 9l-3-6M74 6l-3-6M79 3l-3-6"/></g><path d="M14 56l4-3" stroke="#ff3b6b" stroke-width="3" stroke-linecap="round"/>`,
+ w21:`<g stroke="${K}" stroke-width="2.5"><circle cx="22" cy="50" r="9" fill="none" stroke="#ff6fae" stroke-width="5"/><circle cx="34" cy="60" r="9" fill="none" stroke="#ff6fae" stroke-width="5"/><path d="M28 46L80 14c3 1 3 4 1 6L36 52z" fill="${M}"/><path d="M38 56L82 26c1 3-1 5-3 6L42 60z" fill="#6b7480"/></g><circle cx="36" cy="50" r="2.5" fill="${K}"/><path d="M82 12c4-2 6 0 8-4M84 18c4 0 6 2 9 0" stroke="#3a2a20" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+ w22:`<path d="M14 30h50c0 18-12 30-25 30S14 48 14 30z" fill="#2a2630" stroke="${K}" stroke-width="3"/><path d="M20 34c2 12 10 20 19 20" stroke="#6b7480" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M62 32l26-8" stroke="#3a2a20" stroke-width="7" stroke-linecap="round"/><path d="M8 30h62" stroke="#6b7480" stroke-width="4" stroke-linecap="round"/>`,
+ w23:`<path d="M20 36h50l8 6H28z" fill="#3ccf91" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/><path d="M70 38h14" stroke="#ff6fae" stroke-width="5" stroke-linecap="round"/><rect x="30" y="18" width="24" height="16" rx="6" fill="#3bf0ff" stroke="${K}" stroke-width="2.5"/><path d="M34 24h12" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><path d="M28 42l-8 22h12l6-20z" fill="#ffd23f" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/><path d="M88 34c3-2 5-1 6 1M88 42c3 1 4 3 3 5" stroke="#3bf0ff" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+ w24:`<path d="M8 40h58l14-4v8H8z" fill="#2a2630" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/><path d="M80 36h10v8H80z" fill="#ff7a1a" stroke="${K}" stroke-width="2"/><path d="M8 40l-2 14 16 2 8-10z" fill="#7a4a22" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/><path d="M40 44l-4 14h8l4-12z" fill="#2a2630" stroke="${K}" stroke-width="2.5"/><rect x="38" y="30" width="20" height="6" rx="2" fill="#6b7480" stroke="${K}" stroke-width="2"/>`,
+ w25:`<path d="M22 26h56v14H38l-4 4H22z" fill="#2a2630" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/><path d="M26 30h48" stroke="#6b7480" stroke-width="2"/><path d="M24 44l-6 22h16l6-18z" fill="#3a2a20" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/><path d="M38 44c0 8 6 8 8 2" stroke="${K}" stroke-width="2.5" fill="none"/><path d="M78 30h6" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/>`,
+ w26:`<path d="M30 30h62v5H30zM30 36h62v5H30z" fill="#4a4652" stroke="${K}" stroke-width="2"/><path d="M8 34l22-6v16l-22 10z" fill="#8b4a1e" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/><path d="M48 42h16l-2 8H50z" fill="#8b4a1e" stroke="${K}" stroke-width="2.5"/><path d="M30 44c0 8 6 10 10 4" stroke="${K}" stroke-width="2.5" fill="none"/><path d="M92 33h3" stroke="#ff3b6b" stroke-width="3"/>`,
  w18:`<path d="M14 66L66 18" stroke="#7a4a22" stroke-width="6" stroke-linecap="round"/><path d="M56 14c10-8 24-6 30 4-8 2-14 10-14 20-10-4-16-12-16-24z" fill="${M}" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/>`
 }; })());
 function gearFor(lv,s){ let best=s+'1', bl=-1; for(const [k,it] of Object.entries(ITEMS)) if(it.s===s&&it.lv<=lv&&it.lv>bl&&(it.a||it.d)){ best=k; bl=it.lv; } return best; }
@@ -704,8 +716,9 @@ function rollQ(w){ w=w.slice(); const lk=1+fx('luck')/100; for(let i=2;i<5;i++) 
   if(S.pity>=30){ for(let i=0;i<2;i++) w[i]=0; }
   let t=Math.random()*w.reduce((a,b)=>a+b,0); for(let i=0;i<5;i++){ if((t-=w[i])<=0) return i; } return 0; }
 /* the strongest base you can use at this level (crafting and 跟級 always give this one) */
-function topBase(slot,lvCap){ let best=slot+'1',bl=-1; for(const [k,it] of Object.entries(ITEMS)) if(it.s===slot&&it.p>0&&it.lv<=lvCap&&it.lv>bl&&(it.a||it.d)){ best=k; bl=it.lv; } return best; }
-function pickBase(slot,lvCap){ const c=Object.entries(ITEMS).filter(([k,it])=>it.s===slot&&it.p>0&&it.lv<=lvCap).sort((a,b)=>b[1].lv-a[1].lv).slice(0,3); return c.length?c[rnd(c.length)][0]:slot+'1'; }
+function topBase(slot,lvCap){ let best=slot+'1',bl=-1; for(const [k,it] of Object.entries(ITEMS)) if(it.s===slot&&it.p>0&&!it.odd&&it.lv<=lvCap&&it.lv>bl&&(it.a||it.d)){ best=k; bl=it.lv; } return best; }
+const oddBase=lvCap=>{ const c=Object.keys(ITEMS).filter(k=>ITEMS[k].odd&&ITEMS[k].lv<=lvCap); return c.length?c[rnd(c.length)]:null; };
+function pickBase(slot,lvCap){ if(slot==='w'&&Math.random()<1/15){ const o=oddBase(lvCap); if(o) return o; } const c=Object.entries(ITEMS).filter(([k,it])=>it.s===slot&&it.p>0&&!it.odd&&it.lv<=lvCap).sort((a,b)=>b[1].lv-a[1].lv).slice(0,3); return c.length?c[rnd(c.length)][0]:slot+'1'; }
 /* 彈幕: 史詩 or 傳說 gear scrolls across every online player's screen */
 function shoutLoot(o,how){ if(!o||(o.q<3&&!o.jp)||!S) return; const d={nm:S.nm,g:S.gang.solo?'':S.gang.n,q:o.q,jp:o.jp?1:0,it:o.tat||iName(o),how:how||'',x:Math.round(P.x),y:Math.round(P.y),t:now()};
   danmaku(d,true); if(ROOM&&ROOM.emit) try{ ROOM.emit('loot',d); }catch(e){} }
@@ -2185,7 +2198,7 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop'].includes(
         <button class="mini gold" data-craft="${g.s}:${g.q}" ${S.cash<fee?'disabled':''}>合成 ${Math.round(CRAFTP[g.q+1]*100)}%<br>$${fmt(fee)}</button><small>${g.l.length} 件${QN[g.q].n}${SLOTN[g.s]} → <b style="color:${nq.c}">${nq.n}${SLOTN[g.s]}</b></small></div>`; }).join('')
       :`<div class="note">未有 3 件同品質同類嘅裝備。</div>`;
   } else {
-    const ks=Object.keys(ITEMS).filter(k=>ITEMS[k].p>0&&(['w','a','j','c'].includes(ITEMS[k].s)||(ITEMS[k].s==='r'&&!S.bag[k]))).sort((a,b)=>'wajrc'.indexOf(ITEMS[a].s)-'wajrc'.indexOf(ITEMS[b].s)||ITEMS[a].lv-ITEMS[b].lv);
+    const ks=Object.keys(ITEMS).filter(k=>ITEMS[k].p>0&&!ITEMS[k].odd&&(['w','a','j','c'].includes(ITEMS[k].s)||(ITEMS[k].s==='r'&&!S.bag[k]))).sort((a,b)=>'wajrc'.indexOf(ITEMS[a].s)-'wajrc'.indexOf(ITEMS[b].s)||ITEMS[a].lv-ITEMS[b].lv);
     body=`<div class="note">黑市只賣<b style="color:${QN[0].c}">普通</b>貨。撳一格睇詳情同買。<br><b>灰色</b>係你未夠級買：升到格仔上面寫嘅 Lv 就買得。執到、合成或者人哋送嘅裝備冇等級限制，邊件都裝得。</div>`;
     for(const [s,n] of [['w','武器'],['a','衫'],['j','飾物'],['r','交通'],['c','補給']]){ const list=ks.filter(k=>ITEMS[k].s===s); if(!list.length) continue;
       body+=`<div class="sec">${n}</div><div class="inv">${list.map(k=>{ const it=ITEMS[k], lock=it.lv>S.lv, lim=buyLeft(k); return `<div class="shopt ${lock?'lock':''}">${keyTile(k,{c:'#8f98a3',attr:`data-shop="${k}"`,tag:lock?`Lv${it.lv}`:lim===0?'買晒':''})}<small>${lock?`Lv ${it.lv} 先買到`:'$'+fmt(itemPrice(k))}</small></div>`; }).join('')}</div>`; }
@@ -2211,7 +2224,7 @@ function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; s
   const main=s==='w'||s==='a'?`${s==='w'?'攻擊':'防守'} <b>+${iStat(o)}</b>${o.jp?' <span class="fxc" style="background:linear-gradient(135deg,#fff3a0,#ffd23f);color:#140f19">極品</span>':''}<br><small style="color:var(--tx2);font-size:12px">${QN[o.q].n}${ITEMS[o.b].n}（+0）一般 ${rg[0]}–${rg[1]}，極品會再高啲${o.e?`；強化 +${o.e} 再加 ${o.e*12}%`:''}</small>`:'';
   const fxs=iFx(o).map(([k,v])=>`<span class="fxc">${fxStr(k,v)}</span>`).join('');
   const e=o.e||0, c=enhCostI(o);
-  let h=cardHead(artURL(o.b),Q.c,iName(o),`${Q.n} · ${SLOTN[s]} · 款式 Lv ${it.lv}${on?' · 用緊':''}`);
+  let h=cardHead(artURL(o.b),Q.c,iName(o),`${Q.n} · ${it.odd?'奇兵':SLOTN[s]} · 款式 Lv ${it.lv}${on?' · 用緊':''}`);
   h+=`<div class="istat">${main?`<div>${main}${broken(o)?' <span style="color:#ff3b6b">（爛咗，減半）</span>':''}</div>`:''}${fxs?`<div style="display:grid;gap:6px">${iFx(o).map(([k,v])=>`<div style="display:flex;align-items:baseline;gap:8px"><span class="fxc" style="flex:none">${fxStr(k,v)}</span><span style="color:var(--tx2);font-size:12.5px">${FXD[k]||''}</span></div>`).join('')}</div>`:''}
     ${o.dur!=null?`<div class="durl"><span>耐久${qm('耐久')} ${o.dur}/${o.dm}</span><b class="dur big"><i style="width:${Math.round(100*o.dur/o.dm)}%"></i></b></div>`:''}
     <div style="color:var(--tx2);font-size:12px">價值 $${fmt(iVal(o))}${e?` · 強化 +${e}`:''}</div></div>`+compareHTML(o);
@@ -2228,7 +2241,7 @@ function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; s
     else if(e>=4){ o.e=e-1; SFX.lose(); toast(`強化失手，跌返 +${e-1}`); }
     else { SFX.lose(); toast('強化失手，錢冇咗，裝備冇事'); } fxDirty(); dirtyPlayer(); save(); itemCard(o.id); }});
   { const fb=fixBtn([o],()=>itemCard(o.id)); if(fb) btns.splice(on?0:1,0,fb); }
-  if(s==='w'||s==='a'){ const nb=topBase(s,S.lv); if(ITEMS[nb].lv>it.lv){ const cost=Math.round(ITEMS[nb].p*QN[o.q].v*.35), nn=ITEMS[nb], gain=Math.round((nn.a||nn.d)*mulOf(o)*(1+.12*(o.e||0)))-iStat(o);
+  if((s==='w'||s==='a')&&!it.odd){ const nb=topBase(s,S.lv); if(ITEMS[nb].lv>it.lv){ const cost=Math.round(ITEMS[nb].p*QN[o.q].v*.35), nn=ITEMS[nb], gain=Math.round((nn.a||nn.d)*mulOf(o)*(1+.12*(o.e||0)))-iStat(o);
     btns.splice(1,0,{t:`跟級：變做${QN[o.q].n}${nn.n}`,s:`$${fmt(cost)} · ${s==='w'?'攻擊':'防守'} +${gain} · 品質、強化、特效全部保留`,c:'',dis:S.cash<cost,f:()=>{ if(S.cash<cost) return; S.cash-=cost; const r=o.dur!=null?o.dur/o.dm:1; o.b=nb; if(on) S.gear[s]=nb; o.dur=o.dm!=null?Math.round(o.dm*r):o.dur; fxDirty(); dirtyPlayer(); SFX.level(); toast(`跟咗級：${iName(o)}`); log(`裝備跟級：${iName(o)}`); save(); itemCard(o.id); }}); } }
   if(!on){ const pr=Math.round(iVal(o)*(atPawn?.3:.2)), ps=svcNearest(SELLK);
     btns.push({t:`${atPawn?'賣':'網上放售'} $${fmt(pr)}`,s:atPawn?'':ps?`喺 ${ps.n}（${kmTxt(dist(ps,P))}）賣有 $${fmt(Math.round(iVal(o)*.3))}`:'大押、金行、找換店賣價高啲',c:'ghost',f:()=>{ S.inv=S.inv.filter(x=>x!==o); S.cash+=pr; SFX.coin(); save(); closeOv(); openBag(); }}); }
