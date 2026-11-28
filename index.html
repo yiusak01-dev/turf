@@ -508,7 +508,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="33a54636c7";</script>
+<script>window.__BUILD="5f5d22f758";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=1ff5e6b4"></script>
 <script>
@@ -797,10 +797,12 @@ function bossTick(){ if(!S) return; const sl=bossSlot();
   S.bossC=S.bossC||{};
   for(const s2 of [sl,sl-1]) for(let di=0;di<DIST.length;di++){ const key='boss|'+s2+'|'+di; if(S.bossC[key]||!BIDX.has(key)) continue; const st=bossState(key); if(!st.ko||!st.dmg[me()]) continue;
     const b=bossAt(s2,di); S.bossC[key]=s2;
-    const tot=Object.values(st.dmg).reduce((a,x)=>a+x,0)||1, share=st.dmg[me()]/tot, top=Object.entries(st.dmg).sort((a,c)=>c[1]-a[1])[0][0];
-    const w=(me()===top||me()===st.by)?[0,0,0,92,8]:share>=.15?[0,0,70,25,5]:share>=.03?[0,40,45,13,2]:[50,35,12,3,0];
-    const r=dropGear(3,w), cash=Math.round(3000*share+500); S.cash+=cash;
-    const m=`${b.n} 畀打低咗！你出咗 ${Math.round(share*100)}% 力${me()===st.by?'，仲補咗最後一刀':''}，分到 ${r.lab} 同 $${fmt(cash)}`; feed(m); log(m); toast(m); save(); }
+    /* rewards go by rank, not by share, so a small group cannot all land the top tier:
+       1st (most damage) or the last blow 8% 傳說; 2nd–3rd 3%; anyone else with 3%+ of the damage 1%; under 3% none */
+    const tot=Object.values(st.dmg).reduce((a,x)=>a+x,0)||1, share=st.dmg[me()]/tot, order=Object.entries(st.dmg).sort((a,c)=>c[1]-a[1]).map(x=>x[0]), rank=order.indexOf(me())+1;
+    const w=(rank===1||me()===st.by)?[0,0,0,92,8]:rank<=3?[0,0,60,37,3]:share>=.03?[0,40,45,14,1]:[50,35,12,3,0];
+    const r=dropGear(3,w), cash=Math.round(8000*share+200); S.cash+=cash;
+    const m=`${b.n} 畀打低咗！你出力排第 ${rank}（${Math.round(share*100)}%）${me()===st.by?'，仲補咗最後一刀':''}，分到 ${r.lab} 同 $${fmt(cash)}`; feed(m); log(m); toast(m); save(); }
   for(const k of Object.keys(S.bossC)) if(S.bossC[k]<sl-2) delete S.bossC[k]; }
 function tatTick(){ if(!S) return; S.tatU=S.tatU||[]; for(const [k,t] of Object.entries(TATS)) if(!S.tatU.includes(k)&&t.ok()){ S.tatU.push(k); const m=`解鎖咗紋身「${t.n}」！去背包紋上身`; toast(m); feed(m); log(m); } }
 
@@ -1734,7 +1736,7 @@ function openVenue(v){ if(v.ty.safe) return openSchool(v);
     h+=`<button class="btn ghost" id="repair" ${inR&&rc>0&&S.cash>=rc?'':'disabled'}>維修身上裝備 · $${fmt(rc)}<small>武器耐久 ${dS('w')} · 衫耐久 ${dS('a')}${rc?'':' · 冇損壞'}${inR?'':' · 行近啲先得'}</small></button>`; }
   { const B=bossAtVenue(v); if(B){ const F=bossFoe(B), hp=Math.round(100*F.hp/F.hm), who=Object.keys(F.st.dmg).length, mine=F.st.dmg[me()]||0, tot=Object.values(F.st.dmg).reduce((x,y)=>x+y,0)||1;
     h+=`<div class="sec" style="color:#ff7a9a">懸紅頭目${qm('懸紅')} · ${mins(B.t1-now())} 分鐘後走</div><div class="foe"><div class="fp"><img src="${F.img}" alt=""><span class="flv">懸紅</span></div><div class="fi"><b>${esc(B.n)}</b><div class="hpb big"><i class="${hpCls(hp)}" style="width:${F.ko?0:hp}%"></i></div><small>${F.ko?'已經畀人打低咗':`血 ${F.hp}/${F.hm} · ${who} 個人打過${mine?` · 你出咗 ${Math.round(mine/tot*100)}% 力`:''}`}</small></div></div>
-      <div class="note">血好多，要大家排隊輪住打。打低之後，<b>有份打嘅人全部跌裝備</b>：出得力越多品質越好；補最後一刀同出力最多嗰個保證<b style="color:${QN[3].c}">史詩</b>以上，仲有機會出<b style="color:${QN[4].c}">傳說</b>。</div>
+      <div class="note">血好多，要大家排隊輪住打。打低之後，<b>有份打嘅人全部跌裝備</b>：按出力排名，排得越前品質越好；補最後一刀同排第 1 嗰個保證<b style="color:${QN[3].c}">史詩</b>以上，仲有機會出<b style="color:${QN[4].c}">傳說</b>。</div>
       ${F.ko?'':`<button class="btn" id="bossGo" ${inR&&!fightDisabled()?'':'disabled'}>打${esc(B.n)} · 1 體力<small>${!inR?'行近啲先打得':fightDisabled()||'會自動排隊'}</small></button>`}`; } }
   if(v.ty.heal){ const fee=healFee(); h+=`<button class="btn jade" id="heal" ${inR&&S.hp<hpMax()&&S.cash>=fee?'':'disabled'}>睇跌打 · 血回滿${S.hosp>now()?'、即刻出院':''}<small>$${fee}${inR?'':' · 行近啲先得'}</small></button>`; }
   if(v.ty.pk){ const cost=Math.round(pkValue()*.6); h+=`<button class="btn alt" id="buyPk" ${inR&&S.cash>=cost&&S.pk.length<5?'':'disabled'}>入貨 · $${cost}<small>攞去 1.5 公里外嘅地方放低，賺錢又加分（身上 ${S.pk.length}/5 件）</small></button>`; }
@@ -1981,7 +1983,7 @@ async function bossFight(v){ const B=bossAtVenue(v); if(!B||brawling||queued||!n
   brawling=false; if(r) vpres({}); dirtyPlayer(); const down=S.hp<=0; checkHosp(); save(); bossTick();
   const st=bossState(key), mine=st.dmg[me()]||0, tot=Object.values(st.dmg).reduce((a,b)=>a+b,0)||1;
   const txt=res.end==='ko'?'打低咗！':res.end==='flee'?'頂唔順，走佬！':res.end==='down'?'畀佢打瞓咗…':`扣咗 ${res.dealt} 血`;
-  const sum=st.ko?`<b>${esc(B.n)}</b> 畀打低咗！獎勵已經派咗，睇吓背包。`:`佢仲有 ${Math.round(5000*(1-st.f))}/5000 血。你總共出咗 <b>${Math.round(mine/tot*100)}%</b> 力，出得越多，打低之後分到嘅裝備越好。`;
+  const sum=st.ko?`<b>${esc(B.n)}</b> 畀打低咗！獎勵已經派咗，睇吓背包。`:`佢仲有 ${Math.round(5000*(1-st.f))}/5000 血。你總共出咗 <b>${Math.round(mine/tot*100)}%</b> 力，而家排第 <b>${Object.values(st.dmg).filter(x=>x>mine).length+1}</b>。打低之後，第 1 名（或者補最後一刀）、第 2–3 名分到嘅裝備最好，錢按出力分。`;
   const btns=[]; if(!st.ko&&!down&&near(v)) btns.push({t:'再打 · 1 體力',s:fightDisabled()||'排返去隊尾',dis:!!fightDisabled(),f:()=>{ closeOv(); bossFight(v); }});
   const heal=['c5','c1'].find(k=>S.bag[k]>0); if(!down&&heal&&S.hp<hpMax()) btns.push({t:`飲${ITEMS[heal].n}（剩 ${S.bag[heal]}）`,s:`血 +${ITEMS[heal].hp}`,c:'jade',f:()=>{ S.bag[heal]--; S.hp=Math.min(hpMax(),S.hp+ITEMS[heal].hp); save(); closeOv(); openVenue(v); }});
   btns.push({t:'收工',c:'ghost',f:()=>{ closeOv(); openVenue(v); }});
