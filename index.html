@@ -432,6 +432,18 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 #ov .card{position:relative}
 .rgts{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:-2px;pointer-events:none}
 .rgts small{justify-self:center;max-width:100%;font-size:10.5px;font-weight:700;color:#e8e0f0;background:rgba(19,15,24,.85);border-radius:8px;padding:0 7px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .upg{position:absolute;left:3px;bottom:5px;font-style:normal;font-size:11px;font-weight:900;color:#140f19;background:#3ccf91;border-radius:5px;padding:0 3px;line-height:14px}
+.slot .upg.dn{background:#ff3b6b;color:#fff}
+.cmp{display:flex;flex-direction:column;gap:4px;background:rgba(0,0,0,.28);border:1px solid #3a3145;border-radius:14px;padding:9px 12px;font-size:13px}
+.cmp>b{font-size:12px;color:var(--tx2);font-weight:700}
+.cmp>div{display:grid;grid-template-columns:1fr auto 14px auto 64px;gap:6px;align-items:center;color:#cfc5db}
+.cmp>div span:nth-child(2),.cmp>div span:nth-child(4){font-family:var(--num)}
+.cmp>div i{font-style:normal;color:var(--tx2);text-align:center}
+.cmp>div span:first-child{text-align:left;justify-self:start}
+.slot .upg{bottom:9px}
+.cmp>div em{font-style:normal;font-weight:900;text-align:right}
+.cmp .up em,.cmp .up{color:#3ccf91}.cmp .dn em{color:#ff3b6b}
+.cmp>div.up:only-of-type{display:block}
 </style>
 </head>
 <body>
@@ -1941,9 +1953,22 @@ function artURL(k){ if(ARTC[k]) return ARTC[k]; const it=ITEMS[k];
 const enhCostI=o=>Math.round(Math.max(300,Math.max(60,ITEMS[o.b].p)*QN[o.q].v*.4)*Math.pow(1.75,o.e||0));
 /* ===== game-style bag: character with equipment slots + grid of item tiles; tap a tile for details ===== */
 let bagFilter='all';
+/* compare with what is worn in the same slot */
+function fxMap(o){ const m={}; if(o) for(const [k,v] of iFx(o)) m[k]=(m[k]||0)+v; return m; }
+function upgradeOf(o){ const s=ITEMS[o.b].s; if(!['w','a','j'].includes(s)||Object.values(S.eq).includes(o.id)) return 0; const cur=eqItem(s); if(!cur) return 1;
+  if(s==='j'){ const a=fxMap(o), b=fxMap(cur); const sc=m=>Object.values(m).reduce((x,y)=>x+y,0); return sc(a)>sc(b)?1:sc(a)<sc(b)?-1:0; }
+  const d=iStat(o)-iStat(cur); return d>0?1:d<0?-1:0; }
+function compareHTML(o){ const s=ITEMS[o.b].s, cur=eqItem(s); if(Object.values(S.eq).includes(o.id)) return '';
+  if(!cur) return `<div class="cmp"><b>同你而家比</b><div class="up">呢個位冇裝備，換上一定好啲</div></div>`;
+  const rows=[], dd=(a,b,lab,pct)=>{ const d=a-b; if(!a&&!b) return; rows.push(`<div class="${d>0?'up':d<0?'dn':''}"><span>${lab}</span><span>${b}${pct}</span><i>→</i><span>${a}${pct}</span><em>${d>0?'▲ +'+d:d<0?'▼ '+d:'＝'}</em></div>`); };
+  if(s==='w') dd(iStat(o),iStat(cur),'攻擊','');
+  if(s==='a') dd(iStat(o),iStat(cur),'防守','');
+  const A=fxMap(o), B=fxMap(cur); for(const k of new Set([...Object.keys(A),...Object.keys(B)])) dd(A[k]||0,B[k]||0,FXN[k],FXFLAT[k]?'':'%');
+  if(cur.dur!=null&&o.dur!=null) dd(o.dur,cur.dur,'耐久','');
+  return `<div class="cmp"><b>同你用緊嘅 ${esc(iName(cur))} 比</b>${rows.join('')}</div>`; }
 function tileHTML(o,opts){ opts=opts||{}; const c=QN[o.q].c, it=ITEMS[o.b], dp=o.dur!=null?Math.round(100*o.dur/o.dm):null;
   return `<button class="slot ${o.q>=3?'glow':''} ${opts.on?'on':''}" style="--qc:${c};--qb:${c}44" ${opts.attr||''} aria-label="${esc(iName(o))}">
-    <img src="${artURL(o.b)}" alt="">${o.e?`<i class="enh">+${o.e}</i>`:''}${opts.on?'<i class="eqd">裝</i>':''}
+    <img src="${artURL(o.b)}" alt="">${o.e?`<i class="enh">+${o.e}</i>`:''}${opts.on?'<i class="eqd">裝</i>':''}${!opts.on&&!opts.noCmp&&S?(u=>u>0?'<i class="upg">▲</i>':u<0?'<i class="upg dn">▼</i>':'')(upgradeOf(o)):''}
     ${dp!=null?`<b class="dur"><i style="width:${dp}%;background:${dp<25?'#ff3b6b':dp<50?'#ffd23f':'#3ccf91'}"></i></b>`:''}</button>`; }
 function keyTile(k,opts){ opts=opts||{}; const it=ITEMS[k], c=opts.c||'#8f98a3';
   return `<button class="slot" style="--qc:${c};--qb:${c}33" ${opts.attr||''} aria-label="${esc(it?it.n:k)}"><img src="${artURL(k)}" alt="">${opts.n?`<i class="cnt">×${opts.n}</i>`:''}${opts.tag?`<i class="tag2">${opts.tag}</i>`:''}</button>`; }
@@ -2002,7 +2027,7 @@ function itemCard(id){ const o=inst(id); if(!o) return; const it=ITEMS[o.b], Q=Q
   let h=cardHead(artURL(o.b),Q.c,iName(o),`${Q.n} · ${SLOTN[s]} · Lv ${it.lv}${on?' · 用緊':''}`);
   h+=`<div class="istat">${main?`<div>${main}${broken(o)?' <span style="color:#ff3b6b">（爛咗，減半）</span>':''}</div>`:''}${fxs?`<div class="fxl">${fxs}</div>`:''}
     ${o.dur!=null?`<div class="durl"><span>耐久 ${o.dur}/${o.dm}</span><b class="dur big"><i style="width:${Math.round(100*o.dur/o.dm)}%"></i></b></div>`:''}
-    <div style="color:var(--tx2);font-size:12px">價值 $${fmt(iVal(o))}${e?` · 強化 +${e}`:''}</div></div>`;
+    <div style="color:var(--tx2);font-size:12px">價值 $${fmt(iVal(o))}${e?` · 強化 +${e}`:''}</div></div>`+compareHTML(o);
   const btns=[];
   if(!on) btns.push({t:'換上',c:'gold',f:()=>{ equip(o); SFX.card(); save(); closeOv(); openBag(); }});
   else if(s==='j') btns.push({t:'除低',c:'ghost',f:()=>{ delete S.eq.j; fxDirty(); save(); closeOv(); openBag(); }});
