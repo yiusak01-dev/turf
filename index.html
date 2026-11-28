@@ -500,7 +500,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="bfb132c7d5";</script>
+<script>window.__BUILD="b6cc1ed04d";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=fcd6ec6b"></script>
 <script>
@@ -808,7 +808,7 @@ const LOADED_SAVED=S&&S.saved?S.saved:0;
 function save(){ if(S){ S.saved=now(); store.set(KEY,S); } }
 setInterval(save,5000);
 let CID=1;
-function log(m){ if(!S) return; S.log.unshift([now(),m]); if(S.log.length>80) S.log.length=80; }
+function log(m,meta){ if(!S) return; S.log.unshift(meta?[now(),m,meta]:[now(),m]); if(S.log.length>80) S.log.length=80; }
 
 /* ================= avatars ================= */
 const SKIN=['#f6d2b0','#eec39a','#d9a57c','#c48a62','#a56d48'];
@@ -1080,7 +1080,7 @@ async function connect(){
         gangsLoaded=true; checkMyGang(); GLC.t=0; },()=>{});
       DB.collection('flags').onSnapshot(snap=>{ const all={}; for(const d of snap.docs){ const f=d.data()||{}; if(Array.isArray(f.list)) all[d.id]=f.list.filter(Array.isArray); } syncFlags(all); bump(); },()=>{});
       DB.collection('hits').where('tos','array-contains',MYID).onSnapshot(snap=>{ const mine=[];
-        for(const d of snap.docs){ const h=d.data()||{}; if(Array.isArray(h.list)) for(const e of h.list) if(Array.isArray(e)&&e[0]===MYID) mine.push({t:num(e[1],0,1e15),cash:num(e[2],0,1e5),vid:str(e[3],80),pts:num(e[4],0,1e6),dmg:num(e[5],0,1e4),nm:str(h.nm,16),g:str(h.g,16)}); }
+        for(const d of snap.docs){ const h=d.data()||{}; if(Array.isArray(h.list)) for(const e of h.list) if(Array.isArray(e)&&e[0]===MYID) mine.push({by:d.id,t:num(e[1],0,1e15),cash:num(e[2],0,1e5),vid:str(e[3],80),pts:num(e[4],0,1e6),dmg:num(e[5],0,1e4),nm:str(h.nm,16),g:str(h.g,16)}); }
         mine.sort((a,b)=>a.t-b.t).forEach(gotHit); },()=>{});
       DB.collection('gifts').where('tos','array-contains',MYID).onSnapshot(snap=>{ const mine=[];
         for(const d of snap.docs){ const h=d.data()||{}; if(Array.isArray(h.list)) for(const e of h.list) if(Array.isArray(e)&&e[0]===MYID) mine.push({t:num(e[1],0,1e15),nm:str(h.nm,16)}); if(S) gotOutbox(d.id,h); }
@@ -1138,7 +1138,7 @@ function gotHit(h){ if(!S||h.t<=(S.lastHit||0)) return; S.lastHit=h.t; if(now()-
   /* their damage sticks on your health; offline time already healed some of it */
   wear('a',1);
   if(h.dmg>0){ const healed=hpMax()*HPREG*Math.max(0,now()-h.t)/60000, d=Math.max(0,Math.round(h.dmg-healed)); if(d>0){ S.hp=Math.max(0,S.hp-d); msg+=`，-${d} 血`; } }
-  feed(msg); log(msg); toast(`${h.nm||'有人'} 打咗你！`); SFX.lose(); checkHosp(); dirtyPlayer(); save(); }
+  feed(msg); log(msg,{v:h.vid||'',f:h.by?'p:'+h.by:'',u:h.by||''}); toast(`${h.nm||'有人'} 打咗你！`); SFX.lose(); checkHosp(); dirtyPlayer(); save(); }
 async function sendGift(uid){ if(!DB||!MYID) return; cnt('gift'); const d=today(); if(S.giftOut.d!==d) S.giftOut={d,l:[]}; if(S.giftOut.l.includes(uid)||S.giftOut.l.length>=10) return;
   S.giftOut.l.push(uid); S.giftsSent=(S.giftsSent||[]).filter(g=>now()-g[1]<86400000).slice(-19); S.giftsSent.push([uid,now()]); save();
   await writeOutbox(); }
@@ -1172,10 +1172,17 @@ function openChat(tab){ if(tab) chatTab=tab; if(S.gang.solo&&chatTab==='gang') c
 $('chatBtn').onclick=()=>{ if(S&&started) openChat(); };
 $('missBtn').onclick=()=>{ if(S&&started) openJh('miss'); };
 function openLog(){ S.logSeen=now(); const d0=today(); let last=null;
-  const rows=(S.log||[]).map(([t,m])=>{ const d=Math.floor((t+8*3600000)/86400000), head=d!==last?`<div class="sec">${d===d0?'今日':d===d0-1?'琴日':new Date(t).toLocaleDateString('zh-HK',{month:'numeric',day:'numeric'})}</div>`:''; last=d;
+  const rows=(S.log||[]).map(([t,m,meta],idx)=>{ const tap=logTarget(m,meta); const d=Math.floor((t+8*3600000)/86400000), head=d!==last?`<div class="sec">${d===d0?'今日':d===d0-1?'琴日':new Date(t).toLocaleDateString('zh-HK',{month:'numeric',day:'numeric'})}</div>`:''; last=d;
     const bad=/打咗你|搶走|失咗|拉咗|入院|散咗|爛咗/.test(m), good=/做咗|升到|完成|搵到|插咗|解鎖|收到|贏/.test(m);
-    return head+`<div class="note" style="padding:8px 10px;border-left:3px solid ${bad?'#ff3b6b':good?'#3ccf91':'#3a3145'}">${esc(m)} <small style="color:var(--tx2)">${clock(t)}</small></div>`; }).join('');
-  openSheet('log',H('記錄','你做過同發生過嘅事',icoBox('記','#c77dff')),rows||'<div class="note">暫時冇嘢。</div>'); refreshDots(); }
+    return head+`<div class="note" ${tap?`data-lg="${idx}" style="cursor:pointer;`:'style="'}padding:8px 10px;border-left:3px solid ${bad?'#ff3b6b':good?'#3ccf91':'#3a3145'};${tap?'display:flex;gap:8px;align-items:center':''}"><span style="flex:1">${esc(m)} <small style="color:var(--tx2)">${clock(t)}</small></span>${tap?`<b style="color:var(--cyan,#3bf0ff);white-space:nowrap;font-size:12px">${bad&&tap.f?'報仇 ›':'去睇 ›'}</b>`:''}</div>`; }).join('');
+  openSheet('log',H('記錄','你做過同發生過嘅事 · 有「›」嘅可以撳入去',icoBox('記','#c77dff')),rows||'<div class="note">暫時冇嘢。</div>'); refreshDots();
+  on('[data-lg]',d=>{ const e=S.log[+d.lg]; const tg=e&&logTarget(e[1],e[2]); if(!tg) return; const v=VM[tg.v];
+    if(v){ cam.follow=false; cam.x=v.x; cam.y=v.y; cam.z=Math.max(cam.z,.16); if(tg.f&&board(v).some(x=>fidOf(x)===tg.f)) openFoe(v,tg.f); else openVenue(v); }
+    else if(tg.u&&PL[tg.u]) friendCard(tg.u); }); }
+/* what a log line points at: the place (and the person) — older lines without links are matched by place name */
+function logTarget(m,meta){ if(meta&&(VM[meta.v]||(meta.u&&PL[meta.u]))) return meta;
+  const mm=/喺 (.+?) 打咗你|搶咗你 (.+?) 嘅龍頭|失咗 (.+?) 嘅 ?龍頭|做咗 (?:\S+ )?(.+?) 嘅 ?龍頭|攞到龍頭.*?(.+)$/.exec(m); const nm=mm&&(mm[1]||mm[2]||mm[3]||mm[4]); if(!nm) return null;
+  const vs=V.filter(v=>v.n===nm.trim()); if(!vs.length) return null; const v=vs.find(x=>S.pts[x.id])||vs.sort((a,b)=>dist(a,P)-dist(b,P))[0]; return {v:v.id}; }
 $('logBtn').onclick=()=>{ if(S&&started) openLog(); };
 $('helpBtn').onclick=()=>{ if(S&&started) showHelp(); };
 async function sendChat(m){ if(!DB||!MYID) return; S.myMsgs=(S.myMsgs||[]).slice(-7); S.myMsgs.push([now(),m]); try{ await DB.doc('chat/'+MYID).set({gid:S.gang.id,nm:S.nm,msgs:S.myMsgs}); }catch(e){ dbFail(); } }
@@ -1918,12 +1925,12 @@ function checkHosp(){ if(S.hp>0) return; S.hp=Math.round(hpMax()*.3); S.hosp=now
 /* tell me when someone else takes one of my 龍頭 seats (other players act on their own phones) */
 let LASTK=null, kwT=0;
 function kingWatch(force){ if(!force&&now()-kwT<4000) return; kwT=now(); if(!force) claimKOs(); const cur=new Set(myKings().map(v=>v.id));
-  if(LASTK&&!force) for(const id of LASTK) if(!cur.has(id)){ const v=VM[id]; if(!v) continue; const k=king(v); const m=`${k.n}${k.g?`（${k.g}）`:''} 搶咗你 ${v.n} 嘅龍頭位！`; feed(m); log(m); toast(m); SFX.lose(); }
+  if(LASTK&&!force) for(const id of LASTK) if(!cur.has(id)){ const v=VM[id]; if(!v) continue; const k=king(v); const m=`${k.n}${k.g?`（${k.g}）`:''} 搶咗你 ${v.n} 嘅龍頭位！`; feed(m); log(m,{v:v.id,f:fidOf(k),u:k.uid||''}); toast(m); SFX.lose(); }
   LASTK=cur; }
 function kingCheck(v,before){ const nowK=isKing(v);
   S.kSince=S.kSince||{}; if(!nowK) delete S.kSince[v.id];
   if(!before&&nowK){ S.kSince[v.id]=now(); S.rep+=2; S.stats.taken++; toast(`你做咗 ${v.n} 嘅 龍頭！`); log(`做咗 ${v.dz} ${v.n} 嘅 龍頭`); SFX.level(); }
-  else if(before&&!nowK){ feed(`你失咗 ${v.n} 嘅 龍頭`); log(`失咗 ${v.n} 嘅 龍頭`); }
+  else if(before&&!nowK){ feed(`你失咗 ${v.n} 嘅 龍頭`); log(`失咗 ${v.n} 嘅 龍頭`,{v:v.id}); }
   holdersDirty=true; dirtyPlayer(); kingWatch(true); }
 /* 睇場費: a cut of what your turf earns goes to the crew who guard it. More 龍頭 = a bigger cut, but never more than 35%,
    so holding turf always pays. Each 龍頭 seat may also send 貢品 (gear) when you collect. */
@@ -1956,11 +1963,11 @@ function refreshDots(){ if(!S) return;
 let raidT=now()+rr(150,280)*1000;
 function npcAttack(v){ const b=board(v), mi=b.findIndex(e=>e.k==='me'); if(mi<0) return 0; const r=b.find((e,i)=>e.k==='npc'&&i>mi)||b.find(e=>e.k==='npc'); if(!r) return 0;
   const pow=Math.round(vD(v)*rr(.6,1.3)); if(pow<=defPow()) return -1;
-  wear('a',1); const lose=Math.max(2,Math.round((S.pts[v.id]||0)*rr(.05,.1))); const before=isKing(v); addPts(v,-lose); hitNpc(v,r.i,-lose); kingCheck(v,before); return {lose,who:r.n,g:r.g}; }
+  wear('a',1); const lose=Math.max(2,Math.round((S.pts[v.id]||0)*rr(.05,.1))); const before=isKing(v); addPts(v,-lose); hitNpc(v,r.i,-lose); kingCheck(v,before); return {lose,who:r.n,g:r.g,i:r.i}; }
 function raidTick(){ if(now()<raidT) return; raidT=now()+rr(150,300)*1000;
   const tops=myBoardVenues().filter(v=>{ const r=myRank(v); return r>=0&&r<3; }); if(!tops.length) return;
   const v=tops[rnd(tops.length)], res=npcAttack(v);
-  if(res&&res.lose){ const m=`${res.who}（${res.g}）喺 ${v.n} 打咗你，搶走 ${res.lose} 分`; feed(m); log(m); SFX.lose(); save(); }
+  if(res&&res.lose){ const m=`${res.who}（${res.g}）喺 ${v.n} 打咗你，搶走 ${res.lose} 分`; feed(m); log(m,{v:v.id,f:'npc:'+res.i}); SFX.lose(); save(); }
   else if(res===-1) feed(`有人想喺 ${v.n} 搶你分，畀你打走咗`); }
 function offlineAttacks(){ if(!LOADED_SAVED) return;
   const im=idleMul(LOADED_SAVED); if(im<1){ let lost=0; for(const [k,n] of Object.entries(S.pts)){ const nn=Math.floor(n*im); lost+=n-nn; if(nn>0) S.pts[k]=nn; else delete S.pts[k]; } KC.clear(); holdersDirty=true; if(lost){ const m=`你 ${Math.floor((now()-LOADED_SAVED)/DAYMS)} 日冇返嚟睇場，啲地盤散咗 ${fmt(lost)} 分`; feed(m); log(m); } } const h=Math.min(12,(now()-LOADED_SAVED)/3600000); if(h<.05) return;
