@@ -486,7 +486,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="86a4df5a78";</script>
+<script>window.__BUILD="f90b627be3";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=fcd6ec6b"></script>
 <script>
@@ -936,6 +936,10 @@ function dmgSince(uid,t,hm){ return (BIDX.get('p:'+uid)||[]).filter(e=>e.t>t).re
 function recentAt(v,n){ const out=[]; for(const a of BIDX.values()) for(const e of a) if(e.vid===v.id) out.push(e); return out.sort((x,y)=>y.t-x.t).slice(0,n||6); }
 /* regeneration: energy +1/min, stamina +1 per 3 min, health 2% of max per min (same as NPCs) */
 const ENSEC=60, STSEC=180, HPREG=.02;
+/* regen follows the real clock: time in the background or with the app closed counts the same as time on screen.
+   Bonus energy above the max (laisee, gifts) is kept, never clipped. */
+function regenTo(t){ if(!S) return; const last=S.rgT||S.saved||t; S.rgT=t; const el=Math.max(0,Math.min(t-last,7*86400000))/1000; if(el<=0) return;
+  if(S.en<enMax()) S.en=Math.min(enMax(),S.en+el/ENSEC); if(S.st<stMax()) S.st=Math.min(stMax(),S.st+el/STSEC); if(S.hp<hpMax()) S.hp=Math.min(hpMax(),S.hp+hpMax()*HPREG*el/60); }
 function regenInfo(k){ const left=m=>{ const t=Math.max(1,Math.ceil(m)); return t<60?`${t} 分鐘`:`${Math.floor(t/60)} 個鐘${t%60?` ${t%60} 分`:''}`; };
   if(k==='en'){ const m=(enMax()-S.en)*ENSEC/60; return S.en>=enMax()?'精力滿咗，去做嘢啦':`精力每分鐘回 1 點，${left(m)}後回滿。急用可以飲凍檸茶或者凍鴛鴦`; }
   if(k==='st'){ const m=(stMax()-S.st)*STSEC/60; return S.st>=stMax()?'體力滿咗，可以去打':`體力每 3 分鐘回 1 點，${left(m)}後回滿。急用可以食菠蘿油`; }
@@ -2629,15 +2633,15 @@ function bigCard(title,sub,body,btn,cb,kind){ TALKQ.push({card:{title,sub,body,b
 const CHN=['','第一章 · 新丁上位','第二章 · 收兵買馬','第三章 · 過海走貨','第四章 · 食住上','第五章 · 開山立櫃','第六章 · 爭霸全港','終章 · 江湖元老'];
 function nearestOf(types,extra){ let best=null,bd=1e9; for(const v of venuesNear(P.x,P.y,3000)){ if(!types.includes(v.k)) continue; if(extra&&!extra(v)) continue; const d=dist(v,P); if(d<bd){bd=d;best=v;} } return best?best.id:null; }
 const QUESTS=[
-  {ch:1,t:'行去附近嘅茶餐廳',tip:'撳地圖就會行過去，行到個金圈入面就得。紅色箭咀會帶路。',tg:()=>nearestOf(['cha','bing','cvs']),ok:()=>S.qt&&VM[S.qt]&&near(VM[S.qt]),rw:50,
+  {ch:1,t:'行去附近嘅茶餐廳',tip:'跟住紅色箭咀真係行過去（GPS 跟住你），行到個金圈入面就得。',how:'地圖上每個圖示都係一個地方。你本人要喺附近（金圈範圍）先做到嘢。',tg:()=>nearestOf(['cha','bing','cvs']),ok:()=>S.qt&&VM[S.qt]&&near(VM[S.qt]),rw:50,
     talk:[['hung','後生仔，第一課：認路。前面有間茶餐廳，行過去先。']]},
-  {ch:1,t:'喺嗰度巡場一次',tip:'撳個地點，再撳「巡場」。',tg:'keep',ok:()=>(S.cnt.visit||0)>=1,rw:50,talk:[['hung','入去巡下場，等老闆知道而家邊個罩佢。']]},
-  {ch:1,t:'勒索一次',tip:'同一個地點撳「勒索」。',tg:'keep',ok:()=>(S.cnt.extort||0)>=1,rw:80,talk:[['ken','勒索唔係搶，係收保護費。客客氣氣，但要收足。'],['ken','做嘢會加分。每個地方都有龍虎榜，分數最高嗰個就係 龍頭。']]},
-  {ch:1,t:'喺龍虎榜打贏一個人',tip:'地點頁面落去「龍虎榜」，揀個打得過嘅撳「睇料」再開打。',tg:'keep',ok:()=>(S.cnt.fight||0)>=1,rw:120,talk:[['hung','龍虎榜上面啲名，全部係同你爭地頭嘅人。揀個打得過嘅，打佢！'],['ken','打贏可以搶佢一成分數。記住，打到人入院就冇聲望，點到即止。']]},
-  {ch:1,t:'做一間舖頭嘅 龍頭',tip:'繼續做嘢同打龍虎榜上面嘅人，直至你排第一。',tg:'keep',ok:()=>myKings().length>=1,rw:300,talk:[['hung','做到排第一，嗰度就係你嘅地頭。去！']],done:[['hung','好！第一間舖已經係你嘅地頭。今晚雄哥請你食燒鵝飯。']]},
+  {ch:1,t:'揀個地方巡場一次',tip:'身邊任何一個地方都得：撳個圖示，再撳「巡場」。',how:'巡場＝入去行一轉，話畀老闆知而家你罩住佢。用 1 精力，有分、有錢、有經驗。同一個地方分數最高嗰個就係嗰度嘅龍頭。',tg:'any',ok:()=>(S.cnt.visit||0)>=1,rw:50,talk:[['hung','入去巡下場，等老闆知道而家邊個罩佢。']]},
+  {ch:1,t:'勒索一次',tip:'身邊任何一個地方都得：撳個圖示，再撳「勒索」。',how:'勒索＝收保護費。用 3 精力，錢同分都多過巡場。',tg:'any',ok:()=>(S.cnt.extort||0)>=1,rw:80,talk:[['ken','勒索唔係搶，係收保護費。客客氣氣，但要收足。'],['ken','做嘢會加分。每個地方都有龍虎榜，分數最高嗰個就係 龍頭。']]},
+  {ch:1,t:'喺龍虎榜打贏一個人',tip:'撳個地方，落去「龍虎榜」，揀個打得過嘅撳「睇料」再開打。',how:'每個地方都有龍虎榜，上面嘅人同你爭分。打交用體力，打贏搶佢一成分數。',tg:'any',ok:()=>(S.cnt.fight||0)>=1,rw:120,talk:[['hung','龍虎榜上面啲名，全部係同你爭地頭嘅人。揀個打得過嘅，打佢！'],['ken','打贏可以搶佢一成分數。記住，打到人入院就冇聲望，點到即止。']]},
+  {ch:1,t:'做一間舖頭嘅 龍頭',tip:'揀一個地方，喺度不停巡場、勒索、打龍虎榜上面嘅人，直至你排第一。',how:'龍頭每個鐘有錢收。人少嘅小舖最易做。',tg:'any',ok:()=>myKings().length>=1,rw:300,talk:[['hung','做到排第一，嗰度就係你嘅地頭。去！']],done:[['hung','好！第一間舖已經係你嘅地頭。今晚雄哥請你食燒鵝飯。']]},
   {ch:2,t:'收一個街頭小弟',tip:'地圖上嘅人頭係街頭人物。打贏佢，再派卡片收佢。',ok:()=>(S.cnt.recruit||0)>=1,rw:150,talk:[['hung','一個人打唔過一班人。街上啲爛仔，打服佢就收佢做小弟。']]},
   {ch:2,t:'喺黑市買一件武器',tip:'撳下面「背包」→「黑市」。',ok:()=>(S.inv||[]).some(o=>o.b[0]==='w'&&ITEMS[o.b].p>0),rw:100,talk:[['ken','着住對拖鞋出嚟行？去黑市買返件傢伙防身。']]},
-  {ch:2,t:'搜查一次',tip:'行到任何地點撳「搜查」。',ok:()=>(S.cnt.search||0)>=1,rw:80,talk:[['ken','每個地方都可能收埋啲嘢：貨、跌打酒，甚至……一條香蕉。']]},
+  {ch:2,t:'搜查一次',tip:'身邊任何一個地方都得：撳個圖示，再撳「搜查」。',tg:'any',ok:()=>(S.cnt.search||0)>=1,rw:80,talk:[['ken','每個地方都可能收埋啲嘢：貨、跌打酒，甚至……一條香蕉。']]},
   {ch:2,t:'收一次數',tip:'撳下面「地盤」→「收數」。頭 20 名每個鐘都有錢。',ok:()=>(S.cnt.collect||0)>=1,rw:100,talk:[['ken','你排得入頭 20 名嘅地方，每個鐘都會有錢入，第一名最多。記得返嚟收數，錢會入銀行，冇人搶得走。']]},
   {ch:3,t:'去貨倉或者大押入貨',tip:'紅色箭咀帶你去最近嘅貨倉。',tg:()=>nearestOf(['wh','pawn','ind']),ok:()=>(S.cnt.buypk||0)>=1,rw:100,talk:[['hung','有批貨要過海。去貨倉攞貨，攞去遠啲嘅地方放低。']]},
   {ch:3,t:'送貨去 1.5 公里以外',tip:'行遠啲或者搭港鐵，到咗撳地點，再撳「放低」。',ok:()=>(S.cnt.pkg||0)>=1,rw:250,talk:[['ken','送得愈遠賺得愈多，仲會喺嗰度加分。']]},
@@ -2657,7 +2661,8 @@ const QUESTS=[
   {ch:7,t:'升到江湖元老（Lv 40）',ok:()=>S.lv>=40,rw:50000,talk:[['hung','我老喇。總有一日，呢張櫈係你嘅。']],done:[['hung','由今日起，你就係江湖元老。']]}
 ];
 function questTick(){ if(!S||!started||talking||!ov.hidden) return; const q=QUESTS[S.q]; if(!q){ S.qt=null; return; }
-  if(!S.qs){ S.qs=1; if(q.tg&&q.tg!=='keep') S.qt=q.tg(); else if(!q.tg) S.qt=null;
+  if(q.tg==='any'){ const k=S.q+':'+Math.round(P.x/40)+','+Math.round(P.y/40); if(questTick.k!==k||!S.qt){ questTick.k=k; const v=anyPlace(); S.qt=v?v.id:null; } }
+  if(!S.qs){ S.qs=1; if(q.tg&&q.tg!=='keep'&&q.tg!=='any') S.qt=q.tg(); else if(!q.tg) S.qt=null;
     const first=!QUESTS[S.q-1]||QUESTS[S.q-1].ch!==q.ch;
     const go=()=>{ if(q.talk) talk(q.talk); questUI(); };
     if(first) bigCard(CHN[q.ch],'江湖路',`今次任務：${esc(q.t)}`,'開始',go,'gang'); else go();
@@ -2665,16 +2670,20 @@ function questTick(){ if(!S||!started||talking||!ov.hidden) return; const q=QUES
   if(q.ok()){ S.cash+=q.rw; gainXP(10+Math.round(q.rw/20)); log(`江湖路完成：${q.t}`); SFX.win(); toast(`任務完成：${q.t} +$${q.rw}`);
     const fin=()=>{ S.q++; S.qs=0; save(); questUI(); }; if(q.done) talk(q.done,fin); else fin(); return; }
   questUI(); }
+function anyPlace(){ let best=null,bd=1e9; for(const v of venuesNear(P.x,P.y,1500)){ if(v.ty.safe) continue; const d=dist(v,P); if(d<bd){ bd=d; best=v; } } return best; }
 function questUI(){ const b=$('quest'); if(!S||!started){ b.hidden=true; return; } const q=QUESTS[S.q]; if(!q){ b.hidden=false; b.innerHTML=`<b>江湖路</b><span>全部完成。你就係江湖元老。</span>`; return; }
   b.hidden=false; b.innerHTML=`<b>${S.q+1}/${QUESTS.length}</b><span>${esc(q.t)}</span><i>›</i>`; }
-function openQuest(){ const q=QUESTS[S.q]; if(!q) return; const v=S.qt&&VM[S.qt];
+function openQuest(){ const q=QUESTS[S.q]; if(!q) return; if(q.tg==='any'){ const a=anyPlace(); S.qt=a?a.id:null; } const v=S.qt&&VM[S.qt], here=v&&near(v);
   openSheet('quest',H('江湖路',`${CHN[q.ch]} · ${S.q+1}/${QUESTS.length}`,icoBox('任','#ff3b6b')),
     `<div class="card2 on"><span class="gi" style="background:#ff3b6b">任</span><div class="t"><b style="white-space:normal">${esc(q.t)}</b><small>獎勵 $${fmt(q.rw)}</small></div></div>
-     ${q.tip?`<div class="note">${esc(q.tip)}</div>`:''}
-     ${v?`<button class="btn gold" id="qGo">帶我去 ${esc(v.n)}<small>${(dist(v,P)/1000).toFixed(1)} 公里</small></button>`:''}
+     ${q.tip?`<div class="note"><b>點做</b>：${esc(q.tip)}</div>`:''}
+     ${q.how?`<div class="note" style="font-size:12.5px">${esc(q.how)}</div>`:''}
+     ${v?(here?`<button class="btn gold" id="qGo">打開 ${esc(v.n)}<small>你就喺附近，撳入去做</small></button>`
+        :`<button class="btn gold" id="qGo">帶我去 ${esc(v.n)}<small>${dist(v,P)<1000?Math.round(dist(v,P))+' 米':(dist(v,P)/1000).toFixed(1)+' 公里'} · 紅色箭咀帶路</small></button>`):''}
+     <div class="note" style="font-size:12px;opacity:.8">江湖路係主線教學，跟住一步步做就識玩，每步都有錢同經驗。</div>
      ${q.talk?`<button class="btn ghost" id="qTalk">再聽一次</button>`:''}
      <div class="sec">之前完成咗</div><div class="list">${QUESTS.slice(Math.max(0,S.q-4),S.q).reverse().map(x=>`<div class="lead"><i style="background:#3ccf91"></i><b>${esc(x.t)}</b><span style="font-size:12px">✓</span></div>`).join('')||'<div class="note">啱啱開始。</div>'}</div>`);
-  if($('qGo')) $('qGo').onclick=()=>{ closeSheet(); cam.follow=false; cam.x=v.x; cam.y=v.y; cam.z=Math.max(cam.z,.16); if(!near(v)) walkTo(v.x+(P.x>v.x?60:-60),v.y); };
+  if($('qGo')) $('qGo').onclick=()=>{ closeSheet(); if(here){ openVenue(v); return; } cam.follow=false; cam.x=v.x; cam.y=v.y; cam.z=Math.max(cam.z,.16); if(!near(v)) walkTo(v.x+(P.x>v.x?60:-60),v.y); };
   if($('qTalk')) $('qTalk').onclick=()=>{ closeSheet(); talk(q.talk); };
 }
 function promote(lv){ const r=RANKS.find(x=>x[0]===lv); if(!r) return; const lines={5:'由今日起，你係四九仔，正式入咗字頭。',10:'打仔！以後打交你行頭。',15:'草鞋，幫字頭傳話、搞交收。',20:'紅棍！整個字頭最勁嗰個。',26:'白紙扇，以後你同 Ken 哥一齊出主意。',32:'雙花紅棍，全港都知你打得。',40:'江湖元老。由今日起，你講嘢全江湖都要聽。'}[lv];
@@ -2758,7 +2767,7 @@ function start(){
   if(!DB) NL=S.npcl||{};
   if(S.myBlows&&!BLOWS[me()]){ BLOWS[me()]=S.myBlows; } rebuildBlows();
   if(!DB&&S.flags.length) syncFlags({me:S.flags.map(f=>[f.k,f.n,f.x,f.y,f.t])});
-  if(LOADED_SAVED){ const el=Math.max(0,(now()-LOADED_SAVED)/1000); S.en=Math.min(enMax(),S.en+el/ENSEC); S.st=Math.min(stMax(),S.st+el/STSEC); S.hp=Math.min(hpMax(),S.hp+hpMax()*HPREG*el/60); }
+  regenTo(now());
   CID=S.crew.length+1+rnd(1000);
   tickEnc(); refreshDots(); privUI(); hud(); if(S.q==null){ S.q=0; S.qs=0; } dailyLaisee(); questUI();
   if(connectSettled&&(!DB||synced)) maybeOffline();
@@ -2771,7 +2780,7 @@ function loop(t){
   if(S&&started){
     if(P.dx!=null){ const dx=P.dx-P.x, dy=P.dy-P.y, d=Math.hypot(dx,dy), sp=55*RD().sp*dt; if(d<sp){ P.x=P.dx; P.y=P.dy; P.dx=null; P.moving=false; } else { P.x+=dx/d*sp; P.y+=dy/d*sp; P.moving=true; } } else P.moving=false;
     S.pos.x=P.x; S.pos.y=P.y;
-    S.en=Math.min(enMax(),S.en+dt/ENSEC); S.st=Math.min(stMax(),S.st+dt/STSEC); S.hp=Math.min(hpMax(),S.hp+hpMax()*HPREG*dt/60);
+    regenTo(now());
     slow+=dt; if(slow>1){ slow=0; tickEnc(); raidTick(); refreshDots(); hud(); kingWatch(); bossTick(); tatTick(); tickBox(); sfWatch(); frWatch(); if(now()-lastPres>30000) pushPresence(true); if(S.trip&&now()>S.trip.until) endTrip(S.trip.fly?'夠鐘返屋企喇，下次再飛嚟玩':`夠鐘喇，返咗去自己位置`);
       flushPlayer();
       if(now()-lastPres>15000) pushPresence(true); cloudSave(); }
