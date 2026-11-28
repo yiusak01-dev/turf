@@ -1,0 +1,70 @@
+/* Web build: gives the game the same window.claude.use('db' | 'room' | 'user') API it has inside Claude,
+   backed by Supabase (anonymous sign-in, one `docs` table, Realtime for live updates and rooms). */
+(()=>{
+'use strict';
+const SB_URL='https://pewffmbolxptxugdhjgg.supabase.co', SB_KEY='sb_publishable_TQJwMH1goOrUblzsbGe6ow_H4L-Fswn';
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'turf-auth'},realtime:{params:{eventsPerSecond:20}}});
+const clone=o=>o==null?o:JSON.parse(JSON.stringify(o));
+let uidP=null;
+function ensureUser(){ if(!uidP) uidP=(async()=>{ let {data:{session}}=await sb.auth.getSession();
+    if(!session){ const r=await sb.auth.signInAnonymously(); if(r.error) throw r.error; session=r.data.session; }
+    return session.user.id; })().catch(e=>{ uidP=null; throw e; });
+  return uidP; }
+/* 'data/users/<uid>/save' -> save/<uid>; '<coll>/<id>' -> coll/id */
+function key(path){ const p=String(path).split('/'); if(p[0]==='data'&&p[1]==='users'&&p[3]==='save') return ['save',p[2]]; return [p[0],p[1]]; }
+
+/* ---------- db ---------- */
+const CACHE=new Map();   // coll -> {rows: Map(id -> data), ready: Promise, subs: Set}
+let live=null;
+function startLive(){ if(live) return; live=sb.channel('docs-live').on('postgres_changes',{event:'*',schema:'public',table:'docs'},ev=>{
+    const row=ev.eventType==='DELETE'?ev.old:ev.new; if(!row||!row.coll) return; const c=CACHE.get(row.coll); if(!c) return;
+    if(ev.eventType==='DELETE') c.rows.delete(row.id); else c.rows.set(row.id,row.data); notify(c); }).subscribe(); }
+function notify(c){ if(c.t) return; c.t=setTimeout(()=>{ c.t=null; for(const s of c.subs) s.fire(); },80); }
+async function loadColl(coll){ const rows=new Map(); for(let from=0;;from+=1000){
+    const {data,error}=await sb.from('docs').select('id,data').eq('coll',coll).range(from,from+999); if(error) throw error;
+    for(const r of data) rows.set(r.id,r.data); if(data.length<1000) break; }
+  return rows; }
+function coll(name){ let c=CACHE.get(name); if(!c){ c={rows:new Map(),subs:new Set(),t:null}; CACHE.set(name,c);
+    c.ready=(async()=>{ await ensureUser(); startLive(); const rows=await loadColl(name); for(const [k,v] of rows) if(!c.rows.has(k)) c.rows.set(k,v); })(); }
+  return c; }
+function query(name,wh){
+  const q={ where:(f,op,v)=>query(name,[...wh,[f,op,v]]), orderBy:()=>q, limit:()=>q,
+    onSnapshot(cb,err){ const c=coll(name); const match=d=>wh.every(([f,op,v])=>{ const x=d&&d[f]; return op==='=='?x===v:op==='array-contains'?Array.isArray(x)&&x.includes(v):true; });
+      const sub={fire(){ try{ cb({docs:[...c.rows].filter(([,d])=>match(d)).map(([id,d])=>({id,data:()=>clone(d)}))}); }catch(e){ console.error(e); } }};
+      c.subs.add(sub); c.ready.then(()=>sub.fire(),e=>{ c.subs.delete(sub); if(err) err(e); }); return ()=>c.subs.delete(sub); } };
+  return q; }
+const db={
+  collection:name=>query(name,[]),
+  doc(path){ const [c,id]=key(path); return {
+    async get(){ await ensureUser(); const {data,error}=await sb.from('docs').select('data').eq('coll',c).eq('id',id).maybeSingle(); if(error) throw error; return {exists:!!data,data:()=>data?clone(data.data):undefined}; },
+    async set(v){ await ensureUser(); const d=clone(v); const {error}=await sb.from('docs').upsert({coll:c,id,data:d}); if(error) throw error; const cc=CACHE.get(c); if(cc){ cc.rows.set(id,d); notify(cc); } },
+    async delete(){ await ensureUser(); const {error}=await sb.from('docs').delete().eq('coll',c).eq('id',id); if(error) throw error; const cc=CACHE.get(c); if(cc){ cc.rows.delete(id); notify(cc); } } }; } };
+
+/* ---------- rooms: Realtime presence ---------- */
+const MYKEY=Math.random().toString(36).slice(2,12);
+function makeRoom(name){ let uid=null, peersCb=null, errCb=null, last={}, ok=false;
+  const ch=sb.channel('room:'+name,{config:{presence:{key:MYKEY},broadcast:{self:false}}});
+  const handlers={};
+  const emitPeers=()=>{ if(!peersCb) return; const st=ch.presenceState(); const peers=[];
+    for(const [k,metas] of Object.entries(st)){ const m=metas[metas.length-1]||{}; peers.push({peer:k,isMe:k===MYKEY,kind:'user',presence:m.p||{},by:m.by||null}); }
+    try{ peersCb({peers}); }catch(e){ console.error(e); } };
+  ch.on('presence',{event:'sync'},emitPeers).on('broadcast',{event:'*'},m=>{ const h=handlers[m.event]; if(h) h.forEach(f=>{ try{ f(m.payload,{}); }catch(e){} }); });
+  const ready=new Promise(res=>ch.subscribe(st=>{ if(st==='SUBSCRIBED'){ ok=true; res(true); if(Object.keys(last).length) ch.track({p:last,by:uid}); } else if((st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')&&errCb){ errCb(new Error(st)); } }));
+  ensureUser().then(u=>uid=u,()=>{});
+  const room={
+    onPeers(cb,err){ peersCb=cb; errCb=err||null; setTimeout(emitPeers,0); return ()=>{ peersCb=null; }; },
+    async presence(p){ last=p||{}; await ready; await ch.track({p:last,by:uid}); },
+    emit(topic,data){ return ready.then(()=>ch.send({type:'broadcast',event:topic,payload:data})); },
+    on(topic,fn){ (handlers[topic]=handlers[topic]||new Set()).add(fn); return ()=>handlers[topic].delete(fn); },
+    async leave(){ try{ await ch.untrack(); }catch(e){} await sb.removeChannel(ch); },
+    join:n=>Promise.resolve(makeRoom(n)) };
+  return room; }
+let lobby=null;
+
+const user={ id:()=>ensureUser(), can:async()=>true, signedIn:async()=>{ try{ await ensureUser(); return true; }catch(e){ return false; } } };
+window.claude={ async use(name){
+  try{ await ensureUser(); }catch(e){ console.warn('sign-in failed, single player',e); return null; }
+  if(name==='db') return db; if(name==='user') return user; if(name==='room') return lobby||(lobby=makeRoom('lobby'));
+  return null; } };
+window.__web={sb};
+})();
