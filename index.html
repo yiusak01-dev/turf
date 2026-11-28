@@ -508,7 +508,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="9e5342546f";</script>
+<script>window.__BUILD="33a54636c7";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=1ff5e6b4"></script>
 <script>
@@ -1329,11 +1329,19 @@ function openChat(tab){ if(tab) chatTab=tab; if(S.gang.solo&&chatTab==='gang') c
   chatDots(); }
 $('chatBtn').onclick=()=>{ if(S&&started) openChat(); };
 $('missBtn').onclick=()=>{ if(S&&started) openJh('miss'); };
-function openLog(){ S.logSeen=now(); const d0=today(); let last=null;
-  const rows=(S.log||[]).map(([t,m,meta],idx)=>{ const tap=logTarget(m,meta); const d=Math.floor((t+8*3600000)/86400000), head=d!==last?`<div class="sec">${d===d0?'今日':d===d0-1?'琴日':new Date(t).toLocaleDateString('zh-HK',{month:'numeric',day:'numeric'})}</div>`:''; last=d;
+/* 記錄 tabs: a line can sit in more than one (losing a 龍頭 is both 被打 and 地盤) */
+const LOGCAT=[['all','全部',null],['hit','被打',/打咗你|搶你|畀人打|打瞓|入院|拉咗|慢咗一步|散咗|失咗.*龍頭|爆咗|爛咗|失手/],
+  ['turf','地盤',/龍頭|地盤|校旗|加咗地方|區霸|散咗/],['fight','打交',/打贏|打低|最後一刀|喺街|懸紅|畀打低咗|打走/],
+  ['loot','收穫',/執到|開到|合成|強化|升到|威望|完成|解鎖|貢品|跟級|紋身|轉咗 \$|機票|返嚟：|收到/],['people','江湖',/朋友|字頭|開山|踢咗|保釋|私竇|飛機|轉咗/]];
+let logTab='all';
+function openLog(){ S.logSeen=now(); const d0=today(); let last=null; const re=(LOGCAT.find(c=>c[0]===logTab)||LOGCAT[0])[2];
+  const cnt=c=>c[2]?(S.log||[]).filter(e=>c[2].test(e[1])).length:(S.log||[]).length;
+  const chips=`<div class="chips" style="margin-bottom:8px">${LOGCAT.map(c=>`<button data-lt="${c[0]}" aria-pressed="${logTab===c[0]}">${c[1]} ${cnt(c)}</button>`).join('')}</div>`;
+  const rows=(S.log||[]).map(([t,m,meta],idx)=>{ if(re&&!re.test(m)) return ''; const tap=logTarget(m,meta); const d=Math.floor((t+8*3600000)/86400000), head=d!==last?`<div class="sec">${d===d0?'今日':d===d0-1?'琴日':new Date(t).toLocaleDateString('zh-HK',{month:'numeric',day:'numeric'})}</div>`:''; last=d;
     const bad=/打咗你|搶走|失咗|拉咗|入院|散咗|爛咗/.test(m), good=/做咗|升到|完成|搵到|插咗|解鎖|收到|贏/.test(m);
     return head+`<div class="note" ${tap?`data-lg="${idx}" style="cursor:pointer;`:'style="'}padding:8px 10px;border-left:3px solid ${bad?'#ff3b6b':good?'#3ccf91':'#3a3145'};${tap?'display:flex;gap:8px;align-items:center':''}"><span style="flex:1">${esc(m)} <small style="color:var(--tx2)">${clock(t)}</small></span>${tap?`<b style="color:var(--cyan,#3bf0ff);white-space:nowrap;font-size:12px">${bad&&tap.f?'報仇 ›':'去睇 ›'}</b>`:''}</div>`; }).join('');
-  openSheet('log',H('記錄','你做過同發生過嘅事 · 有「›」嘅可以撳入去',icoBox('記','#c77dff')),rows||'<div class="note">暫時冇嘢。</div>'); refreshDots();
+  openSheet('log',H('記錄','你做過同發生過嘅事 · 有「›」嘅可以撳入去',icoBox('記','#c77dff')),chips+(rows||'<div class="note">呢類暫時冇嘢。</div>')); refreshDots();
+  on('[data-lt]',d=>{ logTab=d.lt; openLog(); });
   on('[data-lg]',d=>{ const e=S.log[+d.lg]; const tg=e&&logTarget(e[1],e[2]); if(!tg) return; const v=VM[tg.v];
     if(v){ cam.follow=false; cam.x=v.x; cam.y=v.y; cam.z=Math.max(cam.z,.16); if(tg.f&&board(v).some(x=>fidOf(x)===tg.f)) openFoe(v,tg.f); else openVenue(v); }
     else if(tg.u&&PL[tg.u]) friendCard(tg.u); }); }
