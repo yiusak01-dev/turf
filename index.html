@@ -1277,8 +1277,13 @@ function drawEnc(t){
     const im=imgOf(crewURL(e.c)); if(im.complete&&im.naturalWidth) ctx.drawImage(im,x-s/2,y-s/2-6+b,s,s);
     if(e.c.r>=2){ ctx.strokeStyle=RAR[e.c.r].c; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(x,y-6+b,s*.66,0,7); ctx.stroke(); } }
 }
+/* players standing on the same spot fan out in a small ring so each can be tapped */
+function peerSpots(){ const L=visiblePeers().map(pr=>({pr,x:sx(pr.x),y:sy(pr.y)})), used=new Set();
+  for(let i=0;i<L.length;i++){ if(used.has(i)) continue; const g=[i]; for(let j=i+1;j<L.length;j++) if(!used.has(j)&&Math.hypot(L[j].x-L[i].x,L[j].y-L[i].y)<34) g.push(j);
+    if(g.length>1){ const cx=g.reduce((a,k)=>a+L[k].x,0)/g.length, cy=g.reduce((a,k)=>a+L[k].y,0)/g.length, r=22+6*g.length; g.forEach((k,n)=>{ const a=-Math.PI/2+n*2*Math.PI/g.length; L[k].x=cx+Math.cos(a)*r; L[k].y=cy+Math.sin(a)*r; used.add(k); }); } }
+  return L; }
 function drawPeers(){
-  for(const pr of visiblePeers()){ const x=sx(pr.x), y=sy(pr.y); if(x<-40||x>Wd+40||y<-60||y>Ht+40) continue;
+  for(const {pr,x,y} of peerSpots()){ if(x<-40||x>Wd+40||y<-60||y>Ht+40) continue;
     const s=36, mate=!!pr.gid&&pr.gid===myGid(); const im=imgOf(peerURL(pr));
     ctx.fillStyle='rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(x,y+3,12,4,0,0,7); ctx.fill();
     if(im.complete&&im.naturalWidth) ctx.drawImage(im,x-s/2,y-s-2,s,s);
@@ -1336,7 +1341,8 @@ function tap(px,py){
   if(!sheet.hidden){ closeSheet(); return; }
   for(const b of visibleBoxes()){ if(Math.hypot(sx(b.x)-px,sy(b.y)-9-py)<26) return openBox(b); }
   for(const e of ENC){ if(Math.hypot(sx(e.x)-px,sy(e.y)-6-py)<24) return openEnc(e); }
-  for(const pr of visiblePeers()){ if(Math.hypot(sx(pr.x)-px,sy(pr.y)-20-py)<24) return openPeer(pr); }
+  { const hit=peerSpots().filter(o=>Math.hypot(o.x-px,o.y-20-py)<26); if(hit.length===1) return openPeer(hit[0].pr);
+    if(hit.length>1){ openSheet('peers',H('呢度有幾個玩家',`揀一個睇資料`),`<div class="list">${hit.map((o,i)=>`<div class="mcard" data-pk="${i}" style="cursor:pointer"><span class="av"><img src="${peerURL(o.pr)}" alt=""></span><span class="t"><b>${esc(str(o.pr.nm,16)||'玩家')}</b><small>${esc(str(o.pr.g,16)||'')} · Lv ${Math.round(num(o.pr.lv,1,40))}</small></span></div>`).join('')}</div>`); on('[data-pk]',d=>{ closeSheet(); openPeer(hit[+d.pk].pr); }); return; } }
   if(Math.hypot(sx(P.x)-px,sy(P.y)-25-py)<22) return openMe();
   let best=null,bd=24; const cand=cam.z>=.11?venuesNear(wx(px),wy(py),60/cam.z):V.filter(v=>v.k==='stn'||v.lm||(cam.z>=.045&&v.t>=4)||v.k==='flag');
   for(const v of cand){ const d=Math.hypot(sx(v.x)-px,sy(v.y)-py); if(d<bd){bd=d;best=v;} }
@@ -2690,7 +2696,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden){ save(); 
 
 cam.x=1800; cam.y=4600; cam.z=.06;
 window.__turf={gainXP:x=>gainXP(x),get QUESTS(){return QUESTS},questTick,talk,sceneURL,get RDS(){return RDS},get S(){return S},get ENC(){return ENC},get PL(){return PL},get NL(){return NL},V,VM,ST,SM,atkPow,defPow,P,cam,openVenue,doTask,doSearch,doSpecial,dropPk,board,king,isKing,myRank,addPts,collectAll,walkTo,ride,venuesNear,openBag,openRank,openJh,openGang,openTurf,openCrew,openMe,openWallet,computeHolders,joinGang,goSolo,gangMembers,gangCap,roleOf,get gangs(){return gangs},get HOLD(){return HOLD},visiblePeers,openPeer,myKings,simFight,enMax,stMax,box:()=>BOX.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),openBoxAt:i=>openBox(BOX[i]),dropGear,mkItem,equip,fx,fxDirty,wear,repairAll,ride,curBosses,bossState,bossTick,injectBlows(o){ Object.assign(BLOWS,o); rebuildBlows(); bump(); },claimKOs,openFoe,brawl,foeOf,simFight,get brawling(){return brawling},raidNow(){raidT=0;}};
-Object.assign(window.__turf,{sharedBoxes,visibleBoxes,openBox,boxClaims,openSchool,schoolBoard,flagFoe,flagFight,plantSchool,guardFlag,flagHolder,myFlags,scholarship,flush:()=>{ dirtyPlayer(); flushPlayer(true); },fcode,addFriendByCode,friendCard,openDM,transferCard,sendJob,claimJob,jobsReady,openFly,leashR,walkTo,turfCache,GPS,fuelKing,fare,openJh,crewCard});
+Object.assign(window.__turf,{sharedBoxes,visibleBoxes,openBox,boxClaims,setPeers:a=>{ lobbyPeers=a; },openSchool,schoolBoard,flagFoe,flagFight,plantSchool,guardFlag,flagHolder,myFlags,scholarship,flush:()=>{ dirtyPlayer(); flushPlayer(true); },fcode,addFriendByCode,friendCard,openDM,transferCard,sendJob,claimJob,jobsReady,openFly,leashR,walkTo,turfCache,GPS,fuelKing,fare,openJh,crewCard});
 if(S&&S.gang) start();
 else intro(()=>{ if(!S) showSetup(); });
 connect();
