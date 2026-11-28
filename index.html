@@ -508,7 +508,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="5bcc821151";</script>
+<script>window.__BUILD="2991b52a50";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=fcd6ec6b"></script>
 <script>
@@ -1074,8 +1074,9 @@ async function cloudLoad(){ if(!DB||!MYID) return; let cloud=null;
   else cloudSave(true); }
 /* 管理員送嘢: grants/<uid> can only be written by the server (RLS). Each grant is applied once, quietly (no 彈幕). */
 async function checkGrants(){ if(!DB||!MYID||!S||!started||!mineSave()) return; let d=null; try{ const sn=await DB.doc('grants/'+MYID).get(); d=sn&&sn.data?sn.data():null; }catch(e){ return; }
-  if(!d||!Array.isArray(d.list)) return; S.grants=S.grants||[]; let got=0;
-  for(const g of d.list){ if(!g||!g.id||S.grants.includes(String(g.id))) continue; S.grants.push(String(g.id)); let n=0;
+  if(!d) return; S.grants=S.grants||[]; let got=0;
+  /* list2 holds gift kinds older versions don't understand, so they can't swallow them */
+  for(const g of [...(Array.isArray(d.list)?d.list:[]),...(Array.isArray(d.list2)?d.list2:[])]){ if(!g||!g.id||S.grants.includes(String(g.id))) continue; S.grants.push(String(g.id)); let n=0;
     /* take back: remove exact item ids, then wear the best of what's left in any emptied slot */
     /* restore turf points (and the 龍頭 clock) for places, e.g. after lost progress */
     if(g.pts&&typeof g.pts==='object'){ let k=0; S.kSince=S.kSince||{}; for(const [vid,n] of Object.entries(g.pts)){ const v=VM[vid], x=Math.round(num(n,0,1e6)); if(!v||!x) continue; S.pts[vid]=(S.pts[vid]||0)+x; S.kSince[vid]=S.kSince[vid]||now(); k++; }
