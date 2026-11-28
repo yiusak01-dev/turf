@@ -1063,7 +1063,7 @@ function gotHit(h){ if(!S||h.t<=(S.lastHit||0)) return; S.lastHit=h.t; if(now()-
   wear('a',1);
   if(h.dmg>0){ const healed=hpMax()*HPREG*Math.max(0,now()-h.t)/60000, d=Math.max(0,Math.round(h.dmg-healed)); if(d>0){ S.hp=Math.max(0,S.hp-d); msg+=`，-${d} 血`; } }
   feed(msg); log(msg); toast(`${h.nm||'有人'} 打咗你！`); SFX.lose(); checkHosp(); dirtyPlayer(); save(); }
-async function sendGift(uid){ if(!DB||!MYID) return; const d=today(); if(S.giftOut.d!==d) S.giftOut={d,l:[]}; if(S.giftOut.l.includes(uid)||S.giftOut.l.length>=10) return;
+async function sendGift(uid){ if(!DB||!MYID) return; cnt('gift'); const d=today(); if(S.giftOut.d!==d) S.giftOut={d,l:[]}; if(S.giftOut.l.includes(uid)||S.giftOut.l.length>=10) return;
   S.giftOut.l.push(uid); S.giftsSent=(S.giftsSent||[]).filter(g=>now()-g[1]<86400000).slice(-19); S.giftsSent.push([uid,now()]); save();
   await writeOutbox(); }
 function gotGift(g){ if(!S||g.t<=(S.lastGift||0)) return; S.lastGift=g.t; if(now()-g.t>86400000) return; const d=today(); if(S.giftIn.d!==d) S.giftIn={d,n:0}; if(S.giftIn.n>=10) return;
@@ -1671,7 +1671,7 @@ async function bossFight(v){ const B=bossAtVenue(v); if(!B||brawling||queued||!n
   const res=simFight(L,F,{ex:3,kL:.14/BOSSX,kR:.09,flee:.15});
   await showBrawl(L,F,res,`懸紅：${esc(B.n)}`);
   S.hp=Math.max(0,res.lh); wear('w',1); if(res.taken>0) wear('a',1);
-  addBlow(key,res.dealt/F.hm,res.end==='ko',v.id,B.n,0); gainXP(fightXP(30,.6)); S.stats.fights++;
+  addBlow(key,res.dealt/F.hm,res.end==='ko',v.id,B.n,0); cnt('boss'); gainXP(fightXP(30,.6)); S.stats.fights++;
   brawling=false; if(r) vpres({}); dirtyPlayer(); const down=S.hp<=0; checkHosp(); save(); bossTick();
   const st=bossState(key), mine=st.dmg[me()]||0, tot=Object.values(st.dmg).reduce((a,b)=>a+b,0)||1;
   const txt=res.end==='ko'?'打低咗！':res.end==='flee'?'頂唔順，走佬！':res.end==='down'?'畀佢打瞓咗…':`扣咗 ${res.dealt} 血`;
@@ -1807,7 +1807,20 @@ function collectAll(){ let sum=0; const drops=[];
   feed(`收數 $${fmt(sum)}，睇場費 -$${fmt(fee)}，淨收 $${fmt(net)} 入咗公事包`); for(const d of drops){ feed(`龍頭貢品：${d.lab}`); log(`龍頭貢品：${d.lab}`); }
   toast(drops.length?`淨收 $${fmt(net)}，仲有 ${drops.length} 份貢品！`:`淨收 $${fmt(net)}`); save(); refreshDots(); }
 function mprog(m){ const [k]=m; if(k==='king') return myKings().length; if(k==='kdist') return new Set(myKings().map(v=>v.dz)).size; if(k==='mall') return myKings().filter(v=>v.t>=4).length; if(k==='lv') return S.lv; if(k==='rep') return S.rep; return S.cnt[k]||0; }
-const missionsReady=()=>MISSIONS.some((m,i)=>!S.mdone.includes(i)&&mprog(m)>=m[1]);
+/* 每日 / 每週任務: progress = how much a counter grew since the period started (HK midnight / Monday) */
+const QM={jobs:()=>S.stats.jobs||0,fights:()=>(S.stats.fights||0)+(S.stats.pvp||0),box:()=>S.cnt.box||0,collect:()=>S.cnt.collect||0,crewjob:()=>S.cnt.crewjob||0,gift:()=>S.cnt.gift||0,
+  boss:()=>S.cnt.boss||0,flag:()=>(S.cnt.flagwin||0),pkg:()=>S.cnt.pkg||0,special:()=>S.cnt.special||0,search:()=>S.cnt.search||0,recruit:()=>S.cnt.recruit||0};
+const DQ=[['jobs',15,'做嘢 15 次'],['fights',5,'打贏 5 場'],['box',1,'開 1 個黑貨箱'],['collect',2,'收數 2 次'],['crewjob',1,'派小弟出去做嘢 1 次'],['search',3,'搜查 3 次']];
+const WQ=[['jobs',150,'做嘢 150 次'],['fights',40,'打贏 40 場'],['box',8,'開 8 個黑貨箱'],['boss',5,'打懸紅頭目 5 次'],['special',5,'做大茶飯 5 次'],['pkg',3,'送 3 件貨'],['flag',1,'插 1 支校旗']];
+const dqReward=()=>Math.round(80+25*S.lv), wqReward=()=>Math.round(600+120*S.lv);
+function qPeriod(kind){ const key=kind==='d'?'dq':'wq', p=kind==='d'?today():weekNo(); let q=S[key];
+  if(!q||q.p!==p){ q={p,b:{},c:[],all:0}; for(const k of Object.keys(QM)) q.b[k]=QM[k](); S[key]=q; } return q; }
+const qProg=(kind,t)=>{ const q=qPeriod(kind); return Math.max(0,Math.min(t[1],QM[t[0]]()-(q.b[t[0]]||0))); };
+const qReady=kind=>{ const L=kind==='d'?DQ:WQ, q=qPeriod(kind); return L.some((t,i)=>!q.c.includes(i)&&qProg(kind,t)>=t[1])||(!q.all&&q.c.length===L.length); };
+function qClaim(kind,i){ const L=kind==='d'?DQ:WQ, q=qPeriod(kind), t=L[i]; if(!t||q.c.includes(i)||qProg(kind,t)<t[1]) return; q.c.push(i); const r=kind==='d'?dqReward():wqReward();
+  S.bank+=r; gainXP(kind==='d'?10+S.lv:60+5*S.lv); SFX.coin(); toast(`${kind==='d'?'每日':'每週'}任務完成：${t[2]}，$${fmt(r)} 入咗公事包`); save(); refreshDots(); }
+function qClaimAll(kind){ const L=kind==='d'?DQ:WQ, q=qPeriod(kind); if(q.all||q.c.length<L.length) return; q.all=1; const g=dropGear(kind==='d'?1:2); const m=`${kind==='d'?'每日':'每週'}全部完成！獎勵：${g.lab}`; SFX.level(); toast(m); feed(m); log(m); save(); refreshDots(); }
+const missionsReady=()=>MISSIONS.some((m,i)=>!S.mdone.includes(i)&&mprog(m)>=m[1])||qReady('d')||qReady('w');
 function refreshDots(){ if(!S) return;
   { const amt=Math.floor(myBoardVenues().reduce((a,v)=>a+accrued(v),0)+myFlags().reduce((a,f)=>a+scholarship(f),0)), el=$('turfAmt'); el.hidden=amt<30; el.textContent='$'+fmt(amt);
     const nb=$('bagBdg'); nb.hidden=!S.newIt; nb.textContent=S.newIt>9?'9+':S.newIt; } $('turfDot').hidden=true; $('jhDot').hidden=!missionsReady()&&!S.dmNew&&!frPending().length; const cb=$('crewBdg'), jr=jobsReady().length; cb.hidden=!jr; cb.textContent=jr; }
@@ -2218,7 +2231,13 @@ function openJh(tab){ if(tab) jhTab=tab; computeHolders();
       body+=`<div class="note">邊個字頭插最多學校嘅校旗。冇人插嘅學校用精力插旗；有旗主嘅要用體力鬥低佢嘅護旗手。</div><div class="list">${Object.entries(cnt).sort((a,b)=>b[1].n-a[1].n).slice(0,30).map(([g,x],i)=>`<div class="lead ${g===myGid()?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="gemb sm" style="--bc:${okColor(x.c)}">${esc((x.nm||'?').slice(0,1))}</span><b>${esc(x.nm)} <small style="color:var(--tx2)">${esc(x.l.slice(0,3).join('、'))}${x.l.length>3?'…':''}</small></b><span>${x.n} 間</span></div>`).join('')||'<div class="note">未有人插校旗。</div>'}</div>`; }
     else { body+=`<div class="note">每區有一個<b>地標</b>。全字頭兄弟喺地標嘅分數加埋，最高分嘅字頭做嗰區<b>區霸</b>，成區收入 +15%。散仔爭唔到區霸。</div><div class="list">${DIST.slice().sort((a,b)=>(DMUL[b.n]||1)-(DMUL[a.n]||1)).map(d=>{ const h=HOLD[d.n], info=holderInfo(h.gid), lv=VM[h.lm]; return `<div class="lead ${h.gid===myGid()?'me':''}"><span class="gemb sm" style="--bc:${okColor(info.c)}">${esc((info.n||'?').slice(0,1))}</span><b>${esc(d.n)} · ${lv?esc(lv.n):''} <small style="color:var(--tx2)">${esc(info.n)} ${h.n} 分</small></b>${S.gang.solo?'':`<span style="font-size:13px">你哋 ${h.mine||0}</span>`}${lv?`<button class="mini" data-lm="${lv.id}">睇</button>`:''}</div>`; }).join('')}</div>`; }
   } else if(jhTab==='miss'){
-    body=`<div class="note">做完撳「領獎」，錢直接入公事包。</div><div class="list">${MISSIONS.map((m,i)=>{ const done=S.mdone.includes(i), pr=Math.min(m[1],mprog(m)); return `<div class="mcard ${done?'done':pr>=m[1]?'ready':''}"><span class="gemb" style="--bc:${done?'#8f98a3':'#ffd23f'}">${done?'✓':'任'}</span><span class="t"><b>${esc(m[2])}</b><span class="pbar"><i style="width:${Math.round(100*pr/m[1])}%"></i></span><small>${pr}/${m[1]} · 獎 $${fmt(m[3])}</small></span>${done?'':`<button class="mini gold" data-claim="${i}" ${pr>=m[1]?'':'disabled'}>領獎</button>`}</div>`; }).join('')}</div>`;
+    const mt=['d','w','a'].includes(S.mTab)?S.mTab:'d';
+    const sub=`<div class="seg">${[['d','每日'+(qReady('d')?' ●':'')],['w','每週'+(qReady('w')?' ●':'')],['a','成就'+(MISSIONS.some((m,i)=>!S.mdone.includes(i)&&mprog(m)>=m[1])?' ●':'')]].map(([k,n])=>`<button data-mt="${k}" aria-pressed="${mt===k}">${n}</button>`).join('')}</div>`;
+    if(mt==='a') body=sub+`<div class="note">成就係一次性嘅，做完撳「領獎」，錢直接入公事包。</div>`+`<div class="list">${MISSIONS.map((m,i)=>{ const done=S.mdone.includes(i), pr=Math.min(m[1],mprog(m)); return `<div class="mcard ${done?'done':pr>=m[1]?'ready':''}"><span class="gemb" style="--bc:${done?'#8f98a3':'#ffd23f'}">${done?'✓':'任'}</span><span class="t"><b>${esc(m[2])}</b><span class="pbar"><i style="width:${Math.round(100*pr/m[1])}%"></i></span><small>${pr}/${m[1]} · 獎 $${fmt(m[3])}</small></span>${done?'':`<button class="mini gold" data-claim="${i}" ${pr>=m[1]?'':'disabled'}>領獎</button>`}</div>`; }).join('')}</div>`;
+    else { const L=mt==='d'?DQ:WQ, q=qPeriod(mt), r=mt==='d'?dqReward():wqReward(), resetAt=mt==='d'?(today()+1)*86400000-8*3600000:(weekNo()+1)*7*86400000+4*86400000-8*3600000;
+      body=sub+`<div class="note">${mt==='d'?'每日':'每週'}任務 · <b>${dhm(resetAt-now())}</b> 後重置。每個獎 $${fmt(r)}（入公事包）同經驗；全部做晒再送${mt==='d'?'一件裝備':'一件靚裝備'}。</div>
+        <div class="list">${L.map((t,i)=>{ const pr=qProg(mt,t), done=q.c.includes(i); return `<div class="mcard ${done?'done':pr>=t[1]?'ready':''}"><span class="gemb" style="--bc:${done?'#8f98a3':mt==='d'?'#3bf0ff':'#c77dff'}">${done?'✓':mt==='d'?'日':'週'}</span><span class="t"><b>${esc(t[2])}</b><span class="pbar"><i style="width:${Math.round(100*pr/t[1])}%"></i></span><small>${pr}/${t[1]}</small></span>${done?'':`<button class="mini gold" data-qc="${mt}:${i}" ${pr>=t[1]?'':'disabled'}>領獎</button>`}</div>`; }).join('')}</div>
+        <button class="btn ${q.all?'ghost':'gold'}" id="qAll" ${!q.all&&q.c.length===L.length?'':'disabled'}>${q.all?'已經領咗全部完成獎勵':`全部完成獎勵 · ${q.c.length}/${L.length}`}</button>`; }
   } else if(jhTab==='friends'){ body=friendsTab();
   } else {
     const bs=curBosses().map(B=>({B,F:bossFoe(B),d:dist(B.v,P)})).sort((a,b)=>a.F.ko-b.F.ko||a.d-b.d);
@@ -2228,6 +2247,7 @@ function openJh(tab){ if(tab) jhTab=tab; computeHolders();
   openSheet('rank',H('江湖',DB?'全港玩家同電腦字頭':'單機模式：你同四個電腦字頭'),tabs+body,'jh:'+jhTab+':'+rankTab);
   on('[data-jt]',d=>openJh(d.jt)); on('[data-rt]',d=>{ rankTab=d.rt; openJh(); }); if(jhTab==='friends') bindFriends(()=>openJh('friends'));
   on('[data-lm]',d=>gotoV(VM[d.lm]));
+  on('[data-mt]',d=>{ S.mTab=d.mt; openJh(); }); on('[data-qc]',d=>{ const [k,i]=d.qc.split(':'); qClaim(k,+i); openJh(); }); if($('qAll')) $('qAll').onclick=()=>{ qClaimAll(S.mTab==='w'?'w':'d'); openJh(); };
   on('[data-claim]',d=>{ const i=+d.claim, m=MISSIONS[i]; if(S.mdone.includes(i)||mprog(m)<m[1]) return; S.mdone.push(i); S.bank+=m[3]; gainXP(20+Math.round(m[3]/50)); SFX.level(); toast(`任務完成！$${fmt(m[3])} 入咗公事包`); log(`完成任務：${m[2]}`); save(); refreshDots(); openJh(); });
 }
 const openRank=openJh;
