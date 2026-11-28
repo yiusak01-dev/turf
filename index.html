@@ -495,7 +495,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="deaed004d4";</script>
+<script>window.__BUILD="b9df12891e";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=fcd6ec6b"></script>
 <script>
@@ -1089,12 +1089,21 @@ function pushPresence(force){ if(!S||!mineSave()||(!force&&now()-lastPres<500)) 
   if(ROOM) ROOM.presence(S.priv==='public'?full:none).catch(()=>{});
   if(GROOM) GROOM.presence(S.priv==='hidden'?none:full).catch(()=>{});
 }
-function visiblePeers(){ const m=new Map();
+const GHOST=new Map();
+function visiblePeers(withStale){ const m=new Map();
   for(const p of [...lobbyPeers,...gangPeers]){ if(p.isMe||p.kind==='agent') continue; const pr=p.presence||{}; if(typeof pr.x!=='number'||typeof pr.y!=='number') continue;
     /* one dot per player: the same account open on two phones or tabs shows only its latest position; silent ones fade out */
     const at=num(pr.at,0,1e15); if(at&&now()-at>120000) continue; const by=p.by||str(pr.uid,64)||null, k=by||str(pr.u,12)||p.peer, o=m.get(k);
     if(MYID&&by===MYID) continue; if(!o||at>(o.at||0)) m.set(k,{...pr,at,u:str(pr.u,12)||p.peer,by}); }
-  return [...m.values()]; }
+  if(!withStale) return [...m.values()];
+  /* a friend or brother whose phone went quiet (screen locked, app in background, weak signal) stays as a faded
+     marker at their last spot for 10 minutes instead of blinking out. Anyone who switches to hidden is dropped at once. */
+  const sids=new Set([...lobbyPeers,...gangPeers].map(p=>str((p.presence||{}).u,12)).filter(Boolean));
+  for(const [k,pr] of m) GHOST.set(k,{...pr,seen:now()});
+  const out=[...m.values()];
+  for(const [k,g] of GHOST){ if(m.has(k)) continue; const age=now()-g.seen; if(age>600000||sids.has(g.u)){ GHOST.delete(k); continue; }
+    if((g.by&&isFriend(g.by))||(!S.gang.solo&&g.gid===myGid())) out.push({...g,stale:age}); }
+  return out; }
 /* each attacker keeps a doc of their recent hits; the target reads the ones naming them and pays up */
 async function recordHit(target,cash,vid,pts,dmg){ if(!DB||!MYID||!target) return; S.hitsOut=(S.hitsOut||[]).filter(h=>now()-h[1]<86400000).slice(-11); S.hitsOut.push([target,now(),Math.round(cash),vid||'',Math.round(pts||0),Math.round(dmg||0)]);
   try{ await DB.doc('hits/'+MYID).set({nm:S.nm,g:S.gang.n,tos:[...new Set(S.hitsOut.map(h=>h[0]))],list:S.hitsOut}); }catch(e){ dbFail(); } }
@@ -1355,18 +1364,18 @@ function drawEnc(t){
     if(e.c.r>=2){ ctx.strokeStyle=RAR[e.c.r].c; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(x,y-6+b,s*.66,0,7); ctx.stroke(); } }
 }
 /* players standing on the same spot fan out in a small ring so each can be tapped */
-function peerSpots(){ const L=visiblePeers().map(pr=>({pr,x:sx(pr.x),y:sy(pr.y)})), used=new Set();
+function peerSpots(){ const L=visiblePeers(true).map(pr=>({pr,x:sx(pr.x),y:sy(pr.y)})), used=new Set();
   for(let i=0;i<L.length;i++){ if(used.has(i)) continue; const g=[i]; for(let j=i+1;j<L.length;j++) if(!used.has(j)&&Math.hypot(L[j].x-L[i].x,L[j].y-L[i].y)<34) g.push(j);
     if(g.length>1){ const cx=g.reduce((a,k)=>a+L[k].x,0)/g.length, cy=g.reduce((a,k)=>a+L[k].y,0)/g.length, r=22+6*g.length; g.forEach((k,n)=>{ const a=-Math.PI/2+n*2*Math.PI/g.length; L[k].x=cx+Math.cos(a)*r; L[k].y=cy+Math.sin(a)*r; used.add(k); }); } }
   return L; }
 function drawPeers(){
   for(const {pr,x,y} of peerSpots()){ if(x<-40||x>Wd+40||y<-60||y>Ht+40) continue;
-    const s=36, mate=!!pr.gid&&pr.gid===myGid(); const im=imgOf(peerURL(pr));
+    const s=36, mate=!!pr.gid&&pr.gid===myGid(); const im=imgOf(peerURL(pr)); ctx.globalAlpha=pr.stale?.45:1;
     ctx.fillStyle='rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(x,y+3,12,4,0,0,7); ctx.fill();
     if(im.complete&&im.naturalWidth) ctx.drawImage(im,x-s/2,y-s-2,s,s);
     ctx.strokeStyle=mate?'#3ccf91':'#fff'; ctx.lineWidth=3; ctx.strokeRect(x-s/2,y-s-2,s,s);
     ctx.font='900 11.5px "Noto Sans HK",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.lineWidth=4; ctx.strokeStyle='rgba(10,8,14,.92)';
-    const label=(str(pr.nm,10)||'玩家')+' Lv'+Math.round(num(pr.lv,1,40)); ctx.strokeText(label,x,y-s-5); ctx.fillStyle=mate?'#3ccf91':'#f3ece0'; ctx.fillText(label,x,y-s-5); }
+    const label=(str(pr.nm,10)||'玩家')+(pr.stale?` · ${Math.max(1,Math.round(pr.stale/60000))}分鐘前`:' Lv'+Math.round(num(pr.lv,1,40))); ctx.strokeText(label,x,y-s-5); ctx.fillStyle=mate?'#3ccf91':'#f3ece0'; ctx.fillText(label,x,y-s-5); ctx.globalAlpha=1; }
 }
 function drawCargo(t){ if(!S.cargo) return; const v=VM[S.cargo.to]; if(!v) return; const x=sx(v.x), y=sy(v.y);
   const pulse=(t/900)%1; ctx.strokeStyle=`rgba(60,207,145,${1-pulse})`; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(x,y,12+pulse*34,0,7); ctx.stroke();
@@ -1844,6 +1853,11 @@ function recruit(c){
 
 /* ================= PvP ================= */
 function openPeer(pr){
+  if(pr.stale){ const m=Math.max(1,Math.round(pr.stale/60000)), fid=pr.by&&isFriend(pr.by)?pr.by:null;
+    openSheet('peer',H(esc(str(pr.nm,16)||'玩家'),`${m} 分鐘前喺呢度`,`<img src="${peerURL(pr)}" alt="" style="width:46px;height:46px;border-radius:13px;flex:none;opacity:.6">`),
+      `<div class="note">佢而家唔喺線：可能鎖咗機、轉咗去第二個 App，或者訊號唔好。網頁遊戲喺背景唔會更新位置，佢返嚟開遊戲就會即刻再出現。灰色公仔係佢最後出現嘅位置，10 分鐘後會消失。</div>
+       ${fid?`<button class="btn alt" id="pDm">私訊 ${esc(str(pr.nm,16))}</button>`:''}`);
+    if($('pDm')) $('pDm').onclick=()=>openDM(fid); return; }
   const lv=Math.round(num(pr.lv,1,40)), mate=!!pr.gid&&pr.gid===myGid(), inR=Math.hypot(pr.x-P.x,pr.y-P.y)<RANGE, dp=Math.round(num(pr.d,1,1e5)), fd=fightDisabled();
   const cd=((S.pvpCd||{})[pr.u]||0)-now();
   openSheet('peer',H(esc(str(pr.nm,16)||'玩家'),`${esc(str(pr.g,16))} · ${rankOf(lv)} Lv ${lv}`,`<img src="${peerURL(pr)}" alt="" style="width:46px;height:46px;border-radius:13px;flex:none">`),
@@ -2957,7 +2971,7 @@ function hud(){
   { const tp=$('tripPill'); if(S.trip){ tp.hidden=false; tp.innerHTML=S.trip.fly?`<b>機</b><span>喺香港 · 仲有 ${dhm(S.trip.until-now())} 就要返屋企</span><i>詳情</i>`:`<b>車</b><span>喺${esc(S.trip.to||'外面')} · 仲有 ${mmss(S.trip.until-now())} 就要返</span><i>返去</i>`; } else tp.hidden=true; } questTick(); pumpTalk();
 }
 setInterval(()=>{ if(S&&started) hud(); },400);
-document.addEventListener('visibilitychange',()=>{ if(document.hidden){ save(); cloudSave(true); } });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ save(); cloudSave(true); } else if(S&&started){ pushPresence(true); setTimeout(()=>pushPresence(true),2500); } });
 
 cam.x=1800; cam.y=4600; cam.z=.06;
 window.__turf={gainXP:x=>gainXP(x),get QUESTS(){return QUESTS},questTick,talk,sceneURL,get RDS(){return RDS},get S(){return S},get ENC(){return ENC},get PL(){return PL},get NL(){return NL},V,VM,ST,SM,atkPow,defPow,P,cam,openVenue,doTask,doSearch,doSpecial,dropPk,board,king,isKing,myRank,addPts,collectAll,walkTo,ride,venuesNear,openBag,openRank,openJh,openGang,openTurf,openCrew,openMe,openWallet,computeHolders,joinGang,goSolo,gangMembers,gangCap,roleOf,get gangs(){return gangs},get HOLD(){return HOLD},visiblePeers,openPeer,myKings,simFight,enMax,stMax,box:()=>BOX.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),openBoxAt:i=>openBox(BOX[i]),dropGear,mkItem,equip,fx,fxDirty,wear,repairAll,ride,curBosses,bossState,bossTick,injectBlows(o){ Object.assign(BLOWS,o); rebuildBlows(); bump(); },claimKOs,openFoe,brawl,foeOf,simFight,get brawling(){return brawling},raidNow(){raidT=0;}};
