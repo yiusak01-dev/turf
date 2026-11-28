@@ -508,7 +508,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="5f5d22f758";</script>
+<script>window.__BUILD="031b605176";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=1ff5e6b4"></script>
 <script>
@@ -910,6 +910,18 @@ const squad=()=>available().sort((a,b)=>cAtk(b)-cAtk(a)).slice(0,5);
    +6~+8 a miss drops one level or (ENHB share of misses) breaks the piece */
 const ENHMAX=9, ENHP=[1,1,.95,.9,.8,.7,.55,.4,.3], ENHB=[0,0,0,0,0,0,.3,.4,.5];
 const enhRisk=e=>e<=3?'失手冇損失':e<=5?'失手跌一級':`失手跌一級，或者 ${Math.round(ENHB[e]*100)}% 機會爆`;
+/* 防爆符: from +4 up a failed 強化 can drop or break the piece; pay a little extra and a failure costs only the money */
+const PROTM=[0,0,0,0,.5,.8,1.2,1.6,2];
+const protFee=o=>{ const e=o.e||0; return e>=4&&e<ENHMAX?Math.round(enhCostI(o)*PROTM[e]):0; };
+function runEnh(o,prot){ const e=o.e||0, c=enhCostI(o)+(prot?protFee(o):0); if(S.cash<c||(o.dur!=null&&o.dur<o.dm)){ itemCard(o.id); return; }
+  delete o._ok; S.cash-=c; S.stats.enhSpent=(S.stats.enhSpent||0)+c; cnt('enh');
+  if(Math.random()<ENHP[e]){ o.e=e+1; SFX.level(); toast(`強化成功！+${e+1}`); if(o.e>=7) log(`${iName(o)} 強化成功`); }
+  else if(prot){ SFX.lose(); toast('強化失手，防爆符保住咗，裝備冇事'); log(`防爆符保住咗 ${iName(o)}`); }
+  else if(e>=6&&Math.random()<ENHB[e]){ const nm=iName(o); S.inv=S.inv.filter(x=>x!==o); for(const k of Object.keys(S.eq)) if(S.eq[k]===o.id){ delete S.eq[k]; if(k==='w'||k==='a'){ S.eqOff=S.eqOff||{}; S.eqOff[k]=1; S.gear[k]=k+'1'; } }
+    SFX.lose(); const m=`強化失手，${nm} 爆咗！`; toast(m); log(m); fxDirty(); dirtyPlayer(); pushPresence(true); save(); closeOv(); openBag(); return; }
+  else if(e>=4){ o.e=e-1; SFX.lose(); toast(`強化失手，跌返 +${e-1}`); }
+  else { SFX.lose(); toast('強化失手，錢冇咗，裝備冇事'); }
+  fxDirty(); dirtyPlayer(); save(); itemCard(o.id); }
 const enhOf=k=>(S.enh&&S.enh[k])||0;
 const itemA=k=>Math.round((ITEMS[k].a||0)*(1+.12*enhOf(k))), itemD=k=>Math.round((ITEMS[k].d||0)*(1+.12*enhOf(k)));
 const enhCost=k=>Math.round(Math.max(300,ITEMS[k].p*.4)*Math.pow(1.75,enhOf(k)));
@@ -1048,8 +1060,8 @@ function foeOf(v,e,isK){
     const hm=Math.round(hmOf(lv)*(isK?1.3:1)), hp=Math.round(hm*(1-npcFrac(v,e.i)));
     return {k:'npc',i:e.i,n:e.n,g:e.g,c:e.c,lv,atk:Math.round(pow*(1+.12*R())),def:pow,hm,hp,w:gearFor(lv,'w'),a:gearFor(lv,'a'),cn:Math.min(5,v.t+Math.floor(R()*3)),pts:e.pts,king:!!isK,img:entryImg(v,e),ko:npcHosp(v,e.i)}; }
   const p=PL[e.uid]||{}, lv=e.lv||1, ps=pState(e.uid), hm=ps.hm, hp=Math.max(0,Math.round(hm*(1-ps.f)));
-  const hk=(p.hs||0)>now()||ps.hosp>now()||hp<=0, prot=!hk&&ps.pe>now();
-  return {k:'p',uid:e.uid,n:e.n,g:e.g,c:e.c,lv,atk:p.a||e.d||10,def:e.d||10,hm,hp,w:ITEMS[p.w]?p.w:'w1',a:ITEMS[e.ar]?e.ar:'a1',cn:p.cn||0,pts:e.pts,king:!!isK,img:entryImg(v,e),ko:hk||prot,prot,pe:ps.pe}; }
+  const hk=(p.hs||0)>now()||ps.hosp>now()||hp<=0, prot=!hk&&ps.pe>now(), gd=((p.gd||{})[v.id]||0)>now();
+  return {k:'p',uid:e.uid,n:e.n,g:e.g,c:e.c,lv,atk:p.a||e.d||10,def:Math.round((e.d||10)*(gd?GUARDDEF:1)),gd,hm,hp,w:ITEMS[p.w]?p.w:'w1',a:ITEMS[e.ar]?e.ar:'a1',cn:p.cn||0,pts:e.pts,king:!!isK,img:entryImg(v,e),ko:hk||prot,prot,pe:ps.pe}; }
 const meFighter=()=>({n:S.nm,img:meURL(),w:S.gear.w,atk:atkPow(),def:defPow(),hp:Math.round(S.hp),hm:hpMax(),cr:.12+fx('crit')/100,dmx:1+fx('dmg')/100,pierce:fx('pierce'),combo:Math.min(40,fx('combo'))});
 const ratio=(a,d)=>Math.pow(clamp(a/Math.max(1,d),.2,5),.7);
 /* expected share of the target's max health removed per fight (3 exchanges), and of mine */
@@ -1058,7 +1070,20 @@ const fightsLeft=(L,F)=>Math.max(1,Math.ceil((F.hp/F.hm)/perFight(L,F)));
 function entryPow(v,e){ if(e.k==='npc') return Math.max(8,Math.round(vD(v)*(.45+.55*Math.min(1.3,e.pts/Math.max(1,NPTS[v.t]*v.dm))))); return Math.round(num(e.d,10,1e5)); }
 function entryImg(v,e){ if(e.k==='me') return meURL(); if(e.k==='npc') return avatarURL('npc'+npcBase(v)[e.i].s,e.c); return peerURL({nm:e.n,c:e.c,ar:e.ar}); }
 const fidOf=e=>e.k==='npc'?'npc:'+e.i:'p:'+e.uid;
-const rateOf=(v,r)=>vInc(v)*RANKMUL(r)*bossBonus(v)*(1+.04*hqLv())*(1+.03*gangLv())*(1+.01*(S.ren||0))*(1+fx('inc')/100);
+/* things a 龍頭 can spend on for their seat:
+   裝修 (3 levels, +30% income each, paid once, gone if the seat is lost) and
+   請睇場 (24 h at a time, up to 3 days ahead: computer gangs cannot take points there and players face +30% defence) */
+const RENOUP=.3, RENOC=[1,2,3.5], GUARDDEF=1.3;
+const renoLv=v=>Math.min(3,(S&&S.reno&&S.reno[v.id])||0);
+const renoCost=v=>{ const l=renoLv(v); return l>=3?0:Math.round(vInc(v)*24*RENOC[l]+500*(l+1)); };
+const guardCost=v=>Math.round(300+vInc(v)*24*.5);
+const guardLeft=v=>Math.max(0,((S.guard||{})[v.id]||0)-now());
+function kingShop(v){ const rl=renoLv(v), rc=renoCost(v), gl=guardLeft(v), gc=guardCost(v), gh=Math.ceil(gl/3600000);
+  return `<div class="sec">龍頭專屬</div><div class="row2">
+    <button class="btn alt" id="reno" ${!rc||S.cash<rc?'disabled':''}>${rl>=3?'裝修已經滿級':`裝修到 ${rl+1} 級`}<small>${rl>=3?`收數 +${Math.round(RENOUP*100*rl)}%`:`$${fmt(rc)} · 收數 ${rl?`+${Math.round(RENOUP*100*rl)}% → `:''}+${Math.round(RENOUP*100*(rl+1))}%`}</small></button>
+    <button class="btn alt" id="guard" ${S.cash<gc||gl>2*86400000?'disabled':''}>${gl?`睇場續多 24 個鐘`:'請睇場 24 個鐘'}<small>$${fmt(gc)}${gl?` · 仲有 ${gh} 個鐘`:' · 電腦搶唔到、防守 +30%'}</small></button></div>
+    <div class="note" style="font-size:12px"><b>裝修</b>：一次過俾錢，收數長期加，但係<b>失咗龍頭裝修就冇</b>。<b>請睇場</b>：電腦字頭搶唔到你分，真人打你防守 +30%，最多請定 3 日。</div>`; }
+const rateOf=(v,r)=>vInc(v)*RANKMUL(r)*(1+RENOUP*renoLv(v))*bossBonus(v)*(1+.04*hqLv())*(1+.03*gangLv())*(1+.01*(S.ren||0))*(1+fx('inc')/100);
 function accrued(v){ const r=myRank(v); if(r<0||r>=20) return 0; const since=S.col[v.id]||now(); return rateOf(v,r)*Math.min(24,Math.max(0,now()-since)/3600000); }
 
 /* ================= multiplayer ================= */
@@ -1074,7 +1099,7 @@ const mineSave=()=>!S||!S.uid||S.uid===MYID;
 let lastSig='';
 async function flushPlayer(force){ if(!DB||!MYID||!S||!mineSave()) return; if(!force&&((!pDirty&&now()-lastPW<300000)||now()-lastPW<10000)) return; pDirty=false;
   const p={}; for(const [k,n] of Object.entries(S.pts)) if(n>0) p[k]=Math.round(n);
-  const doc={nm:S.nm,gid:S.gang.id,g:S.gang.n,c:S.gang.c,lv:S.lv,rep:S.rep,ar:S.gear.a,w:S.gear.w,wq:(eqItem('w')||{q:0}).q,aq:(eqItem('a')||{q:0}).q,d:defPow(),a:atkPow(),hp:Math.round(S.hp),hm:hpMax(),hs:S.hosp>now()?S.hosp:0,cn:S.crew.length,k:myKings().length,don:Math.round(S.don||0),gep:S.gang.solo?0:(S.gang.ep||0),bx:(S.bxo||[]).slice(-30),sfd:(S.sfd||[]).filter(e=>e[1]>now()).slice(-10),sp:Object.fromEntries(Object.entries(S.spts||{}).sort((a,b)=>b[1]-a[1]).slice(0,50)),sfw:(S.sfw||[]).slice(-60),fr:(S.fr||[]).slice(-100),jt:S.jt||0,kk:(S.kk||[]).slice(-30),p,t:now()};
+  const doc={nm:S.nm,gid:S.gang.id,g:S.gang.n,c:S.gang.c,lv:S.lv,rep:S.rep,ar:S.gear.a,w:S.gear.w,wq:(eqItem('w')||{q:0}).q,aq:(eqItem('a')||{q:0}).q,d:defPow(),a:atkPow(),hp:Math.round(S.hp),hm:hpMax(),hs:S.hosp>now()?S.hosp:0,cn:S.crew.length,k:myKings().length,don:Math.round(S.don||0),gep:S.gang.solo?0:(S.gang.ep||0),bx:(S.bxo||[]).slice(-30),sfd:(S.sfd||[]).filter(e=>e[1]>now()).slice(-10),sp:Object.fromEntries(Object.entries(S.spts||{}).sort((a,b)=>b[1]-a[1]).slice(0,50)),sfw:(S.sfw||[]).slice(-60),fr:(S.fr||[]).slice(-100),jt:S.jt||0,kk:(S.kk||[]).slice(-30),gd:Object.fromEntries(Object.entries(S.guard||{}).filter(([,u])=>u>now()).slice(0,60)),p,t:now()};
   const sig=JSON.stringify({...doc,t:0,hp:Math.round(10*doc.hp/Math.max(1,doc.hm))});
   if(!force&&sig===lastSig&&now()-lastPW<300000) return; lastSig=sig; lastPW=now();
   try{ await DB.doc('players/'+MYID).set(doc); }catch(e){ dbFail(); } }
@@ -1088,7 +1113,7 @@ function syncFlags(all){
   for(const v of V.slice()) if(v.k==='flag'&&!want.has(v.id)) removeVenue(v.id);
 }
 function cleanPlayer(d){ const p={}; if(d.p&&typeof d.p==='object'){ let n=0; for(const [k,v] of Object.entries(d.p)){ if(n++>500) break; const x=num(v,0,1e7); if(x>0) p[k]=x; } }
-  return {nm:str(d.nm,16)||'無名',gid:str(d.gid,64),g:str(d.g,16),c:okColor(d.c),lv:Math.round(num(d.lv,1,40)),rep:Math.round(num(d.rep,0,1e6)),ar:str(d.ar,4),w:str(d.w,4),wq:Math.round(num(d.wq,0,4)),aq:Math.round(num(d.aq,0,4)),d:num(d.d,0,1e5),a:d.a!=null?num(d.a,0,1e5):null,hp:d.hp!=null?num(d.hp,0,1e4):null,hm:d.hm!=null?num(d.hm,1,1e4):null,hs:num(d.hs,0,1e15),cn:Math.round(num(d.cn,0,200)),k:Math.round(num(d.k,0,1e4)),don:num(d.don,0,1e12),gep:num(d.gep,0,1e15),bx:(Array.isArray(d.bx)?d.bx.slice(-30):[]).map(x=>str(x,40)),sp:(()=>{ const o={}; if(d.sp&&typeof d.sp==='object') for(const [k,v] of Object.entries(d.sp).slice(0,50)){ const x=num(v,0,1e7); if(x>0) o[str(k,80)]=x; } return o; })(),sfd:(Array.isArray(d.sfd)?d.sfd.slice(-10):[]).filter(Array.isArray).map(e=>[str(e[0],80),num(e[1],0,1e15)]),sfw:(Array.isArray(d.sfw)?d.sfw.slice(-60):[]).filter(Array.isArray).map(e=>{ const sh={}; if(e[5]&&typeof e[5]==='object') for(const [k,v] of Object.entries(e[5]).slice(0,60)) sh[str(k,64)]=num(v,0,1); return [str(e[0],80),num(e[1],0,1e15),str(e[2],64),str(e[3],16),okColor(e[4]),sh]; }),fr:(Array.isArray(d.fr)?d.fr.slice(-100):[]).map(x=>str(x,64)),jt:num(d.jt,0,1e15),kk:(Array.isArray(d.kk)?d.kk.slice(-30):[]).filter(Array.isArray).map(k=>[str(k[0],64),num(k[1],0,1e15)]),p,t:num(d.t,0,1e15)}; }
+  return {nm:str(d.nm,16)||'無名',gid:str(d.gid,64),g:str(d.g,16),c:okColor(d.c),lv:Math.round(num(d.lv,1,40)),rep:Math.round(num(d.rep,0,1e6)),ar:str(d.ar,4),w:str(d.w,4),wq:Math.round(num(d.wq,0,4)),aq:Math.round(num(d.aq,0,4)),d:num(d.d,0,1e5),a:d.a!=null?num(d.a,0,1e5):null,hp:d.hp!=null?num(d.hp,0,1e4):null,hm:d.hm!=null?num(d.hm,1,1e4):null,hs:num(d.hs,0,1e15),cn:Math.round(num(d.cn,0,200)),k:Math.round(num(d.k,0,1e4)),don:num(d.don,0,1e12),gep:num(d.gep,0,1e15),bx:(Array.isArray(d.bx)?d.bx.slice(-30):[]).map(x=>str(x,40)),sp:(()=>{ const o={}; if(d.sp&&typeof d.sp==='object') for(const [k,v] of Object.entries(d.sp).slice(0,50)){ const x=num(v,0,1e7); if(x>0) o[str(k,80)]=x; } return o; })(),sfd:(Array.isArray(d.sfd)?d.sfd.slice(-10):[]).filter(Array.isArray).map(e=>[str(e[0],80),num(e[1],0,1e15)]),sfw:(Array.isArray(d.sfw)?d.sfw.slice(-60):[]).filter(Array.isArray).map(e=>{ const sh={}; if(e[5]&&typeof e[5]==='object') for(const [k,v] of Object.entries(e[5]).slice(0,60)) sh[str(k,64)]=num(v,0,1); return [str(e[0],80),num(e[1],0,1e15),str(e[2],64),str(e[3],16),okColor(e[4]),sh]; }),fr:(Array.isArray(d.fr)?d.fr.slice(-100):[]).map(x=>str(x,64)),jt:num(d.jt,0,1e15),kk:(Array.isArray(d.kk)?d.kk.slice(-30):[]).filter(Array.isArray).map(k=>[str(k[0],64),num(k[1],0,1e15)]),gd:(()=>{ const o={}; if(d.gd&&typeof d.gd==='object') for(const [k,v] of Object.entries(d.gd).slice(0,60)){ const x=num(v,0,1e15); if(x>Date.now()) o[str(k,80)]=x; } return o; })(),p,t:num(d.t,0,1e15)}; }
 const today=()=>Math.floor((now()+8*3600000)/86400000);
 let subChat=null;
 /* ================= cloud save: progress follows the player's account ================= */
@@ -1717,7 +1742,7 @@ function openVenue(v){ if(v.ty.safe) return openSchool(v);
   h+=`<div class="king"><span class="crown">王</span><span class="t"><small>龍頭${qm('龍頭')}</small><b>${esc(k.n)}${k.k==='me'?'（你）':''}</b><small>${esc(k.g)}</small></span><span class="kp">${k.pts}<small>分</small></span></div>`;
   h+=`<div class="kv"><div><b>${mi>=0?'#'+(mi+1):'—'}</b><small>你嘅排名</small></div><div><b>${my}</b><small>你嘅分數</small></div><div><b>$${mi>=0&&mi<20?Math.round(rateOf(v,mi)):0}</b><small>每小時</small></div></div>`;
   { const top20=b[19], need20=top20?top20.pts-my+1:1, npcs=b.filter(e=>e.k==='npc'), avgLv=npcs.length?Math.round(npcs.slice(0,10).reduce((a,e,ii)=>a+foeOf(v,e,ii===0&&b[0]===e).lv,0)/Math.min(10,npcs.length)):1;
-    h+=`<div class="note">${mi===0?'<b>你係呢度嘅 龍頭！</b>其他人會嚟打你搶分，記得常常返嚟做嘢。':mi<0?'<b>你未上呢度嘅龍虎榜。</b>撳下面<b>黃色「做嘢」掣</b>攞分，有分就即刻上榜。分數夠高入到頭 20 名，每個鐘都有錢收；做到第 1 就係龍頭。':mi>=20?`你而家排第 <b>${mi+1}</b>。再多 <b>${need20} 分</b>入頭 20 名，入咗每個鐘都有錢收。`:`你排第 <b>${mi+1}</b>，每個鐘有錢收。再多 <b>${k.pts-my+1} 分</b>就做到龍頭，或者撳「搶龍頭」直接打低佢。`}</div>`;
+    h+=`${mi===0?kingShop(v):''}<div class="note">${mi===0?'<b>你係呢度嘅 龍頭！</b>其他人會嚟打你搶分，記得常常返嚟做嘢。':mi<0?'<b>你未上呢度嘅龍虎榜。</b>撳下面<b>黃色「做嘢」掣</b>攞分，有分就即刻上榜。分數夠高入到頭 20 名，每個鐘都有錢收；做到第 1 就係龍頭。':mi>=20?`你而家排第 <b>${mi+1}</b>。再多 <b>${need20} 分</b>入頭 20 名，入咗每個鐘都有錢收。`:`你排第 <b>${mi+1}</b>，每個鐘有錢收。再多 <b>${k.pts-my+1} 分</b>就做到龍頭，或者撳「搶龍頭」直接打低佢。`}</div>`;
     if(avgLv>=S.lv+5&&mi!==0) h+=`<div class="note" style="border:1px solid rgba(255,59,107,.6)"><b>呢度啲人好勁</b>：平均 Lv ${avgLv}，你得 Lv ${S.lv}。收爛數同打架好易輸。建議先去<b>一星舖頭</b>（茶餐廳、便利店、冰室）做龍頭，升級先返嚟。</div>`; }
   if(mi!==0&&k.k!=='me'&&!(k.gid===myGid())){ const F=foeOf(v,k,true);
     h+=`<button class="btn" id="grab">搶龍頭 · 睇佢底細<small>${esc(k.n)} 血 ${F.hp}/${F.hm}${F.prot?' · 保護中':F.ko?' · 入咗院':''} · 打到佢冇血你就做龍頭</small></button>`; }
@@ -1752,6 +1777,9 @@ function openVenue(v){ if(v.ty.safe) return openSchool(v);
   on('[data-task]',d=>doTask(v,d.task));
   on('[data-fight]',d=>openFoe(v,d.fight));
   if(g('grab')) g('grab').onclick=()=>openFoe(v,fidOf(k));
+  if(g('reno')) g('reno').onclick=()=>{ const c=renoCost(v); if(!c||S.cash<c||!isKing(v)) return; S.cash-=c; S.reno=S.reno||{}; S.reno[v.id]=renoLv(v)+1; SFX.level(); const m=`${v.n} 裝修到 ${S.reno[v.id]} 級，收數 +${Math.round(RENOUP*100*S.reno[v.id])}%`; toast(m); log(m,{v:v.id}); save(); openVenue(v); };
+  if(g('guard')) g('guard').onclick=()=>{ const c=guardCost(v); if(S.cash<c||guardLeft(v)>2*86400000) return; S.cash-=c; S.guard=S.guard||{}; S.guard[v.id]=Math.max(now(),(S.guard[v.id]||0))+86400000;
+    for(const [k2,u] of Object.entries(S.guard)) if(u<now()) delete S.guard[k2]; dirtyPlayer(); flushPlayer(true); SFX.coin(); const m=`喺 ${v.n} 請咗睇場，仲有 ${Math.round(guardLeft(v)/3600000)} 個鐘`; toast(m); log(m,{v:v.id}); save(); openVenue(v); };
   if(g('bail')) g('bail').onclick=()=>{ payBail(); openVenue(v); };
   on('[data-drop]',d=>dropPk(v,+d.drop));
   if(g('search')) g('search').onclick=()=>doSearch(v);
@@ -1794,6 +1822,7 @@ function openFoe(v,fid){
   if(mate) h+=`<div class="note">同門兄弟，唔打得。</div>`;
   else if(F.prot) h+=`<div class="note">佢啱啱畀人搶咗地盤，受緊保護，仲有 <b>${mins(F.pe-now())} 分鐘</b>先打得（佢自己出手打人，保護就即刻冇咗）。</div>`;
   else if(F.ko) h+=`<div class="note">佢畀人打到入咗院，出院前打唔到。</div>`;
+  if(F.gd) h+=`<div class="note" style="border:1px solid #3bf0ff">佢喺呢度<b>請咗睇場</b>，防守 +30%。</div>`;
   else h+=`<div class="note">每次打 3 個回合。傷會留喺佢身上（每分鐘只回 2%）${F.k==='npc'?'，同門兄弟打佢都計埋':''}。${F.king?'<b>打到佢冇血，你就即刻做龍頭。</b>':'打到佢入院可以搶多啲分。'}</div>
     <button class="btn" id="goF" ${inR&&!fd?'':'disabled'}>開打 · 1 體力<small>${!inR?'行近啲先打得':fd?fd:`你而家血 ${L.hp}/${L.hm} · 體力 ${Math.floor(S.st)}`}</small></button>`;
   h+=`<button class="btn ghost" id="backF">返去${esc(v.n)}</button>`;
@@ -2109,7 +2138,7 @@ function kingWatch(force){ if(!force&&now()-kwT<4000) return; kwT=now(); if(!for
 function kingCheck(v,before){ const nowK=isKing(v);
   S.kSince=S.kSince||{}; if(!nowK) delete S.kSince[v.id];
   if(!before&&nowK){ S.kSince[v.id]=now(); S.rep+=2; S.stats.taken++; toast(`你做咗 ${v.n} 嘅 龍頭！`); log(`做咗 ${v.dz} ${v.n} 嘅 龍頭`); SFX.level(); }
-  else if(before&&!nowK){ feed(`你失咗 ${v.n} 嘅 龍頭`); log(`失咗 ${v.n} 嘅 龍頭`,{v:v.id}); }
+  else if(before&&!nowK){ const rl=renoLv(v); if(rl&&S.reno) delete S.reno[v.id]; feed(`你失咗 ${v.n} 嘅 龍頭${rl?'，間舖嘅裝修冇咗':''}`); log(`失咗 ${v.n} 嘅 龍頭${rl?`（${rl} 級裝修冇咗）`:''}`,{v:v.id}); }
   holdersDirty=true; dirtyPlayer(); kingWatch(true); }
 /* 睇場費: a cut of what your turf earns goes to the crew who guard it. More 龍頭 = a bigger cut, but never more than 35%,
    so holding turf always pays. Each 龍頭 seat may also send 貢品 (gear) when you collect. */
@@ -2141,13 +2170,14 @@ function refreshDots(){ if(!S) return;
     const nb=$('bagBdg'); nb.hidden=!S.newIt; nb.textContent=S.newIt>9?'9+':S.newIt; } $('turfDot').hidden=true; $('jhDot').hidden=!missionsReady()&&!S.dmNew&&!frPending().length; if($('missDot')) $('missDot').hidden=!missionsReady(); if($('logDot')) $('logDot').hidden=!(S.log&&S.log[0]&&S.log[0][0]>(S.logSeen||0)&&sheetKind!=='log'); chatDots(); const cb=$('crewBdg'), jr=jobsReady().length; cb.hidden=!jr; cb.textContent=jr; }
 let raidT=now()+rr(150,280)*1000;
 function npcAttack(v){ const b=board(v), mi=b.findIndex(e=>e.k==='me'); if(mi<0) return 0; const r=b.find((e,i)=>e.k==='npc'&&i>mi)||b.find(e=>e.k==='npc'); if(!r) return 0;
+  if(((S.guard||{})[v.id]||0)>now()) return {held:1,who:r.n,g:r.g,i:r.i,guard:1};
   const pow=Math.round(vD(v)*rr(.6,1.3)); if(pow<=defPow()) return {held:1,who:r.n,g:r.g,i:r.i};
   wear('a',1); const lose=Math.max(2,Math.round((S.pts[v.id]||0)*rr(.05,.1))); const before=isKing(v); addPts(v,-lose); hitNpc(v,r.i,-lose); kingCheck(v,before); return {lose,who:r.n,g:r.g,i:r.i}; }
 function raidTick(){ if(now()<raidT) return; raidT=now()+rr(150,300)*1000;
   const tops=myBoardVenues().filter(v=>{ const r=myRank(v); return r>=0&&r<3; }); if(!tops.length) return;
   const v=tops[rnd(tops.length)], res=npcAttack(v);
   if(res&&res.lose){ const m=`${res.who}（${res.g}）喺 ${v.n} 打咗你，搶走 ${res.lose} 分`; feed(m); log(m,{v:v.id,f:'npc:'+res.i}); SFX.lose(); save(); }
-  else if(res&&res.held){ const m=`${res.who}（${res.g}）想喺 ${v.n} 搶你分，畀你打走咗`; feed(m); log(m,{v:v.id,f:'npc:'+res.i}); } }
+  else if(res&&res.held){ const m=`${res.who}（${res.g}）想喺 ${v.n} 搶你分，${res.guard?'畀你請嘅睇場打走咗':'畀你打走咗'}`; feed(m); log(m,{v:v.id,f:'npc:'+res.i}); } }
 function offlineAttacks(){ if(!LOADED_SAVED) return;
   const im=idleMul(LOADED_SAVED); if(im<1){ let lost=0; for(const [k,n] of Object.entries(S.pts)){ const nn=Math.floor(n*im); lost+=n-nn; if(nn>0) S.pts[k]=nn; else delete S.pts[k]; } KC.clear(); holdersDirty=true; if(lost){ const m=`你 ${Math.floor((now()-LOADED_SAVED)/DAYMS)} 日冇返嚟睇場，啲地盤散咗 ${fmt(lost)} 分`; feed(m); log(m); } } const h=Math.min(12,(now()-LOADED_SAVED)/3600000); if(h<.05) return;
   let lost=0, n=0; for(const v of myBoardVenues()){ const r=myRank(v); if(r<0||r>2) continue; const tries=Math.min(3,Math.floor(h*.25+Math.random())); let vl=0, vn=0, who='', held=0, last=null; for(let i=0;i<tries;i++){ const res=npcAttack(v); if(res&&res.lose){ lost+=res.lose; n++; vl+=res.lose; vn++; who=`${res.who}（${res.g}）`; last=res; } else if(res&&res.held) held++; }
@@ -2341,15 +2371,13 @@ function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; s
   if(!on) btns.push({t:'換上',c:'gold',f:()=>{ equip(o); SFX.card(); save(); closeOv(); openBag(); }});
   else btns.push({t:'除低',s:s==='w'?'除低就係空手打交':s==='a'?'除低就冇衫嘅防守':'',c:'ghost',f:()=>{ delete S.eq[s]; if(s==='w'||s==='a'){ S.eqOff=S.eqOff||{}; S.eqOff[s]=1; S.gear[s]=s+'1'; } fxDirty(); dirtyPlayer(); pushPresence(true); SFX.card&&SFX.card(); toast(`除低咗 ${iName(o)}`); save(); closeOv(); openBag(); }});
   const worn=o.dur!=null&&o.dur<o.dm;
-  if(e<ENHMAX) btns.push({t:`強化 +${e+1} · ${Math.round(ENHP[e]*100)}%`,s:worn?`耐久要 100% 先強化得（而家 ${Math.round(100*o.dur/o.dm)}%），先維修`:`$${fmt(c)} · ${enhRisk(e)}`,c:e>=6?'red':'',dis:S.cash<c||worn,f:()=>{ if(S.cash<c||(o.dur!=null&&o.dur<o.dm)) return;
-    if(e>=6&&!o._ok){ const b2=[{t:`照搏 · ${Math.round(ENHP[e]*100)}% 成功`,s:`$${fmt(c)}`,c:'red',f:()=>{ o._ok=1; itemCard(o.id); const bb=[...ov.querySelectorAll('[data-cb]')].find(x=>x.innerText.startsWith('強化')); if(bb) bb.click(); }},{t:'唔搏住',c:'ghost',f:()=>itemCard(o.id)}];
-      openOv(`<h2 style="font-size:19px">⚠️ 會爆㗎</h2><div class="note"><b>${esc(iName(o))}</b> 強化到 +${e+1}，成功率 ${Math.round(ENHP[e]*100)}%。<br>失手會跌返 +${e-1}；仲有 <b>${Math.round(ENHB[e]*100)}% 機會件裝備爆咗，永久冇咗</b>。手工錢唔退。</div>`+cardBtns(b2)); bindCard(b2); return; }
-    delete o._ok; S.cash-=c; S.stats.enhSpent=(S.stats.enhSpent||0)+c;
-    if(Math.random()<ENHP[e]){ o.e=e+1; SFX.level(); toast(`強化成功！+${e+1}`); if(o.e>=7) log(`${iName(o)} 強化成功`); }
-    else if(e>=6&&Math.random()<ENHB[e]){ const nm=iName(o); S.inv=S.inv.filter(x=>x!==o); for(const k of Object.keys(S.eq)) if(S.eq[k]===o.id){ delete S.eq[k]; if(k==='w'||k==='a'){ S.eqOff=S.eqOff||{}; S.eqOff[k]=1; S.gear[k]=k+'1'; } }
-      SFX.lose(); const m=`強化失手，${nm} 爆咗！`; toast(m); log(m); fxDirty(); dirtyPlayer(); pushPresence(true); save(); closeOv(); openBag(); return; }
-    else if(e>=4){ o.e=e-1; SFX.lose(); toast(`強化失手，跌返 +${e-1}`); }
-    else { SFX.lose(); toast('強化失手，錢冇咗，裝備冇事'); } fxDirty(); dirtyPlayer(); save(); itemCard(o.id); }});
+  if(e<ENHMAX){ const pf=protFee(o), why=worn?`耐久要 100% 先強化得（而家 ${Math.round(100*o.dur/o.dm)}%），先維修`:'';
+    btns.push({t:`強化 +${e+1} · ${Math.round(ENHP[e]*100)}%`,s:why||`$${fmt(c)} · ${enhRisk(e)}`,c:e>=6?'red':'',dis:S.cash<c||worn,f:()=>{ if(S.cash<c||(o.dur!=null&&o.dur<o.dm)) return;
+      if(e>=6&&!o._ok){ const b2=[{t:`照搏 · ${Math.round(ENHP[e]*100)}% 成功`,s:`$${fmt(c)}`,c:'red',f:()=>{ o._ok=1; runEnh(o,false); }},
+          ...(pf?[{t:`用防爆符 · 失手乜都唔會冇`,s:`$${fmt(c+pf)}（多 $${fmt(pf)}）`,c:'jade',dis:S.cash<c+pf,f:()=>runEnh(o,true)}]:[]),{t:'唔搏住',c:'ghost',f:()=>itemCard(o.id)}];
+        openOv(`<h2 style="font-size:19px">⚠️ 會爆㗎</h2><div class="note"><b>${esc(iName(o))}</b> 強化到 +${e+1}，成功率 ${Math.round(ENHP[e]*100)}%。<br>失手會跌返 +${e-1}；仲有 <b>${Math.round(ENHB[e]*100)}% 機會件裝備爆咗，永久冇咗</b>。手工錢唔退。<br>用<b>防爆符</b>：失手唔會跌級、唔會爆，只係冇咗啲錢。</div>`+cardBtns(b2)); bindCard(b2); return; }
+      runEnh(o,false); }});
+    if(pf&&e<6) btns.push({t:`用防爆符強化 +${e+1}`,s:why||`$${fmt(c+pf)} · 失手唔會跌級`,c:'jade',dis:S.cash<c+pf||worn,f:()=>runEnh(o,true)}); }
   { const fb=fixBtn([o],()=>itemCard(o.id)); if(fb) btns.splice(on?0:1,0,fb); }
   if((s==='w'||s==='a')&&!it.odd){ const nb=topBase(s,S.lv); if(ITEMS[nb].lv>it.lv){ const cost=Math.round(ITEMS[nb].p*QN[o.q].v*.35), nn=ITEMS[nb], gain=Math.round((nn.a||nn.d)*mulOf(o)*(1+.12*(o.e||0)))-iStat(o);
     btns.splice(1,0,{t:`跟級：變做${QN[o.q].n}${nn.n}`,s:`$${fmt(cost)} · ${s==='w'?'攻擊':'防守'} +${gain} · 品質、強化、特效全部保留`,c:'',dis:S.cash<cost,f:()=>{ if(S.cash<cost) return; S.cash-=cost; const r=o.dur!=null?o.dur/o.dm:1; o.b=nb; if(on) S.gear[s]=nb; o.dur=o.dm!=null?Math.round(o.dm*r):o.dur; fxDirty(); dirtyPlayer(); SFX.level(); toast(`跟咗級：${iName(o)}`); log(`裝備跟級：${iName(o)}`); save(); itemCard(o.id); }}); } }
@@ -3145,6 +3173,9 @@ const GLOSS={
   私竇:'你自己嘅竇口。裝修私竇永久加精力上限、體力上限同收入。',
   輩份:'等級嘅叫法，例如新丁、四九仔、紅棍。',
   入院:'血打到冇就要入院（10 分鐘，同坐監一樣），等夠鐘或者去涼茶舖睇跌打先出得。畀人打低之後，你其他地盤有 15 分鐘保護，人哋打唔到你；但你自己出手打人，保護即刻冇咗。',
+  防爆符:'強化 +4 或以上時可以用：俾多啲錢，失手唔會跌級、唔會爆，只係冇咗啲錢。',
+  裝修:'做龍頭嘅地方先有：一次過俾錢，收數每級 +30%，最多 3 級。失咗龍頭，裝修就冇。',
+  睇場:'做龍頭嘅地方先有：每次請 24 個鐘，最多請定 3 日。期間電腦字頭搶唔到你分，真人打你防守 +30%。',
   保護:'畀人打低之後 15 分鐘，人哋打唔到你其他地盤。你自己出手打人（打人、打旗、搶龍頭都計），保護即刻冇咗。',
   保釋:'俾差佬拉咗要坐一陣，俾錢保釋就即刻出返嚟。',
   攻擊:'打交時打人有幾痛，靠等級、武器同小弟。',
