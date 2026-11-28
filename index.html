@@ -439,7 +439,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div class="hud">
   <div class="bar">
     <button class="me" id="meBtn" aria-label="我嘅資料"><img id="meImg" alt=""><span class="t"><b id="meName">未入會</b><small id="meRank">新丁 · <span>Lv 1</span></small><span class="xp"><i id="xpBar"></i></span></span></button>
-    <button class="cash" id="cashBtn" aria-label="公事包"><i></i><span id="cashTxt">$0</span></button>
+    <button class="cash" id="cashBtn" aria-label="銀行"><i></i><span id="cashTxt">$0</span></button>
   </div>
   <div class="pills">
     <div class="pill" data-rg="en" title="精力：做嘢用"><b style="color:var(--en)">精力</b><span class="m"><i id="enBar" style="background:var(--en)"></i></span><span id="enTxt">0</span></div>
@@ -1441,7 +1441,7 @@ function openVenue(v){ if(v.ty.safe) return openSchool(v);
   if(v.ty.heal){ const fee=healFee(); h+=`<button class="btn jade" id="heal" ${inR&&S.hp<hpMax()&&S.cash>=fee?'':'disabled'}>睇跌打 · 血回滿${S.hosp>now()?'、即刻出院':''}<small>$${fee}${inR?'':' · 行近啲先得'}</small></button>`; }
   if(v.ty.pk){ const cost=Math.round(pkValue()*.6); h+=`<button class="btn alt" id="buyPk" ${inR&&S.cash>=cost&&S.pk.length<5?'':'disabled'}>入貨 · $${cost}<small>攞去 1.5 公里外嘅地方放低，賺錢又加分（身上 ${S.pk.length}/5 件）</small></button>`; }
   if(v.ty.pawn) h+=`<button class="btn ghost" id="fence" ${inR?'':'disabled'}>銷贓：賣背包啲嘢<small>四成價收</small></button>`;
-  if(S.pk.length){ h+=`<div class="sec">放低貨 · 錢入公事包，仲加分</div><div class="list">${S.pk.map((p,i)=>{ const from=VM[p.from], km=from?dist(from,v)/1000:0, ok=inR&&km>=1.5; return `<div class="card2"><span class="gi" style="background:#3ccf91;color:#1d1a22">貨</span><div class="t"><b>值 $${p.v}</b><small>由 ${from?esc(from.n):'?'} 嚟 · ${km.toFixed(1)} 公里${km<1.5?' · 太近':''}</small></div><button class="mini gold" data-drop="${i}" ${ok?'':'disabled'}>放低<br>$${Math.round(p.v*(1+.12*km))}</button></div>`; }).join('')}</div>`; }
+  if(S.pk.length){ h+=`<div class="sec">放低貨 · 錢入銀行，仲加分</div><div class="list">${S.pk.map((p,i)=>{ const from=VM[p.from], km=from?dist(from,v)/1000:0, ok=inR&&km>=1.5; return `<div class="card2"><span class="gi" style="background:#3ccf91;color:#1d1a22">貨</span><div class="t"><b>值 $${p.v}</b><small>由 ${from?esc(from.n):'?'} 嚟 · ${km.toFixed(1)} 公里${km<1.5?' · 太近':''}</small></div><button class="mini gold" data-drop="${i}" ${ok?'':'disabled'}>放低<br>$${Math.round(p.v*(1+.12*km))}</button></div>`; }).join('')}</div>`; }
   { const rec=recentAt(v,5), here=visiblePeers().filter(p=>Math.hypot(p.x-v.x,p.y-v.y)<RANGE).length;
     if(rec.length||here) h+=`<div class="sec">戰況${here?` · 而家有 ${here} 個玩家喺附近`:''}</div><div class="note">${rec.length?rec.map(e=>`<div><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${okColor(e.c)};margin-right:6px"></i><b>${e.uid===me()?'你':esc(e.nm)}</b>${e.g&&e.uid!==me()?`<small>（${esc(e.g)}）</small>`:''} ${e.ko?'打低咗':'打傷咗'} ${esc(e.tn)}${e.ko?'':`，扣 ${Math.round(e.d*100)}% 血`} <small style="color:var(--tx2)">· ${agoTxt(e.t)}</small></div>`).join(''):'暫時冇人喺度開片。'}</div>`; }
   h+=`<div class="sec">龍虎榜 · 呢度分數最高嘅人，打贏佢可以搶佢分（1 體力）</div><div class="list">${b.slice(0,20).map((e,i)=>lbRow(v,e,i,inR)).join('')}${mi>=20?lbRow(v,b[mi],mi,inR):''}</div>`;
@@ -1564,7 +1564,7 @@ function doSpecial(v){ const s=SPECIAL[v.ty.sp]; if(!s||jailed()||!near(v)||S.lv
   const msg=`${s.n} +$${cash}${lab?'，執到 '+lab:''}`; toast(msg); feed(`${v.n}：${msg}`); log(`${v.n} ${msg}`); SFX.win(); save(); openVenue(v); }
 function dropPk(v,i){ const p=S.pk[i]; if(!p||!near(v)) return; const from=VM[p.from], km=from?dist(from,v)/1000:0; if(km<1.5) return;
   const before=isKing(v), cash=Math.round(p.v*(1+.12*km)*(1+fx('cargo')/100)), pts=Math.round(p.v/6); S.pk.splice(i,1); S.bank+=cash; addPts(v,pts); gainXP(Math.round(4+km*2)); cnt('pkg');
-  const msg=`放低貨 +${pts} 分，$${cash} 入咗公事包`; toast(msg); feed(`${v.n}：${msg}`); SFX.win(); kingCheck(v,before); save(); openVenue(v); }
+  const msg=`放低貨 +${pts} 分，$${cash} 入咗銀行`; toast(msg); feed(`${v.n}：${msg}`); SFX.win(); kingCheck(v,before); save(); openVenue(v); }
 
 /* ================= battles ================= */
 const ov=$('ov');
@@ -1781,11 +1781,12 @@ async function pvp(pr,dp){
 
 /* ================= progression, income, attacks ================= */
 const bailFee=()=>Math.round(200+S.lv*90+S.lv*S.lv*6);
-function maybeArrest(p){ if(Math.random()>=p*(1-Math.min(60,fx('safe'))/100)) return; S.jail=now()+10*60000; log('畀差佬拉咗返差館'); setTimeout(()=>talk([['ken',`畀差佬拉咗！保釋要 $${fmt(bailFee())}，唔保就坐 10 分鐘先出得返嚟。去「地盤 → 公事包」都可以保釋。`]]),900); }
+function maybeArrest(p){ if(Math.random()>=p*(1-Math.min(60,fx('safe'))/100)) return; S.jail=now()+10*60000; log('畀差佬拉咗返差館'); setTimeout(()=>talk([['ken',`畀差佬拉咗！保釋要 $${fmt(bailFee())}，唔保就坐 10 分鐘先出得返嚟。去「地盤 → 銀行」都可以保釋。`]]),900); }
 function payBail(){ const f=bailFee(); if(!jailed()) return; if(S.cash>=f) S.cash-=f; else if(S.cash+S.bank>=f){ S.bank-=f-S.cash; S.cash=0; } else { toast('錢唔夠保釋'); return; } S.jail=0; SFX.coin(); toast('律師搞掂，放咗出嚟'); log(`俾咗 $${fmt(f)} 保釋`); save(); }
 
 function gainXP(x){ if(S.lv>=MAXLV){ S.rx=(S.rx||0)+x; while(S.rx>=RENXP){ S.rx-=RENXP; S.ren=(S.ren||0)+1; toast(`威望升到 ★${S.ren}！收入 +${S.ren}%`); log(`威望 ★${S.ren}`); SFX.level(); dirtyPlayer(); } return; } x=Math.round(x*(1+fx('xp')/100)); S.xp+=x; while(S.lv<MAXLV&&S.xp>=xpNeed(S.lv)){ S.xp-=xpNeed(S.lv); S.lv++; S.en=enMax(); S.st=stMax(); S.hp=hpMax(); toast(`升到 ${rankOf(S.lv)} Lv ${S.lv}！精力體力血全滿`); log(`升到 Lv ${S.lv}`); SFX.level(); dirtyPlayer(); if(RANKS.some(r=>r[0]===S.lv&&r[0]>1)) promote(S.lv); } if(S.lv>=MAXLV) S.xp=0; }
-function checkHosp(){ if(S.hp>0) return; S.hp=Math.round(hpMax()*.3); S.hosp=now()+10*60000; const loss=Math.floor(S.cash*.1); S.cash-=loss; feed(`你畀人打到入院，身上跌咗 $${loss}`); toast('入咗院！10 分鐘唔打得'); log('畀人打到入院'); }
+function checkHosp(){ if(S.hp>0) return; S.hp=Math.round(hpMax()*.3); S.hosp=now()+10*60000; /* knocked out: a good chance to drop part (never all) of the cash you carry; the bank is safe */
+  const loss=Math.random()<.6?Math.floor(S.cash*rr(.1,.25)):0; S.cash-=loss; feed(loss?`你畀人打到入院，身上跌咗 $${fmt(loss)}（銀行啲錢冇事）`:'你畀人打到入院，好彩冇跌錢'); toast('入咗院！10 分鐘唔打得'); log('畀人打到入院'); }
 /* tell me when someone else takes one of my 龍頭 seats (other players act on their own phones) */
 let LASTK=null, kwT=0;
 function kingWatch(force){ if(!force&&now()-kwT<4000) return; kwT=now(); if(!force) claimKOs(); const cur=new Set(myKings().map(v=>v.id));
@@ -1804,7 +1805,7 @@ function collectAll(){ let sum=0; const drops=[];
   S.scol=S.scol||{}; for(const f of myFlags()){ sum+=scholarship(f); S.scol[f.v.id]=now(); }
   sum=Math.floor(sum); if(sum<1&&!drops.length){ toast('未有錢收住'); return; }
   const fee=Math.floor(sum*upkeepRate()), net=sum-fee; S.bank+=net; cnt('collect'); SFX.coin(); 
-  feed(`收數 $${fmt(sum)}，睇場費 -$${fmt(fee)}，淨收 $${fmt(net)} 入咗公事包`); for(const d of drops){ feed(`龍頭貢品：${d.lab}`); log(`龍頭貢品：${d.lab}`); }
+  feed(`收數 $${fmt(sum)}，睇場費 -$${fmt(fee)}，淨收 $${fmt(net)} 入咗銀行`); for(const d of drops){ feed(`龍頭貢品：${d.lab}`); log(`龍頭貢品：${d.lab}`); }
   toast(drops.length?`淨收 $${fmt(net)}，仲有 ${drops.length} 份貢品！`:`淨收 $${fmt(net)}`); save(); refreshDots(); }
 function mprog(m){ const [k]=m; if(k==='king') return myKings().length; if(k==='kdist') return new Set(myKings().map(v=>v.dz)).size; if(k==='mall') return myKings().filter(v=>v.t>=4).length; if(k==='lv') return S.lv; if(k==='rep') return S.rep; return S.cnt[k]||0; }
 /* 每日 / 每週任務: progress = how much a counter grew since the period started (HK midnight / Monday) */
@@ -1818,7 +1819,7 @@ function qPeriod(kind){ const key=kind==='d'?'dq':'wq', p=kind==='d'?today():wee
 const qProg=(kind,t)=>{ const q=qPeriod(kind); return Math.max(0,Math.min(t[1],QM[t[0]]()-(q.b[t[0]]||0))); };
 const qReady=kind=>{ const L=kind==='d'?DQ:WQ, q=qPeriod(kind); return L.some((t,i)=>!q.c.includes(i)&&qProg(kind,t)>=t[1])||(!q.all&&q.c.length===L.length); };
 function qClaim(kind,i){ const L=kind==='d'?DQ:WQ, q=qPeriod(kind), t=L[i]; if(!t||q.c.includes(i)||qProg(kind,t)<t[1]) return; q.c.push(i); const r=kind==='d'?dqReward():wqReward();
-  S.bank+=r; gainXP(kind==='d'?10+S.lv:60+5*S.lv); SFX.coin(); toast(`${kind==='d'?'每日':'每週'}任務完成：${t[2]}，$${fmt(r)} 入咗公事包`); save(); refreshDots(); }
+  S.bank+=r; gainXP(kind==='d'?10+S.lv:60+5*S.lv); SFX.coin(); toast(`${kind==='d'?'每日':'每週'}任務完成：${t[2]}，$${fmt(r)} 入咗銀行`); save(); refreshDots(); }
 function qClaimAll(kind){ const L=kind==='d'?DQ:WQ, q=qPeriod(kind); if(q.all||q.c.length<L.length) return; q.all=1; const g=dropGear(kind==='d'?1:2); const m=`${kind==='d'?'每日':'每週'}全部完成！獎勵：${g.lab}`; SFX.level(); toast(m); feed(m); log(m); save(); refreshDots(); }
 const missionsReady=()=>MISSIONS.some((m,i)=>!S.mdone.includes(i)&&mprog(m)>=m[1])||qReady('d')||qReady('w');
 function refreshDots(){ if(!S) return;
@@ -2034,7 +2035,7 @@ function shopCard(k){ const it=ITEMS[k], pr=itemPrice(k), lock=it.lv>S.lv, lim=b
       SFX.coin(); toast(`買咗 ${it.n}`); save(); pushPresence(true); shopCard(k); }},{t:'返去',c:'ghost',f:()=>{ closeOv(); openBag('shop'); }}];
   openOv(cardHead(artURL(k),'#c9c4bd',`普通${it.n}`,`${SLOTN[it.s]||''} · Lv ${it.lv} · 你有 $${fmt(S.cash)}`)+`<div class="istat"><div>${st}</div></div>`+cardBtns(btns)); bindCard(btns); }
 
-/* ================= game-style pages: 小弟 / 地盤 / 公事包 / 字頭 / 江湖 / 我 ================= */
+/* ================= game-style pages: 小弟 / 地盤 / 銀行 / 字頭 / 江湖 / 我 ================= */
 /* shared bits for the game-style pages */
 const ban=(emb,c,title,sub,pills,extra)=>`<div class="ban" style="--bc:${c};--bg:${c}44"><div class="emb">${emb}</div><div class="bt"><b>${title}</b>${sub?`<small>${sub}</small>`:''}${pills&&pills.length?`<div class="pills3">${pills.map(p=>`<span>${p[0]}<b>${p[1]}</b></span>`).join('')}</div>`:''}</div>${extra||''}</div>`;
 const gotoV=v=>{ if(!v) return; closeSheet(); cam.follow=false; cam.x=v.x; cam.y=v.y; cam.z=Math.max(cam.z,.14); openVenue(v); };
@@ -2072,9 +2073,9 @@ function openTurf(){
   const by={}; for(const x of list) (by[x.v.dz]=by[x.v.dz]||[]).push(x);
   const groups=Object.entries(by).map(([dz,l])=>({dz,l:l.sort((a,b)=>a.r-b.r||accrued(b.v)-accrued(a.v)),k:l.filter(x=>x.r===0).length,m:l.reduce((a,x)=>a+accrued(x.v),0)})).sort((a,b)=>b.k-a.k||b.m-a.m);
   const card=({v,r})=>{ const k=r===0, gap=k?0:king(v).pts-Math.round(S.pts[v.id])+1; return `<button class="vcard ${k?'k':''}" data-go="${v.id}"><span class="g" style="--oc:${ownerColor(v)}">${esc(v.ty.g)}<i class="${k?'crown':''}">${k?'王':r+1}</i></span><span class="t"><b>${esc(v.n)}</b><small>${Math.round(S.pts[v.id])} 分${k?' · 龍頭':r<20?` · 差 ${fmt(gap)} 分上位`:' · 未入頭 20'}</small><em>${r<20?'$'+fmt(Math.floor(accrued(v))):'冇收入'}</em></span></button>`; };
-  openSheet('turf',H('地盤',`公事包 $${fmt(S.bank)} · 身上 $${fmt(S.cash)}`),
+  openSheet('turf',H('地盤',`銀行 $${fmt(S.bank)} · 身上 $${fmt(S.cash)}`),
     ban('<b style="font-size:26px">盤</b>','#ffd23f',`${kings} 個龍頭 · ${list.length} 個上榜`,`睇場費 ${Math.round(upkeepRate()*100)}% · 錢最多儲 24 小時`,[['每小時',`$${fmt(Math.round(perH))}`],['聲望',S.rep],['區霸',bossOf.size]])+
-    `<button class="btn gold big" id="collect" ${tot<1?'disabled':''}>收數 $${fmt(Math.floor(tot))}<small>扣睇場費後入公事包 · 龍頭有機會出貢品裝備</small></button>
+    `<button class="btn gold big" id="collect" ${tot<1?'disabled':''}>收數 $${fmt(Math.floor(tot))}<small>扣睇場費後入銀行 · 龍頭有機會出貢品裝備</small></button>
      ${bossOf.size?`<button class="btn" id="vault" ${S.vault===today()?'disabled':''}>區霸寶庫 · 每日一個<small>${S.vault===today()?'今日領咗，聽日再嚟':'最少精良，四成機會稀有或以上'}</small></button>`:''}
      ${groups.length?groups.map(g=>`<div class="dhd"><span>${esc(g.dz)}</span><small>${g.k} 龍頭 · ${g.l.length} 上榜 · $${fmt(Math.floor(g.m))}</small>${bossOf.has(g.dz)?'<span class="boss">區霸 +15%</span>':''}</div><div class="vgrid">${g.l.map(card).join('')}</div>`).join('')
       :'<div class="note">你未喺任何地方有分。行去舖頭、大廈或者港鐵站，巡場、勒索、搞事就有分，入到龍虎榜頭 20 名每個鐘有錢收，第一名就係 龍頭。</div>'}`,'turf');
@@ -2083,12 +2084,12 @@ function openTurf(){
   on('[data-go]',d=>gotoV(VM[d.go]));
 }
 
-/* ---------- 公事包: opened from the cash pill ---------- */
+/* ---------- 銀行: opened from the cash pill ---------- */
 function openWallet(){
-  openSheet('wallet',H('公事包','身上啲錢會俾人搶，公事包啲唔會',icoBox('$','#ffd23f')),
-    `<div class="kv"><div><b>$${fmt(S.cash)}</b><small>身上</small></div><div><b>$${fmt(S.bank)}</b><small>公事包</small></div><div><b>${S.pk.length}/5</b><small>貨</small></div></div>
+  openSheet('wallet',H('銀行','身上啲錢會俾人搶，銀行啲唔會',icoBox('$','#ffd23f')),
+    `<div class="kv"><div><b>$${fmt(S.cash)}</b><small>身上</small></div><div><b>$${fmt(S.bank)}</b><small>銀行</small></div><div><b>${S.pk.length}/5</b><small>貨</small></div></div>
       ${jailed()?`<button class="btn" id="bail2">保釋 $${fmt(bailFee())}<small>喺差館仲有 ${mins(S.jail-now())} 分鐘</small></button>`:''}
-      <div class="note">身上啲錢畀人打贏或者入院會跌，<b>公事包</b>啲錢唔會冇。收數同送貨賺嘅錢直接入公事包；自己存入要畀一成手續費。</div>
+      <div class="note">身上啲錢畀人打贏會跌少少；畀人打到冇血入院，有機會跌一至兩成半（唔會跌晒）。<b>銀行</b>啲錢點都唔會冇。收數同送貨賺嘅錢直接入銀行；自己存入要畀一成手續費。</div>
       <div class="row2"><button class="btn alt" id="dep" ${S.cash>=10?'':'disabled'}>存入全部<small>收一成：$${fmt(Math.floor(S.cash*.1))}</small></button><button class="btn gold" id="wd" ${S.bank>=1?'':'disabled'}>全部攞出<small>$${fmt(S.bank)}</small></button></div>
       <div class="row2"><button class="btn ghost" id="wd100" ${S.bank>=100?'':'disabled'}>攞 $100</button><button class="btn ghost" id="wd1k" ${S.bank>=1000?'':'disabled'}>攞 $1000</button></div>
       ${S.pk.length?`<div class="sec">身上嘅貨</div><div class="list">${S.pk.map(p=>`<div class="card2"><span class="gi" style="background:#3ccf91;color:#1d1a22">貨</span><div class="t"><b>值 $${p.v}</b><small>由 ${VM[p.from]?esc(VM[p.from].n):'?'} 嚟，送去 1.5 公里外嘅地方放低</small></div></div>`).join('')}</div>`:''}`,'wallet');
@@ -2128,7 +2129,7 @@ function checkMyGang(){ if(!S||!DB||!gangsLoaded||S.gang.solo||S.gang.id===me())
 async function joinGang(g){ if(!S.gang.solo||!g) return; if(gangMembers(g.id).length>=gangCap(g.id)){ toast('呢個字頭滿咗'); return; }
   S.gang={id:g.id,n:g.n,c:g.c,ep:g.ep||0}; S.jt=now(); S.don=0; afterGangChange(); cnt('gangjoin'); SFX.win(); toast(`加入咗 ${g.n}`); log(`加入字頭 ${g.n}`); }
 function openNewGang(){ let col=S.pcol||COLORS[0];
-  const render=()=>{ openOv(`<h2>開山立櫃</h2><p style="margin:0;color:var(--tx2);font-size:13px">你會做 <b style="color:#ffd23f">坐館</b>。開山費 $${fmt(OPENFEE)}，先用身上嘅錢，唔夠再用公事包。</p>
+  const render=()=>{ openOv(`<h2>開山立櫃</h2><p style="margin:0;color:var(--tx2);font-size:13px">你會做 <b style="color:#ffd23f">坐館</b>。開山費 $${fmt(OPENFEE)}，先用身上嘅錢，唔夠再用銀行。</p>
     <label for="gname">字頭名</label><input class="field" id="gname" maxlength="8" value="${esc(($('gname')||{}).value||S.nm+'幫')}">
     <label>代表顏色</label><div class="colors" id="cols">${COLORS.map(c=>`<button style="background:${c}" data-c="${c}" aria-pressed="${c===col}" aria-label="顏色 ${c}"></button>`).join('')}</div>
     <div class="row2"><button class="btn ghost" id="gnNo">唔開住</button><button class="btn gold" id="gnGo" ${S.cash+S.bank>=OPENFEE?'':'disabled'}>開山 $${fmt(OPENFEE)}</button></div>`);
@@ -2233,9 +2234,9 @@ function openJh(tab){ if(tab) jhTab=tab; computeHolders();
   } else if(jhTab==='miss'){
     const mt=['d','w','a'].includes(S.mTab)?S.mTab:'d';
     const sub=`<div class="seg">${[['d','每日'+(qReady('d')?' ●':'')],['w','每週'+(qReady('w')?' ●':'')],['a','成就'+(MISSIONS.some((m,i)=>!S.mdone.includes(i)&&mprog(m)>=m[1])?' ●':'')]].map(([k,n])=>`<button data-mt="${k}" aria-pressed="${mt===k}">${n}</button>`).join('')}</div>`;
-    if(mt==='a') body=sub+`<div class="note">成就係一次性嘅，做完撳「領獎」，錢直接入公事包。</div>`+`<div class="list">${MISSIONS.map((m,i)=>{ const done=S.mdone.includes(i), pr=Math.min(m[1],mprog(m)); return `<div class="mcard ${done?'done':pr>=m[1]?'ready':''}"><span class="gemb" style="--bc:${done?'#8f98a3':'#ffd23f'}">${done?'✓':'任'}</span><span class="t"><b>${esc(m[2])}</b><span class="pbar"><i style="width:${Math.round(100*pr/m[1])}%"></i></span><small>${pr}/${m[1]} · 獎 $${fmt(m[3])}</small></span>${done?'':`<button class="mini gold" data-claim="${i}" ${pr>=m[1]?'':'disabled'}>領獎</button>`}</div>`; }).join('')}</div>`;
+    if(mt==='a') body=sub+`<div class="note">成就係一次性嘅，做完撳「領獎」，錢直接入銀行。</div>`+`<div class="list">${MISSIONS.map((m,i)=>{ const done=S.mdone.includes(i), pr=Math.min(m[1],mprog(m)); return `<div class="mcard ${done?'done':pr>=m[1]?'ready':''}"><span class="gemb" style="--bc:${done?'#8f98a3':'#ffd23f'}">${done?'✓':'任'}</span><span class="t"><b>${esc(m[2])}</b><span class="pbar"><i style="width:${Math.round(100*pr/m[1])}%"></i></span><small>${pr}/${m[1]} · 獎 $${fmt(m[3])}</small></span>${done?'':`<button class="mini gold" data-claim="${i}" ${pr>=m[1]?'':'disabled'}>領獎</button>`}</div>`; }).join('')}</div>`;
     else { const L=mt==='d'?DQ:WQ, q=qPeriod(mt), r=mt==='d'?dqReward():wqReward(), resetAt=mt==='d'?(today()+1)*86400000-8*3600000:(weekNo()+1)*7*86400000+4*86400000-8*3600000;
-      body=sub+`<div class="note">${mt==='d'?'每日':'每週'}任務 · <b>${dhm(resetAt-now())}</b> 後重置。每個獎 $${fmt(r)}（入公事包）同經驗；全部做晒再送${mt==='d'?'一件裝備':'一件靚裝備'}。</div>
+      body=sub+`<div class="note">${mt==='d'?'每日':'每週'}任務 · <b>${dhm(resetAt-now())}</b> 後重置。每個獎 $${fmt(r)}（入銀行）同經驗；全部做晒再送${mt==='d'?'一件裝備':'一件靚裝備'}。</div>
         <div class="list">${L.map((t,i)=>{ const pr=qProg(mt,t), done=q.c.includes(i); return `<div class="mcard ${done?'done':pr>=t[1]?'ready':''}"><span class="gemb" style="--bc:${done?'#8f98a3':mt==='d'?'#3bf0ff':'#c77dff'}">${done?'✓':mt==='d'?'日':'週'}</span><span class="t"><b>${esc(t[2])}</b><span class="pbar"><i style="width:${Math.round(100*pr/t[1])}%"></i></span><small>${pr}/${t[1]}</small></span>${done?'':`<button class="mini gold" data-qc="${mt}:${i}" ${pr>=t[1]?'':'disabled'}>領獎</button>`}</div>`; }).join('')}</div>
         <button class="btn ${q.all?'ghost':'gold'}" id="qAll" ${!q.all&&q.c.length===L.length?'':'disabled'}>${q.all?'已經領咗全部完成獎勵':`全部完成獎勵 · ${q.c.length}/${L.length}`}</button>`; }
   } else if(jhTab==='friends'){ body=friendsTab();
@@ -2248,7 +2249,7 @@ function openJh(tab){ if(tab) jhTab=tab; computeHolders();
   on('[data-jt]',d=>openJh(d.jt)); on('[data-rt]',d=>{ rankTab=d.rt; openJh(); }); if(jhTab==='friends') bindFriends(()=>openJh('friends'));
   on('[data-lm]',d=>gotoV(VM[d.lm]));
   on('[data-mt]',d=>{ S.mTab=d.mt; openJh(); }); on('[data-qc]',d=>{ const [k,i]=d.qc.split(':'); qClaim(k,+i); openJh(); }); if($('qAll')) $('qAll').onclick=()=>{ qClaimAll(S.mTab==='w'?'w':'d'); openJh(); };
-  on('[data-claim]',d=>{ const i=+d.claim, m=MISSIONS[i]; if(S.mdone.includes(i)||mprog(m)<m[1]) return; S.mdone.push(i); S.bank+=m[3]; gainXP(20+Math.round(m[3]/50)); SFX.level(); toast(`任務完成！$${fmt(m[3])} 入咗公事包`); log(`完成任務：${m[2]}`); save(); refreshDots(); openJh(); });
+  on('[data-claim]',d=>{ const i=+d.claim, m=MISSIONS[i]; if(S.mdone.includes(i)||mprog(m)<m[1]) return; S.mdone.push(i); S.bank+=m[3]; gainXP(20+Math.round(m[3]/50)); SFX.level(); toast(`任務完成！$${fmt(m[3])} 入咗銀行`); log(`完成任務：${m[2]}`); save(); refreshDots(); openJh(); });
 }
 const openRank=openJh;
 
@@ -2260,7 +2261,7 @@ function openMe(){ const L=hqLv(), c=hqCost(), R=ROLE[S.gang.solo?'mem':roleOf(S
      <div class="sec">輩份</div><div class="ladder">${RANKS.slice().reverse().map(([lv,n])=>`<span class="${S.lv>=lv?'got':''} ${rankOf(S.lv)===n?'cur':''}"><b>${n}</b><small>Lv ${lv}</small></span>`).join('')}</div>
      <div class="sec">私竇</div>
      ${ban('<b style="font-size:24px">竇</b>','#c77dff',L?`${L} 級私竇`:'私竇未裝修',`精力上限 +${5*L} · 體力上限 +${L} · 收入 +${4*L}%`,null)}
-     <button class="btn gold" id="hqUp" ${S.cash+S.bank>=c?'':'disabled'}>裝修到 ${L+1} 級 · $${fmt(c)}<small>永久升級：精力上限 +5、體力上限 +1、收入 +4% · 先用身上錢，唔夠用公事包</small></button>
+     <button class="btn gold" id="hqUp" ${S.cash+S.bank>=c?'':'disabled'}>裝修到 ${L+1} 級 · $${fmt(c)}<small>永久升級：精力上限 +5、體力上限 +1、收入 +4% · 先用身上錢，唔夠用銀行</small></button>
      ${WEB?'<div class="sec">帳號</div><div id="accNote"></div><button class="btn alt" id="accBtn">綁定電郵 / 登入</button>':''}
      <div class="sec">意見箱</div><div class="say"><input id="fbMe" maxlength="140" placeholder="有 bug、想加咩玩法，寫喺度…" aria-label="意見"><button class="mini gold" id="fbMeGo">送出</button></div>
      <div class="sec">最近發生</div><div class="list">${S.log.slice(0,10).map(([t,m])=>`<div class="note" style="padding:7px 10px">${esc(m)} <small style="color:var(--tx2)">${clock(t)}</small></div>`).join('')||'<div class="note">暫時冇嘢。</div>'}</div>
@@ -2607,7 +2608,7 @@ const QUESTS=[
   {ch:2,t:'收一個街頭小弟',tip:'地圖上嘅人頭係街頭人物。打贏佢，再派卡片收佢。',ok:()=>(S.cnt.recruit||0)>=1,rw:150,talk:[['hung','一個人打唔過一班人。街上啲爛仔，打服佢就收佢做小弟。']]},
   {ch:2,t:'喺黑市買一件武器',tip:'撳下面「背包」→「黑市」。',ok:()=>(S.inv||[]).some(o=>o.b[0]==='w'&&ITEMS[o.b].p>0),rw:100,talk:[['ken','着住對拖鞋出嚟行？去黑市買返件傢伙防身。']]},
   {ch:2,t:'搜查一次',tip:'行到任何地點撳「搜查」。',ok:()=>(S.cnt.search||0)>=1,rw:80,talk:[['ken','每個地方都可能收埋啲嘢：貨、跌打酒，甚至……一條香蕉。']]},
-  {ch:2,t:'收一次數',tip:'撳下面「地盤」→「收數」。頭 20 名每個鐘都有錢。',ok:()=>(S.cnt.collect||0)>=1,rw:100,talk:[['ken','你排得入頭 20 名嘅地方，每個鐘都會有錢入，第一名最多。記得返嚟收數，錢會入公事包，冇人搶得走。']]},
+  {ch:2,t:'收一次數',tip:'撳下面「地盤」→「收數」。頭 20 名每個鐘都有錢。',ok:()=>(S.cnt.collect||0)>=1,rw:100,talk:[['ken','你排得入頭 20 名嘅地方，每個鐘都會有錢入，第一名最多。記得返嚟收數，錢會入銀行，冇人搶得走。']]},
   {ch:3,t:'去貨倉或者大押入貨',tip:'紅色箭咀帶你去最近嘅貨倉。',tg:()=>nearestOf(['wh','pawn','ind']),ok:()=>(S.cnt.buypk||0)>=1,rw:100,talk:[['hung','有批貨要過海。去貨倉攞貨，攞去遠啲嘅地方放低。']]},
   {ch:3,t:'送貨去 1.5 公里以外',tip:'行遠啲或者搭港鐵，到咗撳地點，再撳「放低」。',ok:()=>(S.cnt.pkg||0)>=1,rw:250,talk:[['ken','送得愈遠賺得愈多，仲會喺嗰度加分。']]},
   {ch:3,t:'搭一次港鐵',tip:'右邊「港鐵」掣，揀個站。',ok:()=>(S.cnt.mtr||0)>=1,rw:60},
@@ -2702,7 +2703,7 @@ function showHelp(){
     <div class="note"><b>地點</b>：地圖上每間舖頭、大廈、商場、港鐵站都有自己嘅<b>龍虎榜</b>。分數最高嗰個就係 <b>龍頭</b>（地頭蟲）。</div>
     <div class="note"><b>做嘢</b>：行到地點附近，用精力<b>巡場、搞事、勒索、收爛數</b>，有分有錢有經驗。仲可以<b>搜查</b>搵貨同寶物。</div>
     <div class="note"><b>開打</b>：喺地點龍虎榜揀人打（用體力），打贏就搶走佢一成分數。唔好打到人入院，咁先有聲望。</div>
-    <div class="note"><b>收錢</b>：喺頭 20 名每個鐘都有錢收，第一名最多。收數同送貨嘅錢入<b>公事包</b>，唔會畀人搶（撳右上角個錢睇公事包）。</div>
+    <div class="note"><b>收錢</b>：喺頭 20 名每個鐘都有錢收，第一名最多。收數同送貨嘅錢入<b>銀行</b>，唔會畀人搶（撳右上角個錢睇銀行）。</div>
     <div class="note"><b>江湖</b>：排行榜、任務同懸紅頭目都喺下面「江湖」。撳左上角自己個頭像可以裝修<b>私竇</b>。</div>
     <div class="note"><b>送貨</b>：喺貨倉、大押入貨，攞去 1.5 公里外嘅地方放低，賺錢又加分。</div>
     <div class="note"><b>字頭</b>：一開始你係散仔。Lv 5 可以自己開山做坐館，或者入朋友字頭（30 人起，升級最多 50 人）。字頭兄弟可以傾偈、互相送精力，一齊做區霸。唔想俾人見到你喺邊，撳右邊個眼揀「隱身」。</div>
