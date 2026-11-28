@@ -508,7 +508,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="cf524c1075";</script>
+<script>window.__BUILD="b5da90d794";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=fcd6ec6b"></script>
 <script>
@@ -2165,9 +2165,9 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop'].includes(
       :`<div class="note">未有 3 件同品質同類嘅裝備。</div>`;
   } else {
     const ks=Object.keys(ITEMS).filter(k=>ITEMS[k].p>0&&(['w','a','j','c'].includes(ITEMS[k].s)||(ITEMS[k].s==='r'&&!S.bag[k]))).sort((a,b)=>'wajrc'.indexOf(ITEMS[a].s)-'wajrc'.indexOf(ITEMS[b].s)||ITEMS[a].lv-ITEMS[b].lv);
-    body=`<div class="note">黑市只賣<b style="color:${QN[0].c}">普通</b>貨。撳一格睇詳情同買。</div>`;
+    body=`<div class="note">黑市只賣<b style="color:${QN[0].c}">普通</b>貨。撳一格睇詳情同買。<br><b>灰色</b>係你未夠級買：升到格仔上面寫嘅 Lv 就買得。執到、合成或者人哋送嘅裝備冇等級限制，邊件都裝得。</div>`;
     for(const [s,n] of [['w','武器'],['a','衫'],['j','飾物'],['r','交通'],['c','補給']]){ const list=ks.filter(k=>ITEMS[k].s===s); if(!list.length) continue;
-      body+=`<div class="sec">${n}</div><div class="inv">${list.map(k=>{ const it=ITEMS[k], lock=it.lv>S.lv, lim=buyLeft(k); return `<div class="shopt ${lock?'lock':''}">${keyTile(k,{c:'#8f98a3',attr:`data-shop="${k}"`,tag:lock?`Lv${it.lv}`:lim===0?'買晒':''})}<small>${lock?'未夠級':'$'+fmt(itemPrice(k))}</small></div>`; }).join('')}</div>`; }
+      body+=`<div class="sec">${n}</div><div class="inv">${list.map(k=>{ const it=ITEMS[k], lock=it.lv>S.lv, lim=buyLeft(k); return `<div class="shopt ${lock?'lock':''}">${keyTile(k,{c:'#8f98a3',attr:`data-shop="${k}"`,tag:lock?`Lv${it.lv}`:lim===0?'買晒':''})}<small>${lock?`Lv ${it.lv} 先買到`:'$'+fmt(itemPrice(k))}</small></div>`; }).join('')}</div>`; }
   }
   openSheet('bag',H('背包',`$${fmt(S.cash)}`),tabs+body,'bag:'+bagTab);
   on('[data-tab]',d=>openBag(d.tab));
@@ -2190,7 +2190,7 @@ function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; s
   const main=s==='w'||s==='a'?`${s==='w'?'攻擊':'防守'} <b>+${iStat(o)}</b>${o.jp?' <span class="fxc" style="background:linear-gradient(135deg,#fff3a0,#ffd23f);color:#140f19">極品</span>':''}<br><small style="color:var(--tx2);font-size:12px">${QN[o.q].n}${ITEMS[o.b].n}（+0）一般 ${rg[0]}–${rg[1]}，極品會再高啲${o.e?`；強化 +${o.e} 再加 ${o.e*12}%`:''}</small>`:'';
   const fxs=iFx(o).map(([k,v])=>`<span class="fxc">${fxStr(k,v)}</span>`).join('');
   const e=o.e||0, c=enhCostI(o);
-  let h=cardHead(artURL(o.b),Q.c,iName(o),`${Q.n} · ${SLOTN[s]} · Lv ${it.lv}${on?' · 用緊':''}`);
+  let h=cardHead(artURL(o.b),Q.c,iName(o),`${Q.n} · ${SLOTN[s]} · 款式 Lv ${it.lv}${on?' · 用緊':''}`);
   h+=`<div class="istat">${main?`<div>${main}${broken(o)?' <span style="color:#ff3b6b">（爛咗，減半）</span>':''}</div>`:''}${fxs?`<div style="display:grid;gap:6px">${iFx(o).map(([k,v])=>`<div style="display:flex;align-items:baseline;gap:8px"><span class="fxc" style="flex:none">${fxStr(k,v)}</span><span style="color:var(--tx2);font-size:12.5px">${FXD[k]||''}</span></div>`).join('')}</div>`:''}
     ${o.dur!=null?`<div class="durl"><span>耐久${qm('耐久')} ${o.dur}/${o.dm}</span><b class="dur big"><i style="width:${Math.round(100*o.dur/o.dm)}%"></i></b></div>`:''}
     <div style="color:var(--tx2);font-size:12px">價值 $${fmt(iVal(o))}${e?` · 強化 +${e}`:''}</div></div>`+compareHTML(o);
