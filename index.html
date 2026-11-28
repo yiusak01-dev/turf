@@ -500,7 +500,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="45cb8878f7";</script>
+<script>window.__BUILD="9749c7bff6";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=fcd6ec6b"></script>
 <script>
@@ -674,17 +674,17 @@ function fx(k){ if(!S) return 0; if(!FXC||now()-FXT>500){ FXC={}; FXT=now();
     for(const sl of TATSLOTS){ const k=S.eq&&S.eq[sl]; if(k&&TATS[k]&&(S.tatU||[]).includes(k)) for(const [kk,v] of Object.entries(tatFx(k))) FXC[kk]=(FXC[kk]||0)+v; } }
   return FXC[k]||0; }
 const fxDirty=()=>{ FXC=null; };
-const wStat=()=>{ const o=eqItem('w'); return o?iStat(o):ITEMS.w1.a; }, aStat=()=>{ const o=eqItem('a'); return o?iStat(o):ITEMS.a1.d; };
+const wStat=()=>{ const o=eqItem('w'); return o?iStat(o):0; }, aStat=()=>{ const o=eqItem('a'); return o?iStat(o):0; };
 const robCh=(a,d)=>Math.min(.95,chance(a,d)+fx('rob')/100);
 function fxText(o){ return iFx(o).map(([k,v])=>fxStr(k,v)).join(' · '); }
 /* old saves: turn plain items into 普通 items, keep enhancement */
 function migrateGear(){ if(!S) return; if(!S.inv){ S.inv=[]; S.eq={}; const own=new Set(['w1','a1']);
     for(const k of Object.keys(S.bag||{})) if(ITEMS[k]&&(ITEMS[k].s==='w'||ITEMS[k].s==='a')&&S.bag[k]>0) own.add(k);
     for(const k of own){ const o=mkItem(k,0,true); o.e=(S.enh&&S.enh[k])||0; S.inv.push(o); if(S.gear[ITEMS[k].s]===k) S.eq[ITEMS[k].s]=o.id; if(ITEMS[k].p>0) delete S.bag[k]; } }
-  for(const s of ['w','a']) if(!eqItem(s)){ let o=S.inv.find(x=>ITEMS[x.b].s===s); if(!o){ o=mkItem(s+'1',0,true); S.inv.push(o); } S.eq[s]=o.id; S.gear[s]=o.b; }
+  for(const s of ['w','a']) if(!eqItem(s)&&!(S.eqOff||{})[s]){ let o=S.inv.find(x=>ITEMS[x.b].s===s); if(!o){ o=mkItem(s+'1',0,true); S.inv.push(o); } S.eq[s]=o.id; S.gear[s]=o.b; }
   const MAPFX={vamp:['pierce',15],thorn:['st',5],hpr:['safe',null]};
   for(const o of S.inv){ if((o.e||0)>ENHMAX) o.e=ENHMAX; o.fx=(o.fx||[]).map(([k,v])=>MAPFX[k]?[MAPFX[k][0],MAPFX[k][1]==null?Math.min(15,v):MAPFX[k][1]]:[k,v]); } S.tatU=S.tatU||[]; S.pity=S.pity||0; fxDirty(); }
-function equip(o){ const s=ITEMS[o.b].s; S.eq[s]=o.id; if(s==='w'||s==='a') S.gear[s]=o.b; fxDirty(); dirtyPlayer(); pushPresence(true); }
+function equip(o){ const s=ITEMS[o.b].s; S.eq[s]=o.id; if(S.eqOff) delete S.eqOff[s]; if(s==='w'||s==='a') S.gear[s]=o.b; fxDirty(); dirtyPlayer(); pushPresence(true); }
 /* ---- drops ---- */
 const QW=[[80,17,2.7,.3,0],[70,23,5.5,1.3,.2],[58,28,10.5,3,.5],[40,35,18,6,1]];
 function rollQ(w){ w=w.slice(); const lk=1+fx('luck')/100; for(let i=2;i<5;i++) w[i]*=lk;
@@ -2109,7 +2109,7 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop'].includes(
   const tabs=`<div class="btabs">${[['gear','背包','#c77dff'],['craft','合成','#3bf0ff'],['shop','黑市','#ffd23f']].map(([k,n,c])=>`<button data-tab="${k}" aria-pressed="${bagTab===k}" style="--c:${c}">${n}</button>`).join('')}</div>`;
   const eqIds=new Set(Object.values(S.eq)); let body='';
   if(bagTab==='gear'){
-    const sl=s=>{ const o=eqItem(s); return `<div class="dslot">${o?tileHTML(o,{attr:`data-it="${o.id}"`}):emptyTile('')}<small>${SLOTN[s]}</small></div>`; };
+    const sl=s=>{ const o=eqItem(s); return `<div class="dslot">${o?tileHTML(o,{attr:`data-it="${o.id}"`}):`<button class="slot empty" data-flt-slot="${s}"><span>＋</span></button>`}<small>${SLOTN[s]}</small></div>`; };
     const car=S.gear.r||'r0', tslot=(sl,lbl)=>{ const k=S.eq[sl]&&TATS[S.eq[sl]]?S.eq[sl]:null, g=k?tatS(k):null; return `<div class="dslot">${k?keyTile(k,{c:QN[g.q].c,attr:`data-tat-open="${sl}"`,tag:g.e?'+'+g.e:''}):`<button class="slot empty" data-tat-open="${sl}"><span>＋</span></button>`}<small>${lbl}</small></div>`; };
     body=`<div class="doll">
       <div class="dcol">${sl('w')}${sl('a')}${tslot('t2','紋身二')}</div>
@@ -2144,6 +2144,7 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop'].includes(
   on('[data-tab]',d=>openBag(d.tab));
   on('[data-flt]',d=>{ bagFilter=d.flt; openBag(); });
   on('[data-it]',d=>itemCard(d.it));
+  on('[data-flt-slot]',d=>{ bagFilter=d.fltSlot; openBag(); toast(`揀一件${SLOTN[d.fltSlot]}換上`); });
   if($('bagFix')) $('bagFix').onclick=()=>{ const worn=['w','a'].map(eqItem).filter(o=>o&&o.dur!=null&&o.dur<o.dm); if(fixAll(worn,svcHere(FIXK)?1:2)) openBag(); };
   on('[data-use-open]',d=>useCard(d.useOpen));
   on('[data-tat-open]',d=>tatCard(d.tatOpen==='t2'?'t2':'t'));
@@ -2165,7 +2166,7 @@ function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; s
     <div style="color:var(--tx2);font-size:12px">價值 $${fmt(iVal(o))}${e?` · 強化 +${e}`:''}</div></div>`+compareHTML(o);
   const btns=[];
   if(!on) btns.push({t:'換上',c:'gold',f:()=>{ equip(o); SFX.card(); save(); closeOv(); openBag(); }});
-  else if(s==='j') btns.push({t:'除低',c:'ghost',f:()=>{ delete S.eq.j; fxDirty(); save(); closeOv(); openBag(); }});
+  else btns.push({t:'除低',s:s==='w'?'除低就係空手打交':s==='a'?'除低就冇衫嘅防守':'',c:'ghost',f:()=>{ delete S.eq[s]; if(s==='w'||s==='a'){ S.eqOff=S.eqOff||{}; S.eqOff[s]=1; S.gear[s]=s+'1'; } fxDirty(); dirtyPlayer(); pushPresence(true); SFX.card&&SFX.card(); toast(`除低咗 ${iName(o)}`); save(); closeOv(); openBag(); }});
   if(e<ENHMAX) btns.push({t:`強化 +${e+1} · ${Math.round(ENHP[e]*100)}%`,s:`$${fmt(c)}${e>=7?' · 失手跌一級':''}`,dis:S.cash<c,f:()=>{ if(S.cash<c) return; S.cash-=c; S.stats.enhSpent=(S.stats.enhSpent||0)+c;
     if(Math.random()<ENHP[e]){ o.e=e+1; SFX.level(); toast(`強化成功！+${e+1}`); } else { if(e>=7) o.e=e-1; SFX.lose(); toast(e>=7?`失手，跌返 +${e-1}`:'強化失手'); } fxDirty(); dirtyPlayer(); save(); itemCard(o.id); }});
   { const fb=fixBtn([o],()=>itemCard(o.id)); if(fb) btns.splice(on?0:1,0,fb); }
