@@ -508,7 +508,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="1abd113766";</script>
+<script>window.__BUILD="cf524c1075";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=fcd6ec6b"></script>
 <script>
@@ -880,7 +880,7 @@ const rollRarity=(w=[64,28,7,1])=>{ let t=Math.random()*w.reduce((a,b)=>a+b,0); 
 const W=()=>ITEMS[S.gear.w]||ITEMS.w1, A=()=>ITEMS[S.gear.a]||ITEMS.a1, RD=()=>ITEMS[S.gear.r]||ITEMS.r0;
 const available=()=>S.crew.filter(c=>!c.g&&c.inj<now()&&!c.job);
 const squad=()=>available().sort((a,b)=>cAtk(b)-cAtk(a)).slice(0,5);
-const ENHMAX=9, ENHP=[1,1,1,.9,.8,.7,.6,.5,.4];
+const ENHMAX=9, ENHP=[1,1,1,.85,.7,.5,.35,.2,.1];
 const enhOf=k=>(S.enh&&S.enh[k])||0;
 const itemA=k=>Math.round((ITEMS[k].a||0)*(1+.12*enhOf(k))), itemD=k=>Math.round((ITEMS[k].d||0)*(1+.12*enhOf(k)));
 const enhCost=k=>Math.round(Math.max(300,ITEMS[k].p*.4)*Math.pow(1.75,enhOf(k)));
@@ -3003,7 +3003,7 @@ function showHelp(){
     <div class="note"><b>合成</b>：背包 →「合成」，3 件同類同品質，夾成 1 件高一級。越高級越易失手（史詩 55%、傳說 30%），失手會燒咗其中一件。</div>
     <div class="note"><b>跟級</b>：舊裝備款式追唔上你等級，撳件裝備 →「跟級」，換成你而家用得最好嘅款，品質、強化、特效全部保留。所以靚品質嘅裝備唔會因為升級就變廢。</div>
     <div class="note"><b>強化</b>：撳件裝備 →「強化」，+1 至 +9，每級攻擊或防守多 12%。+5 以下失手只係蝕錢；<b>+5 以上失手件裝備會爆，永久冇咗</b>。+3 起裝備框會發光，+6 更勁，+9 七彩。</div>
-    <div class="note"><b>極品</b>：每件裝備嘅數值都喺品質範圍入面隨機。大約 50 件有 1 件係<b>極品</b>（金色「極」字），數值會超過高一級品質嘅最低值，例如極品稀有可以強過普通史詩。攞到會全港彈幕。</div>
+    <div class="note"><b>極品</b>：每件裝備嘅數值都喺品質範圍入面隨機。每件新裝備（搞事、搜查、大茶飯、打交、黑貨箱、懸紅、小弟帶返嚟、合成，連黑市買嘅都計）都有大約 2% 機會係<b>極品</b>（金色「極」字），數值會超過高一級品質嘅最低值，例如極品稀有可以強過普通史詩。攞到會全港彈幕。</div>
     <div class="note"><b>維修</b>：每次用都會蝕耐久，用完能力減半。喺車房、大押、金行整係正價，喺其他地方叫師傅上門要雙倍。<br>${gBtn(['gar','pawn','gold'])}</div>
     <div class="note"><b>賣嘢</b>：大押、金行、找換店收三成價；喺其他地方網上放售得兩成。<br>${gBtn(['pawn','gold','fx'])}</div>
     <div class="note"><b>紋身</b>：背包嘅「紋身」格。達成條件就解鎖，永久加成，唔會爛。</div>
@@ -3084,7 +3084,11 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden){ save(); 
 
 cam.x=1800; cam.y=4600; cam.z=.06;
 window.__turf={gainXP:x=>gainXP(x),get QUESTS(){return QUESTS},questTick,talk,sceneURL,get RDS(){return RDS},get S(){return S},get ENC(){return ENC},get PL(){return PL},get NL(){return NL},V,VM,ST,SM,atkPow,defPow,P,cam,openVenue,doTask,doSearch,doSpecial,dropPk,board,king,isKing,myRank,addPts,collectAll,walkTo,ride,venuesNear,openBag,openRank,openJh,openGang,openTurf,openCrew,openMe,openWallet,computeHolders,joinGang,goSolo,gangMembers,gangCap,roleOf,get gangs(){return gangs},get HOLD(){return HOLD},visiblePeers,openPeer,myKings,simFight,enMax,stMax,box:()=>BOX.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),openBoxAt:i=>openBox(BOX[i]),dropGear,mkItem,equip,fx,fxDirty,wear,repairAll,ride,curBosses,bossState,bossTick,injectBlows(o){ Object.assign(BLOWS,o); rebuildBlows(); bump(); },claimKOs,openFoe,brawl,foeOf,simFight,get brawling(){return brawling},raidNow(){raidT=0;}};
-Object.assign(window.__turf,{checkGrants,sharedBoxes,visibleBoxes,openBox,boxClaims,setPeers:a=>{ lobbyPeers=a; },openSchool,schoolBoard,flagFoe,flagFight,plantSchool,guardFlag,flagHolder,myFlags,scholarship,flush:()=>{ dirtyPlayer(); flushPlayer(true); },fcode,addFriendByCode,friendCard,openDM,transferCard,sendJob,claimJob,jobsReady,openFly,leashR,walkTo,turfCache,GPS,fuelKing,fare,openJh,crewCard});
+Object.assign(window.__turf,{codex:()=>{ const items={}; for(const [k,it] of Object.entries(ITEMS)) items[k]={...it,art:artURL(k)};
+  const tats={}; for(const [k,t] of Object.entries(TATS)) tats[k]={n:t.n,fx:t.fx,req:t.req,art:artURL(k)};
+  const types={}; for(const [k,t] of Object.entries(TYPES)) types[k]={n:t.n,g:t.g,t:t.t,sp:t.sp||'',pk:t.pk||0,heal:t.heal||0,safe:t.safe||0,pawn:t.pawn||0};
+  const cnt={}; for(const v of V) cnt[v.k]=(cnt[v.k]||0)+1;
+  return {items,tats,types,cnt,QN,QR,TQM,FXN,FXD,FXR,SPECIAL,TASKS,ENHP,CRAFTP,RANKS,QW:typeof QW!=='undefined'?QW:null}; },checkGrants,sharedBoxes,visibleBoxes,openBox,boxClaims,setPeers:a=>{ lobbyPeers=a; },openSchool,schoolBoard,flagFoe,flagFight,plantSchool,guardFlag,flagHolder,myFlags,scholarship,flush:()=>{ dirtyPlayer(); flushPlayer(true); },fcode,addFriendByCode,friendCard,openDM,transferCard,sendJob,claimJob,jobsReady,openFly,leashR,walkTo,turfCache,GPS,fuelKing,fare,openJh,crewCard});
 if(S&&S.gang) start();
 else intro(()=>{ if(!S) showSetup(); });
 connect();
