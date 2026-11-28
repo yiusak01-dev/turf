@@ -508,7 +508,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="086a35ab5b";</script>
+<script>window.__BUILD="eef24d9fd7";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=fcd6ec6b"></script>
 <script>
@@ -590,7 +590,7 @@ const ITEMS={
   c4:{n:'菠蘿油',s:'c',st:4,p:120,lv:2}, c5:{n:'燉雞湯',s:'c',hp:100,st:3,p:320,lv:8},
   x1:{n:'香蕉',s:'c',buff:'banana',p:0,lv:1},
   /* 奇兵: odd weapons, only from drops (about 1 in 15 weapon drops) */
-  w20:{n:'牙刷',s:'w',a:4,p:120,lv:2,odd:1,fx:{crit:4}}, w21:{n:'鼻毛',s:'w',a:9,p:700,lv:5,odd:1,fx:{crit:8}},
+  w20:{n:'牙刷',s:'w',a:4,p:120,lv:2,odd:1,fx:{crit:4}}, w21:{n:'鼻毛',s:'w',a:9,p:700,lv:5,odd:1,excl:'首儲限定',fx:{crit:8}},
   w22:{n:'鐵鑊',s:'w',a:18,p:2400,lv:9,odd:1,fx:{dmg:8}}, w23:{n:'水槍',s:'w',a:22,p:3600,lv:11,odd:1,fx:{combo:10}},
   w24:{n:'BB槍',s:'w',a:30,p:7000,lv:15,odd:1,fx:{crit:8}}, w25:{n:'手槍',s:'w',a:77,p:50000,lv:33,odd:1,fx:{pierce:12}},
   w26:{n:'霰彈槍',s:'w',a:91,p:72000,lv:38,odd:1,fx:{dmg:15}}
@@ -720,7 +720,7 @@ function rollQ(w){ w=w.slice(); const lk=1+fx('luck')/100; for(let i=2;i<5;i++) 
   let t=Math.random()*w.reduce((a,b)=>a+b,0); for(let i=0;i<5;i++){ if((t-=w[i])<=0) return i; } return 0; }
 /* the strongest base you can use at this level (crafting and 跟級 always give this one) */
 function topBase(slot,lvCap){ let best=slot+'1',bl=-1; for(const [k,it] of Object.entries(ITEMS)) if(it.s===slot&&it.p>0&&!it.odd&&it.lv<=lvCap&&it.lv>bl&&(it.a||it.d)){ best=k; bl=it.lv; } return best; }
-const oddBase=lvCap=>{ const c=Object.keys(ITEMS).filter(k=>ITEMS[k].odd&&ITEMS[k].lv<=lvCap); return c.length?c[rnd(c.length)]:null; };
+const oddBase=lvCap=>{ const c=Object.keys(ITEMS).filter(k=>ITEMS[k].odd&&!ITEMS[k].excl&&ITEMS[k].lv<=lvCap); return c.length?c[rnd(c.length)]:null; };
 function pickBase(slot,lvCap){ if(slot==='w'&&Math.random()<1/15){ const o=oddBase(lvCap); if(o) return o; } const c=Object.entries(ITEMS).filter(([k,it])=>it.s===slot&&it.p>0&&!it.odd&&it.lv<=lvCap).sort((a,b)=>b[1].lv-a[1].lv).slice(0,3); return c.length?c[rnd(c.length)][0]:slot+'1'; }
 /* 彈幕: 史詩 or 傳說 gear scrolls across every online player's screen */
 function shoutLoot(o,how){ if(!o||(o.q<3&&!o.jp)||!S) return; const d={nm:S.nm,g:S.gang.solo?'':S.gang.n,q:o.q,jp:o.jp?1:0,it:o.tat||iName(o),how:how||'',x:Math.round(P.x),y:Math.round(P.y),t:now()};
@@ -1119,7 +1119,7 @@ async function checkGrants(){ if(!DB||!MYID||!S||!started||!mineSave()) return; 
       got+=k; const m=str(g.msg,60)||`收返 ${k} 件裝備`; toast(m); log(m); feed(m); continue; }
     for(const x of (Array.isArray(g.items)?g.items:[])){ if(!x||!ITEMS[x.b]) continue; const q=clamp(Math.round(num(x.q,0,4)),0,4), o=mkItem(x.b,q,!!x.plain);
       o.e=clamp(Math.round(num(x.e,0,9)),0,ENHMAX); if(x.jp&&(ITEMS[x.b].a||ITEMS[x.b].d)){ o.jp=1; o.r=Math.round((q<4?QR[q+1][0]:QR[4][1])*rr(1.03,1.07)*1000)/1000; }
-      o.nw=now(); o.gr=String(g.id); S.inv.push(o); if(x.equip) equip(o); n++; }
+      o.nw=now(); o.gr=String(g.id); if(x.bd) o.bd=1; S.inv.push(o); if(x.equip) equip(o); n++; }
     got+=n; const m=str(g.msg,60)||`收到管理員送嘅 ${n} 件裝備`; toast(m); log(m); feed(m); }
   if(got){ fxDirty(); dirtyPlayer(); save(); cloudSave(true); SFX.win&&SFX.win(); if(sheetKind==='bag') openBag(); } }
 const progOf=x=>x?(x.lv||0)*1e8+(x.ren||0)*1e6+(x.xp||0)+(x.rx||0):0;
@@ -2252,7 +2252,7 @@ function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; s
   const main=s==='w'||s==='a'?`${s==='w'?'攻擊':'防守'} <b>+${iStat(o)}</b>${o.jp?' <span class="fxc" style="background:linear-gradient(135deg,#fff3a0,#ffd23f);color:#140f19">極品</span>':''}<br><small style="color:var(--tx2);font-size:12px">${QN[o.q].n}${ITEMS[o.b].n}（+0）一般 ${rg[0]}–${rg[1]}，極品會再高啲${o.e?`；強化 +${o.e} 再加 ${o.e*12}%`:''}</small>`:'';
   const fxs=iFx(o).map(([k,v])=>`<span class="fxc">${fxStr(k,v)}</span>`).join('');
   const e=o.e||0, c=enhCostI(o);
-  let h=cardHead(artURL(o.b),Q.c,iName(o),`${Q.n} · ${it.odd?'奇兵':SLOTN[s]} · 款式 Lv ${it.lv}${on?' · 用緊':''}`)+descHTML(o.b);
+  let h=cardHead(artURL(o.b),Q.c,iName(o),`${Q.n} · ${it.odd?'奇兵':SLOTN[s]} · 款式 Lv ${it.lv}${on?' · 用緊':''}`)+descHTML(o.b)+(it.excl||o.bd?`<div style="display:flex;gap:6px;flex-wrap:wrap">${it.excl?`<span class="fxc" style="background:linear-gradient(135deg,#fff3a0,#ffd23f);color:#140f19">${esc(it.excl)}</span>`:''}${o.bd?'<span class="fxc" style="border:1px solid #ff3b6b;color:#ff9db4">綁定・唔可以交易</span>':''}</div>`:'');
   h+=`<div class="istat">${main?`<div>${main}${broken(o)?' <span style="color:#ff3b6b">（爛咗，減半）</span>':''}</div>`:''}${fxs?`<div style="display:grid;gap:6px">${iFx(o).map(([k,v])=>`<div style="display:flex;align-items:baseline;gap:8px"><span class="fxc" style="flex:none">${fxStr(k,v)}</span><span style="color:var(--tx2);font-size:12.5px">${FXD[k]||''}</span></div>`).join('')}</div>`:''}
     ${o.dur!=null?`<div class="durl"><span>耐久${qm('耐久')} ${o.dur}/${o.dm}</span><b class="dur big"><i style="width:${Math.round(100*o.dur/o.dm)}%"></i></b></div>`:''}
     <div style="color:var(--tx2);font-size:12px">價值 $${fmt(iVal(o))}${e?` · 強化 +${e}`:''}</div></div>`+compareHTML(o);
