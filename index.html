@@ -969,11 +969,12 @@ let subChat=null;
 const BOOT=now(); let lastCloud=0;
 const SAVEP=()=>'data/users/'+MYID+'/save';
 async function cloudLoad(){ if(!DB||!MYID) return; let cloud=null;
+  if(S&&S.uid&&S.uid!==MYID){ store.set(KEY+'_bak_'+String(S.uid).slice(0,8),S); store.set(KEY,null); if(started){ location.reload(); return; } S=null; }
   try{ const snap=await DB.doc(SAVEP()).get(); const d=snap&&snap.data?snap.data():null; if(d&&typeof d.s==='string'){ const c=JSON.parse(d.s); if(c&&c.v===3&&c.gang) cloud=c; } }catch(e){ return; }
   if(!cloud){ if(S) cloudSave(true); return; }
   const fresh=S&&S.born&&S.born>BOOT-120000&&(cloud.lv>S.lv||(cloud.lv===S.lv&&cloud.xp>S.xp));
   if(!S||(cloud.saved||0)>(S.saved||0)+5000||fresh){
-    store.set(KEY,cloud);
+    cloud.uid=MYID; store.set(KEY,cloud);
     if(started){ location.reload(); return; }
     S=cloud; TALKQ.length=0; talking=false; ov.hidden=true; ov.classList.remove('bare'); ov.innerHTML=''; start(); feed(`歡迎返嚟 ${S.nm}，已經由雲端攞返你嘅進度`); }
   else cloudSave(true); }
@@ -990,7 +991,7 @@ async function connect(){
     if(DB){
       MYID=id; if(BLOWS.me){ BLOWS[MYID]=BLOWS.me; delete BLOWS.me; }
       await cloudLoad();
-      if(S){ if(S.gang.id==='me'){ S.gang.id=MYID; writeGang(); }
+      if(S){ if(!S.uid) S.uid=MYID; if(S.gang.id==='me'){ S.gang.id=MYID; writeGang(); }
         if(S.gang.solo&&S.gang.id!=='solo.'+MYID) S.gang.id='solo.'+MYID;
         for(const k of Object.keys(S.pts)) if(k.startsWith('f.me.')){ S.pts[flagId(MYID,k.slice(5))]=S.pts[k]; delete S.pts[k]; }
         if(S.flags.length) writeFlags(); save(); }
@@ -1565,7 +1566,7 @@ function dropPk(v,i){ const p=S.pk[i]; if(!p||!near(v)) return; const from=VM[p.
 /* ================= battles ================= */
 const ov=$('ov');
 function openOv(h,scene){ ov.classList.remove('bare'); ov.innerHTML=`<div class="card${scene?' scene':''}"${scene?` style="--scene:url('${scene}')"`:''}>${h}</div>`; ov.hidden=false; }
-ov.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('.ovx')) closeOv(); });
+ov.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('.ovx')){ closeOv(); if(!S&&!started) setTimeout(showSetup,50); } });
 function closeOv(){ ov.hidden=true; ov.innerHTML=''; ov.classList.remove('bare'); setTimeout(pumpTalk,200); }
 /* round-based fights: both sides have health bars, every hit shows its damage, injuries carry over */
 function hitDmg(att,def,hm,k){ return Math.max(1,Math.round(hm*k*ratio(att,def)*rr(.75,1.25))); }
@@ -2237,12 +2238,14 @@ function openMe(){ const L=hqLv(), c=hqCost(), R=ROLE[S.gang.solo?'mem':roleOf(S
      <div class="sec">私竇</div>
      ${ban('<b style="font-size:24px">竇</b>','#c77dff',L?`${L} 級私竇`:'私竇未裝修',`精力上限 +${5*L} · 體力上限 +${L} · 收入 +${4*L}%`,null)}
      <button class="btn gold" id="hqUp" ${S.cash+S.bank>=c?'':'disabled'}>裝修到 ${L+1} 級 · $${fmt(c)}<small>永久升級：精力上限 +5、體力上限 +1、收入 +4% · 先用身上錢，唔夠用公事包</small></button>
+     ${WEB?'<div class="sec">帳號</div><div id="accNote"></div><button class="btn alt" id="accBtn">綁定電郵 / 登入</button>':''}
      <div class="sec">意見箱</div><div class="say"><input id="fbMe" maxlength="140" placeholder="有 bug、想加咩玩法，寫喺度…" aria-label="意見"><button class="mini gold" id="fbMeGo">送出</button></div>
      <div class="sec">最近發生</div><div class="list">${S.log.slice(0,10).map(([t,m])=>`<div class="note" style="padding:7px 10px">${esc(m)} <small style="color:var(--tx2)">${clock(t)}</small></div>`).join('')||'<div class="note">暫時冇嘢。</div>'}</div>
      <div class="row2"><button class="btn ghost" id="sfxT">音效：${SET.sfx?'開':'關'}</button><button class="btn ghost" id="helpT">玩法</button></div>
      <div class="note" style="font-size:11.5px">地點資料：© OpenStreetMap contributors（ODbL）。地圖資料：運輸署道路網絡（DATA.GOV.HK）、Paulkit/hkmap 分區界線、fungyip/MTR 車站位置。${DISCLAIMER}</div><div class="note"><b>私隱</b>：其他玩家只會見到你嘅花名、字頭、等級、裝備同你喺各地點嘅分數。你嘅位置跟「位置私隱」設定，可以隨時收埋。</div>`,'me');
   $('hqUp').onclick=()=>{ const c=hqCost(); if(!payFrom(c)) return; S.hq=hqLv()+1; SFX.level(); toast(`私竇裝修到 ${S.hq} 級`); log(`私竇升到 ${S.hq} 級`); dirtyPlayer(); save(); openMe(); };
   $('sfxT').onclick=()=>{ SET.sfx=!SET.sfx; store.set('turf_set',SET); openMe(); };
+  if($('accBtn')){ $('accBtn').onclick=openAccount; accountNote().then(h=>{ if($('accNote')) $('accNote').innerHTML=h; }); }
   $('fbMeGo').onclick=()=>sendFeedback('general','',$('fbMe').value).then(ok=>{ if(ok) $('fbMe').value=''; });
   $('helpT').onclick=()=>{ closeSheet(); showHelp(); };
 }
@@ -2330,6 +2333,37 @@ function openSchool(v,refresh){ sfOpen=v; SFC.t=0; const d=dist(v,P), h=flagHold
   if($('sfGuard')) $('sfGuard').onclick=()=>guardFlag(v);
   if($('sfFight')) $('sfFight').onclick=()=>flagFight(v);
   if($('sfRide')) $('sfRide').onclick=()=>ride({x:v.x+40,y:v.y+40,zh:v.n}); }
+/* ---- 帳號 (web build): bind email + password so progress survives a new phone or a home-screen app ---- */
+const ACC=()=>window.__web&&window.__web.acct;
+const okMail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+async function accountNote(){ const a=ACC(); if(!a) return ''; const st=await a.status(); if(!st) return '<div class="note">連唔到伺服器。</div>';
+  if(!st.anon&&st.email&&st.hasPw) return `<div class="note">✅ 已綁定 <b>${esc(st.email)}</b>。換手機或者加咗主畫面，撳「用電郵登入」就攞返進度。</div>`;
+  if(!st.anon&&st.email) return `<div class="note">電郵 <b>${esc(st.email)}</b> 確認咗。最後一步：設定密碼。</div>`;
+  if(st.pending) return `<div class="note">已經寄咗確認信去 <b>${esc(st.pending)}</b>。打開封信撳入面條連結（喺邊部機撳都得），然後返嚟撳「我撳咗」。搵唔到就睇吓垃圾郵件。</div>`;
+  return '<div class="note">⚠️ 未綁定：清咗瀏覽器資料、換手機或者「加入主畫面」之後，進度會冇咗。綁定電郵就唔怕。</div>'; }
+async function openAccount(){ const a=ACC(); if(!a) return; openOv('<h2>帳號</h2><div class="note">載入緊…</div>'); const st=await a.status(); const note=await accountNote();
+  let h=`<button class="ovx" aria-label="關閉">✕</button><h2>帳號</h2>${note}`;
+  if(st&&st.anon&&!st.pending) h+=`<label for="acMail">你嘅電郵</label><input class="field" id="acMail" type="email" autocomplete="email" placeholder="you@example.com"><button class="btn gold" id="acBind">綁定電郵<small>會寄一封確認信</small></button>`;
+  if(st&&st.anon&&st.pending) h+=`<div class="row2"><button class="btn gold" id="acDone">我撳咗</button><button class="btn ghost" id="acRe">再寄一次</button></div>`;
+  if(st&&!st.anon&&st.email&&!st.hasPw) h+=`<label for="acPw">設定密碼（最少 6 個字）</label><input class="field" id="acPw" type="password" autocomplete="new-password"><button class="btn gold" id="acSetPw">設定密碼</button>`;
+  if(st&&!st.anon&&st.hasPw) h+=`<label for="acPw">改密碼</label><input class="field" id="acPw" type="password" autocomplete="new-password"><button class="btn ghost" id="acSetPw">改密碼</button>`;
+  h+=`<div class="sec" style="margin-top:6px">用電郵登入另一個帳號</div><div class="note" style="font-size:12px">登入之後，呢部機而家嘅進度會換成嗰個帳號嘅進度。</div>
+    <input class="field" id="lgMail" type="email" autocomplete="username" placeholder="電郵"><input class="field" id="lgPw" type="password" autocomplete="current-password" placeholder="密碼">
+    <div class="row2"><button class="btn alt" id="acLogin">登入</button><button class="btn ghost" id="acForgot">忘記密碼</button></div>`;
+  openOv(h);
+  const busy=(b,t)=>{ if(b){ b.disabled=true; b.dataset.t=b.innerHTML; b.textContent=t; } };
+  if($('acBind')) $('acBind').onclick=async()=>{ const e=$('acMail').value.trim(); if(!okMail(e)){ toast('電郵格式唔啱'); return; } busy($('acBind'),'寄緊…'); const err=await a.bindEmail(e); if(err){ toast(/rate|limit/i.test(err)?'寄信太密，等一陣再試':/already|registered|exists/i.test(err)?'呢個電郵已經用咗，試吓用佢登入':'寄唔到：'+err); } else toast('寄咗確認信，記得撳入面條連結'); openAccount(); };
+  if($('acDone')) $('acDone').onclick=async()=>{ await window.__web.sb.auth.refreshSession(); const s2=await a.status(); if(s2&&!s2.anon){ toast('電郵確認咗！設定埋密碼'); } else toast('未確認到，撳咗封信條連結未？'); openAccount(); };
+  if($('acRe')) $('acRe').onclick=async()=>{ const err=await a.bindEmail(st.pending); toast(err?(/rate|limit/i.test(err)?'寄信太密，等一陣再試':'寄唔到：'+err):'再寄咗一次'); };
+  if($('acSetPw')) $('acSetPw').onclick=async()=>{ const pw=$('acPw').value; if(pw.length<6){ toast('密碼最少 6 個字'); return; } busy($('acSetPw'),'設定緊…'); const err=await a.setPassword(pw); toast(err?'設定唔到：'+err:'密碼設定好，綁定完成！'); if(!err) log('綁定咗帳號'); openAccount(); };
+  $('acLogin').onclick=async()=>{ const e=$('lgMail').value.trim(), pw=$('lgPw').value; if(!okMail(e)||!pw){ toast('打齊電郵同密碼'); return; } busy($('acLogin'),'登入緊…');
+    const err=await a.login(e,pw); if(err){ toast(/invalid|credentials/i.test(err)?'電郵或者密碼唔啱':/confirm/i.test(err)?'個電郵未確認':'登入唔到：'+err); openAccount(); return; }
+    if(S) store.set(KEY+'_bak_local',S); store.set(KEY,null); toast('登入咗，攞緊你嘅進度…'); setTimeout(()=>location.reload(),600); };
+  $('acForgot').onclick=async()=>{ const e=$('lgMail').value.trim(); if(!okMail(e)){ toast('喺上面打你嘅電郵先'); return; } const err=await a.reset(e); toast(err?(/rate|limit/i.test(err)?'寄信太密，等一陣再試':'寄唔到：'+err):'寄咗重設密碼嘅信，撳入面條連結'); }; }
+/* the reset-password link lands here */
+function recoveryCheck(){ const a=ACC(); if(!a||!a.recovery) return; a.doneRecovery();
+  openOv(`<h2>設定新密碼</h2><input class="field" id="rcPw" type="password" autocomplete="new-password" placeholder="新密碼（最少 6 個字）"><button class="btn gold" id="rcGo">確定</button>`);
+  $('rcGo').onclick=async()=>{ const pw=$('rcPw').value; if(pw.length<6){ toast('密碼最少 6 個字'); return; } const err=await a.setPassword(pw); toast(err?'設定唔到：'+err:'新密碼設定好，返去遊戲用新密碼登入'); if(!err) closeOv(); }; }
 /* feedback goes into the private requests doc, only the owner reads it */
 async function sendFeedback(kind,vid,text){ const t=str(String(text||'').replace(/[<>]/g,''),140).trim(); if(!t){ toast('寫低意見先'); return false; }
   if(now()-(S.lastFb||0)<20000){ toast('慢慢嚟，等陣再送'); return false; } S.lastFb=now();
@@ -2622,12 +2656,12 @@ function showSetup(){
     <label>你嘅顏色</label><div class="colors" id="cols">${COLORS.map(c=>`<button style="background:${c}" data-c="${c}" aria-pressed="${c===col}" aria-label="顏色 ${c}"></button>`).join('')}</div>
     ${gl.length?`<div class="seg"><button data-mode="solo" aria-pressed="${!joinG}">做散仔先</button><button data-mode="join" aria-pressed="${!!joinG}">入朋友字頭</button></div>`:''}
     ${joinG?`<div class="list">${gl.map(g=>`<button class="lead" style="${joinG===g.id?'border-color:var(--gold)':''}" data-jg="${g.id}"><i style="background:${g.c}"></i><b>${esc(g.n)}</b>${joinG===g.id?'<span>✓</span>':''}</button>`).join('')}</div>`:'<p style="font-size:13px;margin:0;opacity:.8">新人係散仔。升到 Lv 5 可以自己開山做坐館，或者隨時入朋友字頭。</p>'}
-    ${WEB?'<p style="font-size:13px;margin:0;opacity:.85">爭地盤用你手機嘅真實位置：你喺現實行到邊，就喺嗰度爭地盤。撳開始之後請准許用位置。</p>':''}<p id="gpsMsg" style="font-size:13px;margin:0;color:#ff9db4"></p>
+    ${WEB?'<p style="font-size:13px;margin:0;opacity:.85">爭地盤用你手機嘅真實位置：你喺現實行到邊，就喺嗰度爭地盤。撳開始之後請准許用位置。</p>':''}<p id="gpsMsg" style="font-size:13px;margin:0;color:#ff9db4"></p>${WEB?'<a href="#" id="setLogin" style="font-size:13px;color:var(--cyan);text-align:center">玩過？綁定咗電郵就喺度登入攞返進度</a>':''}
     <button class="btn" id="go">開始爭地盤</button>`);
     ov.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{ keep(); joinG=b.dataset.mode==='join'?(gl[0]||{}).id||null:null; render(); });
     ov.querySelectorAll('[data-jg]').forEach(b=>b.onclick=()=>{ keep(); joinG=b.dataset.jg; render(); });
     ov.querySelectorAll('#cols button').forEach(b=>b.onclick=()=>{ col=b.dataset.c; ov.querySelectorAll('#cols button').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
-    $('go').onclick=go; };
+    $('go').onclick=go; if($('setLogin')) $('setLogin').onclick=e=>{ e.preventDefault(); keep(); openAccount(); }; };
   render();
 }
 function showHelp(){
@@ -2655,7 +2689,7 @@ function migrateVenues(){ if((S.vmig||0)>=3) return; const M=VND.mig||{}; let n=
   for(const k of Object.keys(S.pts)){ if(VM[k]) continue; const to=M[k]; if(to&&VM[to]){ S.pts[to]=(S.pts[to]||0)+S.pts[k]; if(S.col[k]&&!S.col[to]) S.col[to]=S.col[k]; n++; } delete S.pts[k]; delete S.col[k]; }
   S.vmig=3; if(n){ dirtyPlayer(); feed(`地圖換咗真實地點，你喺舊舖頭嘅分數搬咗去附近 ${n} 個真實地點`); log(`地圖更新：${n} 個地點嘅分數搬咗去附近真實地點`); } save(); }
 function start(){
-  if(started) return; started=true; setTimeout(pendingFriend,4000); if(WEB){ startGps(); gpsUI(); $('gpsBtn').classList.add('on'); } migrateGear(); if(!S.pcol) S.pcol=S.gang.c; migrateVenues();
+  if(started) return; started=true; setTimeout(pendingFriend,4000); setTimeout(recoveryCheck,2500); if(WEB){ startGps(); gpsUI(); $('gpsBtn').classList.add('on'); } migrateGear(); if(!S.pcol) S.pcol=S.gang.c; migrateVenues();
   P.x=S.pos.x; P.y=S.pos.y; cam.x=P.x; cam.y=P.y;
   if(!DB) NL=S.npcl||{};
   if(S.myBlows&&!BLOWS[me()]){ BLOWS[me()]=S.myBlows; } rebuildBlows();
@@ -2702,6 +2736,7 @@ Object.assign(window.__turf,{sharedBoxes,visibleBoxes,openBox,boxClaims,setPeers
 if(S&&S.gang) start();
 else intro(()=>{ if(!S) showSetup(); });
 connect();
+setTimeout(()=>{ if(!started) recoveryCheck(); },3500);
 requestAnimationFrame(loop);
 })();
 </script>

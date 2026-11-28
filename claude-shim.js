@@ -66,5 +66,16 @@ window.claude={ async use(name){
   try{ await ensureUser(); }catch(e){ console.warn('sign-in failed, single player',e); return null; }
   if(name==='db') return db; if(name==='user') return user; if(name==='room') return lobby||(lobby=makeRoom('lobby'));
   return null; } };
-window.__web={sb};
+/* account: bind an email + password to the anonymous player, log in elsewhere, reset a forgotten password */
+const HOME=location.origin+location.pathname;
+let recovery=false; sb.auth.onAuthStateChange(ev=>{ if(ev==='PASSWORD_RECOVERY') recovery=true; });
+const acct={
+  async status(){ try{ await ensureUser(); }catch(e){ return null; } const {data}=await sb.auth.getUser(); const u=data&&data.user; if(!u) return null;
+    return {id:u.id,anon:!!u.is_anonymous,email:u.email||'',pending:u.new_email||'',hasPw:!!(u.user_metadata&&u.user_metadata.pw)}; },
+  async bindEmail(email){ const r=await sb.auth.updateUser({email},{emailRedirectTo:HOME}); return r.error?r.error.message:null; },
+  async setPassword(pw){ const r=await sb.auth.updateUser({password:pw,data:{pw:1}}); return r.error?r.error.message:null; },
+  async login(email,pw){ const r=await sb.auth.signInWithPassword({email,password:pw}); return r.error?r.error.message:null; },
+  async reset(email){ const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:HOME}); return r.error?r.error.message:null; },
+  get recovery(){ return recovery; }, doneRecovery(){ recovery=false; } };
+window.__web={sb,acct};
 })();
