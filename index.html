@@ -500,7 +500,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="9749c7bff6";</script>
+<script>window.__BUILD="5c1a941a22";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=fcd6ec6b"></script>
 <script>
@@ -636,7 +636,7 @@ Object.assign(WART,(()=>{ const M='#cfd6e0', K='#1a1420'; return {
  w18:`<path d="M14 66L66 18" stroke="#7a4a22" stroke-width="6" stroke-linecap="round"/><path d="M56 14c10-8 24-6 30 4-8 2-14 10-14 20-10-4-16-12-16-24z" fill="${M}" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/>`
 }; })());
 function gearFor(lv,s){ let best=s+'1', bl=-1; for(const [k,it] of Object.entries(ITEMS)) if(it.s===s&&it.lv<=lv&&it.lv>bl&&(it.a||it.d)){ best=k; bl=it.lv; } return best; }
-const QN=[{n:'普通',c:'#c9c4bd',m:1,dm:100,v:1,fx:0},{n:'精良',c:'#3ccf91',m:1.2,dm:120,v:2,fx:1},{n:'稀有',c:'#3b93f0',m:1.45,dm:140,v:4,fx:2},{n:'史詩',c:'#c77dff',m:1.75,dm:170,v:8,fx:3},{n:'傳說',c:'#f0a020',m:2.1,dm:200,v:16,fx:3}];
+const QN=[{n:'普通',c:'#c9c4bd',m:1,dm:100,v:1,fx:0},{n:'精良',c:'#3ccf91',m:1.3,dm:120,v:2,fx:1},{n:'稀有',c:'#3b93f0',m:1.7,dm:140,v:4,fx:2},{n:'史詩',c:'#c77dff',m:2.3,dm:170,v:8,fx:3},{n:'傳說',c:'#f0a020',m:3.1,dm:200,v:16,fx:3}];
 /* no lifesteal / regen / reflect: they'd make people too hard to wear down in 車輪戰 */
 const FXN={crit:'爆擊率',dmg:'出拳傷害',inc:'收數',rob:'大茶飯成功率',luck:'執寶運',xp:'經驗',atkp:'攻擊',defp:'防守',combo:'連擊率',safe:'被拉機會',en:'精力上限',st:'體力上限',cargo:'送貨收入',pierce:'破甲'};
 const FXFLAT={en:1,st:1};
@@ -650,9 +650,9 @@ const TATS={t1:{n:'青龍',fx:{atkp:5},req:'升到 Lv 5',ok:()=>S.lv>=5},t2:{n:'
   t5:{n:'鳳凰',fx:{en:10},req:'升到 Lv 25',ok:()=>S.lv>=25},t6:{n:'麒麟',fx:{atkp:3,defp:3,inc:3},req:'升到 Lv 40',ok:()=>S.lv>=40}};
 /* tattoo grades: each unlocked tattoo has a 品質 (普通→傳說) and 強化 +0…+9. Power = base × quality × (1 + 15% per +1).
    Two tattoo slots. Enhance with cash; at +5 or above you can 升品 to the next grade, keeping the +N. */
-const TATSLOTS=['t','t2'], TENH=[1,1,.95,.9,.8,.7,.6,.5,.4];
+const TQM=[1,1.2,1.45,1.75,2.1], TATSLOTS=['t','t2'], TENH=[1,1,.95,.9,.8,.7,.6,.5,.4];
 const tatS=k=>{ S.tatQ=S.tatQ||{}; return S.tatQ[k]||(S.tatQ[k]={q:0,e:0}); };
-function tatFx(k){ const t=TATS[k], g=tatS(k), m=QN[g.q].m*(1+.15*g.e), out={}; for(const [a,b] of Object.entries(t.fx)) out[a]=Math.round(b*m*10)/10; return out; }
+function tatFx(k){ const t=TATS[k], g=tatS(k), m=TQM[g.q]*(1+.15*g.e), out={}; for(const [a,b] of Object.entries(t.fx)) out[a]=Math.round(b*m*10)/10; return out; }
 const tatEnhCost=k=>{ const g=tatS(k); return 300*(g.q+1)*(g.e+1); }, tatUpCost=k=>{ const g=tatS(k); return 2000*(g.q+1)*(g.q+1); };
 const INVCAP=30;
 let IID=0;
@@ -690,6 +690,8 @@ const QW=[[80,17,2.7,.3,0],[70,23,5.5,1.3,.2],[58,28,10.5,3,.5],[40,35,18,6,1]];
 function rollQ(w){ w=w.slice(); const lk=1+fx('luck')/100; for(let i=2;i<5;i++) w[i]*=lk;
   if(S.pity>=30){ for(let i=0;i<2;i++) w[i]=0; }
   let t=Math.random()*w.reduce((a,b)=>a+b,0); for(let i=0;i<5;i++){ if((t-=w[i])<=0) return i; } return 0; }
+/* the strongest base you can use at this level (crafting and 跟級 always give this one) */
+function topBase(slot,lvCap){ let best=slot+'1',bl=-1; for(const [k,it] of Object.entries(ITEMS)) if(it.s===slot&&it.p>0&&it.lv<=lvCap&&it.lv>bl&&(it.a||it.d)){ best=k; bl=it.lv; } return best; }
 function pickBase(slot,lvCap){ const c=Object.entries(ITEMS).filter(([k,it])=>it.s===slot&&it.p>0&&it.lv<=lvCap).sort((a,b)=>b[1].lv-a[1].lv).slice(0,3); return c.length?c[rnd(c.length)][0]:slot+'1'; }
 /* 彈幕: 史詩 or 傳說 gear scrolls across every online player's screen */
 function shoutLoot(o,how){ if(!o||o.q<3||!S) return; const d={nm:S.nm,g:S.gang.solo?'':S.gang.n,q:o.q,it:o.tat||iName(o),how:how||'',x:Math.round(P.x),y:Math.round(P.y),t:now()};
@@ -724,10 +726,13 @@ const kmTxt=d=>d<1000?Math.round(d)+' 米':(d/1000).toFixed(1)+' 公里';
 function fixAll(list,mul){ let c=0; for(const o of list) c+=repairCost(o); c=Math.ceil(c*mul); if(!c||S.cash<c) return false; S.cash-=c; for(const o of list) if(o&&o.dur!=null) o.dur=o.dm; fxDirty(); dirtyPlayer(); SFX.coin(); toast(mul>1?'師傅上門整好晒':'裝備維修好晒'); save(); return true; }
 /* ---- crafting: 3 of one quality → 1 of the next ---- */
 function craftGroups(){ const g={}; for(const o of S.inv){ if(Object.values(S.eq).includes(o.id)||o.q>=4) continue; const s=ITEMS[o.b].s, k=s+o.q; (g[k]=g[k]||{s,q:o.q,l:[]}).l.push(o); } return Object.values(g).filter(x=>x.l.length>=3); }
+const CRAFTP=[1,1,.8,.55,.3], CRAFTFEE=[.1,.1,.15,.2,.3];
 function craft(s,q){ const grp=craftGroups().find(x=>x.s===s&&x.q===q); if(!grp) return; const use=grp.l.sort((a,b)=>ITEMS[a.b].lv-ITEMS[b.b].lv).slice(0,3);
-  const fee=Math.round(use.reduce((a,o)=>a+iVal(o),0)*.1); if(S.cash<fee){ toast('錢唔夠俾手工'); return; } S.cash-=fee;
-  const lv=Math.min(S.lv+2,Math.max(...use.map(o=>ITEMS[o.b].lv))+2); S.inv=S.inv.filter(o=>!use.includes(o)); const o=mkItem(pickBase(s,lv),q+1); o.nw=now(); S.inv.push(o); shoutLoot(o,'合成');
-  if(q+1>=2) S.pity=0; SFX.level(); toast(`合成咗 ${iName(o)}！`); log(`合成 ${iName(o)}`); cnt('craft'); save(); }
+  const fee=craftFee(use,q); if(S.cash<fee){ toast('錢唔夠俾手工'); return; } S.cash-=fee; cnt('craft');
+  if(Math.random()>=CRAFTP[q+1]){ const lost=use[rnd(3)]; S.inv=S.inv.filter(o=>o!==lost); SFX.lose(); const m=`合成失手！燒咗 ${iName(lost)}，其餘兩件仲喺度`; toast(m); log(m); save(); return; }
+  S.inv=S.inv.filter(o=>!use.includes(o)); const o=mkItem(topBase(s,S.lv+2),q+1); o.nw=now(); S.inv.push(o); shoutLoot(o,'合成');
+  if(q+1>=2) S.pity=0; SFX.level(); toast(`合成咗 ${iName(o)}！`); log(`合成 ${iName(o)}`); save(); }
+const craftFee=(use,q)=>Math.round(use.reduce((a,o)=>a+iVal(o),0)*CRAFTFEE[q+1]);
 /* ---- tribute from 龍頭 seats, collected with 收數 ---- */
 const TRIB=[0,.05,.1,.18,.3];
 /* the longer you've held the seat, the better the tribute (any shop counts the same) */
@@ -2129,10 +2134,10 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop'].includes(
     body+=`<div class="note" style="font-size:12px">品質：${QN.map(q=>`<b style="color:${q.c}">${q.n}</b>`).join(' › ')} · 再跌 <b>${Math.max(0,30-(S.pity||0))}</b> 件冇稀有，下一件保證稀有</div>`;
   } else if(bagTab==='craft'){
     const gs=craftGroups();
-    body=`<div class="note"><b>3 件同類同品質</b>合成 <b>1 件高一級</b>，款式同特效隨機，要俾一成手工錢。用緊嘅唔計。</div>`;
-    body+=gs.length?gs.map(g=>{ const use=g.l.slice().sort((a,b)=>ITEMS[a.b].lv-ITEMS[b.b].lv).slice(0,3), fee=Math.round(use.reduce((a,o)=>a+iVal(o),0)*.1), nq=QN[g.q+1];
+    body=`<div class="note"><b>3 件同類同品質</b>合成 <b>1 件高一級</b>，出嚟一定係你等級用得最好嘅款，特效隨機。用緊嘅唔計。<br>成功率：精良 100%、稀有 ${Math.round(CRAFTP[2]*100)}%、史詩 ${Math.round(CRAFTP[3]*100)}%、傳說 ${Math.round(CRAFTP[4]*100)}%。<b>失手會燒咗其中一件</b>，手工錢唔退。</div>`;
+    body+=gs.length?gs.map(g=>{ const use=g.l.slice().sort((a,b)=>ITEMS[a.b].lv-ITEMS[b.b].lv).slice(0,3), fee=craftFee(use,g.q), nq=QN[g.q+1];
       return `<div class="craft">${use.map(o=>tileHTML(o)).join('<i class="plus">＋</i>')}<i class="arr">➜</i><div class="slot glow mystery" style="--qc:${nq.c};--qb:${nq.c}55"><span>?</span></div>
-        <button class="mini gold" data-craft="${g.s}:${g.q}" ${S.cash<fee?'disabled':''}>合成<br>$${fmt(fee)}</button><small>${g.l.length} 件${QN[g.q].n}${SLOTN[g.s]} → <b style="color:${nq.c}">${nq.n}${SLOTN[g.s]}</b></small></div>`; }).join('')
+        <button class="mini gold" data-craft="${g.s}:${g.q}" ${S.cash<fee?'disabled':''}>合成 ${Math.round(CRAFTP[g.q+1]*100)}%<br>$${fmt(fee)}</button><small>${g.l.length} 件${QN[g.q].n}${SLOTN[g.s]} → <b style="color:${nq.c}">${nq.n}${SLOTN[g.s]}</b></small></div>`; }).join('')
       :`<div class="note">未有 3 件同品質同類嘅裝備。</div>`;
   } else {
     const ks=Object.keys(ITEMS).filter(k=>ITEMS[k].p>0&&(['w','a','j','c'].includes(ITEMS[k].s)||(ITEMS[k].s==='r'&&!S.bag[k]))).sort((a,b)=>'wajrc'.indexOf(ITEMS[a].s)-'wajrc'.indexOf(ITEMS[b].s)||ITEMS[a].lv-ITEMS[b].lv);
@@ -2170,6 +2175,8 @@ function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; s
   if(e<ENHMAX) btns.push({t:`強化 +${e+1} · ${Math.round(ENHP[e]*100)}%`,s:`$${fmt(c)}${e>=7?' · 失手跌一級':''}`,dis:S.cash<c,f:()=>{ if(S.cash<c) return; S.cash-=c; S.stats.enhSpent=(S.stats.enhSpent||0)+c;
     if(Math.random()<ENHP[e]){ o.e=e+1; SFX.level(); toast(`強化成功！+${e+1}`); } else { if(e>=7) o.e=e-1; SFX.lose(); toast(e>=7?`失手，跌返 +${e-1}`:'強化失手'); } fxDirty(); dirtyPlayer(); save(); itemCard(o.id); }});
   { const fb=fixBtn([o],()=>itemCard(o.id)); if(fb) btns.splice(on?0:1,0,fb); }
+  if(s==='w'||s==='a'){ const nb=topBase(s,S.lv); if(ITEMS[nb].lv>it.lv){ const cost=Math.round(ITEMS[nb].p*QN[o.q].v*.35), nn=ITEMS[nb], gain=Math.round((nn.a||nn.d)*QN[o.q].m*(1+.12*(o.e||0)))-iStat(o);
+    btns.splice(1,0,{t:`跟級：變做${QN[o.q].n}${nn.n}`,s:`$${fmt(cost)} · ${s==='w'?'攻擊':'防守'} +${gain} · 品質、強化、特效全部保留`,c:'',dis:S.cash<cost,f:()=>{ if(S.cash<cost) return; S.cash-=cost; const r=o.dur!=null?o.dur/o.dm:1; o.b=nb; if(on) S.gear[s]=nb; o.dur=o.dm!=null?Math.round(o.dm*r):o.dur; fxDirty(); dirtyPlayer(); SFX.level(); toast(`跟咗級：${iName(o)}`); log(`裝備跟級：${iName(o)}`); save(); itemCard(o.id); }}); } }
   if(!on){ const pr=Math.round(iVal(o)*(atPawn?.3:.2)), ps=svcNearest(SELLK);
     btns.push({t:`${atPawn?'賣':'網上放售'} $${fmt(pr)}`,s:atPawn?'':ps?`喺 ${ps.n}（${kmTxt(dist(ps,P))}）賣有 $${fmt(Math.round(iVal(o)*.3))}`:'大押、金行、找換店賣價高啲',c:'ghost',f:()=>{ S.inv=S.inv.filter(x=>x!==o); S.cash+=pr; SFX.coin(); save(); closeOv(); openBag(); }}); }
   btns.push({t:'返去',c:'ghost',f:()=>{ closeOv(); openBag(); }});
@@ -2188,8 +2195,8 @@ function tatCard(slot){ slot=slot||'t'; const list=Object.entries(TATS), other=S
   btns.push({t:'返去',c:'ghost',f:()=>{ closeOv(); openBag(); }}); openOv(h+cardBtns(btns)); bindCard(btns);
   ov.querySelectorAll('[data-tat]').forEach(el=>el.onclick=()=>tatOne(el.dataset.tat,slot)); }
 function tatOne(k,slot){ const t=TATS[k], g=tatS(k), Q=QN[g.q], ec=tatEnhCost(k), uc=tatUpCost(k), where=S.eq.t===k?'t':S.eq.t2===k?'t2':null;
-  const nx=g.e<ENHMAX?(()=>{ const m=QN[g.q].m*(1+.15*(g.e+1)); return Object.entries(t.fx).map(([a,b])=>fxStr(a,Math.round(b*m*10)/10)).join('、'); })():'';
-  const up=g.q<4?(()=>{ const m=QN[g.q+1].m*(1+.15*g.e); return Object.entries(t.fx).map(([a,b])=>fxStr(a,Math.round(b*m*10)/10)).join('、'); })():'';
+  const nx=g.e<ENHMAX?(()=>{ const m=TQM[g.q]*(1+.15*(g.e+1)); return Object.entries(t.fx).map(([a,b])=>fxStr(a,Math.round(b*m*10)/10)).join('、'); })():'';
+  const up=g.q<4?(()=>{ const m=TQM[g.q+1]*(1+.15*g.e); return Object.entries(t.fx).map(([a,b])=>fxStr(a,Math.round(b*m*10)/10)).join('、'); })():'';
   const h=cardHead(artURL(k),Q.c,`${t.n}${g.e?' +'+g.e:''}`,`紋身 · ${Q.n}${where?` · 紋咗喺${where==='t'?'紋身一':'紋身二'}`:''}`)+
     `<div class="istat"><div>${Object.entries(tatFx(k)).map(([a,b])=>`<span class="fxc">${fxStr(a,b)}</span>`).join(' ')}</div>
      <div style="font-size:12.5px;color:var(--tx2)">品質：${QN.map((x,i)=>`<b style="color:${i<=g.q?x.c:'#4a4252'};font-size:12.5px;font-family:inherit">${x.n}</b>`).join(' › ')}</div>
@@ -2955,7 +2962,8 @@ function showHelp(){
    ['gear','裝備',`
     <div class="note"><b>背包</b>：下面「背包」。撳件裝備會同你用緊嗰件比較，▲ 即係好啲。</div>
     <div class="note"><b>黑市</b>：背包 →「黑市」，買普通裝備同補給（跌打酒、凍檸茶、菠蘿油）。</div>
-    <div class="note"><b>合成</b>：背包 →「合成」，3 件同類同品質，夾成 1 件高一級。</div>
+    <div class="note"><b>合成</b>：背包 →「合成」，3 件同類同品質，夾成 1 件高一級。越高級越易失手（史詩 55%、傳說 30%），失手會燒咗其中一件。</div>
+    <div class="note"><b>跟級</b>：舊裝備款式追唔上你等級，撳件裝備 →「跟級」，換成你而家用得最好嘅款，品質、強化、特效全部保留。所以靚品質嘅裝備唔會因為升級就變廢。</div>
     <div class="note"><b>強化</b>：撳件裝備 →「強化」。越高級越難成功。</div>
     <div class="note"><b>維修</b>：每次用都會蝕耐久，用完能力減半。喺車房、大押、金行整係正價，喺其他地方叫師傅上門要雙倍。<br>${gBtn(['gar','pawn','gold'])}</div>
     <div class="note"><b>賣嘢</b>：大押、金行、找換店收三成價；喺其他地方網上放售得兩成。<br>${gBtn(['pawn','gold','fx'])}</div>
