@@ -444,6 +444,8 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 .cmp>div em{font-style:normal;font-weight:900;text-align:right}
 .cmp .up em,.cmp .up{color:#3ccf91}.cmp .dn em{color:#ff3b6b}
 .cmp>div.up:only-of-type{display:block}
+.quest.upd{border-color:#3ccf91;background:linear-gradient(90deg,#123024,#16111c)}
+.quest.upd b{color:#3ccf91}
 </style>
 </head>
 <body>
@@ -463,6 +465,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
   <button class="quest" id="quest" hidden></button>
   <button class="quest trip" id="tripPill" hidden></button>
   <button class="quest trip" id="gpsPill" hidden></button>
+  <button class="quest upd" id="updPill" hidden><b>新</b><span>有新版本，撳一下更新</span><i>更新</i></button>
 </div>
 <div class="side">
   <button class="fab" id="findBtn" aria-label="搵地方"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg><span>搵地方</span></button>
@@ -483,6 +486,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
+<script>window.__BUILD="86a4df5a78";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=fcd6ec6b"></script>
 <script>
@@ -2801,6 +2805,12 @@ if(S&&S.gang) start();
 else intro(()=>{ if(!S) showSetup(); });
 connect();
 setTimeout(()=>{ if(!started) recoveryCheck(); },3500);
+/* web build: home-screen apps never reload by themselves, so look for a newer build and offer a one-tap update */
+let newBuild=null;
+async function checkUpdate(){ if(!WEB||!window.__BUILD) return; try{ const r=await fetch('version.txt?t='+now(),{cache:'no-store'}); if(!r.ok) return; const v=(await r.text()).trim();
+    if(v&&v!==window.__BUILD&&/^[a-f0-9]{6,}$/.test(v)){ newBuild=v; $('updPill').hidden=false; } }catch(e){} }
+$('updPill').onclick=()=>{ try{ if(S){ save(); cloudSave(true); } }catch(e){} setTimeout(()=>location.replace(location.pathname+'?v='+(newBuild||now())),400); };
+if(WEB){ setTimeout(checkUpdate,8000); setInterval(checkUpdate,120000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkUpdate(); }); }
 requestAnimationFrame(loop);
 })();
 </script>
