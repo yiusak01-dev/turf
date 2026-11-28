@@ -508,7 +508,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="3a0eddf3e1";</script>
+<script>window.__BUILD="833b033b07";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=fcd6ec6b"></script>
 <script>
@@ -1071,20 +1071,35 @@ let subChat=null;
 /* ================= cloud save: progress follows the player's account ================= */
 const BOOT=now(); let lastCloud=0;
 const SAVEP=()=>'data/users/'+MYID+'/save';
-async function cloudLoad(){ if(!DB||!MYID) return; let cloud=null;
+/* ---- cloud sync ----
+   Every upload carries a fresh stamp w (and pw = the stamp it was based on). Each copy remembers the stamp it last synced
+   (S.syncW) and a fingerprint of the progress at that moment (S.syncFp). Rules:
+   - cloud stamp == my syncW: nobody else wrote, my copy is the latest → upload.
+   - someone else wrote and I have no changes since → quietly take the cloud copy.
+   - both changed → keep the copy with more progress, back the other up on this device, tell the player.
+   The server drops uploads based on an old stamp, and never lets progress go down. */
+const DEVID=Math.random().toString(36).slice(2,10);
+function fpOf(x){ if(!x) return ''; let ps=0; for(const k in (x.pts||{})) ps+=x.pts[k]||0;
+  return [x.lv,x.xp,x.ren||0,x.rx||0,Math.round(x.cash||0),Math.round(x.bank||0),(x.inv||[]).map(o=>o.id+':'+(o.e||0)+':'+(o.dur==null?'':o.dur)).join(','),Math.round(ps),x.q||0,(x.flags||[]).length,(x.grants||[]).length,x.gang&&x.gang.id].join('|'); }
+const dirtyLocal=()=>!S||!S.syncW||fpOf(S)!==S.syncFp;
+async function readCloud(){ const snap=await DB.doc(SAVEP()).get(); const d=snap&&snap.data?snap.data():null; let c=null; if(d&&typeof d.s==='string'){ try{ const x=JSON.parse(d.s); if(x&&x.v===3&&x.gang) c=x; }catch(e){} } return {d,c}; }
+function takeCloud(d,c,why){ const old=S; if(old&&progOf(old)>0&&fpOf(old)!==fpOf(c)) store.set(KEY+'_bak_local_'+now().toString(36),old);
+  c.uid=MYID; c.syncW=d.w||null; c.syncFp=fpOf(c); store.set(KEY,c);
+  if(started){ window.__adopt=1; try{ sessionStorage.setItem('turf_sync_msg',why||''); }catch(e){} location.reload(); return true; }
+  S=c; TALKQ.length=0; talking=false; ov.hidden=true; ov.classList.remove('bare'); ov.innerHTML=''; start(); feed(why||`歡迎返嚟 ${S.nm}，已經由雲端攞返你嘅進度`); return true; }
+/* decide between this device's copy and the cloud's; returns 'cloud' | 'local' */
+function pickCopy(d,c){ if(!S) return 'cloud'; if(d.w&&S.syncW===d.w) return 'local';
+  if(S.syncW&&!dirtyLocal()) return 'cloud';
+  const pc=progOf(c), pl=progOf(S); if(pc!==pl) return pc>pl?'cloud':'local';
+  return (c.saved||0)>(LOADED_SAVED||S.saved||0)+5000?'cloud':'local'; }
+async function cloudLoad(){ if(!DB||!MYID) return;
   if(S&&S.uid&&S.uid!==MYID){ store.set(KEY+'_bak_'+String(S.uid).slice(0,8),S); try{ sessionStorage.setItem('turf_lost',S.nm||'1'); }catch(e){} S=null; store.set(KEY,null); if(started){ location.reload(); return; } }
-  try{ const snap=await DB.doc(SAVEP()).get(); const d=snap&&snap.data?snap.data():null; if(d&&typeof d.s==='string'){ const c=JSON.parse(d.s); if(c&&c.v===3&&c.gang) cloud=c; } }catch(e){ return; }
-  if(!cloud){ if(S) cloudSave(true); return; }
-  /* keep the copy with more progress (level, renown, xp); only if equal, the newer one. Compare against the time the
-     local copy was loaded, not S.saved, which the 5-second autosave keeps bumping. The other copy is kept as a backup. */
-  const pc=progOf(cloud), pl=S?progOf(S):-1, lt=LOADED_SAVED||(S&&S.saved)||0;
-  const useCloud=!S||pc>pl||(pc===pl&&(cloud.saved||0)>lt+5000);
-  if(useCloud){
-    if(S&&pl>0&&pl!==pc) store.set(KEY+'_bak_local_'+now().toString(36),S);
-    cloud.uid=MYID; store.set(KEY,cloud);
-    if(started){ window.__adopt=1; location.reload(); return; }
-    S=cloud; TALKQ.length=0; talking=false; ov.hidden=true; ov.classList.remove('bare'); ov.innerHTML=''; start(); feed(`歡迎返嚟 ${S.nm}，已經由雲端攞返你嘅進度`); }
-  else cloudSave(true); }
+  let r; try{ r=await readCloud(); }catch(e){ return; }
+  if(!r.c){ if(S) cloudSave(true,true); return; }
+  const pick=pickCopy(r.d,r.c);
+  if(pick==='cloud'){ const msg=S&&S.syncW&&dirtyLocal()?'另一部機玩咗更多，用咗嗰邊嘅進度（呢部機嘅舊進度已經備份）':'已經同步咗最新進度'; takeCloud(r.d,r.c,msg); return; }
+  if(r.d.w&&S.syncW!==r.d.w) store.set(KEY+'_bak_cloud_'+now().toString(36),r.c);
+  cloudSave(true,true); }
 /* 管理員送嘢: grants/<uid> can only be written by the server (RLS). Each grant is applied once, quietly (no 彈幕). */
 async function checkGrants(){ if(!DB||!MYID||!S||!started||!mineSave()) return; let d=null; try{ const sn=await DB.doc('grants/'+MYID).get(); d=sn&&sn.data?sn.data():null; }catch(e){ return; }
   if(!d) return; S.grants=S.grants||[]; let got=0;
@@ -1105,11 +1120,21 @@ async function checkGrants(){ if(!DB||!MYID||!S||!started||!mineSave()) return; 
     got+=n; const m=str(g.msg,60)||`收到管理員送嘅 ${n} 件裝備`; toast(m); log(m); feed(m); }
   if(got){ fxDirty(); dirtyPlayer(); save(); cloudSave(true); SFX.win&&SFX.win(); if(sheetKind==='bag') openBag(); } }
 const progOf=x=>x?(x.lv||0)*1e8+(x.ren||0)*1e6+(x.xp||0)+(x.rx||0):0;
-async function cloudSave(force){ if(!DB||!MYID||!S||!mineSave()||window.__adopt) return; if(!force&&now()-lastCloud<20000) return; lastCloud=now();
-  /* never push a copy that is behind the cloud: another phone has played further, so switch to that copy instead */
-  try{ const sn=await DB.doc(SAVEP()).get(); const d=sn&&sn.data?sn.data():null; const c=d&&typeof d.s==='string'?JSON.parse(d.s):null;
-    if(c&&c.v===3&&progOf(c)>progOf(S)){ window.__adopt=1; store.set(KEY+'_bak_local_'+now().toString(36),S); c.uid=MYID; store.set(KEY,c); toast('另一部機玩得遠啲，轉用嗰邊嘅進度'); setTimeout(()=>location.reload(),800); return; } }catch(e){}
-  try{ const keep={...S,log:(S.log||[]).slice(0,25)}; await DB.doc(SAVEP()).set({v:3,t:S.saved||now(),s:JSON.stringify(keep)}); }catch(e){} }
+let syncBusy=false;
+async function cloudSave(force,takeover){ if(!DB||!MYID||!S||!mineSave()||window.__adopt||syncBusy) return; if(!force&&now()-lastCloud<20000) return; lastCloud=now(); syncBusy=true;
+  try{ let r=null; try{ r=await readCloud(); }catch(e){ return; }
+    if(r.c&&r.d.w&&r.d.w!==S.syncW&&!takeover){
+      /* another device or browser uploaded since this copy last synced */
+      if(pickCopy(r.d,r.c)==='cloud'){ const both=S.syncW&&dirtyLocal(); takeCloud(r.d,r.c,both?'你喺另一部機都玩緊同一個帳號，用咗玩得最遠嗰邊（呢部機嘅舊進度已經備份）。兩部機同時玩會互相蓋過，請只用一部。':'已經同步咗另一部機嘅最新進度'); return; }
+      store.set(KEY+'_bak_cloud_'+now().toString(36),r.c); takeover=true; }
+    const w=now().toString(36)+Math.random().toString(36).slice(2,8);
+    const keep={...S,log:(S.log||[]).slice(0,25),syncW:w}; delete keep.syncFp; const fp=fpOf(S);
+    await DB.doc(SAVEP()).set({v:3,t:S.saved||now(),s:JSON.stringify(keep),w,pw:S.syncW||null,dev:DEVID,tk:takeover?1:0});
+    /* confirm it stuck (the server drops stale uploads) */
+    let ok=true; try{ const chk=await readCloud(); ok=!chk.d||chk.d.w===w; }catch(e){}
+    if(ok){ S.syncW=w; S.syncFp=fp; save(); }
+  } finally { syncBusy=false; } }
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&S&&started&&DB) setTimeout(()=>cloudSave(true),400); });
 async function connect(){
   if(!window.claude||!window.claude.use) return settle();
   try{
@@ -3082,6 +3107,7 @@ function start(){
   tickEnc(); refreshDots(); privUI(); hud(); if(S.q==null){ S.q=0; S.qs=0; } dailyLaisee(); questUI();
   if(connectSettled&&(!DB||synced)) maybeOffline();
   flushPlayer(true); pushPresence(true); if(ROOM&&!GROOM) joinGangRoom(); if(DB&&!subChat) subscribeChat();
+  { let m=null; try{ m=sessionStorage.getItem('turf_sync_msg'); sessionStorage.removeItem('turf_sync_msg'); }catch(e){} if(m){ setTimeout(()=>{ toast(m); log(m); },1200); } }
   feed(`${S.nm} 出動！身邊有 ${venuesNear(P.x,P.y,RANGE).filter(near).length} 個地方可以做嘢`); refreshDots();
 }
 let last=performance.now(), slow=0;
@@ -3119,7 +3145,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden){ save(); 
 
 cam.x=1800; cam.y=4600; cam.z=.06;
 window.__turf={gainXP:x=>gainXP(x),get QUESTS(){return QUESTS},questTick,talk,sceneURL,get RDS(){return RDS},get S(){return S},get ENC(){return ENC},get PL(){return PL},get NL(){return NL},V,VM,ST,SM,atkPow,defPow,P,cam,openVenue,doTask,doSearch,doSpecial,dropPk,board,king,isKing,myRank,addPts,collectAll,walkTo,ride,venuesNear,openBag,openRank,openJh,openGang,openTurf,openCrew,openMe,openWallet,computeHolders,joinGang,goSolo,gangMembers,gangCap,roleOf,get gangs(){return gangs},get HOLD(){return HOLD},visiblePeers,openPeer,myKings,simFight,enMax,stMax,box:()=>BOX.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),openBoxAt:i=>openBox(BOX[i]),dropGear,mkItem,equip,fx,fxDirty,wear,repairAll,ride,curBosses,bossState,bossTick,injectBlows(o){ Object.assign(BLOWS,o); rebuildBlows(); bump(); },claimKOs,openFoe,brawl,foeOf,simFight,get brawling(){return brawling},raidNow(){raidT=0;}};
-Object.assign(window.__turf,{codex:()=>{ const items={}; for(const [k,it] of Object.entries(ITEMS)) items[k]={...it,art:artURL(k)};
+Object.assign(window.__turf,{cloudSave:(f,t)=>cloudSave(f,t),codex:()=>{ const items={}; for(const [k,it] of Object.entries(ITEMS)) items[k]={...it,art:artURL(k)};
   const tats={}; for(const [k,t] of Object.entries(TATS)) tats[k]={n:t.n,fx:t.fx,req:t.req,art:artURL(k)};
   const types={}; for(const [k,t] of Object.entries(TYPES)) types[k]={n:t.n,g:t.g,t:t.t,sp:t.sp||'',pk:t.pk||0,heal:t.heal||0,safe:t.safe||0,pawn:t.pawn||0};
   const cnt={}; for(const v of V) cnt[v.k]=(cnt[v.k]||0)+1;
