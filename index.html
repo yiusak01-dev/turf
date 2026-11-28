@@ -500,7 +500,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="57633a6d4a";</script>
+<script>window.__BUILD="bfb132c7d5";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=fcd6ec6b"></script>
 <script>
@@ -648,6 +648,12 @@ const FXR={combo:[3,8],crit:[2,6],dmg:[4,10],inc:[2,6],rob:[3,8],luck:[4,10],xp:
 const TATS={t1:{n:'青龍',fx:{atkp:5},req:'升到 Lv 5',ok:()=>S.lv>=5},t2:{n:'白虎',fx:{defp:5},req:'做第一個龍頭',ok:()=>(S.stats.taken||0)>=1},
   t3:{n:'關公',fx:{crit:5},req:'升到 Lv 15',ok:()=>S.lv>=15},t4:{n:'九紋龍',fx:{inc:5},req:'同時做 10 個龍頭',ok:()=>myKings().length>=10},
   t5:{n:'鳳凰',fx:{en:10},req:'升到 Lv 25',ok:()=>S.lv>=25},t6:{n:'麒麟',fx:{atkp:3,defp:3,inc:3},req:'升到 Lv 40',ok:()=>S.lv>=40}};
+/* tattoo grades: each unlocked tattoo has a 品質 (普通→傳說) and 強化 +0…+9. Power = base × quality × (1 + 15% per +1).
+   Two tattoo slots. Enhance with cash; at +5 or above you can 升品 to the next grade, keeping the +N. */
+const TATSLOTS=['t','t2'], TENH=[1,1,.95,.9,.8,.7,.6,.5,.4];
+const tatS=k=>{ S.tatQ=S.tatQ||{}; return S.tatQ[k]||(S.tatQ[k]={q:0,e:0}); };
+function tatFx(k){ const t=TATS[k], g=tatS(k), m=QN[g.q].m*(1+.15*g.e), out={}; for(const [a,b] of Object.entries(t.fx)) out[a]=Math.round(b*m*10)/10; return out; }
+const tatEnhCost=k=>{ const g=tatS(k); return 300*(g.q+1)*(g.e+1); }, tatUpCost=k=>{ const g=tatS(k); return 2000*(g.q+1)*(g.q+1); };
 const INVCAP=30;
 let IID=0;
 function mkItem(b,q,plain){ const it=ITEMS[b], Q=QN[q]; const o={id:'i'+now().toString(36)+(IID++).toString(36)+rnd(1296).toString(36),b,q,e:0,fx:[]};
@@ -665,7 +671,7 @@ function iFx(o){ const out=[]; const it=ITEMS[o.b]; if(it.fx) for(const [k,v] of
 let FXC=null, FXT=0;
 function fx(k){ if(!S) return 0; if(!FXC||now()-FXT>500){ FXC={}; FXT=now();
     for(const s of ['w','a','j']){ const o=eqItem(s); if(!o||broken(o)) continue; for(const [kk,v] of iFx(o)) FXC[kk]=(FXC[kk]||0)+v; }
-    const t=S.eq&&TATS[S.eq.t]; if(t&&(S.tatU||[]).includes(S.eq.t)) for(const [kk,v] of Object.entries(t.fx)) FXC[kk]=(FXC[kk]||0)+v; }
+    for(const sl of TATSLOTS){ const k=S.eq&&S.eq[sl]; if(k&&TATS[k]&&(S.tatU||[]).includes(k)) for(const [kk,v] of Object.entries(tatFx(k))) FXC[kk]=(FXC[kk]||0)+v; } }
   return FXC[k]||0; }
 const fxDirty=()=>{ FXC=null; };
 const wStat=()=>{ const o=eqItem('w'); return o?iStat(o):ITEMS.w1.a; }, aStat=()=>{ const o=eqItem('a'); return o?iStat(o):ITEMS.a1.d; };
@@ -686,13 +692,13 @@ function rollQ(w){ w=w.slice(); const lk=1+fx('luck')/100; for(let i=2;i<5;i++) 
   let t=Math.random()*w.reduce((a,b)=>a+b,0); for(let i=0;i<5;i++){ if((t-=w[i])<=0) return i; } return 0; }
 function pickBase(slot,lvCap){ const c=Object.entries(ITEMS).filter(([k,it])=>it.s===slot&&it.p>0&&it.lv<=lvCap).sort((a,b)=>b[1].lv-a[1].lv).slice(0,3); return c.length?c[rnd(c.length)][0]:slot+'1'; }
 /* 彈幕: 史詩 or 傳說 gear scrolls across every online player's screen */
-function shoutLoot(o,how){ if(!o||o.q<3||!S) return; const d={nm:S.nm,g:S.gang.solo?'':S.gang.n,q:o.q,it:iName(o),how:how||'',where:(()=>{ let b=null,bd=RANGE; for(const v of venuesNear(P.x,P.y,RANGE)){ const d=dist(v,P); if(d<bd){ bd=d; b=v; } } return b?b.n:''; })(),x:Math.round(P.x),y:Math.round(P.y),t:now()};
+function shoutLoot(o,how){ if(!o||o.q<3||!S) return; const d={nm:S.nm,g:S.gang.solo?'':S.gang.n,q:o.q,it:o.tat||iName(o),how:how||'',x:Math.round(P.x),y:Math.round(P.y),t:now()};
   danmaku(d,true); if(ROOM&&ROOM.emit) try{ ROOM.emit('loot',d); }catch(e){} }
 function gotLoot(d){ if(!d||typeof d!=='object') return; const q=Math.round(num(d.q,0,4)); if(q<3) return;
   if(now()-num(d.t,0,1e15)>60000) return; danmaku({nm:str(d.nm,16),g:str(d.g,16),q,it:str(d.it,24),how:str(d.how,4),where:str(d.where,24),x:num(d.x,-1e5,1e5),y:num(d.y,-1e5,1e5)},false); }
 const DMQ=[]; let dmBusy=false;
 function danmaku(d,mine){ const far=Math.hypot(d.x-P.x,d.y-P.y), near=far<3000;
-  const txt=`${mine?'你':esc(d.nm)}${d.g&&!mine?`（${esc(d.g)}）`:''}${d.how==='合成'?' 合成出':' 攞到'} <b style="color:${QN[d.q].c}">${QN[d.q].n} · ${esc(d.it)}</b>${d.where?` · 喺${esc(d.where)}`:''}${!mine&&near?' · 就喺你附近！':''}`;
+  const txt=`${mine?'你':esc(d.nm)}${d.g&&!mine?`（${esc(d.g)}）`:''}${d.how==='合成'?' 合成出':d.how==='紋身'?' 嘅紋身升到':' 攞到'} <b style="color:${QN[d.q].c}">${QN[d.q].n} · ${esc(d.it)}</b>`;
   DMQ.push({txt,q:d.q}); if(!mine){ feed(txt.replace(/<[^>]+>/g,'')); } pumpDm(); }
 function pumpDm(){ if(dmBusy||!DMQ.length) return; dmBusy=true; const {txt,q}=DMQ.shift(); const el=document.createElement('div'); el.className='dmk'+(q>=4?' leg':''); el.innerHTML=`<i>${q>=4?'傳說':'史詩'}</i>${txt}`;
   document.body.appendChild(el); const w=el.offsetWidth, dur=Math.max(6500,(innerWidth+w)*13);
@@ -2088,11 +2094,11 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop'].includes(
   const eqIds=new Set(Object.values(S.eq)); let body='';
   if(bagTab==='gear'){
     const sl=s=>{ const o=eqItem(s); return `<div class="dslot">${o?tileHTML(o,{attr:`data-it="${o.id}"`}):emptyTile('')}<small>${SLOTN[s]}</small></div>`; };
-    const tat=S.eq.t&&TATS[S.eq.t], car=S.gear.r||'r0';
+    const car=S.gear.r||'r0', tslot=(sl,lbl)=>{ const k=S.eq[sl]&&TATS[S.eq[sl]]?S.eq[sl]:null, g=k?tatS(k):null; return `<div class="dslot">${k?keyTile(k,{c:QN[g.q].c,attr:`data-tat-open="${sl}"`,tag:g.e?'+'+g.e:''}):`<button class="slot empty" data-tat-open="${sl}"><span>＋</span></button>`}<small>${lbl}</small></div>`; };
     body=`<div class="doll">
-      <div class="dcol">${sl('w')}${sl('a')}</div>
+      <div class="dcol">${sl('w')}${sl('a')}${tslot('t2','紋身二')}</div>
       <div class="hero"><img src="${meURL()}" alt=""><div class="hstat"><span>攻 <b>${atkPow()}</b></span><span>守 <b>${defPow()}</b></span></div><small>${rankOf(S.lv)} · Lv ${S.lv}</small></div>
-      <div class="dcol">${sl('j')}<div class="dslot">${tat?keyTile(S.eq.t,{c:'#ffd23f',attr:'data-tat-open="1"'}):`<button class="slot empty" data-tat-open="1"><span>＋</span></button>`}<small>紋身</small></div><div class="dslot">${keyTile(car,{c:'#4aa8ff',attr:'data-car-open="1"'})}<small>交通</small></div></div>
+      <div class="dcol">${sl('j')}${tslot('t','紋身一')}<div class="dslot">${keyTile(car,{c:'#4aa8ff',attr:'data-car-open="1"'})}<small>交通</small></div></div>
     </div>`;
     { const worn=['w','a'].map(eqItem).filter(o=>o&&o.dur!=null&&o.dur<o.dm), rc=worn.reduce((a,o)=>a+repairCost(o),0), here=svcHere(FIXK);
       if(rc) body+=`<button class="btn jade" id="bagFix" ${S.cash<(here?rc:rc*2)?'disabled':''}>${here?'維修身上裝備':'叫師傅上門維修'} · $${fmt(here?rc:rc*2)}<small>${worn.map(o=>`${ITEMS[o.b].n} ${o.dur}/${o.dm}`).join(' · ')}${here?'':' · 去車房、大押、金行整半價'}</small></button>`; }
@@ -2124,7 +2130,7 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop'].includes(
   on('[data-it]',d=>itemCard(d.it));
   if($('bagFix')) $('bagFix').onclick=()=>{ const worn=['w','a'].map(eqItem).filter(o=>o&&o.dur!=null&&o.dur<o.dm); if(fixAll(worn,svcHere(FIXK)?1:2)) openBag(); };
   on('[data-use-open]',d=>useCard(d.useOpen));
-  on('[data-tat-open]',()=>tatCard());
+  on('[data-tat-open]',d=>tatCard(d.tatOpen==='t2'?'t2':'t'));
   on('[data-car-open]',()=>carCard());
   on('[data-shop]',d=>shopCard(d.shop));
   on('[data-craft]',d=>{ const [s2,q]=d.craft.split(':'); craft(s2,+q); openBag(); });
@@ -2157,11 +2163,27 @@ function fixBtn(list,after){ const base=list.reduce((a,o)=>a+repairCost(o),0); i
 function useCard(k){ const it=ITEMS[k]; const eff=it.buff?'防守 +25%（24 小時）':[it.hp?`血 +${it.hp}`:'',it.en?`精力 +${it.en}`:'',it.st?`體力 +${it.st}`:''].filter(Boolean).join(' · ');
   const btns=[{t:`用（剩 ${S.bag[k]||0}）`,c:'gold',dis:!S.bag[k],f:()=>{ if(!S.bag[k]) return; S.bag[k]--; if(it.hp) S.hp=Math.min(hpMax(),S.hp+it.hp); if(it.en) S.en=Math.min(enMax(),S.en+it.en); if(it.st) S.st=Math.min(stMax(),S.st+it.st); if(it.buff){ S.buff[it.buff]=now()+86400000; dirtyPlayer(); } SFX.coin(); toast(`${it.n}：${eff}`); save(); S.bag[k]?useCard(k):(closeOv(),openBag()); }},{t:'返去',c:'ghost',f:()=>{ closeOv(); openBag(); }}];
   openOv(cardHead(artURL(k),'#3ccf91',it.n,'補給')+`<div class="istat"><div>${eff}</div></div>`+cardBtns(btns)); bindCard(btns); }
-function tatCard(){ const list=Object.entries(TATS);
-  const h=`<h2 style="font-size:19px">紋身 · 永久，唔會壞</h2><div class="inv">${list.map(([k,t])=>{ const has=(S.tatU||[]).includes(k); return `<div class="shopt ${has?'':'lock'}">${keyTile(k,{c:has?'#ffd23f':'#3a3145',attr:has?`data-tat="${k}"`:'',tag:S.eq.t===k?'紋咗':''})}<small>${t.n}</small></div>`; }).join('')}</div>
-    <div class="note" style="font-size:12px">${list.map(([k,t])=>`<b>${t.n}</b>：${Object.entries(t.fx).map(([a,b])=>fxStr(a,b)).join('、')}${(S.tatU||[]).includes(k)?'':`（${t.req}）`}`).join('<br>')}</div>`;
-  const btns=[{t:'返去',c:'ghost',f:()=>{ closeOv(); openBag(); }}]; openOv(h+cardBtns(btns)); bindCard(btns);
-  ov.querySelectorAll('[data-tat]').forEach(el=>el.onclick=()=>{ S.eq.t=el.dataset.tat; fxDirty(); SFX.level(); toast(`紋咗${TATS[el.dataset.tat].n}`); save(); tatCard(); }); }
+function tatCard(slot){ slot=slot||'t'; const list=Object.entries(TATS), other=S.eq[slot==='t'?'t2':'t'];
+  const h=`<h2 style="font-size:19px">${slot==='t'?'紋身一':'紋身二'} · 揀一個紋上身</h2><div class="note" style="font-size:12px">紋身永久唔會壞。可以同時紋兩個（唔可以重複）。撳已解鎖嘅紋身可以強化（+1 至 +9）；強化到 +5 就可以升品（普通→精良→稀有→史詩→傳說），強化等級會保留。</div>
+    <div class="inv">${list.map(([k,t])=>{ const has=(S.tatU||[]).includes(k), g=tatS(k), on=S.eq.t===k?'紋一':S.eq.t2===k?'紋二':''; return `<div class="shopt ${has?'':'lock'}">${keyTile(k,{c:has?QN[g.q].c:'#3a3145',attr:has?`data-tat="${k}"`:'',tag:on||(has&&g.e?'+'+g.e:'')})}<small>${t.n}</small></div>`; }).join('')}</div>
+    <div class="note" style="font-size:12px">${list.map(([k,t])=>{ const has=(S.tatU||[]).includes(k), g=tatS(k); return `<b style="color:${has?QN[g.q].c:'inherit'}">${t.n}</b>${has?` ${QN[g.q].n}${g.e?' +'+g.e:''}`:''}：${Object.entries(has?tatFx(k):t.fx).map(([a,b])=>fxStr(a,b)).join('、')}${has?'':`（${t.req}）`}`; }).join('<br>')}</div>`;
+  const btns=[]; if(S.eq[slot]) btns.push({t:'除低呢格',c:'ghost',f:()=>{ delete S.eq[slot]; fxDirty(); save(); tatCard(slot); }});
+  btns.push({t:'返去',c:'ghost',f:()=>{ closeOv(); openBag(); }}); openOv(h+cardBtns(btns)); bindCard(btns);
+  ov.querySelectorAll('[data-tat]').forEach(el=>el.onclick=()=>tatOne(el.dataset.tat,slot)); }
+function tatOne(k,slot){ const t=TATS[k], g=tatS(k), Q=QN[g.q], ec=tatEnhCost(k), uc=tatUpCost(k), where=S.eq.t===k?'t':S.eq.t2===k?'t2':null;
+  const nx=g.e<ENHMAX?(()=>{ const m=QN[g.q].m*(1+.15*(g.e+1)); return Object.entries(t.fx).map(([a,b])=>fxStr(a,Math.round(b*m*10)/10)).join('、'); })():'';
+  const up=g.q<4?(()=>{ const m=QN[g.q+1].m*(1+.15*g.e); return Object.entries(t.fx).map(([a,b])=>fxStr(a,Math.round(b*m*10)/10)).join('、'); })():'';
+  const h=cardHead(artURL(k),Q.c,`${t.n}${g.e?' +'+g.e:''}`,`紋身 · ${Q.n}${where?` · 紋咗喺${where==='t'?'紋身一':'紋身二'}`:''}`)+
+    `<div class="istat"><div>${Object.entries(tatFx(k)).map(([a,b])=>`<span class="fxc">${fxStr(a,b)}</span>`).join(' ')}</div>
+     <div style="font-size:12.5px;color:var(--tx2)">品質：${QN.map((x,i)=>`<b style="color:${i<=g.q?x.c:'#4a4252'};font-size:12.5px;font-family:inherit">${x.n}</b>`).join(' › ')}</div>
+     ${nx?`<div style="font-size:12.5px;color:var(--tx2)">強化到 +${g.e+1}：${nx}</div>`:''}
+     ${up?`<div style="font-size:12.5px;color:var(--tx2)">升品到${QN[g.q+1].n}：${up}（強化 +${g.e} 保留）${g.e<5?`，要強化到 +5 先升得`:''}</div>`:''}</div>`;
+  const btns=[];
+  if(where!==slot&&S.eq[slot==='t'?'t2':'t']!==k) btns.push({t:`紋喺${slot==='t'?'紋身一':'紋身二'}`,c:'gold',f:()=>{ S.eq[slot]=k; fxDirty(); SFX.level(); toast(`紋咗${t.n}`); save(); tatOne(k,slot); }});
+  if(g.e<ENHMAX) btns.push({t:`強化 +${g.e+1} · ${Math.round(TENH[g.e]*100)}%`,s:`$${fmt(ec)}${g.e>=6?' · 失手跌一級':''}`,c:'',dis:S.cash<ec,f:()=>{ if(S.cash<ec) return; S.cash-=ec;
+    if(Math.random()<TENH[g.e]){ g.e++; SFX.level(); toast(`${t.n} 強化成功 +${g.e}`); } else { if(g.e>=6) g.e--; SFX.lose(); toast(g.e>=6?`失手，跌返 +${g.e}`:'強化失手'); } fxDirty(); dirtyPlayer(); save(); tatOne(k,slot); }});
+  if(g.q<4) btns.push({t:`升品到${QN[g.q+1].n}`,s:g.e<5?'要強化到 +5 先升得':`$${fmt(uc)}`,c:'jade',dis:g.e<5||S.cash<uc,f:()=>{ if(g.e<5||S.cash<uc) return; S.cash-=uc; g.q++; SFX.win(); toast(`${t.n} 升到${QN[g.q].n}！`); log(`紋身${t.n}升到${QN[g.q].n}`); if(g.q>=3) shoutLoot({q:g.q,b:k,tat:t.n},'紋身'); fxDirty(); dirtyPlayer(); save(); tatOne(k,slot); }});
+  btns.push({t:'返去',c:'ghost',f:()=>tatCard(slot)}); openOv(h+cardBtns(btns)); bindCard(btns); }
 function carCard(){ const own=Object.keys(ITEMS).filter(k=>ITEMS[k].s==='r'&&(ITEMS[k].p===0||S.bag[k]));
   const h=`<h2 style="font-size:19px">交通</h2><div class="inv">${own.map(k=>`<div class="shopt">${keyTile(k,{c:'#4aa8ff',attr:`data-car="${k}"`,tag:S.gear.r===k?'用緊':(renh(k)?'+'+renh(k):'')})}<small>${ITEMS[k].n}</small></div>`).join('')}</div>
     <div class="note" style="font-size:12px">${own.map(k=>{ const it=ITEMS[k]; return `<b>${it.n}</b>：${it.ra?`攻 +${rStat(k,'ra')} 守 +${rStat(k,'rd')} · `:''}速度 ×${it.sp}${it.fd?` · 車費 -${Math.round(it.fd*100)}%`:''}`; }).join('<br>')}</div>`;
