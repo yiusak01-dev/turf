@@ -508,7 +508,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="8e78f8fb54";</script>
+<script>window.__BUILD="1c8a18405c";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=1ff5e6b4"></script>
 <script>
@@ -753,13 +753,21 @@ const svcHere=ks=>venuesNear(P.x,P.y,RANGE).some(v=>ks.includes(v.k)&&near(v));
 function svcNearest(ks){ let best=null,bd=1e9; for(const v of venuesNear(P.x,P.y,4000)){ if(!ks.includes(v.k)) continue; const d=dist(v,P); if(d<bd){ bd=d; best=v; } } return best; }
 const kmTxt=d=>d<1000?Math.round(d)+' 米':(d/1000).toFixed(1)+' 公里';
 function fixAll(list,mul){ let c=0; for(const o of list) c+=repairCost(o); c=Math.ceil(c*mul); if(!c||S.cash<c) return false; S.cash-=c; for(const o of list) if(o&&o.dur!=null) o.dur=o.dm; fxDirty(); dirtyPlayer(); SFX.coin(); toast(mul>1?'師傅上門整好晒':'裝備維修好晒'); save(); return true; }
-/* ---- crafting: 3 of one quality → 1 of the next ---- */
-function craftGroups(){ const g={}; for(const o of S.inv){ if(Object.values(S.eq).includes(o.id)||o.q>=4) continue; const s=ITEMS[o.b].s, k=s+o.q; (g[k]=g[k]||{s,q:o.q,l:[]}).l.push(o); } return Object.values(g).filter(x=>x.l.length>=3); }
+/* ---- crafting: 3 of the very same piece (same model, same quality) → 1 of the next quality.
+   What comes out is the best ordinary model at the materials' own level (not yours), so three cheap 啤酒樽
+   cannot become a high-level weapon. Anything bought at the 黑市 (o.bm) rolls low and never comes out 極品;
+   pieces that were already in bags before this rule count as found, not bought. ---- */
+function craftGroups(){ const g={}; for(const o of S.inv){ if(Object.values(S.eq).includes(o.id)||o.q>=4) continue; const k=o.b+'|'+o.q; (g[k]=g[k]||{k,b:o.b,s:ITEMS[o.b].s,q:o.q,l:[]}).l.push(o); }
+  return Object.values(g).filter(x=>x.l.length>=3).map(x=>{ x.l.sort((a,b)=>(a.bm?0:1)-(b.bm?0:1)); return x; }); }
+const craftUse=g=>g.l.slice(0,3);
+function craftOut(b){ const it=ITEMS[b]; if(it.s!=='w'&&it.s!=='a') return b; return topBase(it.s,Math.min(it.lv,S.lv+2)); }
 const CRAFTP=[1,1,.8,.55,.3], CRAFTFEE=[.1,.1,.15,.2,.3];
-function craft(s,q){ const grp=craftGroups().find(x=>x.s===s&&x.q===q); if(!grp) return; const use=grp.l.sort((a,b)=>ITEMS[a.b].lv-ITEMS[b.b].lv).slice(0,3);
+function craft(key){ const grp=craftGroups().find(x=>x.k===key); if(!grp) return; const q=grp.q, use=craftUse(grp), bm=use.some(o=>o.bm);
   const fee=craftFee(use,q); if(S.cash<fee){ toast('錢唔夠俾手工'); return; } S.cash-=fee; cnt('craft');
   if(Math.random()>=CRAFTP[q+1]){ const lost=use[rnd(3)]; S.inv=S.inv.filter(o=>o!==lost); SFX.lose(); const m=`合成失手！燒咗 ${iName(lost)}，其餘兩件仲喺度`; toast(m); log(m); save(); return; }
-  S.inv=S.inv.filter(o=>!use.includes(o)); const o=mkItem(topBase(s,S.lv+2),q+1); o.nw=now(); S.inv.push(o); shoutLoot(o,'合成');
+  S.inv=S.inv.filter(o=>!use.includes(o)); const o=mkItem(craftOut(grp.b),q+1); o.nw=now();
+  if(bm){ o.bm=1; if(o.r!=null){ const [lo,hi]=QR[q+1]; o.r=Math.round((lo+(hi-lo)*.5*Math.random())*1000)/1000; delete o.jp; } }
+  S.inv.push(o); shoutLoot(o,'合成');
   if(q+1>=2) S.pity=0; SFX.level(); toast(`合成咗 ${iName(o)}！`); log(`合成 ${iName(o)}`); save(); }
 const craftFee=(use,q)=>Math.round(use.reduce((a,o)=>a+iVal(o),0)*CRAFTFEE[q+1]);
 /* ---- tribute from 龍頭 seats, collected with 收數 ---- */
@@ -2282,11 +2290,11 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop'].includes(
     body+=`<div class="note" style="font-size:12px">品質：${QN.map(q=>`<b style="color:${q.c}">${q.n}</b>`).join(' › ')} · 再跌 <b>${Math.max(0,30-(S.pity||0))}</b> 件冇稀有，下一件保證稀有</div>`;
   } else if(bagTab==='craft'){
     const gs=craftGroups();
-    body=`<div class="note"><b>3 件同類同品質</b>合成 <b>1 件高一級</b>，出嚟一定係你等級用得最好嘅款，特效隨機。用緊嘅唔計。<br>成功率：精良 100%、稀有 ${Math.round(CRAFTP[2]*100)}%、史詩 ${Math.round(CRAFTP[3]*100)}%、傳說 ${Math.round(CRAFTP[4]*100)}%。<b>失手會燒咗其中一件</b>，手工錢唔退。</div>`;
-    body+=gs.length?gs.map(g=>{ const use=g.l.slice().sort((a,b)=>ITEMS[a.b].lv-ITEMS[b.b].lv).slice(0,3), fee=craftFee(use,g.q), nq=QN[g.q+1];
+    body=`<div class="note"><b>3 件一模一樣</b>（同款同品質）合成 <b>1 件高一級</b>。出嚟係<b>材料嗰個等級</b>最好嘅款，特效隨機。用緊嘅唔計。<br>有<b>黑市貨</b>做材料：數值偏低，唔會出極品。全部打返嚟、開箱嘅先有機會出極品。<br>成功率：精良 100%、稀有 ${Math.round(CRAFTP[2]*100)}%、史詩 ${Math.round(CRAFTP[3]*100)}%、傳說 ${Math.round(CRAFTP[4]*100)}%。<b>失手會燒咗其中一件</b>，手工錢唔退。</div>`;
+    body+=gs.length?gs.map(g=>{ const use=craftUse(g), fee=craftFee(use,g.q), nq=QN[g.q+1], bm=use.some(o=>o.bm), out=ITEMS[craftOut(g.b)];
       return `<div class="craft">${use.map(o=>tileHTML(o)).join('<i class="plus">＋</i>')}<i class="arr">➜</i><div class="slot glow mystery" style="--qc:${nq.c};--qb:${nq.c}55"><span>?</span></div>
-        <button class="mini gold" data-craft="${g.s}:${g.q}" ${S.cash<fee?'disabled':''}>合成 ${Math.round(CRAFTP[g.q+1]*100)}%<br>$${fmt(fee)}</button><small>${g.l.length} 件${QN[g.q].n}${SLOTN[g.s]} → <b style="color:${nq.c}">${nq.n}${SLOTN[g.s]}</b></small></div>`; }).join('')
-      :`<div class="note">未有 3 件同品質同類嘅裝備。</div>`;
+        <button class="mini gold" data-craft="${esc(g.k)}" ${S.cash<fee?'disabled':''}>合成 ${Math.round(CRAFTP[g.q+1]*100)}%<br>$${fmt(fee)}</button><small>${g.l.length} 件${QN[g.q].n}${esc(ITEMS[g.b].n)} → <b style="color:${nq.c}">${nq.n}${esc(out.n)}</b>${bm?' · <span style="color:#ff9db4">有黑市貨：數值偏低、冇極品</span>':''}</small></div>`; }).join('')
+      :`<div class="note">未有 3 件一模一樣（同款同品質）嘅裝備。黑市買 3 件同款都合得，不過數值會偏低。</div>`;
   } else {
     const ks=Object.keys(ITEMS).filter(k=>ITEMS[k].p>0&&!ITEMS[k].odd&&(['w','a','j','c'].includes(ITEMS[k].s)||(ITEMS[k].s==='r'&&!S.bag[k]))).sort((a,b)=>'wajrc'.indexOf(ITEMS[a].s)-'wajrc'.indexOf(ITEMS[b].s)||ITEMS[a].lv-ITEMS[b].lv);
     body=`<div class="note">黑市只賣<b style="color:${QN[0].c}">普通</b>貨。撳一格睇詳情同買。<br><b>灰色</b>係你未夠級買：升到格仔上面寫嘅 Lv 就買得。執到、合成或者人哋送嘅裝備冇等級限制，邊件都裝得。</div>`;
@@ -2303,7 +2311,7 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop'].includes(
   on('[data-tat-open]',d=>tatCard(d.tatOpen==='t2'?'t2':'t'));
   on('[data-car-open]',()=>carCard());
   on('[data-shop]',d=>shopCard(d.shop));
-  on('[data-craft]',d=>{ const [s2,q]=d.craft.split(':'); craft(s2,+q); openBag(); });
+  on('[data-craft]',d=>{ craft(d.craft); openBag(); });
 }
 /* detail cards (overlay) */
 function cardHead(art,qc,name,sub){ return `<button class="ovx" aria-label="關閉">✕</button><div class="icard"><div class="ibig" style="--qc:${qc};--qb:${qc}55"><img src="${art}" alt=""></div><div class="ihd"><b style="color:${qc}">${esc(name)}</b><small>${sub}</small></div></div>`; }
@@ -2314,7 +2322,7 @@ function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; s
   const main=s==='w'||s==='a'?`${s==='w'?'攻擊':'防守'} <b>+${iStat(o)}</b>${o.jp?' <span class="fxc" style="background:linear-gradient(135deg,#fff3a0,#ffd23f);color:#140f19">極品</span>':''}<br><small style="color:var(--tx2);font-size:12px">${QN[o.q].n}${ITEMS[o.b].n}（+0）一般 ${rg[0]}–${rg[1]}，極品會再高啲${o.e?`；強化 +${o.e} 再加 ${o.e*12}%`:''}</small>`:'';
   const fxs=iFx(o).map(([k,v])=>`<span class="fxc">${fxStr(k,v)}</span>`).join('');
   const e=o.e||0, c=enhCostI(o);
-  let h=cardHead(artURL(o.b),Q.c,iName(o),`${Q.n} · ${it.odd?'奇兵':SLOTN[s]} · 款式 Lv ${it.lv}${on?' · 用緊':''}`)+descHTML(o.b)+(it.excl||o.bd?`<div style="display:flex;gap:6px;flex-wrap:wrap">${it.excl?`<span class="fxc" style="background:linear-gradient(135deg,#fff3a0,#ffd23f);color:#140f19">${esc(it.excl)}</span>`:''}${o.bd?'<span class="fxc" style="border:1px solid #ff3b6b;color:#ff9db4">綁定・唔可以交易</span>':''}</div>`:'');
+  let h=cardHead(artURL(o.b),Q.c,iName(o),`${Q.n} · ${it.odd?'奇兵':SLOTN[s]} · 款式 Lv ${it.lv}${on?' · 用緊':''}`)+descHTML(o.b)+(it.excl||o.bd||o.bm?`<div style="display:flex;gap:6px;flex-wrap:wrap">${o.bm?'<span class="fxc" style="border:1px solid #8f98a3;color:#c4cad1">黑市貨・合成數值偏低</span>':''}${it.excl?`<span class="fxc" style="background:linear-gradient(135deg,#fff3a0,#ffd23f);color:#140f19">${esc(it.excl)}</span>`:''}${o.bd?'<span class="fxc" style="border:1px solid #ff3b6b;color:#ff9db4">綁定・唔可以交易</span>':''}</div>`:'');
   h+=`<div class="istat">${main?`<div>${main}${broken(o)?' <span style="color:#ff3b6b">（爛咗，減半）</span>':''}</div>`:''}${fxs?`<div style="display:grid;gap:6px">${iFx(o).map(([k,v])=>`<div style="display:flex;align-items:baseline;gap:8px"><span class="fxc" style="flex:none">${fxStr(k,v)}</span><span style="color:var(--tx2);font-size:12.5px">${FXD[k]||''}</span></div>`).join('')}</div>`:''}
     ${o.dur!=null?`<div class="durl"><span>耐久${qm('耐久')} ${o.dur}/${o.dm}</span><b class="dur big"><i style="width:${Math.round(100*o.dur/o.dm)}%"></i></b></div>`:''}
     <div style="color:var(--tx2);font-size:12px">價值 $${fmt(iVal(o))}${e?` · 強化 +${e}`:''}</div></div>`+compareHTML(o);
@@ -2376,7 +2384,7 @@ function shopCard(k){ const it=ITEMS[k], pr=itemPrice(k), lock=it.lv>S.lv, lim=b
   const st=it.s==='w'?`攻擊 +${it.a}`:it.s==='a'?`防守 +${it.d}`:it.s==='j'?Object.entries(it.fx).map(([a,b])=>fxStr(a,b)).join('、'):it.s==='r'?`${it.ra?`攻 +${it.ra} 守 +${it.rd} · `:''}速度 ×${it.sp}${it.fd?` · 車費 -${Math.round(it.fd*100)}%`:''}`:[it.hp?`血 +${it.hp}`:'',it.en?`精力 +${it.en}`:'',it.st?`體力 +${it.st}`:''].filter(Boolean).join(' · ');
   const btns=[{t:lock?`Lv ${it.lv} 先買得`:lim===0?'今日買晒':`買 $${fmt(pr)}`,s:lim!=null&&lim>0?`今日仲可以買 ${lim} 件`:'',c:'gold',dis:lock||S.cash<pr||lim===0,f:()=>{
       if(S.cash<pr||lock||buyLeft(k)===0) return;
-      if(['w','a','j'].includes(it.s)){ if(S.inv.length>=INVCAP){ toast('背包滿咗'); return; } S.cash-=pr; const o=mkItem(k,0,true); o.nw=now(); S.inv.push(o); const cur=eqItem(it.s); if(!cur||(cur.q===0&&iStat(cur)<iStat(o))) equip(o); }
+      if(['w','a','j'].includes(it.s)){ if(S.inv.length>=INVCAP){ toast('背包滿咗'); return; } S.cash-=pr; const o=mkItem(k,0,true); o.nw=now(); o.bm=1; S.inv.push(o); const cur=eqItem(it.s); if(!cur||(cur.q===0&&iStat(cur)<iStat(o))) equip(o); }
       else { S.cash-=pr; S.bag[k]=(S.bag[k]||0)+1; noteBuy(k); if(it.s==='r'&&(ITEMS[S.gear.r]||{p:0}).p<it.p) S.gear.r=k; }
       SFX.coin(); toast(`買咗 ${it.n}`); save(); pushPresence(true); shopCard(k); }},{t:'返去',c:'ghost',f:()=>{ closeOv(); openBag('shop'); }}];
   openOv(cardHead(artURL(k),'#c9c4bd',`普通${it.n}`,`${SLOTN[it.s]||''} · Lv ${it.lv} · 你有 $${fmt(S.cash)}`)+descHTML(k)+`<div class="istat"><div>${st}</div></div>`+cardBtns(btns)); bindCard(btns); }
@@ -3127,7 +3135,7 @@ function showHelp(){
    ['gear','裝備',`
     <div class="note"><b>背包</b>：下面「背包」。撳件裝備會同你用緊嗰件比較，▲ 即係好啲。</div>
     <div class="note"><b>黑市</b>：背包 →「黑市」，買普通裝備同補給（跌打酒、凍檸茶、菠蘿油）。</div>
-    <div class="note"><b>合成</b>：背包 →「合成」，3 件同類同品質，夾成 1 件高一級。越高級越易失手（史詩 55%、傳說 30%），失手會燒咗其中一件。</div>
+    <div class="note"><b>合成</b>：背包 →「合成」，3 件一模一樣（同款同品質），夾成 1 件高一級，出嚟係材料嗰個等級最好嘅款。黑市貨做材料數值偏低、唔會出極品。越高級越易失手（史詩 55%、傳說 30%），失手會燒咗其中一件。</div>
     <div class="note"><b>跟級</b>：舊裝備款式追唔上你等級，撳件裝備 →「跟級」，換成你而家用得最好嘅款，品質、強化、特效全部保留。所以靚品質嘅裝備唔會因為升級就變廢。</div>
     <div class="note"><b>強化</b>：撳件裝備 →「強化」，+1 至 +9。<b>耐久要 100% 先強化得</b>，有損耗就先維修。每級攻擊或防守多 12%。+0 至 +3 搏失手冇損失；+4、+5 失手跌一級；<b>+6 以上失手會跌一級，或者有機會爆，永久冇咗</b>。+3 起裝備框會發光（品質色），+6 轉紅色，+9 七彩。</div>
     <div class="note"><b>極品</b>：每件裝備嘅數值都喺品質範圍入面隨機。每件新裝備（搞事、搜查、大茶飯、打交、黑貨箱、懸紅、小弟帶返嚟、合成，連黑市買嘅都計）都有大約 2% 機會係<b>極品</b>（金色「極」字），數值會超過高一級品質嘅最低值，例如極品稀有可以強過普通史詩。攞到會全港彈幕。</div>
