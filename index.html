@@ -2089,12 +2089,12 @@ function openWallet(){
   openSheet('wallet',H('銀行','身上啲錢會俾人搶，銀行啲唔會',icoBox('$','#ffd23f')),
     `<div class="kv"><div><b>$${fmt(S.cash)}</b><small>身上</small></div><div><b>$${fmt(S.bank)}</b><small>銀行</small></div><div><b>${S.pk.length}/5</b><small>貨</small></div></div>
       ${jailed()?`<button class="btn" id="bail2">保釋 $${fmt(bailFee())}<small>喺差館仲有 ${mins(S.jail-now())} 分鐘</small></button>`:''}
-      <div class="note">身上啲錢畀人打贏會跌少少；畀人打到冇血入院，有機會跌一至兩成半（唔會跌晒）。<b>銀行</b>啲錢點都唔會冇，但係買嘢、升級、搭車全部要用身上嘅錢，要用就先攞出嚟。收數同送貨賺嘅錢直接入銀行；自己存入要畀一成手續費。</div>
-      <div class="row2"><button class="btn alt" id="dep" ${S.cash>=10?'':'disabled'}>存入全部<small>收一成：$${fmt(Math.floor(S.cash*.1))}</small></button><button class="btn gold" id="wd" ${S.bank>=1?'':'disabled'}>全部攞出<small>$${fmt(S.bank)}</small></button></div>
+      <div class="note">身上啲錢畀人打贏會跌少少；畀人打到冇血入院，有機會跌一至兩成半（唔會跌晒）。<b>銀行</b>啲錢點都唔會冇，但係買嘢、升級、搭車全部要用身上嘅錢，要用就先攞出嚟。收數同送貨賺嘅錢直接入銀行；自己存入收 1% 手續費。</div>
+      <div class="row2"><button class="btn alt" id="dep" ${S.cash>=10?'':'disabled'}>存入全部<small>手續費 1%：$${fmt(Math.floor(S.cash*.01))}</small></button><button class="btn gold" id="wd" ${S.bank>=1?'':'disabled'}>全部攞出<small>$${fmt(S.bank)}</small></button></div>
       <div class="row2"><button class="btn ghost" id="wd100" ${S.bank>=100?'':'disabled'}>攞 $100</button><button class="btn ghost" id="wd1k" ${S.bank>=1000?'':'disabled'}>攞 $1000</button></div>
       ${S.pk.length?`<div class="sec">身上嘅貨</div><div class="list">${S.pk.map(p=>`<div class="card2"><span class="gi" style="background:#3ccf91;color:#1d1a22">貨</span><div class="t"><b>值 $${p.v}</b><small>由 ${VM[p.from]?esc(VM[p.from].n):'?'} 嚟，送去 1.5 公里外嘅地方放低</small></div></div>`).join('')}</div>`:''}`,'wallet');
   if($('bail2')) $('bail2').onclick=()=>{ payBail(); openWallet(); };
-  if($('dep')) $('dep').onclick=()=>{ const fee=Math.floor(S.cash*.1); S.bank+=S.cash-fee; S.cash=0; SFX.coin(); save(); openWallet(); };
+  if($('dep')) $('dep').onclick=()=>{ const fee=Math.floor(S.cash*.01); S.bank+=S.cash-fee; S.cash=0; SFX.coin(); save(); openWallet(); };
   const wd=n=>{ const x=Math.min(S.bank,n); S.bank-=x; S.cash+=x; SFX.coin(); save(); openWallet(); };
   if($('wd')) $('wd').onclick=()=>wd(S.bank); if($('wd100')) $('wd100').onclick=()=>wd(100); if($('wd1k')) $('wd1k').onclick=()=>wd(1000);
 }
