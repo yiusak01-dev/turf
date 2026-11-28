@@ -508,7 +508,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="bb3e7cdc11";</script>
+<script>window.__BUILD="735272d51b";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=fcd6ec6b"></script>
 <script>
@@ -2259,7 +2259,8 @@ function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; s
   const btns=[];
   if(!on) btns.push({t:'換上',c:'gold',f:()=>{ equip(o); SFX.card(); save(); closeOv(); openBag(); }});
   else btns.push({t:'除低',s:s==='w'?'除低就係空手打交':s==='a'?'除低就冇衫嘅防守':'',c:'ghost',f:()=>{ delete S.eq[s]; if(s==='w'||s==='a'){ S.eqOff=S.eqOff||{}; S.eqOff[s]=1; S.gear[s]=s+'1'; } fxDirty(); dirtyPlayer(); pushPresence(true); SFX.card&&SFX.card(); toast(`除低咗 ${iName(o)}`); save(); closeOv(); openBag(); }});
-  if(e<ENHMAX) btns.push({t:`強化 +${e+1} · ${Math.round(ENHP[e]*100)}%`,s:`$${fmt(c)} · ${enhRisk(e)}`,c:e>=6?'red':'',dis:S.cash<c,f:()=>{ if(S.cash<c) return;
+  const worn=o.dur!=null&&o.dur<o.dm;
+  if(e<ENHMAX) btns.push({t:`強化 +${e+1} · ${Math.round(ENHP[e]*100)}%`,s:worn?`耐久要 100% 先強化得（而家 ${Math.round(100*o.dur/o.dm)}%），先維修`:`$${fmt(c)} · ${enhRisk(e)}`,c:e>=6?'red':'',dis:S.cash<c||worn,f:()=>{ if(S.cash<c||(o.dur!=null&&o.dur<o.dm)) return;
     if(e>=6&&!o._ok){ const b2=[{t:`照搏 · ${Math.round(ENHP[e]*100)}% 成功`,s:`$${fmt(c)}`,c:'red',f:()=>{ o._ok=1; itemCard(o.id); const bb=[...ov.querySelectorAll('[data-cb]')].find(x=>x.innerText.startsWith('強化')); if(bb) bb.click(); }},{t:'唔搏住',c:'ghost',f:()=>itemCard(o.id)}];
       openOv(`<h2 style="font-size:19px">⚠️ 會爆㗎</h2><div class="note"><b>${esc(iName(o))}</b> 強化到 +${e+1}，成功率 ${Math.round(ENHP[e]*100)}%。<br>失手會跌返 +${e-1}；仲有 <b>${Math.round(ENHB[e]*100)}% 機會件裝備爆咗，永久冇咗</b>。手工錢唔退。</div>`+cardBtns(b2)); bindCard(b2); return; }
     delete o._ok; S.cash-=c; S.stats.enhSpent=(S.stats.enhSpent||0)+c;
@@ -3065,7 +3066,7 @@ function showHelp(){
     <div class="note"><b>黑市</b>：背包 →「黑市」，買普通裝備同補給（跌打酒、凍檸茶、菠蘿油）。</div>
     <div class="note"><b>合成</b>：背包 →「合成」，3 件同類同品質，夾成 1 件高一級。越高級越易失手（史詩 55%、傳說 30%），失手會燒咗其中一件。</div>
     <div class="note"><b>跟級</b>：舊裝備款式追唔上你等級，撳件裝備 →「跟級」，換成你而家用得最好嘅款，品質、強化、特效全部保留。所以靚品質嘅裝備唔會因為升級就變廢。</div>
-    <div class="note"><b>強化</b>：撳件裝備 →「強化」，+1 至 +9，每級攻擊或防守多 12%。+0 至 +3 搏失手冇損失；+4、+5 失手跌一級；<b>+6 以上失手會跌一級，或者有機會爆，永久冇咗</b>。+3 起裝備框會發光（品質色），+6 轉紅色，+9 七彩。</div>
+    <div class="note"><b>強化</b>：撳件裝備 →「強化」，+1 至 +9。<b>耐久要 100% 先強化得</b>，有損耗就先維修。每級攻擊或防守多 12%。+0 至 +3 搏失手冇損失；+4、+5 失手跌一級；<b>+6 以上失手會跌一級，或者有機會爆，永久冇咗</b>。+3 起裝備框會發光（品質色），+6 轉紅色，+9 七彩。</div>
     <div class="note"><b>極品</b>：每件裝備嘅數值都喺品質範圍入面隨機。每件新裝備（搞事、搜查、大茶飯、打交、黑貨箱、懸紅、小弟帶返嚟、合成，連黑市買嘅都計）都有大約 2% 機會係<b>極品</b>（金色「極」字），數值會超過高一級品質嘅最低值，例如極品稀有可以強過普通史詩。攞到會全港彈幕。</div>
     <div class="note"><b>維修</b>：每次用都會蝕耐久，用完能力減半。喺車房、大押、金行整係正價，喺其他地方叫師傅上門要雙倍。<br>${gBtn(['gar','pawn','gold'])}</div>
     <div class="note"><b>賣嘢</b>：大押、金行、找換店收三成價；喺其他地方網上放售得兩成。<br>${gBtn(['pawn','gold','fx'])}</div>
