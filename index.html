@@ -508,7 +508,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="5696ead133";</script>
+<script>window.__BUILD="f66b4e1e0e";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=fcd6ec6b"></script>
 <script>
@@ -1065,6 +1065,15 @@ async function cloudLoad(){ if(!DB||!MYID) return; let cloud=null;
     if(started){ location.reload(); return; }
     S=cloud; TALKQ.length=0; talking=false; ov.hidden=true; ov.classList.remove('bare'); ov.innerHTML=''; start(); feed(`歡迎返嚟 ${S.nm}，已經由雲端攞返你嘅進度`); }
   else cloudSave(true); }
+/* 管理員送嘢: grants/<uid> can only be written by the server (RLS). Each grant is applied once, quietly (no 彈幕). */
+async function checkGrants(){ if(!DB||!MYID||!S||!started||!mineSave()) return; let d=null; try{ const sn=await DB.doc('grants/'+MYID).get(); d=sn&&sn.data?sn.data():null; }catch(e){ return; }
+  if(!d||!Array.isArray(d.list)) return; S.grants=S.grants||[]; let got=0;
+  for(const g of d.list){ if(!g||!g.id||S.grants.includes(String(g.id))) continue; S.grants.push(String(g.id)); let n=0;
+    for(const x of (Array.isArray(g.items)?g.items:[])){ if(!x||!ITEMS[x.b]) continue; const q=clamp(Math.round(num(x.q,0,4)),0,4), o=mkItem(x.b,q,!!x.plain);
+      o.e=clamp(Math.round(num(x.e,0,9)),0,ENHMAX); if(x.jp&&(ITEMS[x.b].a||ITEMS[x.b].d)){ o.jp=1; o.r=Math.round((q<4?QR[q+1][0]:QR[4][1])*rr(1.03,1.07)*1000)/1000; }
+      o.nw=now(); S.inv.push(o); if(x.equip) equip(o); n++; }
+    got+=n; const m=str(g.msg,60)||`收到管理員送嘅 ${n} 件裝備`; toast(m); log(m); feed(m); }
+  if(got){ fxDirty(); dirtyPlayer(); save(); cloudSave(true); SFX.win&&SFX.win(); if(sheetKind==='bag') openBag(); } }
 async function cloudSave(force){ if(!DB||!MYID||!S||!mineSave()) return; if(!force&&now()-lastCloud<20000) return; lastCloud=now();
   try{ const keep={...S,log:(S.log||[]).slice(0,25)}; await DB.doc(SAVEP()).set({v:3,t:S.saved||now(),s:JSON.stringify(keep)}); }catch(e){} }
 async function connect(){
@@ -1082,6 +1091,7 @@ async function connect(){
         if(S.gang.solo&&S.gang.id!=='solo.'+MYID) S.gang.id='solo.'+MYID;
         for(const k of Object.keys(S.pts)) if(k.startsWith('f.me.')){ S.pts[flagId(MYID,k.slice(5))]=S.pts[k]; delete S.pts[k]; }
         if(S.flags.length) writeFlags(); save(); }
+      setTimeout(checkGrants,3000); setInterval(checkGrants,60000);
       const loadT=setTimeout(()=>feed('共享地圖連線慢，暫時顯示自己嘅資料'),10000);
       DB.collection('players').onSnapshot(snap=>{ clearTimeout(loadT); const next={}; for(const d of snap.docs){ const raw=d.data(); if(raw) next[d.id]=cleanPlayer(raw); } PL=next; bump(); GLC.t=0; checkMyGang();
         if(!synced){ synced=true; flushPlayer(true); maybeOffline(); } },()=>{ DB=null; dbFail(); });
@@ -3067,7 +3077,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden){ save(); 
 
 cam.x=1800; cam.y=4600; cam.z=.06;
 window.__turf={gainXP:x=>gainXP(x),get QUESTS(){return QUESTS},questTick,talk,sceneURL,get RDS(){return RDS},get S(){return S},get ENC(){return ENC},get PL(){return PL},get NL(){return NL},V,VM,ST,SM,atkPow,defPow,P,cam,openVenue,doTask,doSearch,doSpecial,dropPk,board,king,isKing,myRank,addPts,collectAll,walkTo,ride,venuesNear,openBag,openRank,openJh,openGang,openTurf,openCrew,openMe,openWallet,computeHolders,joinGang,goSolo,gangMembers,gangCap,roleOf,get gangs(){return gangs},get HOLD(){return HOLD},visiblePeers,openPeer,myKings,simFight,enMax,stMax,box:()=>BOX.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),openBoxAt:i=>openBox(BOX[i]),dropGear,mkItem,equip,fx,fxDirty,wear,repairAll,ride,curBosses,bossState,bossTick,injectBlows(o){ Object.assign(BLOWS,o); rebuildBlows(); bump(); },claimKOs,openFoe,brawl,foeOf,simFight,get brawling(){return brawling},raidNow(){raidT=0;}};
-Object.assign(window.__turf,{sharedBoxes,visibleBoxes,openBox,boxClaims,setPeers:a=>{ lobbyPeers=a; },openSchool,schoolBoard,flagFoe,flagFight,plantSchool,guardFlag,flagHolder,myFlags,scholarship,flush:()=>{ dirtyPlayer(); flushPlayer(true); },fcode,addFriendByCode,friendCard,openDM,transferCard,sendJob,claimJob,jobsReady,openFly,leashR,walkTo,turfCache,GPS,fuelKing,fare,openJh,crewCard});
+Object.assign(window.__turf,{checkGrants,sharedBoxes,visibleBoxes,openBox,boxClaims,setPeers:a=>{ lobbyPeers=a; },openSchool,schoolBoard,flagFoe,flagFight,plantSchool,guardFlag,flagHolder,myFlags,scholarship,flush:()=>{ dirtyPlayer(); flushPlayer(true); },fcode,addFriendByCode,friendCard,openDM,transferCard,sendJob,claimJob,jobsReady,openFly,leashR,walkTo,turfCache,GPS,fuelKing,fare,openJh,crewCard});
 if(S&&S.gang) start();
 else intro(()=>{ if(!S) showSetup(); });
 connect();
