@@ -1782,7 +1782,7 @@ async function pvp(pr,dp){
 /* ================= progression, income, attacks ================= */
 const bailFee=()=>Math.round(200+S.lv*90+S.lv*S.lv*6);
 function maybeArrest(p){ if(Math.random()>=p*(1-Math.min(60,fx('safe'))/100)) return; S.jail=now()+10*60000; log('畀差佬拉咗返差館'); setTimeout(()=>talk([['ken',`畀差佬拉咗！保釋要 $${fmt(bailFee())}，唔保就坐 10 分鐘先出得返嚟。去「地盤 → 銀行」都可以保釋。`]]),900); }
-function payBail(){ const f=bailFee(); if(!jailed()) return; if(S.cash>=f) S.cash-=f; else if(S.cash+S.bank>=f){ S.bank-=f-S.cash; S.cash=0; } else { toast('錢唔夠保釋'); return; } S.jail=0; SFX.coin(); toast('律師搞掂，放咗出嚟'); log(`俾咗 $${fmt(f)} 保釋`); save(); }
+function payBail(){ const f=bailFee(); if(!jailed()) return; if(S.cash>=f) S.cash-=f; else { toast('身上錢唔夠保釋，撳右上角個錢去銀行攞錢'); return; } S.jail=0; SFX.coin(); toast('律師搞掂，放咗出嚟'); log(`俾咗 $${fmt(f)} 保釋`); save(); }
 
 function gainXP(x){ if(S.lv>=MAXLV){ S.rx=(S.rx||0)+x; while(S.rx>=RENXP){ S.rx-=RENXP; S.ren=(S.ren||0)+1; toast(`威望升到 ★${S.ren}！收入 +${S.ren}%`); log(`威望 ★${S.ren}`); SFX.level(); dirtyPlayer(); } return; } x=Math.round(x*(1+fx('xp')/100)); S.xp+=x; while(S.lv<MAXLV&&S.xp>=xpNeed(S.lv)){ S.xp-=xpNeed(S.lv); S.lv++; S.en=enMax(); S.st=stMax(); S.hp=hpMax(); toast(`升到 ${rankOf(S.lv)} Lv ${S.lv}！精力體力血全滿`); log(`升到 Lv ${S.lv}`); SFX.level(); dirtyPlayer(); if(RANKS.some(r=>r[0]===S.lv&&r[0]>1)) promote(S.lv); } if(S.lv>=MAXLV) S.xp=0; }
 function checkHosp(){ if(S.hp>0) return; S.hp=Math.round(hpMax()*.3); S.hosp=now()+10*60000; /* knocked out: a good chance to drop part (never all) of the cash you carry; the bank is safe */
@@ -2089,7 +2089,7 @@ function openWallet(){
   openSheet('wallet',H('銀行','身上啲錢會俾人搶，銀行啲唔會',icoBox('$','#ffd23f')),
     `<div class="kv"><div><b>$${fmt(S.cash)}</b><small>身上</small></div><div><b>$${fmt(S.bank)}</b><small>銀行</small></div><div><b>${S.pk.length}/5</b><small>貨</small></div></div>
       ${jailed()?`<button class="btn" id="bail2">保釋 $${fmt(bailFee())}<small>喺差館仲有 ${mins(S.jail-now())} 分鐘</small></button>`:''}
-      <div class="note">身上啲錢畀人打贏會跌少少；畀人打到冇血入院，有機會跌一至兩成半（唔會跌晒）。<b>銀行</b>啲錢點都唔會冇。收數同送貨賺嘅錢直接入銀行；自己存入要畀一成手續費。</div>
+      <div class="note">身上啲錢畀人打贏會跌少少；畀人打到冇血入院，有機會跌一至兩成半（唔會跌晒）。<b>銀行</b>啲錢點都唔會冇，但係買嘢、升級、搭車全部要用身上嘅錢，要用就先攞出嚟。收數同送貨賺嘅錢直接入銀行；自己存入要畀一成手續費。</div>
       <div class="row2"><button class="btn alt" id="dep" ${S.cash>=10?'':'disabled'}>存入全部<small>收一成：$${fmt(Math.floor(S.cash*.1))}</small></button><button class="btn gold" id="wd" ${S.bank>=1?'':'disabled'}>全部攞出<small>$${fmt(S.bank)}</small></button></div>
       <div class="row2"><button class="btn ghost" id="wd100" ${S.bank>=100?'':'disabled'}>攞 $100</button><button class="btn ghost" id="wd1k" ${S.bank>=1000?'':'disabled'}>攞 $1000</button></div>
       ${S.pk.length?`<div class="sec">身上嘅貨</div><div class="list">${S.pk.map(p=>`<div class="card2"><span class="gi" style="background:#3ccf91;color:#1d1a22">貨</span><div class="t"><b>值 $${p.v}</b><small>由 ${VM[p.from]?esc(VM[p.from].n):'?'} 嚟，送去 1.5 公里外嘅地方放低</small></div></div>`).join('')}</div>`:''}`,'wallet');
@@ -2098,7 +2098,8 @@ function openWallet(){
   const wd=n=>{ const x=Math.min(S.bank,n); S.bank-=x; S.cash+=x; SFX.coin(); save(); openWallet(); };
   if($('wd')) $('wd').onclick=()=>wd(S.bank); if($('wd100')) $('wd100').onclick=()=>wd(100); if($('wd1k')) $('wd1k').onclick=()=>wd(1000);
 }
-const payFrom=c=>{ if(S.cash+S.bank<c) return false; if(S.cash>=c) S.cash-=c; else { S.bank-=c-S.cash; S.cash=0; } return true; };
+/* everything is paid from the cash you carry; money has to come out of the bank first (and is then at risk) */
+const payFrom=c=>{ if(S.cash<c){ toast('身上錢唔夠，撳右上角個錢去銀行攞錢'); return false; } S.cash-=c; return true; };
 
 /* ---------- 字頭 = 幫會. 坐館 opens it (Lv 5 + 開山費), appoints up to 3 揸Fit人; everyone else is 成員.
    The gang doc gangs/<坐館 uid> holds name, colour, epoch, officers, kicks and the notice.
@@ -2129,10 +2130,10 @@ function checkMyGang(){ if(!S||!DB||!gangsLoaded||S.gang.solo||S.gang.id===me())
 async function joinGang(g){ if(!S.gang.solo||!g) return; if(gangMembers(g.id).length>=gangCap(g.id)){ toast('呢個字頭滿咗'); return; }
   S.gang={id:g.id,n:g.n,c:g.c,ep:g.ep||0}; S.jt=now(); S.don=0; afterGangChange(); cnt('gangjoin'); SFX.win(); toast(`加入咗 ${g.n}`); log(`加入字頭 ${g.n}`); }
 function openNewGang(){ let col=S.pcol||COLORS[0];
-  const render=()=>{ openOv(`<h2>開山立櫃</h2><p style="margin:0;color:var(--tx2);font-size:13px">你會做 <b style="color:#ffd23f">坐館</b>。開山費 $${fmt(OPENFEE)}，先用身上嘅錢，唔夠再用銀行。</p>
+  const render=()=>{ openOv(`<h2>開山立櫃</h2><p style="margin:0;color:var(--tx2);font-size:13px">你會做 <b style="color:#ffd23f">坐館</b>。開山費 $${fmt(OPENFEE)}，要用身上嘅錢，唔夠就先去銀行攞。</p>
     <label for="gname">字頭名</label><input class="field" id="gname" maxlength="8" value="${esc(($('gname')||{}).value||S.nm+'幫')}">
     <label>代表顏色</label><div class="colors" id="cols">${COLORS.map(c=>`<button style="background:${c}" data-c="${c}" aria-pressed="${c===col}" aria-label="顏色 ${c}"></button>`).join('')}</div>
-    <div class="row2"><button class="btn ghost" id="gnNo">唔開住</button><button class="btn gold" id="gnGo" ${S.cash+S.bank>=OPENFEE?'':'disabled'}>開山 $${fmt(OPENFEE)}</button></div>`);
+    <div class="row2"><button class="btn ghost" id="gnNo">唔開住</button><button class="btn gold" id="gnGo" ${S.cash>=OPENFEE?'':'disabled'}>開山 $${fmt(OPENFEE)}</button></div>`);
     ov.querySelectorAll('#cols button').forEach(b=>b.onclick=()=>{ col=b.dataset.c; ov.querySelectorAll('#cols button').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
     $('gnNo').onclick=()=>{ closeOv(); openGang(); };
     $('gnGo').onclick=()=>{ const n=($('gname').value||'').trim().replace(/[<>]/g,'').slice(0,8); if(!n){ toast('改個名先'); return; }
@@ -2261,7 +2262,7 @@ function openMe(){ const L=hqLv(), c=hqCost(), R=ROLE[S.gang.solo?'mem':roleOf(S
      <div class="sec">輩份</div><div class="ladder">${RANKS.slice().reverse().map(([lv,n])=>`<span class="${S.lv>=lv?'got':''} ${rankOf(S.lv)===n?'cur':''}"><b>${n}</b><small>Lv ${lv}</small></span>`).join('')}</div>
      <div class="sec">私竇</div>
      ${ban('<b style="font-size:24px">竇</b>','#c77dff',L?`${L} 級私竇`:'私竇未裝修',`精力上限 +${5*L} · 體力上限 +${L} · 收入 +${4*L}%`,null)}
-     <button class="btn gold" id="hqUp" ${S.cash+S.bank>=c?'':'disabled'}>裝修到 ${L+1} 級 · $${fmt(c)}<small>永久升級：精力上限 +5、體力上限 +1、收入 +4% · 先用身上錢，唔夠用銀行</small></button>
+     <button class="btn gold" id="hqUp" ${S.cash>=c?'':'disabled'}>裝修到 ${L+1} 級 · $${fmt(c)}<small>永久升級：精力上限 +5、體力上限 +1、收入 +4% · ${S.cash>=c?'用身上嘅錢':'身上錢唔夠，先去銀行攞'}</small></button>
      ${WEB?'<div class="sec">帳號</div><div id="accNote"></div><button class="btn alt" id="accBtn">綁定電郵 / 登入</button>':''}
      <div class="sec">意見箱</div><div class="say"><input id="fbMe" maxlength="140" placeholder="有 bug、想加咩玩法，寫喺度…" aria-label="意見"><button class="mini gold" id="fbMeGo">送出</button></div>
      <div class="sec">最近發生</div><div class="list">${S.log.slice(0,10).map(([t,m])=>`<div class="note" style="padding:7px 10px">${esc(m)} <small style="color:var(--tx2)">${clock(t)}</small></div>`).join('')||'<div class="note">暫時冇嘢。</div>'}</div>
