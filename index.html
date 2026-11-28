@@ -508,7 +508,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="833b033b07";</script>
+<script>window.__BUILD="086a35ab5b";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=fcd6ec6b"></script>
 <script>
@@ -674,6 +674,9 @@ const TQM=[1,1.2,1.45,1.75,2.1], TATSLOTS=['t','t2'], TENH=[1,1,.95,.9,.8,.7,.6,
 const tatS=k=>{ S.tatQ=S.tatQ||{}; return S.tatQ[k]||(S.tatQ[k]={q:0,e:0}); };
 function tatFx(k){ const t=TATS[k], g=tatS(k), m=TQM[g.q]*(1+.15*g.e), out={}; for(const [a,b] of Object.entries(t.fx)) out[a]=Math.round(b*m*10)/10; return out; }
 const tatEnhCost=k=>{ const g=tatS(k); return 300*(g.q+1)*(g.e+1); }, tatUpCost=k=>{ const g=tatS(k); return 2000*(g.q+1)*(g.q+1); };
+/* one funny line per item, shown on its card */
+const IDESC={"w1": "人字拖一拍落去，對方未痛你自己先笑。", "w2": "阿媽留低嘅傳家寶，見過嘅人都驚。", "w3": "大排檔隨手攞，打完仲可以坐低飲杯嘢。", "w4": "工地執返嚟，簡單直接。", "w5": "香港冇人打棒球，但人人屋企都有支。", "w6": "學人揮兩下，小心打中自己後尾枕。", "w7": "街市師傅借嚟嘅，記得還。", "w8": "夏天切西瓜用，其他時間唔好問。", "w9": "關二哥同款，拎出嚟啲人自動企好。", "w10": "飲完唔好掉，仲有用。", "w11": "落雨遮雨，唔落雨遮仇家。", "w12": "車房師傅嘅心頭好，扭螺絲扭乜都得。", "w13": "甩甩下，連打兩下好順手。", "w14": "一甩就長，好有型。", "w15": "阿媽廚房順手借，煮完飯先還。", "w16": "行山開路專用，真係開山都得。", "w17": "睇得太多日本片嘅後果。", "w18": "一出場，全場靜晒。", "w20": "柄磨尖咗，刷完牙順手自衛。", "w21": "細細條，但插中好痛。", "w22": "炒完小炒皇順手拍落去，有鑊氣。", "w23": "射濕對方，佢分心嗰陣你出手。", "w24": "細個玩到大，終於派上用場。", "w25": "唔知邊度嚟，最好唔好問。", "w26": "一槍散開，邊個近邊個中。", "a1": "茶記標準裝束，出汗都要有型。", "a2": "球隊借嚟，號碼係老大揀嘅。", "a3": "九十年代古惑仔指定動作。", "a4": "夏天著都要扮唔熱。", "a5": "越花越大隻，一睇就知係江湖人。", "a6": "唔靚，但係會救命。", "a7": "條金鏈係重點，件恤衫係附送。", "a8": "著白色就唔可以污糟，所以一定要贏。", "a9": "老大出場服，坐低飲茶都有威。", "a10": "晨運伯伯同款，舒服至上。", "a11": "黑色耐髒，你明㗎啦。", "a12": "喺石屎森林迷彩冇乜用，但係型。", "a13": "冇袖，方便展示紋身。", "a14": "飲宴同講數兩用。", "a15": "有啲重，但值得。", "a16": "一行起嚟後面擺動，電影感十足。", "a17": "唔怕人見，最怕人見唔到。", "a18": "傳說中坐館先夠格著。", "j1": "阿嫲求返嚟，保佑執到好嘢。", "j2": "細細條，戴住出手特別準。", "j3": "泰國帶返嚟，差佬見到都繞路。", "j4": "撞爛咗就係幫你擋咗一劫。", "j5": "粗過手指先叫金頸鏈。", "j6": "打落去有印。", "j7": "收數嗰陣望下錶，對方即刻識做。", "j8": "一伸手，大家就知你係邊個。", "r0": "免費，仲可以減肥。", "r1": "走佬必備。", "r2": "新界行村一流。", "r3": "窄巷穿插，差佬追唔到。", "r4": "終於唔使逼地鐵。", "r5": "引擎聲一響，成條街望住你。", "r6": "塞車？咩係塞車？", "c1": "擦完成身藥油味，但好返。", "c2": "少甜，飲完即刻有精神。", "c3": "咖啡加奶茶，雙重提神。", "c4": "牛油要夠厚，食完有力打多兩場。", "c5": "阿媽煲，飲完乜都好返。", "x1": "唔知點解搜到，食咗防守好咗。"};
+const descHTML=k=>IDESC[k]?`<div style="color:var(--tx2);font-size:13px;font-style:italic;padding:0 2px">「${IDESC[k]}」</div>`:'';
 const INVCAP=30;
 let IID=0;
 function mkItem(b,q,plain){ const it=ITEMS[b], Q=QN[q]; const o={id:'i'+now().toString(36)+(IID++).toString(36)+rnd(1296).toString(36),b,q,e:0,fx:[]};
@@ -2249,7 +2252,7 @@ function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; s
   const main=s==='w'||s==='a'?`${s==='w'?'攻擊':'防守'} <b>+${iStat(o)}</b>${o.jp?' <span class="fxc" style="background:linear-gradient(135deg,#fff3a0,#ffd23f);color:#140f19">極品</span>':''}<br><small style="color:var(--tx2);font-size:12px">${QN[o.q].n}${ITEMS[o.b].n}（+0）一般 ${rg[0]}–${rg[1]}，極品會再高啲${o.e?`；強化 +${o.e} 再加 ${o.e*12}%`:''}</small>`:'';
   const fxs=iFx(o).map(([k,v])=>`<span class="fxc">${fxStr(k,v)}</span>`).join('');
   const e=o.e||0, c=enhCostI(o);
-  let h=cardHead(artURL(o.b),Q.c,iName(o),`${Q.n} · ${it.odd?'奇兵':SLOTN[s]} · 款式 Lv ${it.lv}${on?' · 用緊':''}`);
+  let h=cardHead(artURL(o.b),Q.c,iName(o),`${Q.n} · ${it.odd?'奇兵':SLOTN[s]} · 款式 Lv ${it.lv}${on?' · 用緊':''}`)+descHTML(o.b);
   h+=`<div class="istat">${main?`<div>${main}${broken(o)?' <span style="color:#ff3b6b">（爛咗，減半）</span>':''}</div>`:''}${fxs?`<div style="display:grid;gap:6px">${iFx(o).map(([k,v])=>`<div style="display:flex;align-items:baseline;gap:8px"><span class="fxc" style="flex:none">${fxStr(k,v)}</span><span style="color:var(--tx2);font-size:12.5px">${FXD[k]||''}</span></div>`).join('')}</div>`:''}
     ${o.dur!=null?`<div class="durl"><span>耐久${qm('耐久')} ${o.dur}/${o.dm}</span><b class="dur big"><i style="width:${Math.round(100*o.dur/o.dm)}%"></i></b></div>`:''}
     <div style="color:var(--tx2);font-size:12px">價值 $${fmt(iVal(o))}${e?` · 強化 +${e}`:''}</div></div>`+compareHTML(o);
@@ -2277,7 +2280,7 @@ function fixBtn(list,after){ const base=list.reduce((a,o)=>a+repairCost(o),0); i
   return {t:`叫師傅上門維修 · $${fmt(base*2)}`,s:fs?`雙倍價。去 ${fs.n}（${kmTxt(dist(fs,P))}）整只要 $${fmt(base)}`:'雙倍價。車房、大押、金行整就正價',c:'jade',dis:S.cash<base*2,f:()=>{ if(fixAll(list,2)) after(); }}; }
 function useCard(k){ const it=ITEMS[k]; const eff=it.buff?'防守 +25%（24 小時）':[it.hp?`血 +${it.hp}`:'',it.en?`精力 +${it.en}`:'',it.st?`體力 +${it.st}`:''].filter(Boolean).join(' · ');
   const btns=[{t:`用（剩 ${S.bag[k]||0}）`,c:'gold',dis:!S.bag[k],f:()=>{ if(!S.bag[k]) return; S.bag[k]--; if(it.hp) S.hp=Math.min(hpMax(),S.hp+it.hp); if(it.en) S.en=Math.min(enMax(),S.en+it.en); if(it.st) S.st=Math.min(stMax(),S.st+it.st); if(it.buff){ S.buff[it.buff]=now()+86400000; dirtyPlayer(); } SFX.coin(); toast(`${it.n}：${eff}`); save(); S.bag[k]?useCard(k):(closeOv(),openBag()); }},{t:'返去',c:'ghost',f:()=>{ closeOv(); openBag(); }}];
-  openOv(cardHead(artURL(k),'#3ccf91',it.n,'補給')+`<div class="istat"><div>${eff}</div></div>`+cardBtns(btns)); bindCard(btns); }
+  openOv(cardHead(artURL(k),'#3ccf91',it.n,'補給')+descHTML(k)+`<div class="istat"><div>${eff}</div></div>`+cardBtns(btns)); bindCard(btns); }
 function tatCard(slot){ slot=slot||'t'; const list=Object.entries(TATS), other=S.eq[slot==='t'?'t2':'t'];
   const h=`<h2 style="font-size:19px">${slot==='t'?'紋身一':'紋身二'} · 揀一個紋上身</h2><div class="note" style="font-size:12px">紋身永久唔會壞。可以同時紋兩個（唔可以重複）。撳已解鎖嘅紋身可以強化（+1 至 +9）；強化到 +5 就可以升品（普通→精良→稀有→史詩→傳說），強化等級會保留。</div>
     <div class="inv">${list.map(([k,t])=>{ const has=(S.tatU||[]).includes(k), g=tatS(k), on=S.eq.t===k?'紋一':S.eq.t2===k?'紋二':''; return `<div class="shopt ${has?'':'lock'}">${keyTile(k,{c:has?QN[g.q].c:'#3a3145',attr:has?`data-tat="${k}"`:'',tag:on||(has&&g.e?'+'+g.e:'')})}<small>${t.n}</small></div>`; }).join('')}</div>
@@ -2313,7 +2316,7 @@ function shopCard(k){ const it=ITEMS[k], pr=itemPrice(k), lock=it.lv>S.lv, lim=b
       if(['w','a','j'].includes(it.s)){ if(S.inv.length>=INVCAP){ toast('背包滿咗'); return; } S.cash-=pr; const o=mkItem(k,0,true); o.nw=now(); S.inv.push(o); const cur=eqItem(it.s); if(!cur||(cur.q===0&&iStat(cur)<iStat(o))) equip(o); }
       else { S.cash-=pr; S.bag[k]=(S.bag[k]||0)+1; noteBuy(k); if(it.s==='r'&&(ITEMS[S.gear.r]||{p:0}).p<it.p) S.gear.r=k; }
       SFX.coin(); toast(`買咗 ${it.n}`); save(); pushPresence(true); shopCard(k); }},{t:'返去',c:'ghost',f:()=>{ closeOv(); openBag('shop'); }}];
-  openOv(cardHead(artURL(k),'#c9c4bd',`普通${it.n}`,`${SLOTN[it.s]||''} · Lv ${it.lv} · 你有 $${fmt(S.cash)}`)+`<div class="istat"><div>${st}</div></div>`+cardBtns(btns)); bindCard(btns); }
+  openOv(cardHead(artURL(k),'#c9c4bd',`普通${it.n}`,`${SLOTN[it.s]||''} · Lv ${it.lv} · 你有 $${fmt(S.cash)}`)+descHTML(k)+`<div class="istat"><div>${st}</div></div>`+cardBtns(btns)); bindCard(btns); }
 
 /* ================= game-style pages: 小弟 / 地盤 / 銀行 / 字頭 / 江湖 / 我 ================= */
 /* shared bits for the game-style pages */
@@ -3145,7 +3148,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden){ save(); 
 
 cam.x=1800; cam.y=4600; cam.z=.06;
 window.__turf={gainXP:x=>gainXP(x),get QUESTS(){return QUESTS},questTick,talk,sceneURL,get RDS(){return RDS},get S(){return S},get ENC(){return ENC},get PL(){return PL},get NL(){return NL},V,VM,ST,SM,atkPow,defPow,P,cam,openVenue,doTask,doSearch,doSpecial,dropPk,board,king,isKing,myRank,addPts,collectAll,walkTo,ride,venuesNear,openBag,openRank,openJh,openGang,openTurf,openCrew,openMe,openWallet,computeHolders,joinGang,goSolo,gangMembers,gangCap,roleOf,get gangs(){return gangs},get HOLD(){return HOLD},visiblePeers,openPeer,myKings,simFight,enMax,stMax,box:()=>BOX.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),openBoxAt:i=>openBox(BOX[i]),dropGear,mkItem,equip,fx,fxDirty,wear,repairAll,ride,curBosses,bossState,bossTick,injectBlows(o){ Object.assign(BLOWS,o); rebuildBlows(); bump(); },claimKOs,openFoe,brawl,foeOf,simFight,get brawling(){return brawling},raidNow(){raidT=0;}};
-Object.assign(window.__turf,{cloudSave:(f,t)=>cloudSave(f,t),codex:()=>{ const items={}; for(const [k,it] of Object.entries(ITEMS)) items[k]={...it,art:artURL(k)};
+Object.assign(window.__turf,{cloudSave:(f,t)=>cloudSave(f,t),codex:()=>{ const items={}; for(const [k,it] of Object.entries(ITEMS)) items[k]={...it,art:artURL(k),ds:IDESC[k]||''};
   const tats={}; for(const [k,t] of Object.entries(TATS)) tats[k]={n:t.n,fx:t.fx,req:t.req,art:artURL(k)};
   const types={}; for(const [k,t] of Object.entries(TYPES)) types[k]={n:t.n,g:t.g,t:t.t,sp:t.sp||'',pk:t.pk||0,heal:t.heal||0,safe:t.safe||0,pawn:t.pawn||0};
   const cnt={}; for(const v of V) cnt[v.k]=(cnt[v.k]||0)+1;
