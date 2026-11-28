@@ -508,7 +508,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="7d0cd8bedd";</script>
+<script>window.__BUILD="5bcc821151";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=fcd6ec6b"></script>
 <script>
@@ -1077,6 +1077,9 @@ async function checkGrants(){ if(!DB||!MYID||!S||!started||!mineSave()) return; 
   if(!d||!Array.isArray(d.list)) return; S.grants=S.grants||[]; let got=0;
   for(const g of d.list){ if(!g||!g.id||S.grants.includes(String(g.id))) continue; S.grants.push(String(g.id)); let n=0;
     /* take back: remove exact item ids, then wear the best of what's left in any emptied slot */
+    /* restore turf points (and the 龍頭 clock) for places, e.g. after lost progress */
+    if(g.pts&&typeof g.pts==='object'){ let k=0; S.kSince=S.kSince||{}; for(const [vid,n] of Object.entries(g.pts)){ const v=VM[vid], x=Math.round(num(n,0,1e6)); if(!v||!x) continue; S.pts[vid]=(S.pts[vid]||0)+x; S.kSince[vid]=S.kSince[vid]||now(); k++; }
+      if(g.cash) S.bank=(S.bank||0)+Math.round(num(g.cash,0,1e7)); KC.clear(); holdersDirty=true; bump(); got+=k||1; const m=str(g.msg,80)||`補返 ${k} 個地方嘅分數`; toast(m); log(m); feed(m); continue; }
     if(Array.isArray(g.take)){ const ids=new Set(g.take.map(String)), slots=new Set(); let k=0;
       for(const o of S.inv) if(ids.has(o.id)){ for(const sl of Object.keys(S.eq)) if(S.eq[sl]===o.id){ delete S.eq[sl]; slots.add(sl); } k++; }
       S.inv=S.inv.filter(o=>!ids.has(o.id));
