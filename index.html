@@ -486,7 +486,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="52a95ce6b6";</script>
+<script>window.__BUILD="e190b7f168";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=fcd6ec6b"></script>
 <script>
@@ -1330,6 +1330,8 @@ function drawPlayer(t){
   const x=sx(P.x), y=sy(P.y);
   if(GPS.on&&GPS.fix&&!GPS.out&&!(S&&S.trip)){ const gx=sx(GPS.fix.x), gy=sy(GPS.fix.y); ctx.save(); ctx.setLineDash([6,6]); ctx.strokeStyle='rgba(59,240,255,.75)'; ctx.fillStyle='rgba(59,240,255,.06)'; ctx.lineWidth=2;
     ctx.beginPath(); ctx.arc(gx,gy,leashR()*cam.z,0,7); ctx.fill(); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle='#3bf0ff'; ctx.strokeStyle='#fff'; ctx.beginPath(); ctx.arc(gx,gy,5,0,7); ctx.fill(); ctx.stroke(); ctx.restore(); }
+  if(S&&S.trip&&!S.trip.fly&&S.trip.ax!=null){ ctx.save(); ctx.setLineDash([6,6]); ctx.strokeStyle='rgba(255,120,180,.8)'; ctx.fillStyle='rgba(255,120,180,.05)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(sx(S.trip.ax),sy(S.trip.ay),tripR()*cam.z,0,7); ctx.fill(); ctx.stroke(); ctx.restore(); }
   ctx.fillStyle='rgba(255,210,63,.12)'; ctx.strokeStyle='rgba(255,170,0,.6)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(x,y,RANGE*cam.z,0,7); ctx.fill(); ctx.stroke();
   if(P.dx!=null){ ctx.setLineDash([4,6]); ctx.strokeStyle='rgba(255,210,63,.7)'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(sx(P.dx),sy(P.dy)); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle='#ffd23f'; ctx.beginPath(); ctx.arc(sx(P.dx),sy(P.dy),5,0,7); ctx.fill(); }
   const pulse=(t/1200)%1; ctx.strokeStyle=`rgba(255,90,70,${1-pulse})`; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(x,y,14+pulse*26,0,7); ctx.stroke();
@@ -1379,6 +1381,8 @@ function tap(px,py){
   walkTo(wx(px),wy(py));
 }
 function walkTo(x,y){
+  if(S&&S.trip&&!S.trip.fly){ const ax=S.trip.ax!=null?S.trip.ax:P.x, ay=S.trip.ay!=null?S.trip.ay:P.y; if(S.trip.ax==null){ S.trip.ax=ax; S.trip.ay=ay; }
+    if(Math.hypot(x-ax,y-ay)>tripR()){ toast(`只可以喺落車位置 ${tripR()} 米內行，想去遠啲要再搭車`); return; } }
   if(GPS.on&&!(S&&S.trip)){ if(!GPS.fix||Math.hypot(x-GPS.fix.x,y-GPS.fix.y)>leashR()){ toast(`散步圈外：要真係行過去先得（圈半徑 ${leashR()} 米）`); return; } }
   const fly=RD().fly;
   if(!fly&&!onLand(x,y)){ toast('嗰度係海，搭港鐵過去啦'); return; }
@@ -1531,6 +1535,9 @@ function nearestStation(v){ let b=null,bd=1e9; for(const s of ST){ const d=dist(
 const fuelKing=()=>myKings().some(v=>v.k==='fuel');
 const fare=s=>Math.round((15+4*dist(s,P)/1000)*(1+.06*(S.lv-1))*(1-RD().fd)*(fuelKing()?.8:1));
 const stayMin=()=>({r4:20,r5:25,r6:30})[S.gear.r]||15;
+/* a ride drops you at one spot: you can walk around it, not across the district. Changing trains keeps the same clock,
+   and once you're back you wait a while before the next ride. */
+const tripR=()=>leashR()+250, RIDECD=10*60000;
 /* players outside Hong Kong fly in: land at the airport and stay 1-3 days (first flight free) */
 const FLYD=[1,2,3], flyCost=d=>Math.round((800+400*d)*(1+.06*(S.lv-1)));
 const weekNo=()=>Math.floor((now()+8*3600000-4*86400000)/(7*86400000));
@@ -1552,13 +1559,14 @@ function openFly(){ if(!S) return; const inTrip=S.trip&&S.trip.fly; const newbie
     S.cash-=c; S.flights=(S.flights||0)+1; closeSheet();
     S.trip={hx:P.x,hy:P.y,until:now()+n*86400000,to:'機場',fly:1}; const ang=rr(0,Math.PI*2); P.x=a.x+Math.cos(ang)*60; P.y=a.y+Math.sin(ang)*60; P.dx=null; cam.follow=true; cam.x=P.x; cam.y=P.y; cam.z=ZOOM;
     cnt('fly'); const m=`坐飛機嚟到香港，可以留 ${n} 日`; feed(m); log(m); toast(m); SFX.win(); ENC=[]; tickEnc(); gpsUI(); save(); pushPresence(true); }); }
-function endTrip(msg){ if(!S.trip) return; setTimeout(gpsUI,0); P.x=S.trip.hx; P.y=S.trip.hy; P.dx=null; cam.follow=true; cam.x=P.x; cam.y=P.y; S.trip=null; ENC=[]; tickEnc(); feed(msg); toast(msg); save(); pushPresence(true); }
+function endTrip(msg){ if(!S.trip) return; if(!S.trip.fly) S.rideCD=now()+RIDECD; setTimeout(gpsUI,0); P.x=S.trip.hx; P.y=S.trip.hy; P.dx=null; cam.follow=true; cam.x=P.x; cam.y=P.y; S.trip=null; ENC=[]; tickEnc(); feed(msg); toast(msg); save(); pushPresence(true); }
 const mmss=ms=>{ const t=Math.max(0,Math.ceil(ms/1000)); return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`; };
 function ride(s){ if(!s) return; if(WEB&&GPS.out&&!S.trip){ openFly(); return; } const f=fare(s); if(S.cash<f){ toast('錢唔夠搭車'); return; }
   if(S.trip&&S.trip.fly){ S.cash-=f; closeSheet(); const ang=rr(0,Math.PI*2); P.x=s.x+Math.cos(ang)*60; P.y=s.y+Math.sin(ang)*60; P.dx=null; cam.follow=true; cam.x=P.x; cam.y=P.y; cam.z=ZOOM; S.trip.to=s.zh;
     cnt('mtr'); feed(`搭車去咗 ${s.zh}`); ENC=[]; tickEnc(); save(); pushPresence(true); return; }
-  S.cash-=f; closeSheet(); if(!S.trip) S.trip={hx:P.x,hy:P.y}; S.trip.until=now()+stayMin()*60000; S.trip.to=s.zh; const ang=rr(0,Math.PI*2); P.x=s.x+Math.cos(ang)*60; P.y=s.y+Math.sin(ang)*60; P.dx=null; cam.follow=true; cam.x=P.x; cam.y=P.y; cam.z=ZOOM;
-  cnt('mtr'); feed(`${RD().fly?'揸直升機飛咗':'搭車'}去 ${s.zh}，可以留 ${stayMin()} 分鐘`); ENC=[]; tickEnc(); save(); pushPresence(true); }
+  if(!S.trip&&(S.rideCD||0)>now()){ toast(`啱啱搭完車返嚟，${mmss(S.rideCD-now())} 後先可以再搭`); return; }
+  const xfer=!!S.trip; S.cash-=f; closeSheet(); if(!S.trip) S.trip={hx:P.x,hy:P.y,until:now()+stayMin()*60000}; S.trip.to=s.zh; const ang=rr(0,Math.PI*2); P.x=s.x+Math.cos(ang)*60; P.y=s.y+Math.sin(ang)*60; S.trip.ax=P.x; S.trip.ay=P.y; P.dx=null; cam.follow=true; cam.x=P.x; cam.y=P.y; cam.z=ZOOM;
+  cnt('mtr'); feed(xfer?`轉車去 ${s.zh}，仲有 ${mmss(S.trip.until-now())} 就要返`:`${RD().fly?'揸直升機飛咗':'搭車'}去 ${s.zh}，可以喺附近 ${tripR()} 米內留 ${stayMin()} 分鐘`); ENC=[]; tickEnc(); save(); pushPresence(true); }
 const healFee=()=>5+3*S.lv;
 
 /* ================= tasks ================= */
@@ -2564,7 +2572,7 @@ let mtrLine=0;
 function openMtr(){
   const names=[...new Set(LINES.map(l=>l[0]))]; const ids=[...new Set(LINES.filter(l=>l[0]===names[mtrLine]).flatMap(l=>l[2]))];
   openSheet('mtr',H(RD().fly?'直升機':'搭車出去',RD().fly?'你有直升機，去邊都免費':`車費按距離計${RD().fd?`，你有${esc(RD().n)}慳 ${Math.round(RD().fd*100)}%`:''}`),
-    `<div class="note">${S.trip&&S.trip.fly?'你坐緊飛機嚟玩：搭車只收車費，唔會改你嘅留港時間。':`到咗可以留 <b>${stayMin()} 分鐘</b>，夠鐘會自動返去你自己嘅位置${S.trip?`（而家喺${esc(S.trip.to)}，再搭會重新計時）`:''}。有私家車、跑車、直升機可以留耐啲。`}</div><div class="seg">${names.map((n,i)=>`<button data-ln="${i}" aria-pressed="${i===mtrLine}" style="flex:1 0 30%">${esc(n)}</button>`).join('')}</div>
+    `<div class="note">${S.trip&&S.trip.fly?'你坐緊飛機嚟玩：搭車只收車費，唔會改你嘅留港時間。':`到咗可以喺落車位置 <b>${tripR()} 米</b>內（粉紅圈）留 <b>${stayMin()} 分鐘</b>，夠鐘會自動返去你自己嘅位置。${S.trip?`而家喺${esc(S.trip.to)}，轉車<b>唔會</b>重新計時，仲有 ${mmss(S.trip.until-now())}。`:''}返到嚟要等 10 分鐘先可以再搭。${!S.trip&&(S.rideCD||0)>now()?`<br><b>仲要等 ${mmss(S.rideCD-now())}</b>`:''}有私家車、跑車、直升機可以留耐啲、圈大啲。`}</div><div class="seg">${names.map((n,i)=>`<button data-ln="${i}" aria-pressed="${i===mtrLine}" style="flex:1 0 30%">${esc(n)}</button>`).join('')}</div>
      <div class="list">${ids.map(id=>{ const s=SM[id], v=VM[id]; return `<div class="lead"><i style="background:${ownerColor(v)}"></i><b>${esc(s.zh)} <small style="color:var(--muted)">${isKing(v)?'你係 龍頭':esc(king(v).g)}</small></b><button class="mini gold" data-ride="${id}" ${S.cash<fare(s)?'disabled':''}>$${fare(s)}</button></div>`; }).join('')}</div>`);
   on('[data-ln]',d=>{ mtrLine=+d.ln; openMtr(); });
   on('[data-ride]',d=>ride(SM[d.ride]));
