@@ -430,6 +430,8 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 .sfbar .l{left:10px}.sfbar .r{right:10px}
 .ovx{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:12px;border:0;background:rgba(255,255,255,.08);color:#fff;font-size:16px;font-weight:900;z-index:2}
 #ov .card{position:relative}
+.rgts{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:-2px;pointer-events:none}
+.rgts small{justify-self:center;max-width:100%;font-size:10.5px;font-weight:700;color:#e8e0f0;background:rgba(19,15,24,.85);border-radius:8px;padding:0 7px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -444,6 +446,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
     <div class="pill" data-rg="st" title="體力：打架用"><b style="color:var(--st)">體力</b><span class="m"><i id="stBar" style="background:var(--st)"></i></span><span id="stTxt">0</span></div>
     <div class="pill" data-rg="hp" title="血"><b style="color:var(--hp)">血</b><span class="m"><i id="hpBar" style="background:var(--hp)"></i></span><span id="hpTxt">0</span></div>
   </div>
+  <div class="rgts"><small id="enT"></small><small id="stT"></small><small id="hpT"></small></div>
   <div class="feed" id="feed">歡迎嚟到香港</div>
   <button class="quest" id="quest" hidden></button>
   <button class="quest trip" id="tripPill" hidden></button>
@@ -2343,8 +2346,9 @@ async function accountNote(){ const a=ACC(); if(!a) return ''; const st=await a.
   return '<div class="note">⚠️ 未綁定：清咗瀏覽器資料、換手機或者「加入主畫面」之後，進度會冇咗。綁定電郵就唔怕。</div>'; }
 async function openAccount(){ const a=ACC(); if(!a) return; openOv('<h2>帳號</h2><div class="note">載入緊…</div>'); const st=await a.status(); const note=await accountNote();
   let h=`<button class="ovx" aria-label="關閉">✕</button><h2>帳號</h2>${note}`;
-  if(st&&st.anon&&!st.pending) h+=`<label for="acMail">你嘅電郵</label><input class="field" id="acMail" type="email" autocomplete="email" placeholder="you@example.com"><button class="btn gold" id="acBind">綁定電郵<small>會寄一封確認信</small></button>`;
-  if(st&&st.anon&&st.pending) h+=`<div class="row2"><button class="btn gold" id="acDone">我撳咗</button><button class="btn ghost" id="acRe">再寄一次</button></div>`;
+  const pend=pendPw();
+  if(st&&st.anon&&!st.pending) h+=`<label for="acMail">電郵</label><input class="field" id="acMail" type="email" autocomplete="email" placeholder="you@example.com"><label for="acPw1">密碼（最少 6 個字）</label><input class="field" id="acPw1" type="password" autocomplete="new-password"><button class="btn gold" id="acBind">綁定<small>寄一封確認信，撳咗連結就完成</small></button>`;
+  if(st&&st.anon&&st.pending) h+=`${pend?'':`<label for="acPw1">確認之後用嘅密碼（最少 6 個字）</label><input class="field" id="acPw1" type="password" autocomplete="new-password">`}<div class="row2"><button class="btn gold" id="acDone">我撳咗</button><button class="btn ghost" id="acRe">再寄一次</button></div>`;
   if(st&&!st.anon&&st.email&&!st.hasPw) h+=`<label for="acPw">設定密碼（最少 6 個字）</label><input class="field" id="acPw" type="password" autocomplete="new-password"><button class="btn gold" id="acSetPw">設定密碼</button>`;
   if(st&&!st.anon&&st.hasPw) h+=`<label for="acPw">改密碼</label><input class="field" id="acPw" type="password" autocomplete="new-password"><button class="btn ghost" id="acSetPw">改密碼</button>`;
   h+=`<div class="sec" style="margin-top:6px">用電郵登入另一個帳號</div><div class="note" style="font-size:12px">登入之後，呢部機而家嘅進度會換成嗰個帳號嘅進度。</div>
@@ -2352,14 +2356,23 @@ async function openAccount(){ const a=ACC(); if(!a) return; openOv('<h2>帳號</
     <div class="row2"><button class="btn alt" id="acLogin">登入</button><button class="btn ghost" id="acForgot">忘記密碼</button></div>`;
   openOv(h);
   const busy=(b,t)=>{ if(b){ b.disabled=true; b.dataset.t=b.innerHTML; b.textContent=t; } };
-  if($('acBind')) $('acBind').onclick=async()=>{ const e=$('acMail').value.trim(); if(!okMail(e)){ toast('電郵格式唔啱'); return; } busy($('acBind'),'寄緊…'); const err=await a.bindEmail(e); if(err){ toast(/rate|limit/i.test(err)?'寄信太密，等一陣再試':/already|registered|exists/i.test(err)?'呢個電郵已經用咗，試吓用佢登入':'寄唔到：'+err); } else toast('寄咗確認信，記得撳入面條連結'); openAccount(); };
-  if($('acDone')) $('acDone').onclick=async()=>{ await window.__web.sb.auth.refreshSession(); const s2=await a.status(); if(s2&&!s2.anon){ toast('電郵確認咗！設定埋密碼'); } else toast('未確認到，撳咗封信條連結未？'); openAccount(); };
+  if($('acBind')) $('acBind').onclick=async()=>{ const e=$('acMail').value.trim(), pw=$('acPw1').value; if(!okMail(e)){ toast('電郵格式唔啱'); return; } if(pw.length<6){ toast('密碼最少 6 個字'); return; }
+    busy($('acBind'),'寄緊…'); const err=await a.bindEmail(e); if(err){ toast(/rate|limit/i.test(err)?'寄信太密，等一陣再試':/already|registered|exists/i.test(err)?'呢個電郵已經用咗，試吓用佢登入':'寄唔到：'+err); } else { setPendPw(pw); toast('寄咗確認信，撳入面條連結就完成綁定'); } openAccount(); };
+  if($('acDone')) $('acDone').onclick=async()=>{ if($('acPw1')&&$('acPw1').value.length>=6) setPendPw($('acPw1').value); const ok=await finishBind(true); if(!ok) toast('未確認到，撳咗封信條連結未？'); openAccount(); };
   if($('acRe')) $('acRe').onclick=async()=>{ const err=await a.bindEmail(st.pending); toast(err?(/rate|limit/i.test(err)?'寄信太密，等一陣再試':'寄唔到：'+err):'再寄咗一次'); };
   if($('acSetPw')) $('acSetPw').onclick=async()=>{ const pw=$('acPw').value; if(pw.length<6){ toast('密碼最少 6 個字'); return; } busy($('acSetPw'),'設定緊…'); const err=await a.setPassword(pw); toast(err?'設定唔到：'+err:'密碼設定好，綁定完成！'); if(!err) log('綁定咗帳號'); openAccount(); };
   $('acLogin').onclick=async()=>{ const e=$('lgMail').value.trim(), pw=$('lgPw').value; if(!okMail(e)||!pw){ toast('打齊電郵同密碼'); return; } busy($('acLogin'),'登入緊…');
     const err=await a.login(e,pw); if(err){ toast(/invalid|credentials/i.test(err)?'電郵或者密碼唔啱':/confirm/i.test(err)?'個電郵未確認':'登入唔到：'+err); openAccount(); return; }
     if(S) store.set(KEY+'_bak_local',S); store.set(KEY,null); toast('登入咗，攞緊你嘅進度…'); setTimeout(()=>location.reload(),600); };
   $('acForgot').onclick=async()=>{ const e=$('lgMail').value.trim(); if(!okMail(e)){ toast('喺上面打你嘅電郵先'); return; } const err=await a.reset(e); toast(err?(/rate|limit/i.test(err)?'寄信太密，等一陣再試':'寄唔到：'+err):'寄咗重設密碼嘅信，撳入面條連結'); }; }
+/* the password typed with the email waits (this tab only) until the email is confirmed, then is set automatically */
+const pendPw=()=>{ try{ return sessionStorage.getItem('turf_pw')||''; }catch(e){ return ''; } };
+const setPendPw=v=>{ try{ if(v) sessionStorage.setItem('turf_pw',v); else sessionStorage.removeItem('turf_pw'); }catch(e){} };
+async function finishBind(manual){ const a=ACC(), pw=pendPw(); if(!a) return false; if(!manual&&!pw) return false;
+  try{ await window.__web.sb.auth.refreshSession(); }catch(e){} const st=await a.status(); if(!st||st.anon) return false;
+  if(pw&&!st.hasPw){ const err=await a.setPassword(pw); if(err){ toast('設定密碼唔到：'+err); return true; } setPendPw(''); toast('綁定完成！之後可以用電郵同密碼登入'); log('綁定咗帳號'); }
+  else if(!pw&&!st.hasPw&&manual) toast('電郵確認咗！再設定埋密碼'); return true; }
+setInterval(()=>{ if(WEB&&pendPw()&&started) finishBind(false); },15000);
 /* the reset-password link lands here */
 function recoveryCheck(){ const a=ACC(); if(!a||!a.recovery) return; a.doneRecovery();
   openOv(`<h2>設定新密碼</h2><input class="field" id="rcPw" type="password" autocomplete="new-password" placeholder="新密碼（最少 6 個字）"><button class="btn gold" id="rcGo">確定</button>`);
@@ -2725,6 +2738,10 @@ function hud(){
   $('cashTxt').textContent='$'+fmt(S.cash);
   const bar=(id,v,m)=>{ $(id+'Bar').style.width=Math.min(100,v/m*100)+'%'; $(id+'Txt').textContent=Math.floor(v); };
   bar('en',S.en,enMax()); bar('st',S.st,stMax()); bar('hp',S.hp,hpMax());
+  { const ft=sec=>sec<60?`${Math.ceil(sec)}秒`:sec<3600?`${Math.ceil(sec/60)}分鐘`:`${Math.floor(sec/3600)}個鐘${Math.ceil(sec%3600/60)}分`;
+    const pt=(v,m,per)=>v>=m?'已滿':`${ft((m-v)*per)}後回滿`;
+    $('enT').textContent=pt(S.en,enMax(),ENSEC); $('stT').textContent=pt(S.st,stMax(),STSEC);
+    $('hpT').textContent=S.hp>=hpMax()?'已滿':S.hosp>now()?`入院 ${mmss(S.hosp-now())}`:`${ft((hpMax()-S.hp)/(hpMax()*HPREG)*60)}後回滿`; }
   { const tp=$('tripPill'); if(S.trip){ tp.hidden=false; tp.innerHTML=S.trip.fly?`<b>機</b><span>喺香港 · 仲有 ${dhm(S.trip.until-now())} 就要返屋企</span><i>詳情</i>`:`<b>車</b><span>喺${esc(S.trip.to||'外面')} · 仲有 ${mmss(S.trip.until-now())} 就要返</span><i>返去</i>`; } else tp.hidden=true; } questTick(); pumpTalk();
 }
 setInterval(()=>{ if(S&&started) hud(); },400);
