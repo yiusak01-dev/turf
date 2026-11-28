@@ -508,7 +508,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="51cc26ce1b";</script>
+<script>window.__BUILD="186774d273";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=1ff5e6b4"></script>
 <script>
@@ -2721,11 +2721,12 @@ function copyLink(){ const u=location.origin+location.pathname+location.search; 
   try{ navigator.clipboard.writeText(u).then(done,()=>{ fallback(); }); }catch(e){ fallback(); }
   function fallback(){ const t=document.createElement('textarea'); t.value=u; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); done(); }catch(e){ toast(u); } t.remove(); } }
 const chromeIntent=()=>'intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;package=com.android.chrome;end';
-function inAppHTML(){ if(!WEB||!INAPP) return '';
+function inAppHTML(){ return ''; /* user: keep the entry simple, no up-front warning */
+  if(!WEB||!INAPP) return '';
   return `<div class="note" style="border:1px solid #ffd23f;color:#ffe9a0;font-size:13px"><b>你而家喺 ${esc(INAPP)} 入面開緊。</b>呢度定位成日用唔到，進度亦會鎖死喺 ${esc(INAPP)} 入面。建議${IOS?'撳右上角「⋯」揀「喺 Safari 打開」':'用 Chrome 打開'}，或者複製連結貼去${IOS?' Safari':' Chrome'}。
     <div class="row2" style="margin-top:8px">${ANDROID?`<a class="btn gold" href="${esc(chromeIntent())}" style="text-decoration:none">用 Chrome 開</a>`:''}<button class="btn ghost" data-copylink>複製連結</button></div></div>`; }
 const bindCopy=root=>(root||document).querySelectorAll('[data-copylink]').forEach(b=>b.onclick=e=>{ e.preventDefault(); copyLink(); });
-function locHelpHTML(){ if(INAPP) return `<b>${esc(INAPP)} 入面用唔到定位。</b>請用 ${IOS?'Safari':'Chrome'} 打開呢條連結再玩。`;
+function locHelpHTML(){ if(INAPP) return `<b>呢度用唔到定位。</b>撳右上角「⋯」揀「${IOS?'喺 Safari 打開':'喺瀏覽器打開'}」再玩。`;
   if(IOS) return `<b>爭地盤要用位置先玩得。</b>iPhone 咁開：<br>① 撳網址列左邊「<b>大小</b>」（aA）→「網站設定」→「位置」揀「<b>允許</b>」<br>② 如果冇得揀：去手機「設定」→「私隱與安全性」→「定位服務」打開，再落去「<b>Safari 網站</b>」揀「使用 App 期間」<br>③ 返嚟重新載入頁面，撳「再試一次」`;
   if(ANDROID) return `<b>爭地盤要用位置先玩得。</b>Android 咁開：<br>① 由螢幕頂拉落嚟，打開「<b>定位</b>」<br>② 撳網址列左邊個圖示 →「權限」→「位置」→ 揀「<b>允許</b>」<br>③ 返嚟撳「再試一次」`;
   return '<b>爭地盤要用位置先玩得。</b>請去瀏覽器設定准許呢個網站用你嘅位置，再撳「再試一次」。'; }
