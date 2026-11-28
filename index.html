@@ -508,7 +508,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="735272d51b";</script>
+<script>window.__BUILD="f9562a1e31";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=fcd6ec6b"></script>
 <script>
@@ -981,7 +981,10 @@ function npcState(key){ const c=FC.get(key); if(c&&now()-c.c<1000) return c; let
 /* a real player: start from the health they last published, then replay everyone's hits since */
 function pState(uid){ const p=PL[uid]||{}, hm=p.hm||hmOf(p.lv||1), t0=p.t||0; let f=1-Math.min(hm,p.hp!=null?p.hp:hm)/hm, tp=t0, hosp=0, by=null, at=0;
   for(const e of BIDX.get('p:'+uid)||[]){ if(e.t<=t0) continue; f=Math.max(0,f-HPREG*(e.t-tp)/60000); tp=e.t; if(e.t<hosp) continue; f+=e.d; if(e.ko||f>=.999){ hosp=e.t+10*60000; f=.7; by=e.uid; at=e.t; } }
-  f=Math.max(0,f-HPREG*(now()-tp)/60000); return {f:Math.min(1,f),hosp,by,at,hm}; }
+  f=Math.max(0,f-HPREG*(now()-tp)/60000);
+  /* knocked out by someone: 15 minutes of protection from the knockout, gone the moment they hit anyone themselves */
+  const pe=at&&!((BLOWS[uid]||{}).ev||[]).some(x=>x[2]>at)?at+PROTMS:0; return {f:Math.min(1,f),hosp,by,at,hm,pe}; }
+const PROTMS=15*60000;
 /* when several people hit the same 龍頭 at once, whoever lands the blow that empties their health takes the seat */
 function claimKOs(){ if(!S) return; S.claimed=S.claimed||{}; const t0=now()-30*60000;
   for(const k of Object.keys(S.claimed)) if(S.claimed[k]<t0) delete S.claimed[k];
@@ -1005,6 +1008,7 @@ const npcHosp=(v,i)=>{ if(npcState(npcKey(v,i)).hosp>now()) return true; const d
 const ledgerLoss=k=>(BPTS.get(k)||[]).reduce((s,e)=>s+e[1]*Math.exp(-Math.max(0,now()-e[2])/DAYMS),0);
 /* record one fight result in my own ledger doc */
 function addBlow(key,share,ko,vid,tn,pts){ if(!S) return 0; const d=myBlowDoc(), t=now();
+  if((share>0||ko)&&pState(me()).pe>t){ const m='你出手打人，被搶地盤後嘅 15 分鐘保護即刻冇咗'; feed(m); log(m); toast(m); }
   if(share>0||ko) d.ev.push([key,Math.round(Math.min(1,share)*1000)/1000,t,ko?1:0,vid||'',str(tn,16)]);
   d.ev=d.ev.filter(e=>t-e[2]<BWIN).slice(-60);
   if(pts){ const i=d.pl.findIndex(e=>e[0]===key); const cur=i>=0?d.pl[i][1]*Math.exp(-Math.max(0,t-d.pl[i][2])/DAYMS):0; if(i>=0) d.pl.splice(i,1); d.pl.push([key,Math.round(cur+pts),t]); }
@@ -1034,7 +1038,8 @@ function foeOf(v,e,isK){
     const hm=Math.round(hmOf(lv)*(isK?1.3:1)), hp=Math.round(hm*(1-npcFrac(v,e.i)));
     return {k:'npc',i:e.i,n:e.n,g:e.g,c:e.c,lv,atk:Math.round(pow*(1+.12*R())),def:pow,hm,hp,w:gearFor(lv,'w'),a:gearFor(lv,'a'),cn:Math.min(5,v.t+Math.floor(R()*3)),pts:e.pts,king:!!isK,img:entryImg(v,e),ko:npcHosp(v,e.i)}; }
   const p=PL[e.uid]||{}, lv=e.lv||1, ps=pState(e.uid), hm=ps.hm, hp=Math.max(0,Math.round(hm*(1-ps.f)));
-  return {k:'p',uid:e.uid,n:e.n,g:e.g,c:e.c,lv,atk:p.a||e.d||10,def:e.d||10,hm,hp,w:ITEMS[p.w]?p.w:'w1',a:ITEMS[e.ar]?e.ar:'a1',cn:p.cn||0,pts:e.pts,king:!!isK,img:entryImg(v,e),ko:(p.hs||0)>now()||ps.hosp>now()||hp<=0}; }
+  const hk=(p.hs||0)>now()||ps.hosp>now()||hp<=0, prot=!hk&&ps.pe>now();
+  return {k:'p',uid:e.uid,n:e.n,g:e.g,c:e.c,lv,atk:p.a||e.d||10,def:e.d||10,hm,hp,w:ITEMS[p.w]?p.w:'w1',a:ITEMS[e.ar]?e.ar:'a1',cn:p.cn||0,pts:e.pts,king:!!isK,img:entryImg(v,e),ko:hk||prot,prot,pe:ps.pe}; }
 const meFighter=()=>({n:S.nm,img:meURL(),w:S.gear.w,atk:atkPow(),def:defPow(),hp:Math.round(S.hp),hm:hpMax(),cr:.12+fx('crit')/100,dmx:1+fx('dmg')/100,pierce:fx('pierce'),combo:Math.min(40,fx('combo'))});
 const ratio=(a,d)=>Math.pow(clamp(a/Math.max(1,d),.2,5),.7);
 /* expected share of the target's max health removed per fight (3 exchanges), and of mine */
@@ -1642,7 +1647,7 @@ function openVenue(v){ if(v.ty.safe) return openSchool(v);
     h+=`<div class="note">${mi===0?'<b>你係呢度嘅 龍頭！</b>其他人會嚟打你搶分，記得常常返嚟做嘢。':mi<0?'<b>你未上呢度嘅龍虎榜。</b>撳下面<b>黃色「做嘢」掣</b>攞分，有分就即刻上榜。分數夠高入到頭 20 名，每個鐘都有錢收；做到第 1 就係龍頭。':mi>=20?`你而家排第 <b>${mi+1}</b>。再多 <b>${need20} 分</b>入頭 20 名，入咗每個鐘都有錢收。`:`你排第 <b>${mi+1}</b>，每個鐘有錢收。再多 <b>${k.pts-my+1} 分</b>就做到龍頭，或者撳「搶龍頭」直接打低佢。`}</div>`;
     if(avgLv>=S.lv+5&&mi!==0) h+=`<div class="note" style="border:1px solid rgba(255,59,107,.6)"><b>呢度啲人好勁</b>：平均 Lv ${avgLv}，你得 Lv ${S.lv}。收爛數同打架好易輸。建議先去<b>一星舖頭</b>（茶餐廳、便利店、冰室）做龍頭，升級先返嚟。</div>`; }
   if(mi!==0&&k.k!=='me'&&!(k.gid===myGid())){ const F=foeOf(v,k,true);
-    h+=`<button class="btn" id="grab">搶龍頭 · 睇佢底細<small>${esc(k.n)} 血 ${F.hp}/${F.hm}${F.ko?' · 入咗院':''} · 打到佢冇血你就做龍頭</small></button>`; }
+    h+=`<button class="btn" id="grab">搶龍頭 · 睇佢底細<small>${esc(k.n)} 血 ${F.hp}/${F.hm}${F.prot?' · 保護中':F.ko?' · 入咗院':''} · 打到佢冇血你就做龍頭</small></button>`; }
   else if(mi!==0&&k.gid===myGid()) h+=`<div class="note">龍頭係同門兄弟 ${esc(k.n)}，唔搶得。</div>`;
   if(v.lm){ if(holdersDirty||now()-holdT>5000) computeHolders(); const hd=HOLD[v.dz]||{}, gb=hd.gb||gangBoard(v);
     h+=`<div class="sec">${esc(v.dz)}地標 · 字頭爭奪戰</div><div class="note">呢度係<b>${esc(v.dz)}嘅地標</b>。全字頭兄弟喺呢度嘅分數加埋計，最高分嘅字頭控制地標，做<b>${esc(v.dz)}區霸</b>，成區收入 +15%。</div>
@@ -1690,7 +1695,7 @@ function openVenue(v){ if(v.ty.safe) return openSchool(v);
 }
 function lbRow(v,e,i,inR){ const mine=e.k==='me', mate=!mine&&e.gid===myGid(), hk=e.k==='npc'&&npcHosp(v,e.i);
   const F=mine?null:foeOf(v,e,i===0), hpP=F?(F.ko?0:Math.round(100*F.hp/F.hm)):100;
-  const act=mine?'':mate?'<small class="tagm">同門</small>':(hk||F.ko)?'<small class="tagm">入咗院</small>':`<button class="mini red" data-fight="${fidOf(e)}">睇料</button>`;
+  const act=mine?'':mate?'<small class="tagm">同門</small>':(hk||F.ko)?`<small class="tagm">${!hk&&F.prot?'保護中':'入咗院'}</small>`:`<button class="mini red" data-fight="${fidOf(e)}">睇料</button>`;
   return `<div class="lb ${mine?'me':''} ${i===0?'top':''}"><span class="rk">${i+1}</span><img src="${entryImg(v,e)}" alt=""><span class="t"><b>${esc(e.n)}${mine?'（你）':''}</b><small><i style="background:${okColor(e.c)}"></i>${esc(e.g)}${F?` · Lv ${F.lv}`:''}</small>${F?`<span class="hpb" style="height:5px;margin-top:3px"><i class="${hpP<35?'low':hpP<65?'mid':''}" style="width:${hpP}%"></i></span>`:''}</span><span class="pt">${e.pts}<small>分</small></span>${act}</div>`; }
 /* ===== opponent card: see exactly who you're about to fight ===== */
 const agoTxt=t=>{ const m=Math.floor((now()-t)/60000); return m<1?'啱啱':m<60?`${m} 分鐘前`:`${Math.floor(m/60)} 個鐘前`; };
@@ -1701,7 +1706,7 @@ function openFoe(v,fid){
   const hpP=Math.round(100*F.hp/F.hm);
   const c=(a,b2)=>a>b2?'up':a<b2?'dn':'';
   let h=`<div class="foe"><div class="fp"><img src="${F.img}" alt=""><span class="flv">Lv ${F.lv}</span></div><div class="fi"><b>${esc(F.n)}${F.king?' <span class="kb">龍頭</span>':''}</b><small><i style="background:${okColor(F.c)}"></i>${esc(F.g)} · ${rankOf(F.lv)} · #${i+1}</small>
-    <div class="hpb big"><i class="${hpCls(hpP)}" style="width:${hpP}%"></i></div><small>血 ${F.hp}/${F.hm}${F.ko?' · 入咗院':F.hp<F.hm?' · 有傷在身':' · 全滿'}</small></div></div>
+    <div class="hpb big"><i class="${hpCls(hpP)}" style="width:${hpP}%"></i></div><small>血 ${F.hp}/${F.hm}${F.prot?' · 保護中':F.ko?' · 入咗院':F.hp<F.hm?' · 有傷在身':' · 全滿'}</small></div></div>
    <div class="kv4"><div><b>${F.atk}</b><small>攻擊</small></div><div><b>${F.def}</b><small>防守</small></div><div><b>${F.cn}</b><small>帶小弟${qm('小弟')}</small></div><div><b>${F.pts}</b><small>分數</small></div></div>
    <div class="gear2"><div><img src="${wpnURL(F.w)}" alt=""><small>${esc(ITEMS[F.w].n)}<em>武器 · 攻 +${ITEMS[F.w].a}</em></small></div><div><span class="sw" style="background:${ITEMS[F.a].col}"></span><small>${esc(ITEMS[F.a].n)}<em>衫 · 守 +${ITEMS[F.a].d}</em></small></div></div>
    <div class="sec">你 vs 佢</div>
@@ -1714,6 +1719,7 @@ function openFoe(v,fid){
   h+=`<div class="note" id="qInfo" hidden style="border:1px solid rgba(255,210,63,.5)"></div>`;
   if(!mate&&!F.ko&&F.lv>=S.lv+6) h+=`<div class="note" style="border:1px solid rgba(255,59,107,.6)"><b>佢勁過你好多</b>（Lv ${F.lv} 對你 Lv ${S.lv}）。可以約字頭兄弟輪住打，或者升多幾級先嚟。</div>`;
   if(mate) h+=`<div class="note">同門兄弟，唔打得。</div>`;
+  else if(F.prot) h+=`<div class="note">佢啱啱畀人搶咗地盤，受緊保護，仲有 <b>${mins(F.pe-now())} 分鐘</b>先打得（佢自己出手打人，保護就即刻冇咗）。</div>`;
   else if(F.ko) h+=`<div class="note">佢畀人打到入咗院，出院前打唔到。</div>`;
   else h+=`<div class="note">每次打 3 個回合。傷會留喺佢身上（每分鐘只回 2%）${F.k==='npc'?'，同門兄弟打佢都計埋':''}。${F.king?'<b>打到佢冇血，你就即刻做龍頭。</b>':'打到佢入院可以搶多啲分。'}</div>
     <button class="btn" id="goF" ${inR&&!fd?'':'disabled'}>開打 · 1 體力<small>${!inR?'行近啲先打得':fd?fd:`你而家血 ${L.hp}/${L.hm} · 體力 ${Math.floor(S.st)}`}</small></button>`;
@@ -1866,7 +1872,7 @@ async function queueFight(v,fid){
   for(;;){
     if(!queued||queued.cancel){ vpres({}); queued=null; closeOv(); openFoe(v,fid); return; }
     const L=lineInfo(key,myAt); const b=board(v), i=b.findIndex(x=>fidOf(x)===fid), e=b[i]; const F=e?foeOf(v,e,i===0):null;
-    if(!F||F.ko){ vpres({}); queued=null; closeOv(); toast(F?`${F.n} 已經畀人打低咗`:'佢已經唔喺榜'); openVenue(v); return; }
+    if(!F||F.ko){ vpres({}); queued=null; closeOv(); toast(F?(F.prot?`${F.n} 受緊保護`:`${F.n} 已經畀人打低咗`):'佢已經唔喺榜'); openVenue(v); return; }
     if(!L.f&&!L.ahead.length){ if(!waited) break; if(!freeAt) freeAt=now(); if(now()-freeAt>900) break; }
     else { waited=true; freeAt=0; }
     const hp=Math.round(100*F.hp/F.hm);
@@ -1912,7 +1918,7 @@ async function bossFight(v){ const B=bossAtVenue(v); if(!B||brawling||queued||!n
 let brawling=false;
 async function brawl(v,fid,inLine){
   const bail=()=>{ if(inLine) vpres({}); }; if(brawling||!near(v)||fightDisabled()) return bail(); const b=board(v), i=b.findIndex(x=>fidOf(x)===fid), e=b[i]; if(!e||e.k==='me'||e.gid===myGid()) return bail();
-  const F=foeOf(v,e,i===0); if(F.ko||F.hp<=0){ toast(`${F.n} 已經畀人打低咗`); return bail(); }
+  const F=foeOf(v,e,i===0); if(F.ko||F.hp<=0){ toast(F.prot?`${F.n} 受緊保護，${mins(F.pe-now())} 分鐘後先打得`:`${F.n} 已經畀人打低咗`); return bail(); }
   brawling=true; S.st-=1; closeSheet(); const L=meFighter(), before=isKing(v);
   const res=simFight(L,F,{ex:3,kL:.14,kR:.09,flee:.15});
   await showBrawl(L,F,res,F.king?`搶 ${esc(v.n)} 龍頭`:esc(v.n));
@@ -1931,7 +1937,7 @@ async function brawl(v,fid,inLine){
   if(res.dealt>=res.taken*F.hm/L.hm&&res.end!=='flee'&&res.end!=='down'){ S.stats.fights++; cnt('fight'); if(!ko) S.rep++; }
   const lootTxt=loot?`<br>執到：<b style="color:${QN[loot.q].c}">${esc(loot.lab)}</b>`:'';
   if(ko&&F.king){ txt='打低咗！做咗龍頭'; sum=`你打到 <b>${esc(F.n)}</b> 冇晒血入咗院，<b>${esc(v.n)} 嘅龍頭位係你嘅</b>！搶咗 ${took} 分，+$${cash}，聲望 +3。佢出院之後可能會返嚟報仇。`; feed(`你打低 ${F.n}，搶咗 ${v.n} 嘅龍頭位！`); }
-  else if(ko){ txt='打到佢入院！'; sum=`<b>${esc(F.n)}</b> 入咗院 30 分鐘，你搶咗 <b>${took} 分</b>，+$${cash}。`; feed(`將 ${F.n} 打到入院，搶咗 ${took} 分`); }
+  else if(ko){ txt='打到佢入院！'; sum=`<b>${esc(F.n)}</b> 入咗院 ${F.k==='p'?10:30} 分鐘，你搶咗 <b>${took} 分</b>，+$${cash}。`; feed(`將 ${F.n} 打到入院，搶咗 ${took} 分`); }
   else if(res.end==='time'){ cls=frac>=res.taken/L.hm?'win':''; txt=cls?'佔上風！':'畀佢佔咗上風'; sum=`扣咗 ${esc(F.n)} <b>${res.dealt} 血</b>（佢剩 ${left}/${F.hm}），搶咗 ${took} 分，+$${cash}。你受咗 ${res.taken} 傷。`; feed(`喺 ${v.n} 扣咗 ${F.n} ${res.dealt} 血，搶咗 ${took} 分`); }
   else if(res.end==='flee'){ cls='lose'; txt='頂唔順，走佬！'; injure(1,3); sum=`你血太少走咗佬，冇搶到分。不過 <b>${esc(F.n)} 都畀你扣咗 ${res.dealt} 血</b>（剩 ${left}/${F.hm}），傷會留住。補返血再嚟。`; feed(`打 ${F.n} 頂唔順走佬，扣咗佢 ${res.dealt} 血`); }
   else { cls='lose'; txt='畀人打瞓咗…'; injure(F.king?2:1,3); sum=`你畀 ${esc(F.n)} 打到冇晒血。佢都受咗 ${res.dealt} 傷（剩 ${left}/${F.hm}）。`; feed(`畀 ${F.n} 打瞓咗`); }
@@ -2025,6 +2031,7 @@ function checkHosp(){ if(S.hp>0) return; S.hp=Math.round(hpMax()*.3); S.hosp=now
 let LASTK=null, kwT=0;
 function kingWatch(force){ if(!force&&now()-kwT<4000) return; kwT=now(); if(!force) claimKOs(); const cur=new Set(myKings().map(v=>v.id));
   if(LASTK&&!force) for(const id of LASTK) if(!cur.has(id)){ const v=VM[id]; if(!v) continue; const k=king(v); const m=`${k.n}${k.g?`（${k.g}）`:''} 搶咗你 ${v.n} 嘅龍頭位！`; feed(m); log(m,{v:v.id,f:fidOf(k),u:k.uid||''}); toast(m); SFX.lose(); }
+  const ps=pState(me()); if(ps.pe>now()&&S.protAt!==ps.at){ S.protAt=ps.at; const m=`你畀人打低咗：入院 10 分鐘，你其他地盤有 15 分鐘保護（你出手打人就即刻冇咗）`; feed(m); log(m); toast(m); }
   LASTK=cur; }
 function kingCheck(v,before){ const nowK=isKing(v);
   S.kSince=S.kSince||{}; if(!nowK) delete S.kSince[v.id];
@@ -3022,7 +3029,8 @@ const GLOSS={
   威望:'升到最高級之後，繼續儲經驗會加威望星，每粒收入 +1%。',
   私竇:'你自己嘅竇口。裝修私竇永久加精力上限、體力上限同收入。',
   輩份:'等級嘅叫法，例如新丁、四九仔、紅棍。',
-  入院:'血打到冇就要入院，等夠鐘或者去涼茶舖睇跌打先出得。',
+  入院:'血打到冇就要入院（10 分鐘，同坐監一樣），等夠鐘或者去涼茶舖睇跌打先出得。畀人打低之後，你其他地盤有 15 分鐘保護，人哋打唔到你；但你自己出手打人，保護即刻冇咗。',
+  保護:'畀人打低之後 15 分鐘，人哋打唔到你其他地盤。你自己出手打人（打人、打旗、搶龍頭都計），保護即刻冇咗。',
   保釋:'俾差佬拉咗要坐一陣，俾錢保釋就即刻出返嚟。',
   攻擊:'打交時打人有幾痛，靠等級、武器同小弟。',
   防守:'打交時捱打有幾硬，靠等級同衫。',
