@@ -508,7 +508,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="186774d273";</script>
+<script>window.__BUILD="8ac06c5eaf";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=1ff5e6b4"></script>
 <script>
@@ -2634,9 +2634,12 @@ function openMe(){ const L=hqLv(), c=hqCost(), R=ROLE[S.gang.solo?'mem':roleOf(S
 const SFPROT=15*60000, SHIELDMS=10*60000;
 function sfAll(key){ const out=[]; for(const [uid,p] of Object.entries(PL)){ if(uid===me()) continue; for(const e of (p[key]||[])) out.push([uid,e,p]); } for(const e of (S[key]||[])) out.push([me(),e,{nm:S.nm,gid:S.gang.id,c:S.gang.c}]); return out; }
 let SFC={t:0,holder:{}}; function sfCache(){ if(now()-SFC.t<1500) return SFC; const holder={};
-  for(const [,w] of sfAll('sfw')){ const [sid,t]=w; if(!holder[sid]||t>holder[sid][1]) holder[sid]=w; }
+  for(const [uid,w,p] of sfAll('sfw')){ const [sid,t]=w; if(!holder[sid]||t>holder[sid][1]) holder[sid]=w.length&&w[2]==='solo.'+uid&&p&&p.gid&&!isSolo(p.gid)?soloToGang(w,p.gid):w; }
   SFC={t:now(),holder}; return SFC; }
 const flagHolder=sid=>sfCache().holder[sid]||null;
+/* a flag someone planted as a 散仔 follows them when they join a 字頭: it now counts as the 字頭's, so they never
+   have to fight their own old flag */
+function soloToGang(w,gid){ const info=holderInfo(gid); return [w[0],w[1],gid,info.n,info.c,w[5]]; }
 const holdMul=h=>{ const d=(now()-h[1])/86400000; return 1+(d>=3?.5:0)+(d>=7?.5:0); };
 const flagKey=(sid,h)=>'flag|'+sid+'|'+Math.round(h[1]);
 const shieldOn=(sid,h)=>sfAll('sfd').some(([uid,e,p])=>e[0]===sid&&e[1]>now()&&(uid===me()?myGid():p.gid)===h[2]);
