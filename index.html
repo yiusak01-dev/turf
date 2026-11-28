@@ -508,7 +508,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="6f127cbc18";</script>
+<script>window.__BUILD="7d0cd8bedd";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=fcd6ec6b"></script>
 <script>
@@ -823,7 +823,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
 let S=store.get(KEY,null);
 if(S&&S.v!==3) S=null;
 const LOADED_SAVED=S&&S.saved?S.saved:0;
-function save(){ if(S){ S.saved=now(); store.set(KEY,S); } }
+function save(){ if(S&&!window.__adopt){ S.saved=now(); store.set(KEY,S); } }
 setInterval(save,5000);
 let CID=1;
 function log(m,meta){ if(!S) return; S.log.unshift(meta?[now(),m,meta]:[now(),m]); if(S.log.length>80) S.log.length=80; }
@@ -1062,10 +1062,14 @@ async function cloudLoad(){ if(!DB||!MYID) return; let cloud=null;
   if(S&&S.uid&&S.uid!==MYID){ store.set(KEY+'_bak_'+String(S.uid).slice(0,8),S); try{ sessionStorage.setItem('turf_lost',S.nm||'1'); }catch(e){} S=null; store.set(KEY,null); if(started){ location.reload(); return; } }
   try{ const snap=await DB.doc(SAVEP()).get(); const d=snap&&snap.data?snap.data():null; if(d&&typeof d.s==='string'){ const c=JSON.parse(d.s); if(c&&c.v===3&&c.gang) cloud=c; } }catch(e){ return; }
   if(!cloud){ if(S) cloudSave(true); return; }
-  const fresh=S&&S.born&&S.born>BOOT-120000&&(cloud.lv>S.lv||(cloud.lv===S.lv&&cloud.xp>S.xp));
-  if(!S||(cloud.saved||0)>(S.saved||0)+5000||fresh){
+  /* keep the copy with more progress (level, renown, xp); only if equal, the newer one. Compare against the time the
+     local copy was loaded, not S.saved, which the 5-second autosave keeps bumping. The other copy is kept as a backup. */
+  const pc=progOf(cloud), pl=S?progOf(S):-1, lt=LOADED_SAVED||(S&&S.saved)||0;
+  const useCloud=!S||pc>pl||(pc===pl&&(cloud.saved||0)>lt+5000);
+  if(useCloud){
+    if(S&&pl>0&&pl!==pc) store.set(KEY+'_bak_local_'+now().toString(36),S);
     cloud.uid=MYID; store.set(KEY,cloud);
-    if(started){ location.reload(); return; }
+    if(started){ window.__adopt=1; location.reload(); return; }
     S=cloud; TALKQ.length=0; talking=false; ov.hidden=true; ov.classList.remove('bare'); ov.innerHTML=''; start(); feed(`歡迎返嚟 ${S.nm}，已經由雲端攞返你嘅進度`); }
   else cloudSave(true); }
 /* 管理員送嘢: grants/<uid> can only be written by the server (RLS). Each grant is applied once, quietly (no 彈幕). */
@@ -1083,7 +1087,11 @@ async function checkGrants(){ if(!DB||!MYID||!S||!started||!mineSave()) return; 
       o.nw=now(); o.gr=String(g.id); S.inv.push(o); if(x.equip) equip(o); n++; }
     got+=n; const m=str(g.msg,60)||`收到管理員送嘅 ${n} 件裝備`; toast(m); log(m); feed(m); }
   if(got){ fxDirty(); dirtyPlayer(); save(); cloudSave(true); SFX.win&&SFX.win(); if(sheetKind==='bag') openBag(); } }
-async function cloudSave(force){ if(!DB||!MYID||!S||!mineSave()) return; if(!force&&now()-lastCloud<20000) return; lastCloud=now();
+const progOf=x=>x?(x.lv||0)*1e8+(x.ren||0)*1e6+(x.xp||0)+(x.rx||0):0;
+async function cloudSave(force){ if(!DB||!MYID||!S||!mineSave()||window.__adopt) return; if(!force&&now()-lastCloud<20000) return; lastCloud=now();
+  /* never push a copy that is behind the cloud: another phone has played further, so switch to that copy instead */
+  try{ const sn=await DB.doc(SAVEP()).get(); const d=sn&&sn.data?sn.data():null; const c=d&&typeof d.s==='string'?JSON.parse(d.s):null;
+    if(c&&c.v===3&&progOf(c)>progOf(S)){ window.__adopt=1; store.set(KEY+'_bak_local_'+now().toString(36),S); c.uid=MYID; store.set(KEY,c); toast('另一部機玩得遠啲，轉用嗰邊嘅進度'); setTimeout(()=>location.reload(),800); return; } }catch(e){}
   try{ const keep={...S,log:(S.log||[]).slice(0,25)}; await DB.doc(SAVEP()).set({v:3,t:S.saved||now(),s:JSON.stringify(keep)}); }catch(e){} }
 async function connect(){
   if(!window.claude||!window.claude.use) return settle();
