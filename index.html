@@ -508,7 +508,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="c501eabe71";</script>
+<script>window.__BUILD="2a2058bc06";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=1ff5e6b4"></script>
 <script>
@@ -927,7 +927,7 @@ const available=()=>S.crew.filter(c=>!c.g&&c.inj<now()&&!c.job);
 const squad=()=>available().sort((a,b)=>cAtk(b)-cAtk(a)).slice(0,5);
 /* 強化 by the level you are at: +0~+3 a miss costs only the fee; +4~+5 a miss drops one level;
    +6~+8 a miss drops one level or (ENHB share of misses) breaks the piece */
-const ENHMAX=9, ENHP=[1,1,.95,.9,.8,.7,.55,.4,.3], ENHB=[0,0,0,0,0,0,.3,.4,.5];
+const ENHMAX=9, ENHP=[1,1,.95,.75,.6,.5,.4,.3,.2], ENHB=[0,0,0,0,0,0,.3,.4,.5];
 const enhRisk=e=>e<=3?'失手冇損失':e<=5?'失手跌一級':`失手跌一級，或者 ${Math.round(ENHB[e]*100)}% 機會爆`;
 /* 防爆符: from +4 up a failed 強化 can drop or break the piece; pay a little extra and a failure costs only the money */
 const PROTM=[0,0,0,0,.5,.8,1.2,1.6,2];
@@ -3247,7 +3247,7 @@ function showHelp(){
     <div class="note"><b>背包</b>：下面「背包」。撳件裝備會同你用緊嗰件比較，▲ 即係好啲。</div>
     <div class="note"><b>黑市</b>：背包 →「黑市」，買普通裝備同補給（跌打酒、凍檸茶、菠蘿油）。</div>
     <div class="note"><b>合成</b>：背包 →「合成」，3 件一模一樣（同款同品質），夾成 1 件高一級，出嚟係材料嗰個等級最好嘅款。越高級越易失手（史詩 55%、傳說 30%），失手會燒咗其中一件。</div>
-    <div class="note"><b>強化</b>：撳件裝備 →「強化」，+1 至 +9。<b>耐久要 100% 先強化得</b>，有損耗就先維修。每級攻擊或防守多 12%。+0 至 +3 搏失手冇損失；+4、+5 失手跌一級；<b>+6 以上失手會跌一級，或者有機會爆，永久冇咗</b>。+3 起裝備框會發光（品質色），+6 轉紅色，+9 七彩。</div>
+    <div class="note"><b>強化</b>：撳件裝備 →「強化」，+1 至 +9。<b>耐久要 100% 先強化得</b>，有損耗就先維修。每級攻擊或防守多 12%。+0 至 +3 搏失手冇損失；+4、+5 失手跌一級；<b>+6 以上失手會跌一級，或者有機會爆，永久冇咗</b>。成功率：+1、+2 100%，+3 95%，+4 75%，+5 60%，+6 50%，+7 40%，+8 30%，+9 20%。+4 起可以加錢用<b>防爆符</b>，失手唔跌級、唔爆。+3 起裝備框會發光（品質色），+6 轉紅色，+9 七彩。</div>
     <div class="note"><b>極品</b>：每件裝備嘅數值都喺品質範圍入面隨機。每件新裝備（搞事、搜查、大茶飯、打交、黑貨箱、懸紅、小弟帶返嚟、合成，連黑市買嘅都計）都有大約 2% 機會係<b>極品</b>（金色「極」字），數值會超過高一級品質嘅最低值，例如極品稀有可以強過普通史詩。攞到會全港彈幕。</div>
     <div class="note"><b>維修</b>：每次用都會蝕耐久，用完能力減半。喺車房、大押、金行整係正價，喺其他地方叫師傅上門要雙倍。<br>${gBtn(['gar','pawn','gold'])}</div>
     <div class="note"><b>賣嘢</b>：大押、金行、找換店收三成價；喺其他地方網上放售得兩成。<br>${gBtn(['pawn','gold','fx'])}</div>
