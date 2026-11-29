@@ -79,5 +79,13 @@ const acct={
   async login(email,pw){ const r=await sb.auth.signInWithPassword({email,password:pw}); return r.error?r.error.message:null; },
   async reset(email){ const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:HOME}); return r.error?r.error.message:null; },
   get recovery(){ return recovery; }, doneRecovery(){ recovery=false; } };
-window.__web={sb,acct};
+/* friend trades: every step goes through the server (see sql/trades.sql) */
+const rpc=async(fn,args)=>{ await ensureUser(); const {data,error}=await sb.rpc(fn,args); if(error) throw new Error(error.message); return data; };
+const trade={
+  open:other=>rpc('trade_open',{p_other:other}),
+  set:(id,ids,cash)=>rpc('trade_set',{p_id:id,p_items:ids,p_cash:Math.max(0,Math.round(cash||0))}),
+  ok:id=>rpc('trade_ok',{p_id:id}), cancel:id=>rpc('trade_cancel',{p_id:id}), got:id=>rpc('trade_got',{p_id:id}),
+  async get(id){ await ensureUser(); const {data,error}=await sb.from('trades').select('*').eq('id',id).maybeSingle(); if(error) throw new Error(error.message); return data; },
+  async mine(){ const uid=await ensureUser(); const {data,error}=await sb.from('trades').select('*').or(`a.eq.${uid},b.eq.${uid}`).in('st',['open','done']).gte('updated',new Date(Date.now()-7*86400000).toISOString()).order('id',{ascending:false}).limit(20); if(error) throw new Error(error.message); return data||[]; } };
+window.__web={sb,acct,trade};
 })();

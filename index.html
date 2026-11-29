@@ -520,9 +520,9 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="617b09e91c";</script>
+<script>window.__BUILD="2d9a3244e7";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
-<script src="claude-shim.js?v=1ff5e6b4"></script>
+<script src="claude-shim.js?v=4a3b20e0"></script>
 <script>
 (()=>{
 'use strict';
@@ -724,7 +724,7 @@ function migrateGear(){ if(!S) return; if(!S.inv){ S.inv=[]; S.eq={}; const own=
   for(const s of ['w','a']) if(!eqItem(s)&&!(S.eqOff||{})[s]){ let o=S.inv.find(x=>ITEMS[x.b].s===s); if(!o){ o=mkItem(s+'1',0,true); S.inv.push(o); } S.eq[s]=o.id; S.gear[s]=o.b; }
   const MAPFX={vamp:['pierce',15],thorn:['st',5],hpr:['safe',null]};
   for(const o of S.inv){ if((o.e||0)>ENHMAX) o.e=ENHMAX; o.fx=(o.fx||[]).map(([k,v])=>MAPFX[k]?[MAPFX[k][0],MAPFX[k][1]==null?Math.min(15,v):MAPFX[k][1]]:[k,v]); } S.tatU=S.tatU||[]; S.pity=S.pity||0; fxDirty(); }
-function equip(o){ const s=ITEMS[o.b].s; S.eq[s]=o.id; if(S.eqOff) delete S.eqOff[s]; if(s==='w'||s==='a') S.gear[s]=o.b; fxDirty(); dirtyPlayer(); pushPresence(true); }
+function equip(o){ const s=ITEMS[o.b].s; S.eq[s]=o.id; o.eqd=1; /* worn once = bound (can be unbound for a fee) */ if(S.eqOff) delete S.eqOff[s]; if(s==='w'||s==='a') S.gear[s]=o.b; fxDirty(); dirtyPlayer(); pushPresence(true); }
 /* ---- drops ---- */
 const QW=[[80,17,2.7,.3,0],[70,23,5.5,1.3,.2],[58,28,10.5,3,.5],[40,35,18,6,1]];
 function rollQ(w){ w=w.slice(); const lk=1+fx('luck')/100; for(let i=2;i<5;i++) w[i]*=lk;
@@ -2428,7 +2428,7 @@ function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; s
   const main=s==='w'||s==='a'?`${s==='w'?'攻擊':'防守'} <b>+${iStat(o)}</b>${o.jp?' <span class="fxc" style="background:linear-gradient(135deg,#fff3a0,#ffd23f);color:#140f19">極品</span>':''}<br><small style="color:var(--tx2);font-size:12px">${QN[o.q].n}${ITEMS[o.b].n}（+0）一般 ${rg[0]}–${rg[1]}，極品會再高啲${o.e?`；強化 +${o.e} 再加 ${o.e*12}%`:''}</small>`:'';
   const fxs=iFx(o).map(([k,v])=>`<span class="fxc">${fxStr(k,v)}</span>`).join('');
   const e=o.e||0, c=enhCostI(o);
-  let h=cardHead(artURL(o.b),Q.c,iName(o),`${Q.n} · ${it.odd?'奇兵':SLOTN[s]} · 款式 Lv ${it.lv}${on?' · 用緊':''}`)+descHTML(o.b)+(it.excl||o.bd?`<div style="display:flex;gap:6px;flex-wrap:wrap">${it.excl?`<span class="fxc" style="background:linear-gradient(135deg,#fff3a0,#ffd23f);color:#140f19">${esc(it.excl)}</span>`:''}${o.bd?'<span class="fxc" style="border:1px solid #ff3b6b;color:#ff9db4">綁定・唔可以交易</span>':''}</div>`:'');
+  let h=cardHead(artURL(o.b),Q.c,iName(o),`${Q.n} · ${it.odd?'奇兵':SLOTN[s]} · 款式 Lv ${it.lv}${on?' · 用緊':''}`)+descHTML(o.b)+(it.excl||o.bd||o.eqd?`<div style="display:flex;gap:6px;flex-wrap:wrap">${o.eqd&&!o.bd?'<span class="fxc" style="border:1px solid #8f98a3;color:#c4cad1">著過・綁定咗</span>':''}${it.excl?`<span class="fxc" style="background:linear-gradient(135deg,#fff3a0,#ffd23f);color:#140f19">${esc(it.excl)}</span>`:''}${o.bd?'<span class="fxc" style="border:1px solid #ff3b6b;color:#ff9db4">綁定・唔可以交易</span>':''}</div>`:'');
   h+=`<div class="istat">${main?`<div>${main}${broken(o)?' <span style="color:#ff3b6b">（爛咗，減半）</span>':''}</div>`:''}${fxs?`<div style="display:grid;gap:6px">${iFx(o).map(([k,v])=>`<div style="display:flex;align-items:baseline;gap:8px"><span class="fxc" style="flex:none">${fxStr(k,v)}</span><span style="color:var(--tx2);font-size:12.5px">${FXD[k]||''}</span></div>`).join('')}</div>`:''}
     ${o.dur!=null?`<div class="durl"><span>耐久${qm('耐久')} ${o.dur}/${o.dm}</span><b class="dur big"><i style="width:${Math.round(100*o.dur/o.dm)}%"></i></b></div>`:''}
     <div style="color:var(--tx2);font-size:12px">價值 $${fmt(iVal(o))}${e?` · 強化 +${e}`:''}</div></div>`+compareHTML(o);
@@ -2436,6 +2436,7 @@ function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; s
   if(!on) btns.push({t:'換上',c:'gold',f:()=>{ equip(o); SFX.card(); save(); closeOv(); openBag(); }});
   else btns.push({t:'除低',s:s==='w'?'除低就係空手打交':s==='a'?'除低就冇衫嘅防守':'',c:'ghost',f:()=>{ delete S.eq[s]; if(s==='w'||s==='a'){ S.eqOff=S.eqOff||{}; S.eqOff[s]=1; S.gear[s]=s+'1'; } fxDirty(); dirtyPlayer(); pushPresence(true); SFX.card&&SFX.card(); toast(`除低咗 ${iName(o)}`); save(); closeOv(); openBag(); }});
   const worn=o.dur!=null&&o.dur<o.dm;
+  if(o.eqd&&!on&&!o.bd&&TRD()){ const uf=Math.max(200,Math.round(iVal(o)*.2)); btns.push({t:'解綁',s:`$${fmt(uf)} · 解綁之後先可以同朋友交易（再著就會再綁）`,c:'ghost',dis:S.cash<uf,f:()=>{ if(S.cash<uf) return; S.cash-=uf; delete o.eqd; SFX.coin(); toast(`解綁咗 ${iName(o)}`); save(); itemCard(o.id); }}); }
   if(e<ENHMAX){ const pf=protFee(o), why=worn?`耐久要 100% 先強化得（而家 ${Math.round(100*o.dur/o.dm)}%），先維修`:'';
     btns.push({t:`強化 +${e+1}`,s:why||`$${fmt(c)} · ${enhRisk(e)}`,c:e>=6?'red':'',dis:S.cash<c||worn,f:()=>{ if(S.cash<c||(o.dur!=null&&o.dur<o.dm)) return;
       if(e>=6&&!o._ok){ const b2=[{t:`照搏`,s:`$${fmt(c)}`,c:'red',f:()=>{ o._ok=1; runEnh(o,false); }},
@@ -2648,6 +2649,7 @@ function openGang(tab){ if(tab) gangTab=tab; $('gangDot').hidden=true; S.chatSee
 }
 function memberCard(uid){ const gid=S.gang.id, p=PL[uid]; if(!p) return; const boss=gid===me(), role=roleOf(gid,uid), R=ROLE[role];
   const btns=[];
+  if(TRD()&&uid!==me()) btns.push({t:'交易裝備',s:'同門兄弟交易得，兩邊確認先成交',c:'gold',dis:!DB,f:()=>openTrade(uid)});
   if(boss&&role==='mem') btns.push({t:'委任做揸Fit人',s:`最多 ${MAXOF} 個 · 而家 ${(S.gof||[]).length} 個`,c:'gold',dis:(S.gof||[]).length>=MAXOF,f:()=>{ S.gof=[...new Set([...(S.gof||[]),uid])].slice(0,MAXOF); writeGang(); save(); toast(`${p.nm} 做咗揸Fit人`); closeOv(); openGang(); }});
   if(boss&&role==='of') btns.push({t:'撤職',s:'變返成員',c:'alt',f:()=>{ S.gof=(S.gof||[]).filter(x=>x!==uid); writeGang(); save(); closeOv(); openGang(); }});
   if(boss||(role==='mem'&&roleOf(gid,me())==='of')) btns.push({t:'踢走',s:'佢會變返散仔，24 小時內唔入得返',c:'',f:()=>{
@@ -2953,12 +2955,70 @@ function friendCard(uid){ const p=PL[uid]; if(!p) return; const ok=mutual(uid)||
   if(!isFriend(uid)) btns.push({t:'加返佢做朋友',c:'gold',f:()=>{ S.fr=(S.fr||[]).slice(-99); S.fr.push(uid); dirtyPlayer(); flushPlayer(true); save(); toast(`加咗 ${p.nm}`); friendCard(uid); if(sheetKind==='rank') openJh('friends'); }});
   btns.push({t:'傾偈',c:'alt',f:()=>{ closeOv(); openDM(uid); }});
   btns.push({t:'轉錢',s:ok?`今日仲可以轉 $${fmt(left)} · 手續費 5%`:'要互相加咗朋友或者同字頭先轉得',c:'gold',dis:!ok||!DB,f:()=>transferCard(uid)});
+  if(TRD()) btns.push({t:'交易裝備',s:ok||isFriend(uid)?'兩邊放裝備同錢，大家確認先成交':'要係朋友或者同字頭先交易得',c:'gold',dis:!(ok||isFriend(uid))||!DB,f:()=>openTrade(uid)});
   btns.push({t:'送一張 1 日機票',s:`$${fmt(ticketPrice())} · 佢喺外地可以飛嚟香港玩`,c:'alt',dis:!ok||!DB||S.cash<ticketPrice(),f:async()=>{ const c=ticketPrice(); if(S.cash<c) return; S.cash-=c; S.tks=(S.tks||[]); S.tks.push([uid,now()]); await writeOutbox(); save(); SFX.win(); toast(`送咗機票畀 ${p.nm}`); log(`送機票畀 ${p.nm}`); friendCard(uid); }});
   btns.push({t:'送 5 精力',s:'每日最多送 10 個人',c:'ghost',dis:!DB||(S.giftOut.d===today()&&(S.giftOut.l.includes(uid)||S.giftOut.l.length>=10)),f:async()=>{ await sendGift(uid); toast('送咗 5 精力'); friendCard(uid); }});
   if(isFriend(uid)) btns.push({t:'刪除朋友',c:'ghost',f:()=>{ S.fr=(S.fr||[]).filter(x=>x!==uid); dirtyPlayer(); flushPlayer(true); save(); closeOv(); openJh('friends'); }});
   btns.push({t:'返去',c:'ghost',f:()=>{ closeOv(); if(sheetKind!=='rank') openJh('friends'); }});
   openOv(cardHead(peerURL(p),okColor(p.c),p.nm,`${esc(p.g||'')} · Lv ${p.lv} · ${ago(p.t||0)} · 朋友碼 ${fcode(uid)}`)+cardBtns(btns)); bindCard(btns); }
 const ticketPrice=()=>Math.round(1200*(1+.06*(S.lv-1)));
+/* ================= friend / 字頭 trades (web build; the server is the go-between, see sql/trades.sql) =================
+   each side puts up to 6 pieces (never worn or bound) and some cash, both 確認, the server checks both cloud saves
+   and closes the deal. 10 trades a day; whoever receives cash gets 95% of it. */
+const TRD=()=>WEB&&window.__web&&window.__web.trade;
+const tradable=o=>!!o&&['w','a','j'].includes(ITEMS[o.b].s)&&!Object.values(S.eq).includes(o.id)&&!o.bd&&!o.eqd;
+const TRERR={not_friends:'要係朋友或者同字頭先交易得',daily_me:'你今日已經交易咗 10 次，聽日再嚟',daily_them:'佢今日已經交易夠 10 次',too_many_open:'你同時開咗太多單交易，完成或者取消啲先',gone:'呢單交易已經冇咗',cash:'身上錢唔夠',banned:'你畀人禁咗言，唔可以交易',no_save:'存檔未上到雲端，等一陣再試',not_in_bag:'有件裝備已經唔喺背包',worn:'著緊嘅裝備唔交易得',bound:'綁定咗嘅裝備要先解綁',odd_item:'有件裝備有問題',too_many:'每次最多 6 件',cash_cap:'超過今日轉錢上限',empty:'兩邊都未放嘢'};
+const trErr=e=>{ const m=String(e&&e.message||e), k=Object.keys(TRERR).find(k=>m.includes(k)); return k?TRERR[k]:'連唔到伺服器，遲啲再試'; };
+async function syncNow(){ for(let i=0;i<25&&syncBusy;i++) await sleep(200); await cloudSave(true); }
+let TW=null;
+async function openTrade(uid){ const T=TRD(); if(!T) return; const p=PL[uid];
+  try{ openOv('<h2>交易</h2><div class="note">開緊…</div>'); const id=await T.open(uid); TW={id,other:uid,nm:(p&&p.nm)||'朋友',busy:false}; await tradeRefresh(); tradePoll(); }
+  catch(e){ toast(trErr(e)); closeOv(); } }
+/* keep watching the trade even if another card covers the window, so a finished deal is applied straight away */
+async function tradePoll(){ const w=TW, t0=now(); while(TW===w&&now()-t0<31*60000){ await sleep(2000); if(TW!==w) break; try{ await tradeRefresh(); }catch(e){} } }
+async function tradeRefresh(){ const w=TW; if(!w) return; const r=await TRD().get(w.id); if(TW!==w) return; w.row=r;
+  if(!r||r.st==='cancel'){ TW=null; toast('交易取消咗'); closeOv(); return; }
+  if(r.st==='done'){ TW=null; applyTrade(r,!!$('trWin')||ov.hidden); return; }
+  if(!w.picking&&($('trWin')||!w.shown)){ w.shown=true; renderTrade(); } }
+function trSide(r){ const a=r.a===MYID; return {mine:a?r.ia:r.ib, theirs:a?r.ib:r.ia, mc:a?r.ca:r.cb, tc:a?r.cb:r.ca, mok:a?r.oka:r.okb, tok:a?r.okb:r.oka, other:a?r.b:r.a}; }
+function renderTrade(){ const w=TW, r=w&&w.row; if(!r) return; const d=trSide(r);
+  const pane=(its,cash,lab,ok)=>`<div class="sec" style="display:flex;justify-content:space-between">${lab}${ok?'<b style="color:#3ccf91">✓ 確認咗</b>':''}</div>
+    <div class="inv" style="grid-template-columns:repeat(4,1fr)">${its.map(o=>tileHTML(o,{noCmp:1})).join('')||'<div class="note" style="grid-column:1/-1;margin:0">（未放裝備）</div>'}</div>${its.length?`<div style="font-size:12px;color:var(--tx2);margin-top:4px">${its.map(o=>`<b style="color:${QN[o.q].c}">${esc(iName(o))}</b>${ITEMS[o.b].s!=='j'?`（${ITEMS[o.b].s==='w'?'攻':'守'} ${iStat(o)}）`:''}`).join('、')}</div>`:''}${cash?`<div class="note" style="margin:4px 0 0">💰 $${fmt(cash)}（收錢嗰邊收 95%）</div>`:''}`;
+  openOv(`<div id="trWin"><h2 style="font-size:19px">同 ${esc(w.nm)} 交易</h2>${pane(d.mine,d.mc,'你畀佢',d.mok)}<button class="btn alt" id="trPick" style="margin-top:6px">揀裝備同錢</button>${pane(d.theirs,d.tc,`${esc(w.nm)} 畀你`,d.tok)}
+    <div class="note" style="font-size:12px">兩邊都撳「確認」先成交；任何一邊改咗嘢，要重新確認。著過嘅裝備要先解綁。每日最多 10 次。</div>
+    <div class="row2"><button class="btn ghost" id="trX">取消交易</button><button class="btn gold" id="trOk" ${d.mok||(!d.mine.length&&!d.theirs.length&&!d.mc&&!d.tc)?'disabled':''}>${d.mok?'等緊佢確認…':'確認交易'}</button></div></div>`);
+  $('trPick').onclick=()=>tradePick(); $('trX').onclick=async()=>{ try{ await TRD().cancel(w.id); }catch(e){} TW=null; closeOv(); toast('取消咗交易'); };
+  $('trOk').onclick=async()=>{ if(w.busy) return; w.busy=true; $('trOk').disabled=true; try{ const res=await TRD().ok(w.id); if(String(res).startsWith('changed')) toast('有嘢變咗，要兩邊重新確認'); await tradeRefresh(); if(TW===w&&$('trWin')) renderTrade(); }catch(e){ toast(trErr(e)); } w.busy=false; }; }
+function tradePick(){ const w=TW; if(!w) return; w.picking=true; const d=trSide(w.row); const sel=new Set(d.mine.map(o=>o.id).filter(id=>inst(id))); let cash=d.mc||0;
+  const left=Math.max(0,txCap()-txToday()), maxC=Math.max(0,Math.min(Math.floor(S.cash),left));
+  const render=()=>{ const list=S.inv.filter(tradable), bound=S.inv.filter(o=>o.eqd&&!Object.values(S.eq).includes(o.id)).length;
+    openOv(`<h2 style="font-size:19px">揀要畀 ${esc(w.nm)} 嘅嘢</h2><div class="note" style="font-size:12px">撳裝備揀／取消（最多 6 件）。${bound?`有 ${bound} 件著過、綁定咗，要喺背包撳件裝備先解綁。`:''}</div>
+      <div class="inv" style="grid-template-columns:repeat(5,1fr)">${list.map(o=>`<div style="position:relative;${sel.has(o.id)?'outline:3px solid #ffd23f;border-radius:14px':''}" data-tp="${o.id}">${tileHTML(o,{noCmp:1})}</div>`).join('')||'<div class="note" style="grid-column:1/-1">冇裝備可以交易</div>'}</div>
+      <label for="trCash">再加錢（今日最多 $${fmt(maxC)}）</label><input class="field" id="trCash" type="number" inputmode="numeric" min="0" step="100" value="${cash}">
+      <div class="row2"><button class="btn ghost" id="tpBack">返去</button><button class="btn gold" id="tpGo">放上去</button></div>`);
+    ov.querySelectorAll('[data-tp]').forEach(el=>el.onclick=()=>{ const id=el.dataset.tp; if(sel.has(id)) sel.delete(id); else if(sel.size<6) sel.add(id); else toast('最多 6 件'); cash=Math.round(+$('trCash').value||0); render(); });
+    $('tpBack').onclick=()=>{ w.picking=false; renderTrade(); };
+    $('tpGo').onclick=async()=>{ cash=Math.max(0,Math.min(maxC,Math.round(+$('trCash').value||0))); $('tpGo').disabled=true; $('tpGo').textContent='上緊…';
+      try{ await syncNow(); await TRD().set(w.id,[...sel],cash); w.picking=false; await tradeRefresh(); if(TW===w) renderTrade(); }catch(e){ toast(trErr(e)); $('tpGo').disabled=false; $('tpGo').textContent='放上去'; } }; };
+  render(); }
+/* a finished trade: hand over my side, take theirs (once per trade, even if the app was closed when it finished) */
+function applyTrade(r,show){ S.trd=S.trd||[]; if(S.trd.includes(r.id)) return; const d=trSide(r), nm=(PL[d.other]||{}).nm||'朋友';
+  const gave=new Set(d.mine.map(o=>o.id)); for(const [k,v] of Object.entries(S.eq)) if(gave.has(v)){ delete S.eq[k]; if(k==='w'||k==='a'){ S.gear[k]=k+'1'; } }
+  S.inv=S.inv.filter(o=>!gave.has(o.id));
+  for(const it of d.theirs) if(!S.inv.some(o=>o.id===it.id)){ const o={...it,nw:now()}; delete o.eqd; delete o._ok; S.inv.push(o); }
+  if(d.mc>0){ S.cash-=d.mc; S.txs=(S.txs||[]); S.txs.push([d.other,now(),Math.round(d.mc*.95)]); writeOutbox(); }
+  S.trd=S.trd.concat(r.id).slice(-60); fxDirty(); dirtyPlayer(); save(); cloudSave(true); TRD()&&TRD().got(r.id).catch(()=>{});
+  const m=`同 ${nm} 交易完成：畀咗 ${d.mine.length} 件${d.mc?` 同 $${fmt(d.mc)}`:''}，收到 ${d.theirs.length} 件${d.tc?` 同 $${fmt(Math.round(d.tc*.95))}`:''}`; log(m); toast(m); SFX.win();
+  if(show){ const btns=[{t:'睇背包',c:'gold',f:()=>{ closeOv(); openBag(); }},{t:'返去',c:'ghost',f:closeOv}];
+    openOv(`<h2>交易完成 🤝</h2><div class="note">${esc(m)}</div><div class="inv" style="grid-template-columns:repeat(4,1fr)">${d.theirs.map(o=>tileHTML(o,{noCmp:1})).join('')}</div>`+cardBtns(btns)); bindCard(btns); } }
+/* check for trades others opened with me, and finish any that completed while I was away */
+let trT=0; const trSeen=new Set();
+async function tradeTick(){ const T=TRD(); if(!T||!S||!started||!MYID||now()-trT<15000) return; trT=now();
+  try{ const rows=await T.mine(); for(const r of rows) if(r.st==='done'&&!(S.trd||[]).includes(r.id)) applyTrade(r,false);
+    const inc=rows.find(r=>r.st==='open'&&r.b===MYID&&!trSeen.has(r.id)&&(!TW||TW.id!==r.id)&&Date.now()-new Date(r.updated).getTime()<20*60000);
+    if(inc&&ov.hidden&&!brawling&&!talking){ trSeen.add(inc.id); const nm=(PL[inc.a]||{}).nm||'朋友';
+      const btns=[{t:'睇吓',c:'gold',f:()=>{ TW={id:inc.id,other:inc.a,nm,busy:false}; tradeRefresh().then(tradePoll); }},{t:'唔理住',c:'ghost',f:closeOv}];
+      openOv(`<h2>${esc(nm)} 想同你交易</h2><div class="note">撳「睇吓」打開交易視窗。</div>`+cardBtns(btns)); bindCard(btns); SFX.coin(); } }catch(e){} }
 function transferCard(uid){ const p=PL[uid]; let amt=Math.min(1000,S.cash); const left=Math.max(0,txCap()-txToday());
   const render=()=>{ const fee=txFee(amt), ok=amt>=10&&amt<=left&&S.cash>=amt+fee;
     openOv(`<h2>轉錢畀 ${esc(p.nm)}</h2><input class="field" id="txAmt" type="number" inputmode="numeric" min="10" step="10" value="${amt}" aria-label="銀碼">
@@ -3318,6 +3378,7 @@ function migrateVenues(){ if((S.vmig||0)>=3) return; const M=VND.mig||{}; let n=
   for(const k of Object.keys(S.pts)){ if(VM[k]) continue; const to=M[k]; if(to&&VM[to]){ S.pts[to]=(S.pts[to]||0)+S.pts[k]; if(S.col[k]&&!S.col[to]) S.col[to]=S.col[k]; n++; } delete S.pts[k]; delete S.col[k]; }
   S.vmig=3; if(n){ dirtyPlayer(); feed(`地圖換咗真實地方，你喺舊舖頭嘅分數搬咗去附近 ${n} 個真實地方`); log(`地圖更新：${n} 個地方嘅分數搬咗去附近真實地方`); } save(); }
 function start(){
+  if(S&&!S.bindMig){ S.bindMig=1; for(const id of Object.values(S.eq||{})){ const o=inst(id); if(o) o.eqd=1; } }
   if(started) return; started=true; setTimeout(pendingFriend,4000); setTimeout(recoveryCheck,2500); if(WEB){ startGps(); gpsUI(); $('gpsBtn').classList.add('on'); } migrateGear(); if(!S.pcol) S.pcol=S.gang.c; migrateVenues();
   P.x=S.pos.x; P.y=S.pos.y; cam.x=P.x; cam.y=P.y;
   if(!DB) NL=S.npcl||{};
@@ -3338,7 +3399,7 @@ function loop(t){
     if(P.dx!=null){ const dx=P.dx-P.x, dy=P.dy-P.y, d=Math.hypot(dx,dy), sp=55*RD().sp*dt; if(d<sp){ P.x=P.dx; P.y=P.dy; P.dx=null; P.moving=false; } else { P.x+=dx/d*sp; P.y+=dy/d*sp; P.moving=true; } } else P.moving=false;
     S.pos.x=P.x; S.pos.y=P.y;
     regenTo(now());
-    slow+=dt; if(slow>1){ slow=0; tickEnc(); raidTick(); refreshDots(); hud(); kingWatch(); gpsWatchdog(); bossTick(); tatTick(); upgradeTick(); tickBox(); sfWatch(); frWatch(); if(now()-lastPres>30000) pushPresence(true); if(S.trip&&now()>S.trip.until) endTrip(S.trip.fly?'夠鐘返屋企喇，下次再飛嚟玩':`夠鐘喇，返咗去自己位置`);
+    slow+=dt; if(slow>1){ slow=0; tickEnc(); raidTick(); refreshDots(); hud(); kingWatch(); gpsWatchdog(); bossTick(); tatTick(); upgradeTick(); tradeTick(); tickBox(); sfWatch(); frWatch(); if(now()-lastPres>30000) pushPresence(true); if(S.trip&&now()>S.trip.until) endTrip(S.trip.fly?'夠鐘返屋企喇，下次再飛嚟玩':`夠鐘喇，返咗去自己位置`);
       flushPlayer();
       if(now()-lastPres>15000) pushPresence(true); if(now()-lastRS>20000){ lastRS=now(); syncRooms(); bindNudge(); } cloudSave(); }
     if(P.moving) pushPresence();
