@@ -448,6 +448,15 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 .whtile{position:relative;cursor:pointer}
 .whtile i{position:absolute;left:2px;right:2px;bottom:2px;font-style:normal;font-size:10px;font-weight:900;text-align:center;background:#ffd23f;color:#140f19;border-radius:6px;padding:1px 0}
 .whrow{cursor:pointer}
+.hqlist{margin-top:8px;border:1px solid #3a3145;border-radius:12px;padding:6px 10px;background:#17121d}
+.hqlist summary{cursor:pointer;font-weight:900;color:#cfc5db;padding:4px 0}
+.hqrow{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #2a2232;font-size:12.5px;color:#cfc5db}
+.hqrow>b{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#241c2c;color:#fff;font:900 14px var(--num)}
+.hqrow span{flex:1;line-height:1.45} .hqrow em{font-style:normal;color:#ffd23f}
+.hqrow small{flex:none;text-align:right;color:var(--tx2);font-size:11.5px}
+.hqrow.got>b{background:#3ccf91;color:#140f19} .hqrow.got small{color:#3ccf91;font-weight:900}
+.hqrow.nx>b{background:#ffd23f;color:#140f19}
+#meBtn.gold10{border-color:#ffd23f!important;box-shadow:0 0 14px rgba(255,210,63,.55)}
 .whtile.dim{opacity:.45}
 .whtile i.lk{background:#8f98a3}
 .slot.locked span{font-size:14px;opacity:.5}
@@ -539,7 +548,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="280cbb9ebd";</script>
+<script>window.__BUILD="0aeb3ac13d";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=f70e7681"></script>
 <script>
@@ -799,7 +808,7 @@ function repairAll(){ let c=0; for(const s of ['w','a']) c+=repairCost(eqItem(s)
 /* repair at 車房 / 大押 / 金行 at the normal price, or anywhere with a 師傅 who comes to you for double.
    Sell at 大押 / 金行 / 找換店 for 3 成, or anywhere online for 2 成. */
 const FIXK=['gar','pawn','gold'], SELLK=['pawn','gold','fx'];
-const svcHere=ks=>venuesNear(P.x,P.y,RANGE).some(v=>ks.includes(v.k)&&near(v));
+const svcHere=ks=>(ks===FIXK&&S&&hqHas(6))||venuesNear(P.x,P.y,RANGE).some(v=>ks.includes(v.k)&&near(v));
 function svcNearest(ks){ let best=null,bd=1e9; for(const v of venuesNear(P.x,P.y,4000)){ if(!ks.includes(v.k)) continue; const d=dist(v,P); if(d<bd){ bd=d; best=v; } } return best; }
 const kmTxt=d=>d<1000?Math.round(d)+' 米':(d/1000).toFixed(1)+' 公里';
 function fixAll(list,mul){ let c=0; for(const o of list) c+=repairCost(o); c=Math.ceil(c*mul); if(!c||S.cash<c) return false; S.cash-=c; for(const o of list) if(o&&o.dur!=null) o.dur=o.dm; fxDirty(); dirtyPlayer(); SFX.coin(); toast(mul>1?'師傅上門整好晒':'裝備維修好晒'); save(); return true; }
@@ -1005,13 +1014,25 @@ function enhAnim(o,e,win,boom,res,sub,prot){ const tile=tileHTML({...o,e},{}), r
 const enhOf=k=>(S.enh&&S.enh[k])||0;
 const itemA=k=>Math.round((ITEMS[k].a||0)*(1+.12*enhOf(k))), itemD=k=>Math.round((ITEMS[k].d||0)*(1+.12*enhOf(k)));
 const enhCost=k=>Math.round(Math.max(300,ITEMS[k].p*.4)*Math.pow(1.75,enhOf(k)));
-const hqLv=()=>S.hq||0, hqCost=()=>Math.round(2000*Math.pow(1.85,hqLv()));
+/* 私竇 (2026-11-30): 10 levels for now — room left to raise the cap or add rooms later, so a player who has bought
+   everything still has something to aim for. Income +4% a level to 6, then +1.5% (30% at 10). Every level also gives
+   精力 +5, 體力 +1 and 5 私竇倉庫 slots; levels 2/4/6/8/10 unlock a room. Renovating takes real time (HQTIME);
+   when 金條 exist they can buy the wait, never the level. */
+const HQMAX=10, HQTIME=[0,0,10,30,60,180,360,720,1440,2880,4320]; // minutes to reach level i
+const hqLv=()=>Math.min(HQMAX,S.hq||0), hqCostAt=L=>Math.round(2000*Math.pow(1.85,L)), hqCost=()=>hqCostAt(hqLv());
+const hqIncAt=L=>L<=6?4*L:24+1.5*(L-6), hqInc=()=>hqIncAt(hqLv());
+const HQROOM={2:['夾萬','畀人打到入院，身上錢最多跌 10%（本身 10–25%）'],4:['私家醫生','自己入院 10 分鐘變 7 分鐘'],6:['兵器房','喺邊度維修都係正價，唔使搵車房'],8:['小弟房','小弟上限 +5，派小弟做嘢快 20% 返'],10:['金漆招牌','名牌金框、地圖上你個標記發金光']};
+const hqHas=L=>hqLv()>=L;
+const hqLeftTxt=ms=>{ const m=Math.ceil(ms/60000); return m<=1?'1 分鐘內':m<60?`${m} 分鐘`:m<1440?`${Math.floor(m/60)} 個鐘${m%60?` ${m%60} 分鐘`:''}`:`${Math.floor(m/1440)} 日${Math.floor(m%1440/60)?` ${Math.floor(m%1440/60)} 個鐘`:''}`; };
+const hqMinTxt=m=>m<60?`${m} 分鐘`:m<1440?`${m/60} 個鐘`:`${m/1440} 日`;
+function hqTick(){ if(!S||!S.hqT) return; if(now()>=S.hqT.end){ const to=S.hqT.to; S.hq=Math.max(S.hq||0,to); S.hqT=null; fxDirty(); dirtyPlayer(); save();
+  const room=HQROOM[to], m=`私竇裝修好喇：${to} 級${room?`，解鎖「${room[0]}」`:''}`; toast(m); feed(m); log(m); SFX.level(); if(sheetKind==='me'&&!sheet.hidden) openMe(); } }
 const gLvFor=t=>Math.max(0,Math.floor(Math.log(t*.8/20000+1)/Math.log(1.8)));
 const gLvNeed=L=>Math.round(20000*(Math.pow(1.8,L)-1)/.8);
 const gMul=()=>1+.03*gangLv();
 const atkPow=()=>Math.round((6+3*S.lv+wStat()+rStat(S.gear.r,'ra')+squad().reduce((a,c)=>a+cAtk(c),0))*gMul()*(1+(fx('atkp')+roleFx('atk'))/100));
 const defPow=()=>Math.round((5+3*S.lv+aStat()+rStat(S.gear.r,'rd')+available().sort((a,b)=>cDef(b)-cDef(a)).slice(0,5).reduce((a,c)=>a+cDef(c),0))*((S.buff&&S.buff.banana>now())?1.25:1)*gMul()*(1+fx('defp')/100));
-const crewCap=()=>8+2*S.lv;
+const crewCap=()=>8+2*S.lv+(hqHas(8)?5:0);
 const enMax=()=>40+4*(S.lv-1)+5*hqLv()+fx('en'), stMax=()=>10+S.lv+hqLv()+fx('st'), hpMax=()=>100+10*(S.lv-1);
 /* XP to go from lv to lv+1. Built so a regular player (5 sessions a day, uses all energy and stamina) reaches
    Lv 10 in ~2 days, Lv 20 in ~3 weeks, Lv 32 in ~3 months and Lv 40 (江湖元老) in ~6 months. After 40, XP turns into 威望. */
@@ -1163,7 +1184,7 @@ function kingShop(v){ const rl=renoLv(v), rc=renoCost(v), gl=guardLeft(v), gc=gu
     <button class="btn alt" id="reno" ${!rc||S.cash<rc?'disabled':''}>${rl>=3?'裝修已經滿級':`裝修到 ${rl+1} 級`}<small>${rl>=3?`收數 +${Math.round(RENOUP*100*rl)}%`:`$${fmt(rc)} · 收數 ${rl?`+${Math.round(RENOUP*100*rl)}% → `:''}+${Math.round(RENOUP*100*(rl+1))}%`}</small></button>
     <button class="btn alt" id="guard" ${S.cash<gc||gl>2*86400000?'disabled':''}>${gl?`睇場續多 24 個鐘`:'請睇場 24 個鐘'}<small>$${fmt(gc)}${gl?` · 仲有 ${gh} 個鐘`:' · 電腦搶唔到、防守 +30%'}</small></button></div>
     <div class="note" style="font-size:12px"><b>裝修</b>：一次過俾錢，收數長期加，但係<b>失咗龍頭裝修就冇</b>。<b>請睇場</b>：電腦字頭搶唔到你分，真人打你防守 +30%，最多請定 3 日。</div>`; }
-const rateOf=(v,r)=>vInc(v)*RANKMUL(r)*(1+RENOUP*renoLv(v))*bossBonus(v)*(1+.04*hqLv())*(1+.03*gangLv())*(1+.01*(S.ren||0))*(1+(fx('inc')+roleFx('inc'))/100);
+const rateOf=(v,r)=>vInc(v)*RANKMUL(r)*(1+RENOUP*renoLv(v))*bossBonus(v)*(1+hqInc()/100)*(1+.03*gangLv())*(1+.01*(S.ren||0))*(1+(fx('inc')+roleFx('inc'))/100);
 function accrued(v){ const r=myRank(v); if(r<0||r>=20) return 0; const since=S.col[v.id]||now(); return rateOf(v,r)*Math.min(24,Math.max(0,now()-since)/3600000); }
 
 /* ================= multiplayer ================= */
@@ -1355,7 +1376,7 @@ function sendPres(name,r,body,minGap,force){ const k=JSON.stringify(body), o=PSE
 function pushPresence(force){ if(!S||!mineSave()||(!force&&now()-lastPres<500)) return; lastPres=now();
   if(ROOM&&wantCells().mine!==myCell) syncRooms();
   let x=P.x,y=P.y; if(GPS.on){ x=Math.round(x/100)*100; y=Math.round(y/100)*100; }
-  const base={u:SID,uid:MYID,nm:S.nm,gid:S.gang.id,g:S.gang.n,c:S.gang.c,lv:S.lv,d:defPow(),ar:S.gear.a,w:S.gear.w,r:S.gear.r||'r0'};
+  const base={u:SID,uid:MYID,nm:S.nm,gid:S.gang.id,g:S.gang.n,c:S.gang.c,lv:S.lv,d:defPow(),ar:S.gear.a,w:S.gear.w,r:S.gear.r||'r0',gl:hqHas(10)?1:0};
   const full={...base,x:Math.round(x),y:Math.round(y)}, [fx_,fy_]=fuzzXY(P.x,P.y), rough={...base,x:fx_,y:fy_,fz:1};
   const none={u:SID,uid:null,x:null,y:null,nm:null,gid:null,g:null,c:null,lv:null,d:null,ar:null,w:null};
   for(const [n,rec] of CROOMS) sendPres(n,rec.r,n===myCell&&showStrangers()?rough:none,3000,force);
@@ -1705,7 +1726,8 @@ function vehTop(r,t,moving){ const c=ctx;
     c.fillStyle='rgba(30,30,36,.18)'; c.beginPath(); c.arc(0,-.08,.58,0,7); c.fill(); c.strokeStyle='rgba(30,30,36,.85)'; c.lineWidth=.05; const a=t/60;
     for(let k=0;k<2;k++){ const aa=a+k*Math.PI/2; c.beginPath(); c.moveTo(Math.cos(aa)*.58,-.08+Math.sin(aa)*.58); c.lineTo(-Math.cos(aa)*.58,-.08-Math.sin(aa)*.58); c.stroke(); } return; } }
 /* one player marker: x,y screen point; size ~ avatar diameter */
-function drawMarker(x,y,o){ const {im,ride,ang,moving,t,size,ring,alpha}=o, r=size/2;
+function drawMarker(x,y,o){ const {im,ride,ang,moving,t,size,ring,alpha,glow}=o, r=size/2;
+  if(glow){ const pr=r*(2.2+.25*Math.sin(t/400)), g=ctx.createRadialGradient(x,y,r*.6,x,y,pr); g.addColorStop(0,'rgba(255,210,63,.55)'); g.addColorStop(1,'rgba(255,210,63,0)'); ctx.save(); ctx.globalAlpha=alpha==null?1:alpha; ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,pr,0,7); ctx.fill(); ctx.restore(); }
   if(!ride||ride==='r0'||ride==='r1'){ // on foot: heading beam + round avatar
     if(ang!=null){ const g=ctx.createRadialGradient(x,y,r*.8,x,y,r*3); g.addColorStop(0,'rgba(66,165,255,.75)'); g.addColorStop(1,'rgba(66,165,255,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(x,y); ctx.arc(x,y,r*3,ang-.55,ang+.55); ctx.closePath(); ctx.fill(); }
     roundAvatar(im,x,y-(moving?Math.abs(Math.sin(t/140))*3:0),r,ring,alpha); return {top:y-r-4}; }
@@ -1718,7 +1740,7 @@ function drawPeers(){
   for(const {pr,x,y} of peerSpots()){ if(x<-40||x>Wd+40||y<-60||y>Ht+40) continue;
     const s=36, mate=!!pr.gid&&pr.gid===myGid(); const im=imgOf(peerURL(pr));
     const key=pr.by||pr.u, pd=PDIR.get(key)||{x:pr.x,y:pr.y,ang:null,mt:0}; if(Math.hypot(pr.x-pd.x,pr.y-pd.y)>3){ pd.ang=Math.atan2(pr.y-pd.y,pr.x-pd.x); pd.mt=now(); } pd.x=pr.x; pd.y=pr.y; PDIR.set(key,pd);
-    const ride=ITEMS[pr.r]&&ITEMS[pr.r].s==='r'?pr.r:'r0', mk=drawMarker(x,y-14,{im,ride,ang:pd.ang,moving:!pr.stale&&now()-pd.mt<6000,t:performance.now(),size:s,ring:mate?'#3ccf91':'#fff',alpha:pr.stale?.45:1}), ly=y-s-5-mk.top+y-14;
+    const ride=ITEMS[pr.r]&&ITEMS[pr.r].s==='r'?pr.r:'r0', mk=drawMarker(x,y-14,{im,ride,ang:pd.ang,moving:!pr.stale&&now()-pd.mt<6000,t:performance.now(),size:s,ring:pr.gl?'#ffd23f':mate?'#3ccf91':'#fff',glow:!!pr.gl,alpha:pr.stale?.45:1}), ly=y-s-5-mk.top+y-14;
     ctx.globalAlpha=pr.stale?.45:1;
     ctx.font='900 11.5px "Noto Sans HK",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.lineWidth=4; ctx.strokeStyle='rgba(10,8,14,.92)';
     const label=(str(pr.nm,10)||'玩家')+(pr.stale?` · ${Math.max(1,Math.round(pr.stale/60000))}分鐘前`:' Lv'+Math.round(num(pr.lv,1,40))); ctx.strokeText(label,x,mk.top); ctx.fillStyle=mate?'#3ccf91':'#f3ece0'; ctx.fillText(label,x,mk.top); ctx.globalAlpha=1; }
@@ -1740,7 +1762,7 @@ function drawPlayer(t){
   const pulse=(t/1200)%1; ctx.strokeStyle=`rgba(255,90,70,${1-pulse})`; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(x,y,14+pulse*26,0,7); ctx.stroke();
   const s=46, rr0=S.gear.r||'r0', walk=rr0==='r0'||rr0==='r1', hid=S.priv==='hidden';
   if(P.dx!=null&&Math.hypot(P.dx-P.x,P.dy-P.y)>2) meAng=Math.atan2(P.dy-P.y,P.dx-P.x);
-  const mk=drawMarker(x,y-16,{im:imgOf(meURL()),ride:rr0,ang:walk&&!P.moving&&P.dx==null?null:meAng,moving:P.moving,t,size:s,ring:hid?'#9aa3ad':'#ffd23f',alpha:hid?.6:1});
+  const mk=drawMarker(x,y-16,{im:imgOf(meURL()),ride:rr0,ang:walk&&!P.moving&&P.dx==null?null:meAng,moving:P.moving,t,size:s,ring:hid?'#9aa3ad':'#ffd23f',glow:!hid&&hqHas(10),alpha:hid?.6:1});
   { const [bx,by,br]=mk.badge||[x,y-16,s/2], wx=bx+br*.72, wy=by+br*.72; ctx.fillStyle='#1d1a22'; ctx.beginPath(); ctx.arc(wx,wy,9,0,7); ctx.fill(); ctx.strokeStyle='#ffd23f'; ctx.lineWidth=1.5; ctx.stroke(); ctx.fillStyle='#ffd23f'; ctx.font='900 10px "Noto Sans HK",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(W().n[0],wx,wy); }
 }
 function drawQuest(t){ const id=S.qt; if(!id||!VM[id]) return; const v=VM[id], x=sx(v.x), y=sy(v.y);
@@ -2242,8 +2264,8 @@ function maybeArrest(p){ if(Math.random()>=p*(1-Math.min(60,fx('safe'))/100)) re
 function payBail(){ const f=bailFee(); if(!jailed()) return; if(S.cash>=f) S.cash-=f; else { toast('身上錢唔夠保釋，撳右上角個錢去銀行攞錢'); return; } S.jail=0; SFX.coin(); toast('律師搞掂，放咗出嚟'); log(`俾咗 $${fmt(f)} 保釋`); save(); }
 
 function gainXP(x){ if(S.lv>=MAXLV){ S.rx=(S.rx||0)+x; while(S.rx>=RENXP){ S.rx-=RENXP; S.ren=(S.ren||0)+1; toast(`威望升到 ★${S.ren}！收入 +${S.ren}%`); log(`威望 ★${S.ren}`); SFX.level(); dirtyPlayer(); } return; } x=Math.round(x*(1+(fx('xp')+roleFx('xp'))/100)); S.xp+=x; while(S.lv<MAXLV&&S.xp>=xpNeed(S.lv)){ S.xp-=xpNeed(S.lv); S.lv++; S.en=enMax(); S.st=stMax(); S.hp=hpMax(); toast(`升到 Lv ${S.lv}！精力體力血全滿`); log(`升到 Lv ${S.lv}`); SFX.level(); dirtyPlayer(); if(RANKS.some(r=>r[0]===S.lv&&r[0]>1)) promote(S.lv); } if(S.lv>=MAXLV) S.xp=0; }
-function checkHosp(){ if(S.hp>0) return; S.hp=Math.round(hpMax()*.3); S.hosp=now()+10*60000; /* knocked out: a good chance to drop part (never all) of the cash you carry; the bank is safe */
-  const loss=Math.random()<.6?Math.floor(S.cash*rr(.1,.25)):0; S.cash-=loss; feed(loss?`你畀人打到入院，身上跌咗 $${fmt(loss)}（銀行啲錢冇事）`:'你畀人打到入院，好彩冇跌錢'); toast('入咗院！10 分鐘唔打得'); log('畀人打到入院'); }
+function checkHosp(){ if(S.hp>0) return; S.hp=Math.round(hpMax()*.3); S.hosp=now()+(hqHas(4)?7:10)*60000; /* knocked out: a good chance to drop part (never all) of the cash you carry; the bank is safe */
+  const loss=Math.random()<.6?Math.floor(S.cash*(hqHas(2)?rr(.05,.1):rr(.1,.25))):0; S.cash-=loss; feed(loss?`你畀人打到入院，身上跌咗 $${fmt(loss)}（銀行啲錢冇事）`:'你畀人打到入院，好彩冇跌錢'); toast(`入咗院！${hqHas(4)?7:10} 分鐘唔打得`); log('畀人打到入院'); }
 /* tell me when someone else takes one of my 龍頭 seats (other players act on their own phones) */
 let LASTK=null, kwT=0;
 function kingWatch(force){ if(!force&&now()-kwT<4000) return; kwT=now(); if(!force) claimKOs(); const cur=new Set(myKings().map(v=>v.id));
@@ -2934,19 +2956,31 @@ function openJh(tab){ if(tab) jhTab=tab; computeHolders();
 const openRank=openJh;
 
 /* ---------- 我: profile, 私竇 upgrades, settings ---------- */
+function hqPanel(){ const L=hqLv();
+  const rows=Array.from({length:HQMAX},(_,i)=>i+1).map(n=>{ const room=HQROOM[n], got=L>=n, nx=n===L+1;
+    return `<div class="hqrow ${got?'got':''} ${nx?'nx':''}"><b>${n}</b><span>收入 +${hqIncAt(n)}% · 精力 +${5*n} · 體力 +${n} · ${10+5*n} 格${room?`<br><em>解鎖「${room[0]}」：${room[1]}</em>`:''}</span><small>${got?'✓':`$${fmt(hqCostAt(n-1))}${HQTIME[n]?`<br>${hqMinTxt(HQTIME[n])}`:''}`}</small></div>`; }).join('');
+  let btn='';
+  if(S.hqT){ const left=Math.max(0,S.hqT.end-now()), tot=HQTIME[S.hqT.to]*60000||1, pc=Math.round(100*(1-left/tot));
+    btn=`<div class="gfund"><div class="glv"><b>${S.hqT.to}</b><small>級</small></div><div class="t"><b>裝修緊…仲有 ${hqLeftTxt(left)}</b><span class="pbar"><i style="width:${pc}%"></i></span><small>裝修期間舊嘅好處照有，完成就即刻生效</small></div></div>`; }
+  else if(L<HQMAX){ const c=hqCost(), m=HQTIME[L+1];
+    btn=`<button class="btn gold" id="hqUp" ${S.cash>=c?'':'disabled'}>裝修到 ${L+1} 級 · $${fmt(c)}<small>${m?`要 ${hqMinTxt(m)}`:'即刻完成'} · ${S.cash>=c?'用身上嘅錢':'身上錢唔夠，先去銀行攞'}</small></button>`; }
+  else btn='<div class="note">私竇已經裝修到最高。</div>';
+  return btn+`<details class="hqlist"><summary>每級有咩（撳開睇）</summary>${rows}</details>`; }
 function openMe(){ const L=hqLv(), c=hqCost(), R=ROLE[S.gang.solo?'mem':roleOf(S.gang.id,me())];
   openSheet('me',H(esc(S.nm),`${S.gang.solo?'':`${R[0]} · ${esc(S.gang.n)} · `}Lv ${S.lv}`,`<img src="${meURL()}" alt="" style="width:46px;height:46px;border-radius:13px;flex:none">`),
     `<div class="kv"><div><b>${atkPow()}</b><small>攻擊</small></div><div><b>${defPow()}</b><small>防守</small></div><div><b>${S.rep}</b><small>聲望${qm('聲望')}</small></div></div>
      <div class="kv"><div><b>${S.stats.jobs}</b><small>做嘢</small></div><div><b>${myKings().length}</b><small>龍頭</small></div><div><b>${S.stats.fights+S.stats.pvp}</b><small>打贏</small></div></div>
      <div class="sec">字頭職位${qm('職位')}</div><div class="ladder">${['boss','wz','hg','cx','mem'].map(k=>`<span class="${!S.gang.solo&&roleOf(S.gang.id,me())===k?'cur got':''}"><b>${ROLE[k][0]}</b><small>${ROLE[k][3]||'普通成員'}</small></span>`).join('')}</div>
      <div class="sec">私竇${qm('私竇')}</div>
-     ${ban('<b style="font-size:24px">竇</b>','#c77dff',L?`${L} 級私竇`:'私竇未裝修',`精力上限 +${5*L} · 體力上限 +${L} · 收入 +${4*L}% · 倉庫 ${stashCap()} 格`,null)}
-     <button class="btn gold" id="hqUp" ${S.cash>=c?'':'disabled'}>裝修到 ${L+1} 級 · $${fmt(c)}<small>永久升級：精力上限 +5、體力上限 +1、收入 +4% · ${S.cash>=c?'用身上嘅錢':'身上錢唔夠，先去銀行攞'}</small></button>
+     ${ban('<b style="font-size:24px">竇</b>','#c77dff',L?`${L} 級私竇${L>=HQMAX?'（最高）':''}`:'私竇未裝修',`精力上限 +${5*L} · 體力上限 +${L} · 收入 +${hqInc()}% · 倉庫 ${stashCap()} 格`,null)}
+     ${hqPanel()}
      ${WEB?'<div class="sec">帳號</div><div id="accNote"></div><button class="btn alt" id="accBtn">綁定電郵 / 登入</button>':''}
      <div class="sec">意見箱</div><div class="say"><input id="fbMe" maxlength="140" placeholder="有 bug、想加咩玩法，寫喺度…" aria-label="意見"><button class="mini gold" id="fbMeGo">送出</button></div>
      <div class="row2"><button class="btn ghost" id="sfxT">音效：${SET.sfx?'開':'關'}</button><button class="btn ghost" id="helpT">玩法</button></div>
      <div class="note" style="font-size:11.5px">地方資料：© OpenStreetMap contributors（ODbL）。地圖資料：運輸署道路網絡（DATA.GOV.HK）、Paulkit/hkmap 分區界線、fungyip/MTR 車站位置。${DISCLAIMER}</div><div class="note"><b>私隱</b>：其他玩家只會見到你嘅花名、字頭、等級、裝備同你喺各地方嘅分數。你嘅位置跟「位置私隱」設定，可以隨時收埋。</div>`,'me');
-  $('hqUp').onclick=()=>{ const c=hqCost(); if(!payFrom(c)) return; S.hq=hqLv()+1; SFX.level(); toast(`私竇裝修到 ${S.hq} 級`); log(`私竇升到 ${S.hq} 級`); dirtyPlayer(); save(); openMe(); };
+  if($('hqUp')) $('hqUp').onclick=()=>{ if(S.hqT||hqLv()>=HQMAX) return; const to=hqLv()+1, c=hqCostAt(to-1), m=HQTIME[to]; if(!payFrom(c)) return;
+    SFX.coin(); if(!m){ S.hq=to; fxDirty(); SFX.level(); toast(`私竇裝修到 ${to} 級`); log(`私竇升到 ${to} 級`); dirtyPlayer(); save(); openMe(); return; }
+    S.hqT={to,end:now()+m*60000}; toast(`開始裝修，${hqMinTxt(m)}後完成`); log(`私竇開始裝修到 ${to} 級（$${fmt(c)}）`); save(); openMe(); };
   $('sfxT').onclick=()=>{ SET.sfx=!SET.sfx; store.set('turf_set',SET); openMe(); };
   if($('accBtn')){ $('accBtn').onclick=openAccount; accountNote().then(h=>{ if($('accNote')) $('accNote').innerHTML=h; }); }
   $('fbMeGo').onclick=()=>sendFeedback('general','',$('fbMe').value).then(ok=>{ if(ok) $('fbMe').value=''; });
@@ -3316,7 +3350,7 @@ function openDM(uid){ const p=PL[uid]||{nm:'朋友'}; dmWith=uid; S.dmSeen=S.dmS
 /* ---- 派小弟出去做嘢 ---- */
 const JOBH=[1,4,8];
 function jobReward(c,h){ const k=(1+c.r*.5)*(1+.05*S.lv); return {cash:Math.round(h*(18+6*c.lv)*k),xp:Math.round(h*4*(1+c.r)),gear:Math.min(.5,h*.035*(1+c.r*.3))}; }
-function sendJob(c,h){ if(c.job||c.inj>now()) return; c.job={h,until:now()+h*3600000}; cnt('crewjob'); save(); toast(`${c.n} 出咗去做嘢，${h} 個鐘後返嚟`); }
+function sendJob(c,h){ if(c.job||c.inj>now()) return; const ms=h*3600000*(hqHas(8)?.8:1); c.job={h,until:now()+ms}; cnt('crewjob'); save(); toast(`${c.n} 出咗去做嘢，${hqHas(8)?`${Math.round(ms/60000)} 分鐘`:`${h} 個鐘`}後返嚟`); }
 function claimJob(c){ if(!c.job||c.job.until>now()) return null; const r=jobReward(c,c.job.h); c.job=null; S.cash+=r.cash; gainXP(r.xp); let g=null; if(Math.random()<r.gear) g=dropGear(1);
   const m=`${c.n} 做完嘢返嚟：$${fmt(r.cash)}${g?`、${g.lab}`:''}`; feed(m); log(m); return m; }
 const jobsReady=()=>S.crew.filter(c=>c.job&&c.job.until<=now());
@@ -3566,7 +3600,7 @@ const GLOSS={
   黑貨箱:'地圖上嘅箱，行到去就開得，每個箱 10 個人分。',
   聲望:'做到龍頭、打贏人會加，代表你喺江湖有幾威。',
   威望:'升到最高級之後，繼續儲經驗會加威望星，每粒收入 +1%。',
-  私竇:'你自己嘅竇口。裝修私竇永久加精力上限、體力上限、收入同私竇倉庫格數。私竇倉庫喺背包 →「私竇」，放自己啲裝備，唔計背包格數。',
+  私竇:'你自己嘅竇口，最高 10 級。每級加精力上限、體力上限、收入同私竇倉庫格數；2、4、6、8、10 級仲會解鎖夾萬、私家醫生、兵器房、小弟房、金漆招牌。裝修要時間，越高級越耐。私竇倉庫喺背包 →「私竇」。',
   職位:'入咗字頭先有：坐館（開字頭嗰個，即係揸Fit人）；白紙扇、紅棍、草鞋由坐館封，其他人係四九仔。職位係份工：白紙扇、草鞋 7 日內有上線，成個字頭先有加成。坐館會睇兄弟表現決定封邊個。散仔冇職位。',
   入院:'血打到冇就要入院（10 分鐘，同坐監一樣），等夠鐘或者去涼茶舖睇跌打先出得。畀人打低之後，你其他地盤有 15 分鐘保護，人哋打唔到你；但你自己出手打人，保護即刻冇咗。',
   防爆符:'強化 +4 或以上時可以用，即係防跌又防爆：俾多啲錢，失手唔會跌級（+7 起本來會爆，用咗都唔會爆），只係冇咗啲錢。',
@@ -3671,7 +3705,7 @@ function loop(t){
     if(P.dx!=null){ const dx=P.dx-P.x, dy=P.dy-P.y, d=Math.hypot(dx,dy), sp=55*RD().sp*dt; if(d<sp){ P.x=P.dx; P.y=P.dy; P.dx=null; P.moving=false; } else { P.x+=dx/d*sp; P.y+=dy/d*sp; P.moving=true; } } else P.moving=false;
     S.pos.x=P.x; S.pos.y=P.y;
     regenTo(now());
-    slow+=dt; if(slow>1){ slow=0; tickEnc(); raidTick(); refreshDots(); hud(); kingWatch(); gpsWatchdog(); bossTick(); tatTick(); upgradeTick(); tradeTick(); whTick(); tickBox(); sfWatch(); frWatch(); if(now()-lastPres>30000) pushPresence(true); if(S.trip&&now()>S.trip.until) endTrip(S.trip.fly?'夠鐘返屋企喇，下次再飛嚟玩':`夠鐘喇，返咗去自己位置`);
+    slow+=dt; if(slow>1){ slow=0; tickEnc(); raidTick(); refreshDots(); hud(); kingWatch(); gpsWatchdog(); bossTick(); tatTick(); upgradeTick(); tradeTick(); whTick(); hqTick(); tickBox(); sfWatch(); frWatch(); if(now()-lastPres>30000) pushPresence(true); if(S.trip&&now()>S.trip.until) endTrip(S.trip.fly?'夠鐘返屋企喇，下次再飛嚟玩':`夠鐘喇，返咗去自己位置`);
       flushPlayer();
       if(now()-lastPres>15000) pushPresence(true); if(now()-lastRS>20000){ lastRS=now(); syncRooms(); bindNudge(); } cloudSave(); }
     if(P.moving) pushPresence();
@@ -3683,7 +3717,7 @@ function loop(t){
 function hud(){
   if(!S) return;
   $('meImg').src=meURL(); $('meBtn').style.setProperty('--gc',S.gang.c);
-  $('meName').textContent=S.nm; $('meRank').innerHTML=`${S.gang.solo?'':`${esc(roleName(S.gang.id,me()))} · ${esc(S.gang.n)} · `}<span>Lv ${S.lv}${S.lv>=MAXLV?` ★${S.ren||0}`:''}</span>`;
+  $('meName').textContent=S.nm; $('meBtn').classList.toggle('gold10',hqHas(10)); $('meRank').innerHTML=`${S.gang.solo?'':`${esc(roleName(S.gang.id,me()))} · ${esc(S.gang.n)} · `}<span>Lv ${S.lv}${S.lv>=MAXLV?` ★${S.ren||0}`:''}</span>`;
   $('xpBar').style.width=(S.lv>=MAXLV?Math.min(100,(S.rx||0)/RENXP*100):Math.min(100,S.xp/xpNeed(S.lv)*100))+'%';
   $('cashTxt').textContent='$'+fmt(S.cash);
   const bar=(id,v,m)=>{ $(id+'Bar').style.width=Math.min(100,v/m*100)+'%'; $(id+'Txt').textContent=Math.floor(v); };
@@ -3698,7 +3732,7 @@ setInterval(()=>{ if(S&&started) hud(); },400);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ save(); cloudSave(true); } else if(S&&started){ pushPresence(true); setTimeout(()=>pushPresence(true),2500); } });
 
 cam.x=1800; cam.y=4600; cam.z=.06;
-window.__turf={gainXP:x=>gainXP(x),gstat,glog,mstat,whTick:()=>{ whT=0; return whTick(); },whLoad,roleFx,rateOf:(v,r)=>rateOf(v,r),get QUESTS(){return QUESTS},questTick,talk,sceneURL,get RDS(){return RDS},get S(){return S},get ENC(){return ENC},get PL(){return PL},get NL(){return NL},V,VM,ST,SM,atkPow,defPow,P,cam,openVenue,doTask,doSearch,doSpecial,dropPk,board,king,isKing,myRank,addPts,collectAll,walkTo,ride,venuesNear,openBag,openRank,openJh,openGang,openTurf,openCrew,openMe,openWallet,computeHolders,joinGang,goSolo,gangMembers,gangCap,roleOf,get gangs(){return gangs},get HOLD(){return HOLD},visiblePeers,openPeer,myKings,simFight,enMax,stMax,box:()=>BOX.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),openBoxAt:i=>openBox(BOX[i]),dropGear,mkItem,equip,fx,fxDirty,wear,repairAll,ride,curBosses,bossState,bossTick,injectBlows(o){ Object.assign(BLOWS,o); rebuildBlows(); bump(); },claimKOs,openFoe,brawl,foeOf,simFight,get brawling(){return brawling},raidNow(){raidT=0;}};
+window.__turf={hqTick:()=>hqTick(),openMe:()=>openMe(),gainXP:x=>gainXP(x),gstat,glog,mstat,whTick:()=>{ whT=0; return whTick(); },whLoad,roleFx,rateOf:(v,r)=>rateOf(v,r),get QUESTS(){return QUESTS},questTick,talk,sceneURL,get RDS(){return RDS},get S(){return S},get ENC(){return ENC},get PL(){return PL},get NL(){return NL},V,VM,ST,SM,atkPow,defPow,P,cam,openVenue,doTask,doSearch,doSpecial,dropPk,board,king,isKing,myRank,addPts,collectAll,walkTo,ride,venuesNear,openBag,openRank,openJh,openGang,openTurf,openCrew,openMe,openWallet,computeHolders,joinGang,goSolo,gangMembers,gangCap,roleOf,get gangs(){return gangs},get HOLD(){return HOLD},visiblePeers,openPeer,myKings,simFight,enMax,stMax,box:()=>BOX.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),openBoxAt:i=>openBox(BOX[i]),dropGear,mkItem,equip,fx,fxDirty,wear,repairAll,ride,curBosses,bossState,bossTick,injectBlows(o){ Object.assign(BLOWS,o); rebuildBlows(); bump(); },claimKOs,openFoe,brawl,foeOf,simFight,get brawling(){return brawling},raidNow(){raidT=0;}};
 Object.assign(window.__turf,{cloudSave:(f,t)=>cloudSave(f,t),codex:()=>{ const items={}; for(const [k,it] of Object.entries(ITEMS)) items[k]={...it,art:artURL(k),ds:IDESC[k]||''};
   const tats={}; for(const [k,t] of Object.entries(TATS)) tats[k]={n:t.n,fx:t.fx,req:t.req,art:artURL(k)};
   const types={}; for(const [k,t] of Object.entries(TYPES)) types[k]={n:t.n,g:t.g,t:t.t,sp:t.sp||'',pk:t.pk||0,heal:t.heal||0,safe:t.safe||0,pawn:t.pawn||0};
