@@ -539,7 +539,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="12a8346b0d";</script>
+<script>window.__BUILD="280cbb9ebd";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=f70e7681"></script>
 <script>
@@ -2423,8 +2423,8 @@ function tileHTML(o,opts){ opts=opts||{}; const c=QN[o.q].c, it=ITEMS[o.b], dp=o
 function keyTile(k,opts){ opts=opts||{}; const it=ITEMS[k], c=opts.c||'#8f98a3';
   return `<button class="slot" style="--qc:${c};--qb:${c}33" ${opts.attr||''} aria-label="${esc(it?it.n:k)}"><img src="${artURL(k)}" alt="">${opts.n?`<i class="cnt">×${opts.n}</i>`:''}${opts.tag?`<i class="tag2">${opts.tag}</i>`:''}</button>`; }
 function emptyTile(lbl){ return `<div class="slot empty">${lbl?`<span>${lbl}</span>`:''}</div>`; }
-function openBag(tab){ if(tab) bagTab=tab; const hasWH=!!GST()&&!S.gang.solo; if(!['gear','craft','shop'].concat(hasWH?['store']:[]).includes(bagTab)) bagTab='gear'; migrateGear(); S.newIt=0; refreshDots();
-  const tabs=`<div class="btabs ${hasWH?'b4':''}">${[['gear','背包','#c77dff'],['craft','合成','#3bf0ff'],['shop','黑市','#ffd23f']].concat(hasWH?[['store','倉庫','#3b93f0']]:[]).map(([k,n,c])=>`<button data-tab="${k}" aria-pressed="${bagTab===k}" style="--c:${c}">${n}</button>`).join('')}</div>`;
+function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop','stash'].includes(bagTab)) bagTab='gear'; migrateGear(); S.newIt=0; refreshDots();
+  const tabs=`<div class="btabs b4">${[['gear','背包','#c77dff'],['stash','私竇','#3b93f0'],['craft','合成','#3bf0ff'],['shop','黑市','#ffd23f']].map(([k,n,c])=>`<button data-tab="${k}" aria-pressed="${bagTab===k}" style="--c:${c}">${n}</button>`).join('')}</div>`;
   const eqIds=new Set(Object.values(S.eq)); let body='';
   if(bagTab==='gear'){
     const sl=s=>{ const o=eqItem(s); return `<div class="dslot">${o?tileHTML(o,{attr:`data-it="${o.id}"`}):`<button class="slot empty" data-flt-slot="${s}"><span>＋</span></button>`}<small>${SLOTN[s]}</small></div>`; };
@@ -2447,7 +2447,7 @@ function openBag(tab){ if(tab) bagTab=tab; const hasWH=!!GST()&&!S.gang.solo; if
     { const js=junkList(), pr=js.reduce((a,o)=>a+Math.round(iVal(o)*(svcHere(SELLK)?.3:.2)),0);
       if(js.length) body+=`<button class="btn ghost" id="sellJunk">賣晒普通貨 · ${js.length} 件 · $${fmt(pr)}<small>唔包用緊嘅，同埋夠 3 件一樣、留嚟合成嘅</small></button>`; }
     body+=`<div class="note" style="font-size:12px">品質：${QN.map(q=>`<b style="color:${q.c}">${q.n}</b>`).join(' › ')} · 再跌 <b>${Math.max(0,30-(S.pity||0))}</b> 件冇稀有，下一件保證稀有</div>`;
-  } else if(bagTab==='store'){ body=gangStoreHTML(S.gang.id);
+  } else if(bagTab==='stash'){ body=stashHTML();
   } else if(bagTab==='craft'){
     const gs=craftGroups();
     body=`<div class="note"><b>3 件一模一樣</b>（同款同品質）合成 <b>1 件高一級</b>。出嚟係<b>材料嗰個等級</b>最好嘅款，特效隨機。用緊嘅唔計。<br>成功率：精良 100%、稀有 ${Math.round(CRAFTP[2]*100)}%、史詩 ${Math.round(CRAFTP[3]*100)}%、傳說 ${Math.round(CRAFTP[4]*100)}%。<b>失手會燒咗其中一件</b>，手工錢唔退。</div>`;
@@ -2463,7 +2463,7 @@ function openBag(tab){ if(tab) bagTab=tab; const hasWH=!!GST()&&!S.gang.solo; if
   }
   openSheet('bag',H('背包',`$${fmt(S.cash)}`),tabs+body,'bag:'+bagTab);
   on('[data-tab]',d=>openBag(d.tab));
-  if(bagTab==='store'){ bindStore('bag'); whLoad().then(ch=>{ if(ch&&bagTab==='store'&&!sheet.hidden&&sheetKey==='bag:store') openBag(); }); }
+  if(bagTab==='stash') bindStash();
   on('[data-flt]',d=>{ bagFilter=d.flt; openBag(); });
   on('[data-it]',d=>itemCard(d.it));
   on('[data-flt-slot]',d=>{ bagFilter=d.fltSlot; openBag(); toast(`揀一件${SLOTN[d.fltSlot]}換上`); });
@@ -2791,10 +2791,28 @@ const whC=o=>clamp(Math.round(iVal(o)/500),1,40);
 let WH={rows:[],info:null,t:0,err:''};
 async function whLoad(force){ const G=GST(); if(!G||!S||S.gang.solo) return false; if(!force&&now()-WH.t<8000) return false; WH.t=now();
   try{ const info=await G.info(); WH.info=info; WH.rows=info?await G.list(info.gid,info.ep):[]; WH.err=''; }catch(e){ WH.err=whErr(e); } return true; }
+/* ================= 私竇倉庫: personal storage kept in your own save. Grows with the 私竇 (10 + 5 per level, at most 60).
+   Pieces in it are safe from the full-bag auto-sell; they do nothing until you take them back. Tap to move either way. */
+const stashCap=()=>Math.min(60,10+5*hqLv());
+function stashHTML(){ S.stash=S.stash||[]; const cap=stashCap(), eqIds=new Set(Object.values(S.eq));
+  const sorted=[...S.stash].sort((a,b)=>b.q-a.q||ITEMS[b.b].lv-ITEMS[a.b].lv);
+  const st=sorted.map(o=>`<div class="whtile" data-st="${o.id}">${tileHTML(o,{noCmp:1})}</div>`), stot=Math.max(10,Math.ceil(Math.max(cap,st.length)/5)*5);
+  const mine=S.inv.filter(o=>!eqIds.has(o.id)&&['w','a','j'].includes(ITEMS[o.b].s)).sort((a,b)=>(b.nw||0)-(a.nw||0)||b.q-a.q||ITEMS[b.b].lv-ITEMS[a.b].lv);
+  const bt=mine.map(o=>`<div class="whtile" data-sb="${o.id}">${tileHTML(o,{noCmp:1})}</div>`), btot=Math.max(10,Math.ceil((bt.length||1)/5)*5);
+  return `<div class="chips" style="margin-top:4px"><b style="color:#fff">私竇倉庫</b><span class="cap">${S.stash.length}/${cap} 格 · 撳件嘢攞返背包</span></div>
+    <div class="inv">${st.join('')}${Array.from({length:stot-st.length}).map((_,i)=>st.length+i<cap?emptyTile():'<div class="slot empty locked"><span>🔒</span></div>').join('')}</div>
+    <div class="chips" style="margin-top:14px"><b style="color:#fff">你嘅背包</b><span class="cap">${S.inv.length}/${INVCAP} · 撳件嘢放入私竇</span></div>
+    <div class="inv">${bt.join('')}${Array.from({length:btot-bt.length}).map(()=>emptyTile()).join('')}</div>
+    <div class="note" style="font-size:12px;margin-top:6px">私竇倉庫只係你自己用。放喺度嘅裝備唔計背包格數，背包滿咗都唔會俾自動賣走；要用、要合成、要交易就攞返出嚟。著緊嘅唔會出喺度。裝修私竇（撳左上角頭像）每級多 5 格，最多 60 格。字頭倉庫喺「字頭」頁。</div>`; }
+function bindStash(){
+  on('[data-sb]',d=>{ const o=S.inv.find(x=>x.id===d.sb); if(!o||Object.values(S.eq).includes(o.id)) return; S.stash=S.stash||[]; if(S.stash.length>=stashCap()){ toast('私竇倉庫滿咗，裝修私竇加格'); return; }
+    S.inv=S.inv.filter(x=>x!==o); delete o.nw; S.stash.push(o); save(); SFX.coin(); openBag('stash'); });
+  on('[data-st]',d=>{ S.stash=S.stash||[]; const o=S.stash.find(x=>x.id===d.st); if(!o) return; if(S.inv.length>=INVCAP){ toast(`背包滿咗（${INVCAP} 格）`); return; }
+    S.stash=S.stash.filter(x=>x!==o); S.inv.push(o); save(); SFX.coin(); openBag('stash'); }); }
 /* the warehouse is laid out like the bag: the 字頭's slots (filled and empty) on top, your own bag underneath;
    tap a piece in your bag to put it in, tap a piece in the warehouse to ask for it (or hand it out). Opens from 背包 or 字頭. */
 let whFrom='gang';
-const whReopen=()=>whFrom==='bag'?openBag('store'):openGang('store');
+const whReopen=()=>openGang('store');
 function gangStoreHTML(gid){ if(!GST()) return '<div class="note">字頭倉庫只喺網頁版有，Claude 入面用唔到。</div>';
   if(S.gang.solo) return '<div class="note">入咗字頭先有倉庫。</div>';
   const I=WH.info&&WH.info.gid===gid?WH.info:null; if(!I) return `<div class="note">${WH.err||'開緊倉庫…'}</div>`;
@@ -2810,7 +2828,7 @@ function gangStoreHTML(gid){ if(!GST()) return '<div class="note">字頭倉庫�
   const btot=Math.max(10,Math.ceil((bcells.length||1)/5)*5);
   const bgrid=`<div class="chips" style="margin-top:14px"><b style="color:#fff">你嘅背包</b><span class="cap">撳件嘢存入倉</span></div>
     <div class="inv">${bcells.join('')}${Array.from({length:btot-bcells.length}).map(()=>emptyTile()).join('')}</div>
-    <div class="note" style="font-size:12px;margin-top:6px">著緊嘅唔會出喺度；著過（綁定）嘅要先喺背包解綁。存入有字頭貢獻，存咗就係字頭嘅。</div>`;
+    <div class="note" style="font-size:12px;margin-top:6px">著緊嘅唔會出喺度；著過（綁定）嘅要先喺背包解綁。存入有字頭貢獻，存咗就係字頭嘅。自己用嘅倉庫喺背包 →「私竇」。</div>`;
   const outHTML=outs.length?`<div class="sec">最近派出</div><div class="glog">${outs.map(r=>`<div><time>${agoT(new Date(r.out_at).getTime())}</time><b>${esc(whNm(r.to_uid))}</b> 收咗 <span style="color:${QN[r.item.q].c}">${esc(iName(r.item))}</span>（${esc(whNm(r.out_by))} 派）</div>`).join('')}</div>`:'';
   return reqHTML+wgrid+bgrid+outHTML; }
 function bindStore(from){ whFrom=from||'gang';
@@ -2922,7 +2940,7 @@ function openMe(){ const L=hqLv(), c=hqCost(), R=ROLE[S.gang.solo?'mem':roleOf(S
      <div class="kv"><div><b>${S.stats.jobs}</b><small>做嘢</small></div><div><b>${myKings().length}</b><small>龍頭</small></div><div><b>${S.stats.fights+S.stats.pvp}</b><small>打贏</small></div></div>
      <div class="sec">字頭職位${qm('職位')}</div><div class="ladder">${['boss','wz','hg','cx','mem'].map(k=>`<span class="${!S.gang.solo&&roleOf(S.gang.id,me())===k?'cur got':''}"><b>${ROLE[k][0]}</b><small>${ROLE[k][3]||'普通成員'}</small></span>`).join('')}</div>
      <div class="sec">私竇${qm('私竇')}</div>
-     ${ban('<b style="font-size:24px">竇</b>','#c77dff',L?`${L} 級私竇`:'私竇未裝修',`精力上限 +${5*L} · 體力上限 +${L} · 收入 +${4*L}%`,null)}
+     ${ban('<b style="font-size:24px">竇</b>','#c77dff',L?`${L} 級私竇`:'私竇未裝修',`精力上限 +${5*L} · 體力上限 +${L} · 收入 +${4*L}% · 倉庫 ${stashCap()} 格`,null)}
      <button class="btn gold" id="hqUp" ${S.cash>=c?'':'disabled'}>裝修到 ${L+1} 級 · $${fmt(c)}<small>永久升級：精力上限 +5、體力上限 +1、收入 +4% · ${S.cash>=c?'用身上嘅錢':'身上錢唔夠，先去銀行攞'}</small></button>
      ${WEB?'<div class="sec">帳號</div><div id="accNote"></div><button class="btn alt" id="accBtn">綁定電郵 / 登入</button>':''}
      <div class="sec">意見箱</div><div class="say"><input id="fbMe" maxlength="140" placeholder="有 bug、想加咩玩法，寫喺度…" aria-label="意見"><button class="mini gold" id="fbMeGo">送出</button></div>
@@ -3548,7 +3566,7 @@ const GLOSS={
   黑貨箱:'地圖上嘅箱，行到去就開得，每個箱 10 個人分。',
   聲望:'做到龍頭、打贏人會加，代表你喺江湖有幾威。',
   威望:'升到最高級之後，繼續儲經驗會加威望星，每粒收入 +1%。',
-  私竇:'你自己嘅竇口。裝修私竇永久加精力上限、體力上限同收入。',
+  私竇:'你自己嘅竇口。裝修私竇永久加精力上限、體力上限、收入同私竇倉庫格數。私竇倉庫喺背包 →「私竇」，放自己啲裝備，唔計背包格數。',
   職位:'入咗字頭先有：坐館（開字頭嗰個，即係揸Fit人）；白紙扇、紅棍、草鞋由坐館封，其他人係四九仔。職位係份工：白紙扇、草鞋 7 日內有上線，成個字頭先有加成。坐館會睇兄弟表現決定封邊個。散仔冇職位。',
   入院:'血打到冇就要入院（10 分鐘，同坐監一樣），等夠鐘或者去涼茶舖睇跌打先出得。畀人打低之後，你其他地盤有 15 分鐘保護，人哋打唔到你；但你自己出手打人，保護即刻冇咗。',
   防爆符:'強化 +4 或以上時可以用，即係防跌又防爆：俾多啲錢，失手唔會跌級（+7 起本來會爆，用咗都唔會爆），只係冇咗啲錢。',
