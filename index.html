@@ -448,6 +448,9 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 .whtile{position:relative;cursor:pointer}
 .whtile i{position:absolute;left:2px;right:2px;bottom:2px;font-style:normal;font-size:10px;font-weight:900;text-align:center;background:#ffd23f;color:#140f19;border-radius:6px;padding:1px 0}
 .whrow{cursor:pointer}
+.whtile.dim{opacity:.45}
+.whtile i.lk{background:#8f98a3}
+.slot.locked span{font-size:14px;opacity:.5}
 .mcard em,.vcard em.r{font-style:normal;font-size:10.5px;font-weight:900;color:#140f19;background:var(--rc);border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:2px}
 .gemb{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:19px;color:#fff;background:radial-gradient(circle at 50% 30%,var(--bc),#140f19 90%);border:2px solid var(--bc);text-shadow:0 1px 2px #000}
 .gemb.sm{width:28px;height:28px;font-size:14px;border-radius:9px}
@@ -536,7 +539,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="7b32d3cfe1";</script>
+<script>window.__BUILD="12a8346b0d";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=f70e7681"></script>
 <script>
@@ -2420,8 +2423,8 @@ function tileHTML(o,opts){ opts=opts||{}; const c=QN[o.q].c, it=ITEMS[o.b], dp=o
 function keyTile(k,opts){ opts=opts||{}; const it=ITEMS[k], c=opts.c||'#8f98a3';
   return `<button class="slot" style="--qc:${c};--qb:${c}33" ${opts.attr||''} aria-label="${esc(it?it.n:k)}"><img src="${artURL(k)}" alt="">${opts.n?`<i class="cnt">×${opts.n}</i>`:''}${opts.tag?`<i class="tag2">${opts.tag}</i>`:''}</button>`; }
 function emptyTile(lbl){ return `<div class="slot empty">${lbl?`<span>${lbl}</span>`:''}</div>`; }
-function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop'].includes(bagTab)) bagTab='gear'; migrateGear(); S.newIt=0; refreshDots();
-  const tabs=`<div class="btabs">${[['gear','背包','#c77dff'],['craft','合成','#3bf0ff'],['shop','黑市','#ffd23f']].map(([k,n,c])=>`<button data-tab="${k}" aria-pressed="${bagTab===k}" style="--c:${c}">${n}</button>`).join('')}</div>`;
+function openBag(tab){ if(tab) bagTab=tab; const hasWH=!!GST()&&!S.gang.solo; if(!['gear','craft','shop'].concat(hasWH?['store']:[]).includes(bagTab)) bagTab='gear'; migrateGear(); S.newIt=0; refreshDots();
+  const tabs=`<div class="btabs ${hasWH?'b4':''}">${[['gear','背包','#c77dff'],['craft','合成','#3bf0ff'],['shop','黑市','#ffd23f']].concat(hasWH?[['store','倉庫','#3b93f0']]:[]).map(([k,n,c])=>`<button data-tab="${k}" aria-pressed="${bagTab===k}" style="--c:${c}">${n}</button>`).join('')}</div>`;
   const eqIds=new Set(Object.values(S.eq)); let body='';
   if(bagTab==='gear'){
     const sl=s=>{ const o=eqItem(s); return `<div class="dslot">${o?tileHTML(o,{attr:`data-it="${o.id}"`}):`<button class="slot empty" data-flt-slot="${s}"><span>＋</span></button>`}<small>${SLOTN[s]}</small></div>`; };
@@ -2444,6 +2447,7 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop'].includes(
     { const js=junkList(), pr=js.reduce((a,o)=>a+Math.round(iVal(o)*(svcHere(SELLK)?.3:.2)),0);
       if(js.length) body+=`<button class="btn ghost" id="sellJunk">賣晒普通貨 · ${js.length} 件 · $${fmt(pr)}<small>唔包用緊嘅，同埋夠 3 件一樣、留嚟合成嘅</small></button>`; }
     body+=`<div class="note" style="font-size:12px">品質：${QN.map(q=>`<b style="color:${q.c}">${q.n}</b>`).join(' › ')} · 再跌 <b>${Math.max(0,30-(S.pity||0))}</b> 件冇稀有，下一件保證稀有</div>`;
+  } else if(bagTab==='store'){ body=gangStoreHTML(S.gang.id);
   } else if(bagTab==='craft'){
     const gs=craftGroups();
     body=`<div class="note"><b>3 件一模一樣</b>（同款同品質）合成 <b>1 件高一級</b>。出嚟係<b>材料嗰個等級</b>最好嘅款，特效隨機。用緊嘅唔計。<br>成功率：精良 100%、稀有 ${Math.round(CRAFTP[2]*100)}%、史詩 ${Math.round(CRAFTP[3]*100)}%、傳說 ${Math.round(CRAFTP[4]*100)}%。<b>失手會燒咗其中一件</b>，手工錢唔退。</div>`;
@@ -2459,6 +2463,7 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop'].includes(
   }
   openSheet('bag',H('背包',`$${fmt(S.cash)}`),tabs+body,'bag:'+bagTab);
   on('[data-tab]',d=>openBag(d.tab));
+  if(bagTab==='store'){ bindStore('bag'); whLoad().then(ch=>{ if(ch&&bagTab==='store'&&!sheet.hidden&&sheetKey==='bag:store') openBag(); }); }
   on('[data-flt]',d=>{ bagFilter=d.flt; openBag(); });
   on('[data-it]',d=>itemCard(d.it));
   on('[data-flt-slot]',d=>{ bagFilter=d.fltSlot; openBag(); toast(`揀一件${SLOTN[d.fltSlot]}換上`); });
@@ -2733,7 +2738,7 @@ function openGang(tab){ if(tab) gangTab=tab; $('gangDot').hidden=true; S.chatSee
   on('[data-gift]',async d=>{ await sendGift(d.gift); toast('送咗 5 精力'); openGang(); });
   on('[data-mm]',d=>memberCard(d.mm));
   on('[data-gso]',d=>{ gsSort=d.gso; openGang(); });
-  if(gangTab==='store') bindStore();
+  if(gangTab==='store') bindStore('gang');
   if((gangTab==='store'||gangTab==='glog')&&GST()){ const tab0=gangTab; whLoad().then(ch=>{ if(ch&&gangTab===tab0&&!sheet.hidden&&sheetKey==='gang:'+tab0) openGang(); }); }
   on('[data-don]',d=>{ const amt=d.don==='all'?Math.floor(S.cash):+d.don; if(amt<1||S.cash<amt) return; const before=gangLv(); S.cash-=amt; S.don=(S.don||0)+amt; gstat({dn:amt,c:amt/100}); if(amt>=1000) glog(`捐咗 $${fmt(amt)} 公數`); GLC.t=0; dirtyPlayer(); flushPlayer(true); SFX.coin(); const after=gangLv(); toast(after>before?`字頭升到 ${after} 級！`:`捐咗 $${fmt(amt)}`); if(after>before){ log(`字頭升到 ${after} 級`); glog(`捐到字頭升咗 ${after} 級`); } save(); openGang(); });
   if($('noteBtn')) $('noteBtn').onclick=()=>{ S.gnote=str($('noteIn').value.replace(/[<>]/g,''),60); glog('改咗字頭公告'); writeGang(); save(); toast('貼咗公告'); openGang(); };
@@ -2786,18 +2791,32 @@ const whC=o=>clamp(Math.round(iVal(o)/500),1,40);
 let WH={rows:[],info:null,t:0,err:''};
 async function whLoad(force){ const G=GST(); if(!G||!S||S.gang.solo) return false; if(!force&&now()-WH.t<8000) return false; WH.t=now();
   try{ const info=await G.info(); WH.info=info; WH.rows=info?await G.list(info.gid,info.ep):[]; WH.err=''; }catch(e){ WH.err=whErr(e); } return true; }
+/* the warehouse is laid out like the bag: the 字頭's slots (filled and empty) on top, your own bag underneath;
+   tap a piece in your bag to put it in, tap a piece in the warehouse to ask for it (or hand it out). Opens from 背包 or 字頭. */
+let whFrom='gang';
+const whReopen=()=>whFrom==='bag'?openBag('store'):openGang('store');
 function gangStoreHTML(gid){ if(!GST()) return '<div class="note">字頭倉庫只喺網頁版有，Claude 入面用唔到。</div>';
+  if(S.gang.solo) return '<div class="note">入咗字頭先有倉庫。</div>';
   const I=WH.info&&WH.info.gid===gid?WH.info:null; if(!I) return `<div class="note">${WH.err||'開緊倉庫…'}</div>`;
-  const live=WH.rows.filter(r=>r.st==='in'||r.st==='req'), reqs=live.filter(r=>r.st==='req'), mgr=I.mgr, outs=WH.rows.filter(r=>r.st==='out').slice(0,12);
-  const head=`<div class="perks"><div><b>${live.length}/${I.cap}</b><small>倉庫格數</small></div><div><b>${I.today}/3</b><small>你今日收咗</small></div><div><b>${reqs.length}</b><small>${mgr?'等你批':'等緊批'}</small></div></div>`;
-  const reqHTML=reqs.length?`<div class="sec">申請</div><div class="list">${reqs.map(r=>`<div class="mcard whrow" data-wh="${r.id}"><span class="t"><b>${esc(whNm(r.req_uid))} 想要 <span style="color:${QN[r.item.q].c}">${esc(iName(r.item))}</span></b><small>${agoT(new Date(r.req_at).getTime())}${mgr?' · 撳入去批':''}</small></span>${mgr?`<button class="mini gold" data-whok="${r.id}">批</button>`:''}</div>`).join('')}</div>`:'';
-  const grid=`<div class="sec">倉庫入面（${live.length}）· 撳件嘢${mgr?'派':'申請'}</div><div class="inv" style="grid-template-columns:repeat(5,1fr)">${live.map(r=>`<div class="whtile" data-wh="${r.id}">${tileHTML(r.item,{noCmp:1})}${r.st==='req'?'<i>申請中</i>':''}</div>`).join('')||'<div class="note" style="grid-column:1/-1;margin:0">倉庫空空如也。兄弟可以存裝備入嚟，區霸寶庫開到嘅嘢都會入倉。</div>'}</div>`;
+  const live=WH.rows.filter(r=>r.st==='in'||r.st==='req'), reqs=live.filter(r=>r.st==='req'), mgr=I.mgr, outs=WH.rows.filter(r=>r.st==='out').slice(0,10);
+  const reqHTML=reqs.length?`<div class="sec">申請${mgr?' · 等你批':''}</div><div class="list">${reqs.map(r=>`<div class="mcard whrow" data-wh="${r.id}"><span class="t"><b>${esc(whNm(r.req_uid))} 想要 <span style="color:${QN[r.item.q].c}">${esc(iName(r.item))}</span></b><small>${agoT(new Date(r.req_at).getTime())}${mgr?' · 撳入去可以派畀第二個':''}</small></span>${mgr?`<button class="mini gold" data-whok="${r.id}">批</button>`:''}</div>`).join('')}</div>`:'';
+  const wcells=live.map(r=>`<div class="whtile" data-wh="${r.id}">${tileHTML(r.item,{noCmp:1})}${r.st==='req'?'<i>申請中</i>':''}</div>`);
+  const wtot=Math.max(10,Math.ceil(Math.max(I.cap,live.length)/5)*5);
+  const wgrid=`<div class="chips" style="margin-top:4px"><b style="color:#fff">字頭倉庫</b><span class="cap">${live.length}/${I.cap} 格 · 今日收咗 ${I.today}/3</span></div>
+    <div class="inv">${wcells.join('')}${Array.from({length:wtot-wcells.length}).map((_,i)=>wcells.length+i<I.cap?emptyTile():'<div class="slot empty locked"><span>🔒</span></div>').join('')}</div>
+    <div class="note" style="font-size:12px;margin-top:6px">撳倉庫件嘢${mgr?'可以派畀兄弟或者自己':'可以申請，坐館或者白紙扇批咗就會派畀你'}。每人每日最多收 3 件。字頭升級加格（最多 60）。</div>`;
+  const eqIds=new Set(Object.values(S.eq)), mine=S.inv.filter(o=>!eqIds.has(o.id)&&['w','a','j'].includes(ITEMS[o.b].s)).sort((a,b)=>tradable(b)-tradable(a)||b.q-a.q||ITEMS[b.b].lv-ITEMS[a.b].lv);
+  const bcells=mine.map(o=>`<div class="whtile ${tradable(o)?'':'dim'}" data-wb="${o.id}">${tileHTML(o,{noCmp:1})}${tradable(o)?'':'<i class="lk">綁定</i>'}</div>`);
+  const btot=Math.max(10,Math.ceil((bcells.length||1)/5)*5);
+  const bgrid=`<div class="chips" style="margin-top:14px"><b style="color:#fff">你嘅背包</b><span class="cap">撳件嘢存入倉</span></div>
+    <div class="inv">${bcells.join('')}${Array.from({length:btot-bcells.length}).map(()=>emptyTile()).join('')}</div>
+    <div class="note" style="font-size:12px;margin-top:6px">著緊嘅唔會出喺度；著過（綁定）嘅要先喺背包解綁。存入有字頭貢獻，存咗就係字頭嘅。</div>`;
   const outHTML=outs.length?`<div class="sec">最近派出</div><div class="glog">${outs.map(r=>`<div><time>${agoT(new Date(r.out_at).getTime())}</time><b>${esc(whNm(r.to_uid))}</b> 收咗 <span style="color:${QN[r.item.q].c}">${esc(iName(r.item))}</span>（${esc(whNm(r.out_by))} 派）</div>`).join('')}</div>`:'';
-  return head+reqHTML+`<button class="btn gold" id="whPut">存裝備入倉<small>冇著過（冇綁定）嘅裝備先存得 · 存咗就係字頭嘅，要坐館或者白紙扇派先攞返</small></button>`+grid+outHTML
-    +`<div class="note">存入有字頭貢獻（按件嘢價值）。每人每日最多收 3 件。倉庫跟字頭等級加格（20 起，最多 60）。</div>`; }
-function bindStore(){ if($('whPut')) $('whPut').onclick=()=>whPutPick();
-  on('[data-wh]',d=>whCard(+d.wh)); on('[data-whok]',async d=>{ const r=WH.rows.find(x=>x.id===+d.whok); if(r) await whGive(r,r.req_uid); }); }
-async function whAct(fn,okMsg){ try{ await fn(); if(okMsg) toast(okMsg); }catch(e){ toast(whErr(e)); } await whLoad(true); closeOv(); openGang('store'); }
+  return reqHTML+wgrid+bgrid+outHTML; }
+function bindStore(from){ whFrom=from||'gang';
+  on('[data-wh]',d=>whCard(+d.wh)); on('[data-whok]',async d=>{ const r=WH.rows.find(x=>x.id===+d.whok); if(r) await whGive(r,r.req_uid); });
+  on('[data-wb]',d=>{ const o=inst(d.wb); if(!o) return; if(!tradable(o)){ toast('著過（綁定咗）嘅裝備要先喺背包解綁'); return; } whPutCard(o); }); }
+async function whAct(fn,okMsg){ try{ await fn(); if(okMsg) toast(okMsg); }catch(e){ toast(whErr(e)); } await whLoad(true); closeOv(); whReopen(); }
 const whGive=(r,to)=>whAct(()=>GST().give(r.id,to),to===me()?`攞咗 ${iName(r.item)}，一陣入背包`:`派咗 ${iName(r.item)} 畀 ${whNm(to)}`);
 function whCard(id){ const r=WH.rows.find(x=>x.id===id); if(!r) return; const o=r.item, I=WH.info||{}, mgr=I.mgr, it=ITEMS[o.b], btns=[];
   if(mgr){ if(r.st==='req') btns.push({t:`批畀 ${whNm(r.req_uid)}`,s:'佢下次上線就會收到',c:'gold',f:()=>whGive(r,r.req_uid)});
@@ -2812,17 +2831,14 @@ function whCard(id){ const r=WH.rows.find(x=>x.id===id); if(!r) return; const o=
 function whPickMember(r){ const gid=S.gang.id, list=[{id:me(),nm:S.nm},...gangMembers(gid).filter(m=>m.id!==me())];
   const btns=list.map(m=>({t:m.id===me()?`${m.nm}（你）`:m.nm,s:`${ROLE[roleOf(gid,m.id)][0]}${r.req_uid===m.id?' · 申請咗':''}`,c:r.req_uid===m.id?'gold':'alt',f:()=>whGive(r,m.id)}));
   btns.push({t:'返去',c:'ghost',f:()=>whCard(r.id)}); openOv(`<h2>派 ${esc(iName(r.item))} 畀邊個？</h2>`+cardBtns(btns)); bindCard(btns); }
-function whPutPick(){ const list=S.inv.filter(tradable), bound=S.inv.filter(o=>o.eqd&&!Object.values(S.eq).includes(o.id)).length;
-  openOv(`<h2 style="font-size:19px">存咩入倉？</h2><div class="note" style="font-size:12px">撳一件裝備。${bound?`有 ${bound} 件著過、綁定咗，要喺背包撳件裝備先解綁。`:''}</div>
-    <div class="inv" style="grid-template-columns:repeat(5,1fr)">${list.map(o=>`<div data-wp="${o.id}">${tileHTML(o,{noCmp:1})}</div>`).join('')||'<div class="note" style="grid-column:1/-1">冇裝備存得（著緊同綁定咗嘅唔得）</div>'}</div><button class="btn ghost" id="wpBack">返去</button>`);
-  $('wpBack').onclick=closeOv;
-  ov.querySelectorAll('[data-wp]').forEach(el=>el.onclick=()=>{ const o=inst(el.dataset.wp); if(!o) return; const c=whC(o);
-    const btns=[{t:'存入倉',s:`得 ${c} 點字頭貢獻 · 存咗就係字頭嘅`,c:'gold',f:()=>whPut(o)},{t:'返去',c:'ghost',f:whPutPick}];
-    openOv(`<h2>存 <span style="color:${QN[o.q].c}">${esc(iName(o))}</span> 入倉？</h2><div class="inv" style="grid-template-columns:repeat(4,1fr)">${tileHTML(o,{noCmp:1})}</div><div class="note">存咗之後件嘢屬於字頭，你要攞返都要坐館或者白紙扇派。</div>`+cardBtns(btns)); bindCard(btns); }); }
+function whPutCard(o){ const c=whC(o), it=ITEMS[o.b];
+  const btns=[{t:'存入倉',s:`得 ${c} 點字頭貢獻 · 存咗就係字頭嘅`,c:'gold',f:()=>whPut(o)},{t:'返去',c:'ghost',f:closeOv}];
+  openOv(`<h2>存 <span style="color:${QN[o.q].c}">${esc(iName(o))}</span> 入倉？</h2><div class="inv" style="grid-template-columns:repeat(4,1fr)">${tileHTML(o,{noCmp:1})}</div>
+    <div class="istat">${it.s!=='j'?`<div>${it.s==='w'?'攻擊':'防守'} <b>${iStat(o)}</b></div>`:''}<div>要 Lv <b>${it.lv||1}</b></div></div><div class="note">存咗之後件嘢屬於字頭，你要攞返都要坐館或者白紙扇派。</div>`+cardBtns(btns)); bindCard(btns); }
 async function whPut(o){ openOv('<h2>存緊…</h2><div class="note">同伺服器對緊存檔</div>');
   try{ await syncNow(); await GST().put(o.id); S.inv=S.inv.filter(x=>x.id!==o.id); const c=whC(o); gstat({c}); fxDirty(); save(); cloudSave(true); SFX.coin(); toast(`存咗 ${iName(o)} 入倉，貢獻 +${c}`); }
   catch(e){ toast(whErr(e)); }
-  await whLoad(true); closeOv(); openGang('store'); }
+  await whLoad(true); closeOv(); whReopen(); }
 /* pieces handed to me: put them in the bag once (S.whg remembers), then tell the server */
 let whT=0;
 async function whTick(){ const G=GST(); if(!G||!S||!started||!MYID||now()-whT<20000) return; whT=now();
