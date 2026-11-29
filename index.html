@@ -83,7 +83,19 @@ input{user-select:text;-webkit-user-select:text}
 .slot.e3>img,.slot.e6>img,.slot.e9>img,.slot.e3>i,.slot.e6>i,.slot.e9>i,.slot.e3>b,.slot.e6>b,.slot.e9>b{position:relative;z-index:1}.slot.e3>i,.slot.e6>i,.slot.e9>i{position:absolute}.slot.e3>b.dur,.slot.e6>b.dur,.slot.e9>b.dur{position:absolute}
 .slot.e6::before{opacity:1;animation-duration:2s;background:conic-gradient(from 0deg,transparent 0 62%,#ff3b6b 74%,#fff 80%,#ff3b6b 86%,transparent 96%)}.slot.e6{border-color:#ff3b6b;box-shadow:0 0 16px #ff3b6b,inset 0 0 10px rgba(255,59,107,.35)}
 .slot.e9::before{opacity:1;animation-duration:1.2s;background:conic-gradient(#ff3b6b,#ffd23f,#3ccf91,#3bf0ff,#c77dff,#ff3b6b)}.slot.e9{box-shadow:0 0 18px #ffd23f,0 0 30px #ff3b6b;animation:epulse 1.4s ease-in-out infinite}
-@keyframes espin{to{transform:rotate(360deg)}}@keyframes epulse{50%{box-shadow:0 0 26px #ffd23f,0 0 44px #ff3b6b}}
+@keyframes espin{to{transform:rotate(360deg)}}
+.enhst{display:grid;justify-items:center;gap:10px;padding:6px 0 2px;text-align:center}
+.enhst .slot{width:92px;height:92px;transition:transform .2s}
+.enhst.go .slot{animation:enhshake .18s infinite}
+.enhbar{position:relative;width:100%;height:22px;border-radius:12px;background:#1d1625;border:1px solid #3a3145;overflow:hidden}
+.enhbar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#3bf0ff,#c77dff,#ffd23f);box-shadow:0 0 14px #c77dff}
+.enhbar b{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:#fff;text-shadow:0 1px 2px #000}
+.enhst.win .enhbar i{background:#ffd23f;box-shadow:0 0 22px #ffd23f}.enhst.fail .enhbar i{background:#ff3b6b;box-shadow:0 0 22px #ff3b6b}
+.enhst.win .slot{animation:enhwin .6s ease-out}.enhst.fail .slot{animation:shk .45s}
+.enhres{font-size:24px;font-weight:900;letter-spacing:1px;min-height:30px}
+.enhst.win .enhres{color:#ffd23f;text-shadow:0 0 16px #ffd23f}.enhst.fail .enhres{color:#ff6b8b}
+@keyframes enhshake{0%,100%{transform:translate(0,0)}25%{transform:translate(-1px,1px)}50%{transform:translate(1px,-1px)}75%{transform:translate(1px,1px)}}
+@keyframes enhwin{0%{transform:scale(1)}40%{transform:scale(1.25);filter:brightness(1.8)}100%{transform:scale(1)}}@keyframes epulse{50%{box-shadow:0 0 26px #ffd23f,0 0 44px #ff3b6b}}
 .slot.jp{box-shadow:0 0 10px #ffd23f}.slot .jpt{position:absolute;bottom:3px;right:4px;font-style:normal;font-size:10px;font-weight:900;color:#140f19;background:linear-gradient(135deg,#fff3a0,#ffd23f);border-radius:5px;padding:0 3px;line-height:13px;z-index:2}
 @media (prefers-reduced-motion:reduce){.slot.e3::before,.slot.e6::before,.slot.e9::before,.slot.e9{animation:none}}
 .slot.on{outline:2px solid #ffd23f;outline-offset:1px}
@@ -508,7 +520,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="2a2058bc06";</script>
+<script>window.__BUILD="19b0277430";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=1ff5e6b4"></script>
 <script>
@@ -934,13 +946,37 @@ const PROTM=[0,0,0,0,.5,.8,1.2,1.6,2];
 const protFee=o=>{ const e=o.e||0; return e>=4&&e<ENHMAX?Math.round(enhCostI(o)*PROTM[e]):0; };
 function runEnh(o,prot){ const e=o.e||0, c=enhCostI(o)+(prot?protFee(o):0); if(S.cash<c||(o.dur!=null&&o.dur<o.dm)){ itemCard(o.id); return; }
   delete o._ok; S.cash-=c; S.stats.enhSpent=(S.stats.enhSpent||0)+c; cnt('enh');
-  if(Math.random()<ENHP[e]){ o.e=e+1; SFX.level(); toast(`強化成功！+${e+1}`); if(o.e>=7) log(`${iName(o)} 強化成功`); }
-  else if(prot){ SFX.lose(); toast('強化失手，防爆符保住咗，裝備冇事'); log(`防爆符保住咗 ${iName(o)}`); }
-  else if(e>=6&&Math.random()<ENHB[e]){ const nm=iName(o); S.inv=S.inv.filter(x=>x!==o); for(const k of Object.keys(S.eq)) if(S.eq[k]===o.id){ delete S.eq[k]; if(k==='w'||k==='a'){ S.eqOff=S.eqOff||{}; S.eqOff[k]=1; S.gear[k]=k+'1'; } }
-    SFX.lose(); const m=`強化失手，${nm} 爆咗！`; toast(m); log(m); fxDirty(); dirtyPlayer(); pushPresence(true); save(); closeOv(); openBag(); return; }
-  else if(e>=4){ o.e=e-1; SFX.lose(); toast(`強化失手，跌返 +${e-1}`); }
-  else { SFX.lose(); toast('強化失手，錢冇咗，裝備冇事'); }
-  fxDirty(); dirtyPlayer(); save(); itemCard(o.id); }
+  /* the outcome is decided and saved first, so closing the app mid-animation cannot re-roll it */
+  const nm0=iName(o), win=Math.random()<ENHP[e], boom=!win&&!prot&&e>=6&&Math.random()<ENHB[e];
+  let res, sub;
+  if(win){ o.e=e+1; res=`+${e+1} 成功！`; sub=`${iName(o)}`; if(o.e>=7) log(`${iName(o)} 強化成功`); }
+  else if(prot){ res='失手'; sub='防爆符保住咗，裝備冇事'; log(`防爆符保住咗 ${nm0}`); }
+  else if(boom){ S.inv=S.inv.filter(x=>x!==o); for(const k of Object.keys(S.eq)) if(S.eq[k]===o.id){ delete S.eq[k]; if(k==='w'||k==='a'){ S.eqOff=S.eqOff||{}; S.eqOff[k]=1; S.gear[k]=k+'1'; } }
+    res='爆咗！'; sub=`${nm0} 永久冇咗`; log(`強化失手，${nm0} 爆咗！`); pushPresence(true); }
+  else if(e>=4){ o.e=e-1; res='失手'; sub=`跌返 +${e-1}`; }
+  else { res='失手'; sub='錢冇咗，裝備冇事'; }
+  fxDirty(); dirtyPlayer(); save();
+  enhAnim(o,e,win,boom,res,sub,prot); }
+/* the 強化 show: the bar fills while the piece shakes; from +4 it stalls near the end before the verdict */
+function enhAnim(o,e,win,boom,res,sub,prot){ const tile=tileHTML({...o,e},{}), rate=Math.round(ENHP[e]*100);
+  openOv(`<div class="enhst go" id="enhSt">${tile}<div style="font-weight:900">強化 +${e+1} · 成功率 ${rate}%${prot?' · 防爆符':''}</div>
+    <div class="enhbar"><i id="enhI"></i><b id="enhP">0%</b></div><div class="enhres" id="enhR"></div><div class="note" id="enhS" style="visibility:hidden;margin:0"></div><div id="enhB" style="width:100%"></div></div>`);
+  const I=$('enhI'), P=$('enhP'), st=$('enhSt'); let t0=null, ticked=0; const dur=900+220*e, hold=e>=3?500+150*e:0, stall=.82+Math.random()*.1;
+  const end=()=>{ st.classList.remove('go'); st.classList.add(win?'win':'fail'); I.style.width='100%'; P.textContent=win?'成功':'失手';
+    $('enhR').textContent=res; const S2=$('enhS'); S2.textContent=sub; S2.style.visibility='visible'; win?SFX.level():SFX.lose(); if(boom) navigator.vibrate&&navigator.vibrate([80,60,160]);
+    const cur=inst(o.id); { const sl=st.querySelector('.slot'); if(sl) sl.outerHTML=cur?tileHTML(cur,{}):`<div class="slot" style="display:grid;place-items:center;font-size:40px">💥</div>`; }
+    const ne=cur?cur.e||0:0, nc=cur?enhCostI(cur):0, npf=cur?protFee(cur):0, worn=cur&&cur.dur!=null&&cur.dur<cur.dm, btns=[];
+    if(cur&&ne<ENHMAX&&!worn){ const useP=prot&&npf>0, cost=nc+(useP?npf:0);
+      btns.push({t:`再強化 +${ne+1} · ${Math.round(ENHP[ne]*100)}%${useP?' · 防爆符':''}`,s:`$${fmt(cost)}`,c:win?'gold':'',dis:S.cash<cost,f:()=>{ if(ne>=6&&!useP){ itemCard(o.id); return; } runEnh(cur,useP); }}); }
+    btns.push({t:cur?'返去裝備':'返去背包',c:'ghost',f:()=>{ if(cur) itemCard(o.id); else { closeOv(); openBag(); } }});
+    $('enhB').innerHTML=cardBtns(btns); bindCard(btns); };
+  const step=ts=>{ if(!$('enhI')) return; if(t0==null) t0=ts; let k=(ts-t0)/dur;
+    if(hold&&k>=stall&&ts-t0<dur*stall+hold){ k=stall+.015*Math.sin((ts-t0)/45); I.style.opacity=.6+.4*Math.abs(Math.sin((ts-t0)/80)); }
+    else if(hold&&k>=stall) k=stall+(ts-t0-dur*stall-hold)/(dur*(1-stall)), I.style.opacity=1;
+    k=Math.min(1,k); I.style.width=(k*100).toFixed(1)+'%'; P.textContent=Math.floor(k*100)+'%';
+    const tk=Math.floor(k*12); if(tk>ticked){ ticked=tk; tone(500+tk*60,0,.04,'square',.03); }
+    if(k<1) requestAnimationFrame(step); else end(); };
+  requestAnimationFrame(step); }
 const enhOf=k=>(S.enh&&S.enh[k])||0;
 const itemA=k=>Math.round((ITEMS[k].a||0)*(1+.12*enhOf(k))), itemD=k=>Math.round((ITEMS[k].d||0)*(1+.12*enhOf(k)));
 const enhCost=k=>Math.round(Math.max(300,ITEMS[k].p*.4)*Math.pow(1.75,enhOf(k)));
@@ -2403,10 +2439,10 @@ function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; s
   if(e<ENHMAX){ const pf=protFee(o), why=worn?`耐久要 100% 先強化得（而家 ${Math.round(100*o.dur/o.dm)}%），先維修`:'';
     btns.push({t:`強化 +${e+1} · ${Math.round(ENHP[e]*100)}%`,s:why||`$${fmt(c)} · ${enhRisk(e)}`,c:e>=6?'red':'',dis:S.cash<c||worn,f:()=>{ if(S.cash<c||(o.dur!=null&&o.dur<o.dm)) return;
       if(e>=6&&!o._ok){ const b2=[{t:`照搏 · ${Math.round(ENHP[e]*100)}% 成功`,s:`$${fmt(c)}`,c:'red',f:()=>{ o._ok=1; runEnh(o,false); }},
-          ...(pf?[{t:`用防爆符 · 失手乜都唔會冇`,s:`$${fmt(c+pf)}（多 $${fmt(pf)}）`,c:'jade',dis:S.cash<c+pf,f:()=>runEnh(o,true)}]:[]),{t:'唔搏住',c:'ghost',f:()=>itemCard(o.id)}];
+          ...(pf?[{t:`用防爆符 · 失手唔跌級、唔會爆`,s:`$${fmt(c+pf)}（多 $${fmt(pf)}）`,c:'jade',dis:S.cash<c+pf,f:()=>runEnh(o,true)}]:[]),{t:'唔搏住',c:'ghost',f:()=>itemCard(o.id)}];
         openOv(`<h2 style="font-size:19px">⚠️ 會爆㗎</h2><div class="note"><b>${esc(iName(o))}</b> 強化到 +${e+1}，成功率 ${Math.round(ENHP[e]*100)}%。<br>失手會跌返 +${e-1}；仲有 <b>${Math.round(ENHB[e]*100)}% 機會件裝備爆咗，永久冇咗</b>。手工錢唔退。<br>用<b>防爆符</b>：失手唔會跌級、唔會爆，只係冇咗啲錢。</div>`+cardBtns(b2)); bindCard(b2); return; }
       runEnh(o,false); }});
-    if(pf&&e<6) btns.push({t:`用防爆符強化 +${e+1}`,s:why||`$${fmt(c+pf)} · 失手唔會跌級`,c:'jade',dis:S.cash<c+pf||worn,f:()=>runEnh(o,true)}); }
+    if(pf&&e<6) btns.push({t:`用防爆符強化 +${e+1}`,s:why||`$${fmt(c+pf)} · 失手唔跌級、唔會爆`,c:'jade',dis:S.cash<c+pf||worn,f:()=>runEnh(o,true)}); }
   { const fb=fixBtn([o],()=>itemCard(o.id)); if(fb) btns.splice(on?0:1,0,fb); }
   /* no 跟級: gear does not follow your level — a better model means a new piece (user decision 2026-11-29) */
   if(!on){ const pr=Math.round(iVal(o)*(atPawn?.3:.2)), ps=svcNearest(SELLK);
@@ -3201,7 +3237,7 @@ const GLOSS={
   私竇:'你自己嘅竇口。裝修私竇永久加精力上限、體力上限同收入。',
   輩份:'等級嘅叫法，例如新丁、四九仔、紅棍。',
   入院:'血打到冇就要入院（10 分鐘，同坐監一樣），等夠鐘或者去涼茶舖睇跌打先出得。畀人打低之後，你其他地盤有 15 分鐘保護，人哋打唔到你；但你自己出手打人，保護即刻冇咗。',
-  防爆符:'強化 +4 或以上時可以用：俾多啲錢，失手唔會跌級、唔會爆，只係冇咗啲錢。',
+  防爆符:'強化 +4 或以上時可以用，即係防跌又防爆：俾多啲錢，失手唔會跌級（+7 起本來會爆，用咗都唔會爆），只係冇咗啲錢。',
   裝修:'做龍頭嘅地方先有：一次過俾錢，收數每級 +30%，最多 3 級。失咗龍頭，裝修就冇。',
   睇場:'做龍頭嘅地方先有：每次請 24 個鐘，最多請定 3 日。期間電腦字頭搶唔到你分，真人打你防守 +30%。',
   保護:'畀人打低之後 15 分鐘，人哋打唔到你其他地盤。你自己出手打人（打人、打旗、搶龍頭都計），保護即刻冇咗。',
