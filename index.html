@@ -548,7 +548,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="0aeb3ac13d";</script>
+<script>window.__BUILD="d8c0f1b0e0";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=f70e7681"></script>
 <script>
@@ -1174,16 +1174,19 @@ const fidOf=e=>e.k==='npc'?'npc:'+e.i:'p:'+e.uid;
 /* things a 龍頭 can spend on for their seat:
    裝修 (3 levels, +30% income each, paid once, gone if the seat is lost) and
    請睇場 (24 h at a time, up to 3 days ahead: computer gangs cannot take points there and players face +30% defence) */
-const RENOUP=.3, RENOC=[1,2,3.5], GUARDDEF=1.3;
+/* 2026-11-30: renovation is priced on the place's own daily income only (×3, ×5, ×8), so every place pays back the
+   same way: level 1 in about 10 days, 2 in about 17, 3 in about 27. Before, a flat +$500 made small places poor value
+   and big malls pay back in 4 days. */
+const RENOUP=.3, RENOC=[3,5,8], GUARDDEF=1.3;
 const renoLv=v=>Math.min(3,(S&&S.reno&&S.reno[v.id])||0);
-const renoCost=v=>{ const l=renoLv(v); return l>=3?0:Math.round(vInc(v)*24*RENOC[l]+500*(l+1)); };
+const renoCost=v=>{ const l=renoLv(v); return l>=3?0:Math.max(500,Math.round(vInc(v)*24*RENOC[l])); };
 const guardCost=v=>Math.round(300+vInc(v)*24*.5);
 const guardLeft=v=>Math.max(0,((S.guard||{})[v.id]||0)-now());
 function kingShop(v){ const rl=renoLv(v), rc=renoCost(v), gl=guardLeft(v), gc=guardCost(v), gh=Math.ceil(gl/3600000);
   return `<div class="sec">龍頭專屬</div><div class="row2">
     <button class="btn alt" id="reno" ${!rc||S.cash<rc?'disabled':''}>${rl>=3?'裝修已經滿級':`裝修到 ${rl+1} 級`}<small>${rl>=3?`收數 +${Math.round(RENOUP*100*rl)}%`:`$${fmt(rc)} · 收數 ${rl?`+${Math.round(RENOUP*100*rl)}% → `:''}+${Math.round(RENOUP*100*(rl+1))}%`}</small></button>
     <button class="btn alt" id="guard" ${S.cash<gc||gl>2*86400000?'disabled':''}>${gl?`睇場續多 24 個鐘`:'請睇場 24 個鐘'}<small>$${fmt(gc)}${gl?` · 仲有 ${gh} 個鐘`:' · 電腦搶唔到、防守 +30%'}</small></button></div>
-    <div class="note" style="font-size:12px"><b>裝修</b>：一次過俾錢，收數長期加，但係<b>失咗龍頭裝修就冇</b>。<b>請睇場</b>：電腦字頭搶唔到你分，真人打你防守 +30%，最多請定 3 日。</div>`; }
+    <div class="note" style="font-size:12px"><b>裝修</b>：一次過俾錢，收數長期加，第 1 級大約 10 日賺返，但係<b>失咗龍頭裝修就冇</b>。<b>請睇場</b>：電腦字頭搶唔到你分，真人打你防守 +30%，最多請定 3 日。</div>`; }
 const rateOf=(v,r)=>vInc(v)*RANKMUL(r)*(1+RENOUP*renoLv(v))*bossBonus(v)*(1+hqInc()/100)*(1+.03*gangLv())*(1+.01*(S.ren||0))*(1+(fx('inc')+roleFx('inc'))/100);
 function accrued(v){ const r=myRank(v); if(r<0||r>=20) return 0; const since=S.col[v.id]||now(); return rateOf(v,r)*Math.min(24,Math.max(0,now()-since)/3600000); }
 
