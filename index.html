@@ -445,6 +445,9 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 .glog{display:flex;flex-direction:column;gap:2px;font-size:13px}
 .glog div{padding:7px 2px;border-bottom:1px solid #2a2232;color:#e6deef;line-height:1.4}
 .glog time{float:right;font-size:11px;color:var(--tx2);margin-left:8px}
+.whtile{position:relative;cursor:pointer}
+.whtile i{position:absolute;left:2px;right:2px;bottom:2px;font-style:normal;font-size:10px;font-weight:900;text-align:center;background:#ffd23f;color:#140f19;border-radius:6px;padding:1px 0}
+.whrow{cursor:pointer}
 .mcard em,.vcard em.r{font-style:normal;font-size:10.5px;font-weight:900;color:#140f19;background:var(--rc);border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:2px}
 .gemb{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:19px;color:#fff;background:radial-gradient(circle at 50% 30%,var(--bc),#140f19 90%);border:2px solid var(--bc);text-shadow:0 1px 2px #000}
 .gemb.sm{width:28px;height:28px;font-size:14px;border-radius:9px}
@@ -533,9 +536,9 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="3b6cc4769d";</script>
+<script>window.__BUILD="7b32d3cfe1";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
-<script src="claude-shim.js?v=4a3b20e0"></script>
+<script src="claude-shim.js?v=f70e7681"></script>
 <script>
 (()=>{
 'use strict';
@@ -820,7 +823,12 @@ const TRIB=[0,.05,.1,.18,.3];
 function tribute(v,hrs){ const p=Math.min(24,hrs)/24*.12*(1+fx('luck')/100); if(Math.random()>=p) return null; const d=(now()-((S.kSince||{})[v.id]||now()))/86400000; return dropGear(d<1?1:d<3?2:3); }
 /* ---- district treasury: gang holding a landmark, once a day ---- */
 const myDistricts=()=>{ if(holdersDirty||now()-holdT>5000) computeHolders(); return DIST.filter(d=>HOLD[d.n]&&HOLD[d.n].gid===myGid()).map(d=>d.n); };
-function claimVault(){ const d=today(); if(S.vault===d||!myDistricts().length) return; S.vault=d; const r=dropGear(0,[0,60,30,8.5,1.5]); const m=`區霸寶庫：開到 ${r.lab}`; toast(m); feed(m); log(m); save(); }
+async function claimVault(){ const d=today(); if(S.vault===d||!myDistricts().length) return; S.vault=d; const G=GST();
+  if(G&&!S.gang.solo){ const q=rollQ([0,60,30,8.5,1.5]), slot=Math.random()<.4?'w':Math.random()<.67?'a':'j', o=mkItem(pickBase(slot,S.lv+2),q); save();
+    try{ await G.vault(o); gstat({c:5}); const m=`區霸寶庫：開到 ${iName(o)}，放咗入字頭倉庫`; toast(m); feed(m); log(m); if(q>=3) shoutLoot(o); WH.t=0; save(); return; }
+    catch(e){ if(String(e&&e.message||e).includes('vault_today')){ toast('你今日已經開過寶庫'); return; }
+      const full=String(e&&e.message||e).includes('full'), lab=giveItem(o), m=`區霸寶庫：開到 ${lab}${full?'（字頭倉庫滿咗，直接畀咗你）':''}`; toast(m); feed(m); log(m); save(); return; } }
+  const r=dropGear(0,[0,60,30,8.5,1.5]); const m=`區霸寶庫：開到 ${r.lab}`; toast(m); feed(m); log(m); save(); }
 /* ---- bounty bosses: one every 2 hours at a landmark, everyone hits the same health, everyone who helped gets loot ---- */
 const BOSSN=['過江龍','食人鯊','黑面神','喪彪','鬼見愁','獨眼龍'], BOSSMS=2*3600000, BOSSX=8;
 function bossAt(slot,di){ const d=DIST[di]; if(!d) return null; const R=prng(hash('boss'+slot+'|'+d.n));
@@ -2583,11 +2591,11 @@ function openTurf(){
   openSheet('turf',H('地盤',`銀行 $${fmt(S.bank)} · 身上 $${fmt(S.cash)}`),
     ban('<b style="font-size:26px">盤</b>','#ffd23f',`${kings} 個龍頭 · ${list.length} 個上榜`,`睇場費 ${Math.round(upkeepRate()*100)}% · 錢最多儲 24 小時`,[['每小時',`$${fmt(Math.round(perH))}`],['聲望',S.rep],['區霸',bossOf.size]])+
     `<button class="btn gold big" id="collect" ${tot<1?'disabled':''}>收數 $${fmt(Math.floor(tot))}<small>扣睇場費後入銀行 · 龍頭有機會出貢品裝備</small></button>
-     ${bossOf.size?`<button class="btn" id="vault" ${S.vault===today()?'disabled':''}>區霸寶庫 · 每日一個<small>${S.vault===today()?'今日領咗，聽日再嚟':'最少精良，四成機會稀有或以上'}</small></button>`:''}
+     ${bossOf.size?`<button class="btn" id="vault" ${S.vault===today()?'disabled':''}>區霸寶庫 · 每日一個<small>${S.vault===today()?'今日領咗，聽日再嚟':`最少精良，四成機會稀有或以上${GST()&&!S.gang.solo?' · 開到嘅嘢入字頭倉庫':''}`}</small></button>`:''}
      ${groups.length?groups.map(g=>`<div class="dhd"><span>${esc(g.dz)}</span><small>${g.k} 龍頭 · ${g.l.length} 上榜 · $${fmt(Math.floor(g.m))}</small>${bossOf.has(g.dz)?'<span class="boss">區霸 +15%</span>':''}</div><div class="vgrid">${g.l.map(card).join('')}</div>`).join('')
       :'<div class="note">你未喺任何地方有分。行去舖頭、大廈或者港鐵站，巡場、勒索、搞事就有分，入到龍虎榜頭 20 名每個鐘有錢收，第一名就係 龍頭。</div>'}`,'turf');
   if($('collect')) $('collect').onclick=()=>{ collectAll(); openTurf(); };
-  if($('vault')) $('vault').onclick=()=>{ claimVault(); openTurf(); };
+  if($('vault')) $('vault').onclick=async()=>{ $('vault').disabled=true; await claimVault(); openTurf(); };
   on('[data-go]',d=>gotoV(VM[d.go]));
 }
 
@@ -2690,7 +2698,7 @@ function openGang(tab){ if(tab) gangTab=tab; $('gangDot').hidden=true; S.chatSee
   const canManage=(uid)=>{ const r=roleOf(gid,uid); return uid!==me()&&boss; };
   const officer=boss;
   const kings=members.reduce((a,m)=>a+(m.k||0),0);
-  const tabs=`<div class="btabs">${[['mem','兄弟','#ff3b6b'],['perf','表現','#3ccf91'],['glog','記錄','#ff7a3b'],['chat','傾偈','#3bf0ff'],['fund','公數','#ffd23f'],['set','設定','#c77dff']].map(([k,n,c])=>`<button data-gt="${k}" aria-pressed="${gangTab===k}" style="--c:${c}">${n}</button>`).join('')}</div>`;
+  const tabs=`<div class="btabs b4">${[['mem','兄弟','#ff3b6b'],['perf','表現','#3ccf91'],['glog','記錄','#ff7a3b'],['store','倉庫','#3b93f0'],['chat','傾偈','#3bf0ff'],['fund','公數','#ffd23f'],['set','設定','#c77dff']].map(([k,n,c])=>`<button data-gt="${k}" aria-pressed="${gangTab===k}" style="--c:${c}">${n}</button>`).join('')}</div>`;
   let body='';
   if(gangTab==='mem'){
     body=`<div class="sec">兄弟 · 今日送咗精力 ${S.giftOut.l.length}/10${boss?' · 撳兄弟管理':''}</div><div class="list">${members.map(m=>{ const r=ROLE[roleOf(gid,m.id)], on=now()-(m.t||0)<600000;
@@ -2700,6 +2708,7 @@ function openGang(tab){ if(tab) gangTab=tab; $('gangDot').hidden=true; S.chatSee
       ${DB?'':'<div class="note">單機模式得你一個。連唔到伺服器，暫時單機。</div>'}`;
   } else if(gangTab==='perf'){ body=gangPerfHTML(gid,members,officer);
   } else if(gangTab==='glog'){ body=gangLogHTML(gid,members);
+  } else if(gangTab==='store'){ body=gangStoreHTML(gid);
   } else if(gangTab==='chat'){
     body=DB?`<div class="chat" id="chat"></div><div class="say"><input id="sayIn" maxlength="80" placeholder="同兄弟講…" aria-label="訊息"><button class="mini gold" id="sayBtn">講</button></div>`:'<div class="note">單機模式冇傾偈。</div>';
   } else if(gangTab==='fund'){
@@ -2724,6 +2733,8 @@ function openGang(tab){ if(tab) gangTab=tab; $('gangDot').hidden=true; S.chatSee
   on('[data-gift]',async d=>{ await sendGift(d.gift); toast('送咗 5 精力'); openGang(); });
   on('[data-mm]',d=>memberCard(d.mm));
   on('[data-gso]',d=>{ gsSort=d.gso; openGang(); });
+  if(gangTab==='store') bindStore();
+  if((gangTab==='store'||gangTab==='glog')&&GST()){ const tab0=gangTab; whLoad().then(ch=>{ if(ch&&gangTab===tab0&&!sheet.hidden&&sheetKey==='gang:'+tab0) openGang(); }); }
   on('[data-don]',d=>{ const amt=d.don==='all'?Math.floor(S.cash):+d.don; if(amt<1||S.cash<amt) return; const before=gangLv(); S.cash-=amt; S.don=(S.don||0)+amt; gstat({dn:amt,c:amt/100}); if(amt>=1000) glog(`捐咗 $${fmt(amt)} 公數`); GLC.t=0; dirtyPlayer(); flushPlayer(true); SFX.coin(); const after=gangLv(); toast(after>before?`字頭升到 ${after} 級！`:`捐咗 $${fmt(amt)}`); if(after>before){ log(`字頭升到 ${after} 級`); glog(`捐到字頭升咗 ${after} 級`); } save(); openGang(); });
   if($('noteBtn')) $('noteBtn').onclick=()=>{ S.gnote=str($('noteIn').value.replace(/[<>]/g,''),60); glog('改咗字頭公告'); writeGang(); save(); toast('貼咗公告'); openGang(); };
   if($('leave')) $('leave').onclick=()=>confirmOv('退出字頭',`退出 ${esc(S.gang.n)}？你會變返散仔，你捐嘅錢唔會退。`,'退出',()=>{ goSolo(`你退出咗 ${S.gang.n}`); openGang('mem'); });
@@ -2757,9 +2768,68 @@ function gangPerfHTML(gid,members,officer){
 function gangLogHTML(gid,members){ const ev=[]; const ep=(gdoc(gid)||{}).ep||0, key=gid+'|'+ep;
   for(const m of members){ const g=m.id===me()?S.gst:(PL[m.id]||{}).gs; if(!g||g.k!==key) continue; const gl=m.id===me()?(S.gl||[]):((PL[m.id]||{}).gl||[]);
     const R=ROLE[roleOf(gid,m.id)]; for(const [t,x] of gl) ev.push({t,x,nm:m.nm,rc:R[1]}); }
+  if(GST()&&WH.info&&WH.info.gid===gid) for(const r of WH.rows){ const rc=u=>ROLE[roleOf(gid,u)][1];
+    ev.push({t:new Date(r.put_at).getTime(),nm:whNm(r.by_uid),rc:rc(r.by_uid),x:r.src==='vault'?`開區霸寶庫，${iName(r.item)} 入咗倉`:`存咗 ${iName(r.item)} 入倉`});
+    if(r.st==='out') ev.push({t:new Date(r.out_at).getTime(),nm:whNm(r.out_by),rc:rc(r.out_by),x:r.out_by===r.to_uid?`喺倉庫攞咗 ${iName(r.item)}`:`將倉庫嘅 ${iName(r.item)} 派畀 ${whNm(r.to_uid)}`}); }
   ev.sort((a,b)=>b.t-a.t);
   if(!ev.length) return '<div class="note">未有記錄。封職位、踢人、改公告、捐公數、打懸紅、插校旗都會記喺度，全部兄弟睇到。</div>';
-  return `<div class="note">封職位、踢人、改公告、捐公數、打懸紅、插校旗，全部兄弟都睇到。</div><div class="glog">${ev.slice(0,80).map(e=>`<div><time>${now()-e.t<120000?'啱啱':ago(e.t)}</time><b style="color:${e.rc}">${esc(e.nm||'無名')}</b> ${esc(e.x)}</div>`).join('')}</div>`; }
+  return `<div class="note">封職位、踢人、改公告、捐公數、倉庫出入、打懸紅、插校旗，全部兄弟都睇到。</div><div class="glog">${ev.slice(0,80).map(e=>`<div><time>${now()-e.t<120000?'啱啱':ago(e.t)}</time><b style="color:${e.rc}">${esc(e.nm||'無名')}</b> ${esc(e.x)}</div>`).join('')}</div>`; }
+/* ================= 字頭倉庫 (web only; the server holds the pieces, see sql/gstore.sql) =================
+   in: a brother deposits unbound gear (gets 貢獻), 區霸寶庫 drops go straight in.
+   out: 坐館 or 白紙扇 hand pieces out (a brother's request or directly); at most 3 a day per brother. */
+const GST=()=>WEB&&window.__web&&window.__web.gstore;
+const WHERR={full:'倉庫滿咗',no_gang:'你唔喺字頭',gone:'呢件已經冇咗或者變咗',not_in_bag:'件裝備唔喺雲端存檔，等一陣再試',worn:'著緊嘅裝備唔存得',bound:'著過（綁定咗）嘅裝備要先解綁',odd_item:'件裝備有問題',no_save:'存檔未上到雲端，等一陣再試',banned:'你畀人禁咗言',too_many_req:'你同時最多申請 3 件',not_allowed:'要坐館或者白紙扇先派得',not_member:'佢唔係字頭兄弟',daily:'佢今日已經攞咗 3 件，聽日再嚟',vault_today:'今日已經開過寶庫'};
+const whErr=e=>{ const m=String(e&&e.message||e), k=Object.keys(WHERR).find(k=>m.includes(k)); return k?WHERR[k]:'連唔到伺服器，遲啲再試'; };
+const agoT=t=>now()-t<120000?'啱啱':ago(t);
+const whNm=uid=>uid===me()?S.nm:((PL[uid]||{}).nm||'兄弟');
+const whC=o=>clamp(Math.round(iVal(o)/500),1,40);
+let WH={rows:[],info:null,t:0,err:''};
+async function whLoad(force){ const G=GST(); if(!G||!S||S.gang.solo) return false; if(!force&&now()-WH.t<8000) return false; WH.t=now();
+  try{ const info=await G.info(); WH.info=info; WH.rows=info?await G.list(info.gid,info.ep):[]; WH.err=''; }catch(e){ WH.err=whErr(e); } return true; }
+function gangStoreHTML(gid){ if(!GST()) return '<div class="note">字頭倉庫只喺網頁版有，Claude 入面用唔到。</div>';
+  const I=WH.info&&WH.info.gid===gid?WH.info:null; if(!I) return `<div class="note">${WH.err||'開緊倉庫…'}</div>`;
+  const live=WH.rows.filter(r=>r.st==='in'||r.st==='req'), reqs=live.filter(r=>r.st==='req'), mgr=I.mgr, outs=WH.rows.filter(r=>r.st==='out').slice(0,12);
+  const head=`<div class="perks"><div><b>${live.length}/${I.cap}</b><small>倉庫格數</small></div><div><b>${I.today}/3</b><small>你今日收咗</small></div><div><b>${reqs.length}</b><small>${mgr?'等你批':'等緊批'}</small></div></div>`;
+  const reqHTML=reqs.length?`<div class="sec">申請</div><div class="list">${reqs.map(r=>`<div class="mcard whrow" data-wh="${r.id}"><span class="t"><b>${esc(whNm(r.req_uid))} 想要 <span style="color:${QN[r.item.q].c}">${esc(iName(r.item))}</span></b><small>${agoT(new Date(r.req_at).getTime())}${mgr?' · 撳入去批':''}</small></span>${mgr?`<button class="mini gold" data-whok="${r.id}">批</button>`:''}</div>`).join('')}</div>`:'';
+  const grid=`<div class="sec">倉庫入面（${live.length}）· 撳件嘢${mgr?'派':'申請'}</div><div class="inv" style="grid-template-columns:repeat(5,1fr)">${live.map(r=>`<div class="whtile" data-wh="${r.id}">${tileHTML(r.item,{noCmp:1})}${r.st==='req'?'<i>申請中</i>':''}</div>`).join('')||'<div class="note" style="grid-column:1/-1;margin:0">倉庫空空如也。兄弟可以存裝備入嚟，區霸寶庫開到嘅嘢都會入倉。</div>'}</div>`;
+  const outHTML=outs.length?`<div class="sec">最近派出</div><div class="glog">${outs.map(r=>`<div><time>${agoT(new Date(r.out_at).getTime())}</time><b>${esc(whNm(r.to_uid))}</b> 收咗 <span style="color:${QN[r.item.q].c}">${esc(iName(r.item))}</span>（${esc(whNm(r.out_by))} 派）</div>`).join('')}</div>`:'';
+  return head+reqHTML+`<button class="btn gold" id="whPut">存裝備入倉<small>冇著過（冇綁定）嘅裝備先存得 · 存咗就係字頭嘅，要坐館或者白紙扇派先攞返</small></button>`+grid+outHTML
+    +`<div class="note">存入有字頭貢獻（按件嘢價值）。每人每日最多收 3 件。倉庫跟字頭等級加格（20 起，最多 60）。</div>`; }
+function bindStore(){ if($('whPut')) $('whPut').onclick=()=>whPutPick();
+  on('[data-wh]',d=>whCard(+d.wh)); on('[data-whok]',async d=>{ const r=WH.rows.find(x=>x.id===+d.whok); if(r) await whGive(r,r.req_uid); }); }
+async function whAct(fn,okMsg){ try{ await fn(); if(okMsg) toast(okMsg); }catch(e){ toast(whErr(e)); } await whLoad(true); closeOv(); openGang('store'); }
+const whGive=(r,to)=>whAct(()=>GST().give(r.id,to),to===me()?`攞咗 ${iName(r.item)}，一陣入背包`:`派咗 ${iName(r.item)} 畀 ${whNm(to)}`);
+function whCard(id){ const r=WH.rows.find(x=>x.id===id); if(!r) return; const o=r.item, I=WH.info||{}, mgr=I.mgr, it=ITEMS[o.b], btns=[];
+  if(mgr){ if(r.st==='req') btns.push({t:`批畀 ${whNm(r.req_uid)}`,s:'佢下次上線就會收到',c:'gold',f:()=>whGive(r,r.req_uid)});
+    btns.push({t:'派畀兄弟…',s:'揀一個兄弟',c:r.st==='req'?'alt':'gold',f:()=>whPickMember(r)});
+    btns.push({t:'自己攞',s:`你今日收咗 ${I.today}/3`,c:'alt',dis:I.today>=3,f:()=>whGive(r,me())});
+    if(r.st==='req') btns.push({t:'唔批',s:'放返入倉',c:'ghost',f:()=>whAct(()=>GST().unreq(r.id),'唔批，放返入倉')}); }
+  else if(r.st==='in') btns.push({t:'申請',s:'坐館或者白紙扇批咗先會派畀你',c:'gold',f:()=>whAct(()=>GST().req(r.id),'申請咗，等坐館或者白紙扇批')});
+  else if(r.req_uid===me()) btns.push({t:'取消申請',c:'ghost',f:()=>whAct(()=>GST().unreq(r.id),'取消咗申請')});
+  btns.push({t:'返去',c:'ghost',f:closeOv});
+  openOv(`<h2 style="color:${QN[o.q].c}">${esc(iName(o))}</h2><div class="inv" style="grid-template-columns:repeat(4,1fr)">${tileHTML(o,{noCmp:1})}</div>
+    <div class="istat">${it.s!=='j'?`<div>${it.s==='w'?'攻擊':'防守'} <b>${iStat(o)}</b></div>`:''}<div>要 Lv <b>${it.lv||1}</b></div><div>${r.src==='vault'?'區霸寶庫':`${esc(whNm(r.by_uid))} 存入`} <b>${agoT(new Date(r.put_at).getTime())}</b></div>${r.st==='req'?`<div>${esc(whNm(r.req_uid))} 申請咗</div>`:''}</div>`+cardBtns(btns)); bindCard(btns); }
+function whPickMember(r){ const gid=S.gang.id, list=[{id:me(),nm:S.nm},...gangMembers(gid).filter(m=>m.id!==me())];
+  const btns=list.map(m=>({t:m.id===me()?`${m.nm}（你）`:m.nm,s:`${ROLE[roleOf(gid,m.id)][0]}${r.req_uid===m.id?' · 申請咗':''}`,c:r.req_uid===m.id?'gold':'alt',f:()=>whGive(r,m.id)}));
+  btns.push({t:'返去',c:'ghost',f:()=>whCard(r.id)}); openOv(`<h2>派 ${esc(iName(r.item))} 畀邊個？</h2>`+cardBtns(btns)); bindCard(btns); }
+function whPutPick(){ const list=S.inv.filter(tradable), bound=S.inv.filter(o=>o.eqd&&!Object.values(S.eq).includes(o.id)).length;
+  openOv(`<h2 style="font-size:19px">存咩入倉？</h2><div class="note" style="font-size:12px">撳一件裝備。${bound?`有 ${bound} 件著過、綁定咗，要喺背包撳件裝備先解綁。`:''}</div>
+    <div class="inv" style="grid-template-columns:repeat(5,1fr)">${list.map(o=>`<div data-wp="${o.id}">${tileHTML(o,{noCmp:1})}</div>`).join('')||'<div class="note" style="grid-column:1/-1">冇裝備存得（著緊同綁定咗嘅唔得）</div>'}</div><button class="btn ghost" id="wpBack">返去</button>`);
+  $('wpBack').onclick=closeOv;
+  ov.querySelectorAll('[data-wp]').forEach(el=>el.onclick=()=>{ const o=inst(el.dataset.wp); if(!o) return; const c=whC(o);
+    const btns=[{t:'存入倉',s:`得 ${c} 點字頭貢獻 · 存咗就係字頭嘅`,c:'gold',f:()=>whPut(o)},{t:'返去',c:'ghost',f:whPutPick}];
+    openOv(`<h2>存 <span style="color:${QN[o.q].c}">${esc(iName(o))}</span> 入倉？</h2><div class="inv" style="grid-template-columns:repeat(4,1fr)">${tileHTML(o,{noCmp:1})}</div><div class="note">存咗之後件嘢屬於字頭，你要攞返都要坐館或者白紙扇派。</div>`+cardBtns(btns)); bindCard(btns); }); }
+async function whPut(o){ openOv('<h2>存緊…</h2><div class="note">同伺服器對緊存檔</div>');
+  try{ await syncNow(); await GST().put(o.id); S.inv=S.inv.filter(x=>x.id!==o.id); const c=whC(o); gstat({c}); fxDirty(); save(); cloudSave(true); SFX.coin(); toast(`存咗 ${iName(o)} 入倉，貢獻 +${c}`); }
+  catch(e){ toast(whErr(e)); }
+  await whLoad(true); closeOv(); openGang('store'); }
+/* pieces handed to me: put them in the bag once (S.whg remembers), then tell the server */
+let whT=0;
+async function whTick(){ const G=GST(); if(!G||!S||!started||!MYID||now()-whT<20000) return; whT=now();
+  try{ const rows=await G.mine(); if(!rows.length) return; S.whg=S.whg||[]; const got=[];
+    for(const r of rows) if(!S.whg.includes(r.id)){ const it=r.item; if(it&&!S.inv.some(o=>o.id===it.id)){ const o={...it,nw:now()}; delete o.eqd; S.inv.push(o); noteUpgrade(o); } S.whg=S.whg.concat(r.id).slice(-100); got.push(r); }
+    if(got.length){ S.newIt=(S.newIt||0)+got.length; save(); await cloudSave(true); const m=`字頭倉庫派咗 ${got.map(r=>iName(r.item)).join('、')} 畀你（${whNm(got[0].out_by)} 派）`; toast(m); feed(m); log(m); SFX.win(); }
+    await G.got(rows.map(r=>r.id)); }catch(e){} }
 function memberCard(uid){ const gid=S.gang.id, p=PL[uid]; if(!p) return; const boss=gid===me(), role=roleOf(gid,uid), R=ROLE[role];
   const btns=[];
   if(TRD()&&uid!==me()) btns.push({t:'交易裝備',s:'同門兄弟交易得，兩邊確認先成交',c:'gold',dis:!DB,f:()=>openTrade(uid)});
@@ -3567,7 +3637,7 @@ function loop(t){
     if(P.dx!=null){ const dx=P.dx-P.x, dy=P.dy-P.y, d=Math.hypot(dx,dy), sp=55*RD().sp*dt; if(d<sp){ P.x=P.dx; P.y=P.dy; P.dx=null; P.moving=false; } else { P.x+=dx/d*sp; P.y+=dy/d*sp; P.moving=true; } } else P.moving=false;
     S.pos.x=P.x; S.pos.y=P.y;
     regenTo(now());
-    slow+=dt; if(slow>1){ slow=0; tickEnc(); raidTick(); refreshDots(); hud(); kingWatch(); gpsWatchdog(); bossTick(); tatTick(); upgradeTick(); tradeTick(); tickBox(); sfWatch(); frWatch(); if(now()-lastPres>30000) pushPresence(true); if(S.trip&&now()>S.trip.until) endTrip(S.trip.fly?'夠鐘返屋企喇，下次再飛嚟玩':`夠鐘喇，返咗去自己位置`);
+    slow+=dt; if(slow>1){ slow=0; tickEnc(); raidTick(); refreshDots(); hud(); kingWatch(); gpsWatchdog(); bossTick(); tatTick(); upgradeTick(); tradeTick(); whTick(); tickBox(); sfWatch(); frWatch(); if(now()-lastPres>30000) pushPresence(true); if(S.trip&&now()>S.trip.until) endTrip(S.trip.fly?'夠鐘返屋企喇，下次再飛嚟玩':`夠鐘喇，返咗去自己位置`);
       flushPlayer();
       if(now()-lastPres>15000) pushPresence(true); if(now()-lastRS>20000){ lastRS=now(); syncRooms(); bindNudge(); } cloudSave(); }
     if(P.moving) pushPresence();
@@ -3594,7 +3664,7 @@ setInterval(()=>{ if(S&&started) hud(); },400);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ save(); cloudSave(true); } else if(S&&started){ pushPresence(true); setTimeout(()=>pushPresence(true),2500); } });
 
 cam.x=1800; cam.y=4600; cam.z=.06;
-window.__turf={gainXP:x=>gainXP(x),gstat,glog,mstat,roleFx,rateOf:(v,r)=>rateOf(v,r),get QUESTS(){return QUESTS},questTick,talk,sceneURL,get RDS(){return RDS},get S(){return S},get ENC(){return ENC},get PL(){return PL},get NL(){return NL},V,VM,ST,SM,atkPow,defPow,P,cam,openVenue,doTask,doSearch,doSpecial,dropPk,board,king,isKing,myRank,addPts,collectAll,walkTo,ride,venuesNear,openBag,openRank,openJh,openGang,openTurf,openCrew,openMe,openWallet,computeHolders,joinGang,goSolo,gangMembers,gangCap,roleOf,get gangs(){return gangs},get HOLD(){return HOLD},visiblePeers,openPeer,myKings,simFight,enMax,stMax,box:()=>BOX.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),openBoxAt:i=>openBox(BOX[i]),dropGear,mkItem,equip,fx,fxDirty,wear,repairAll,ride,curBosses,bossState,bossTick,injectBlows(o){ Object.assign(BLOWS,o); rebuildBlows(); bump(); },claimKOs,openFoe,brawl,foeOf,simFight,get brawling(){return brawling},raidNow(){raidT=0;}};
+window.__turf={gainXP:x=>gainXP(x),gstat,glog,mstat,whTick:()=>{ whT=0; return whTick(); },whLoad,roleFx,rateOf:(v,r)=>rateOf(v,r),get QUESTS(){return QUESTS},questTick,talk,sceneURL,get RDS(){return RDS},get S(){return S},get ENC(){return ENC},get PL(){return PL},get NL(){return NL},V,VM,ST,SM,atkPow,defPow,P,cam,openVenue,doTask,doSearch,doSpecial,dropPk,board,king,isKing,myRank,addPts,collectAll,walkTo,ride,venuesNear,openBag,openRank,openJh,openGang,openTurf,openCrew,openMe,openWallet,computeHolders,joinGang,goSolo,gangMembers,gangCap,roleOf,get gangs(){return gangs},get HOLD(){return HOLD},visiblePeers,openPeer,myKings,simFight,enMax,stMax,box:()=>BOX.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),openBoxAt:i=>openBox(BOX[i]),dropGear,mkItem,equip,fx,fxDirty,wear,repairAll,ride,curBosses,bossState,bossTick,injectBlows(o){ Object.assign(BLOWS,o); rebuildBlows(); bump(); },claimKOs,openFoe,brawl,foeOf,simFight,get brawling(){return brawling},raidNow(){raidT=0;}};
 Object.assign(window.__turf,{cloudSave:(f,t)=>cloudSave(f,t),codex:()=>{ const items={}; for(const [k,it] of Object.entries(ITEMS)) items[k]={...it,art:artURL(k),ds:IDESC[k]||''};
   const tats={}; for(const [k,t] of Object.entries(TATS)) tats[k]={n:t.n,fx:t.fx,req:t.req,art:artURL(k)};
   const types={}; for(const [k,t] of Object.entries(TYPES)) types[k]={n:t.n,g:t.g,t:t.t,sp:t.sp||'',pk:t.pk||0,heal:t.heal||0,safe:t.safe||0,pawn:t.pawn||0};

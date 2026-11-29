@@ -87,5 +87,11 @@ const trade={
   ok:id=>rpc('trade_ok',{p_id:id}), cancel:id=>rpc('trade_cancel',{p_id:id}), got:id=>rpc('trade_got',{p_id:id}),
   async get(id){ await ensureUser(); const {data,error}=await sb.from('trades').select('*').eq('id',id).maybeSingle(); if(error) throw new Error(error.message); return data; },
   async mine(){ const uid=await ensureUser(); const {data,error}=await sb.from('trades').select('*').or(`a.eq.${uid},b.eq.${uid}`).in('st',['open','done']).gte('updated',new Date(Date.now()-7*86400000).toISOString()).order('id',{ascending:false}).limit(20); if(error) throw new Error(error.message); return data||[]; } };
-window.__web={sb,acct,trade};
+/* 字頭倉庫: the server holds the pieces (see sql/gstore.sql) */
+const gstore={
+  info:()=>rpc('gs_info',{}), put:iid=>rpc('gs_put',{p_iid:iid}), vault:item=>rpc('gs_vault',{p_item:item}),
+  req:id=>rpc('gs_req',{p_id:id}), unreq:id=>rpc('gs_unreq',{p_id:id}), give:(id,to)=>rpc('gs_give',{p_id:id,p_to:to}), got:ids=>rpc('gs_got',{p_ids:ids}),
+  async list(gid,ep){ await ensureUser(); const {data,error}=await sb.from('gstore').select('*').eq('gid',gid).eq('ep',ep).or(`st.in.(in,req),out_at.gte.${new Date(Date.now()-7*86400000).toISOString()}`).order('id',{ascending:false}).limit(250); if(error) throw new Error(error.message); return data||[]; },
+  async mine(){ const uid=await ensureUser(); const {data,error}=await sb.from('gstore').select('*').eq('to_uid',uid).eq('st','out').eq('got',false).limit(20); if(error) throw new Error(error.message); return data||[]; } };
+window.__web={sb,acct,trade,gstore};
 })();
