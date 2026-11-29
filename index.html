@@ -533,7 +533,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="65f24c49e7";</script>
+<script>window.__BUILD="3b6cc4769d";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=4a3b20e0"></script>
 <script>
@@ -2614,9 +2614,11 @@ const payFrom=c=>{ if(S.cash<c){ toast('身上錢唔夠，撳右上角個錢去�
 const OPENLV=5, OPENFEE=3000, GCAP0=30, GCAPMAX=50, MAXOF=3;
 /* 字頭職位 (2026-11-29: titles belong to the 字頭, given by the 坐館 — they no longer come from your level).
    [name, colour, how many, perk text]; perks are small so a title is more than a name */
-const ROLE={boss:['坐館','#ffd23f',1,'全部權限 · 封職位、踢人、貼公告'],of:['揸Fit人','#ff3b6b',3,'踢紅棍、草鞋、四九仔 · 睇兄弟表現'],wz:['白紙扇','#3bf0ff',1,'7 日內有上線：全字頭收數 +2%'],hg:['紅棍','#ff7a3b',3,'帶隊召集（下一版）'],cx:['草鞋','#3ccf91',3,'7 日內有上線：Lv 10 以下兄弟經驗 +10%'],mem:['四九仔','#8f98a3',0,'']};
-const ROLEORD={boss:0,of:1,wz:2,hg:3,cx:4,mem:5};
-const RANKROLES=['of','wz','hg','cx'];
+const ROLE={boss:['坐館','#ffd23f',1,'全部權限 · 封職位、踢人、貼公告'],wz:['白紙扇','#3bf0ff',1,'7 日內有上線：全字頭收數 +2%'],hg:['紅棍','#ff7a3b',3,'帶隊召集（下一版）'],cx:['草鞋','#3ccf91',3,'7 日內有上線：Lv 10 以下兄弟經驗 +10%'],mem:['四九仔','#8f98a3',0,'']};
+const ROLEORD={boss:0,wz:2,hg:3,cx:4,mem:5};
+const RANKROLES=['wz','hg','cx'];
+/* 2026-11-29: 揸Fit人 dropped — in everyday Cantonese it is the same person as 坐館. Old gangs.of lists are kept only so
+   kicks those officers made still count; nobody holds the title any more. */
 /* 2026-11-29: a title is a job, not a personal buff. The perks go to the whole 字頭, and only while the holder still turns up */
 const WEEK=7*864e5;
 let RAC={t:0,k:'',v:{}};
@@ -2647,7 +2649,7 @@ function kickT(g,uid){ if(!g) return 0; let t=0; for(const k of g.kick||[]) if(k
   return t; }
 function gangMembers(gid){ if(isSolo(gid)) return []; const g=gdoc(gid), ep=g?g.ep||0:0;
   return Object.entries(PL).filter(([id,p])=>p.gid===gid&&(p.gep||0)===ep&&!(kickT(g,id)>(p.jt||0))).map(([id,p])=>({id,nm:p.nm,lv:p.lv,k:p.k,rep:p.rep,t:p.t,don:p.don||0,ar:p.ar,c:p.c})); }
-const roleOf=(gid,uid)=>{ if(uid===gid) return 'boss'; const g=gdoc(gid)||{}; if((g.of||[]).includes(uid)) return 'of'; const r=(g.rk||{})[uid]; return ROLE[r]&&r!=='boss'&&r!=='of'?r:'mem'; };
+const roleOf=(gid,uid)=>{ if(uid===gid) return 'boss'; const g=gdoc(gid)||{}; const r=(g.rk||{})[uid]; return ROLE[r]&&r!=='boss'?r:'mem'; };
 const roleName=(gid,uid)=>isSolo(gid)?'':ROLE[roleOf(gid,uid)][0];
 function gangTotal(gid){ gid=gid||S.gang.id; if(isSolo(gid)) return 0; let t=gid===S.gang.id?(S.don||0):0; for(const m of gangMembers(gid)) if(m.id!==me()) t+=m.don; return t; }
 let GLC={t:0,k:'',v:0};
@@ -2673,7 +2675,7 @@ function openNewGang(){ let col=S.pcol||COLORS[0];
       if(gangs.some(g=>!g.dis&&g.n===n&&g.id!==me())){ toast('已經有字頭叫呢個名'); return; }
       if(S.lv<OPENLV||!S.gang.solo||!payFrom(OPENFEE)) return;
       S.gang={id:me(),n,c:col,ep:now()}; S.gof=[]; S.gkick=[]; S.gnote=''; S.jt=now(); S.don=0; S.pcol=S.pcol||col;
-      writeGang(); afterGangChange(); gstat({on:1}); glog(`開山立櫃：${n}`); flushPlayer(true); cnt('gangnew'); SFX.level(); log(`開山立櫃：${n}`); closeOv(); bigCard('坐館',`開山立櫃 · ${esc(n)}`,'由今日起你係坐館。叫朋友入嚟，委任揸Fit人，一齊爭區霸。','出發',null,'gang'); }; };
+      writeGang(); afterGangChange(); gstat({on:1}); glog(`開山立櫃：${n}`); flushPlayer(true); cnt('gangnew'); SFX.level(); log(`開山立櫃：${n}`); closeOv(); bigCard('坐館',`開山立櫃 · ${esc(n)}`,'由今日起你係坐館。叫朋友入嚟，封兄弟做白紙扇、紅棍、草鞋，一齊爭區霸。','出發',null,'gang'); }; };
   render(); }
 function confirmOv(title,msg,yes,fn){ openOv(`<h2>${title}</h2><p style="margin:0;color:var(--tx2)">${msg}</p><div class="row2"><button class="btn ghost" id="cfNo">唔好</button><button class="btn" id="cfYes">${yes}</button></div>`);
   $('cfNo').onclick=()=>{ closeOv(); openGang(); }; $('cfYes').onclick=()=>{ closeOv(); fn(); }; }
@@ -2685,13 +2687,13 @@ function openGang(tab){ if(tab) gangTab=tab; $('gangDot').hidden=true; S.chatSee
   const gid=S.gang.id, myRole=roleOf(gid,me()), boss=myRole==='boss', g=gdoc(gid)||{note:''}, L=gangLv(), cap=gangCap(gid), d=today(); if(S.giftOut.d!==d) S.giftOut={d,l:[]};
   let members=gangMembers(gid).filter(p=>p.id!==me()); members.unshift({id:me(),nm:S.nm,lv:S.lv,k:myKings().length,rep:S.rep,t:now(),don:S.don||0,ar:S.gear.a,me:1});
   members.sort((a,b)=>ROLEORD[roleOf(gid,a.id)]-ROLEORD[roleOf(gid,b.id)]||b.lv-a.lv);
-  const canManage=(uid)=>{ const r=roleOf(gid,uid); return uid!==me()&&(boss||(myRole==='of'&&(r==='mem'||r==='cx'||r==='hg'))); };
-  const officer=boss||myRole==='of';
+  const canManage=(uid)=>{ const r=roleOf(gid,uid); return uid!==me()&&boss; };
+  const officer=boss;
   const kings=members.reduce((a,m)=>a+(m.k||0),0);
   const tabs=`<div class="btabs">${[['mem','兄弟','#ff3b6b'],['perf','表現','#3ccf91'],['glog','記錄','#ff7a3b'],['chat','傾偈','#3bf0ff'],['fund','公數','#ffd23f'],['set','設定','#c77dff']].map(([k,n,c])=>`<button data-gt="${k}" aria-pressed="${gangTab===k}" style="--c:${c}">${n}</button>`).join('')}</div>`;
   let body='';
   if(gangTab==='mem'){
-    body=`<div class="sec">兄弟 · 今日送咗精力 ${S.giftOut.l.length}/10${boss||myRole==='of'?' · 撳兄弟管理':''}</div><div class="list">${members.map(m=>{ const r=ROLE[roleOf(gid,m.id)], on=now()-(m.t||0)<600000;
+    body=`<div class="sec">兄弟 · 今日送咗精力 ${S.giftOut.l.length}/10${boss?' · 撳兄弟管理':''}</div><div class="list">${members.map(m=>{ const r=ROLE[roleOf(gid,m.id)], on=now()-(m.t||0)<600000;
       return `<div class="mcard ${m.me?'me':''}" ${canManage(m.id)?`data-mm="${m.id}"`:''}><span class="av"><img src="${peerURL({nm:m.nm,c:S.gang.c,ar:m.ar})}" alt="">${on?'<i class="on"></i>':''}</span>
         <span class="t"><b>${esc(m.nm||'無名')}${m.me?'（你）':''} <em style="--rc:${r[1]}">${r[0]}</em></b><small>Lv ${m.lv} · ${m.k||0} 龍頭 · ${m.me?'喺線':ago(m.t||0)}</small></span>
         ${m.me?'':`<button class="mini gold" data-gift="${m.id}" ${S.giftOut.l.includes(m.id)||S.giftOut.l.length>=10||!DB?'disabled':''}>${S.giftOut.l.includes(m.id)?'送咗':'送精力'}</button>`}</div>`; }).join('')}</div>
@@ -2727,7 +2729,7 @@ function openGang(tab){ if(tab) gangTab=tab; $('gangDot').hidden=true; S.chatSee
   if($('leave')) $('leave').onclick=()=>confirmOv('退出字頭',`退出 ${esc(S.gang.n)}？你會變返散仔，你捐嘅錢唔會退。`,'退出',()=>{ goSolo(`你退出咗 ${S.gang.n}`); openGang('mem'); });
   if($('disband')) $('disband').onclick=()=>confirmOv('解散字頭',`真係解散 ${esc(S.gang.n)}？全部兄弟會變返散仔，字頭公數清零，冇得返轉頭。`,'解散',async()=>{ await writeGangDis(); goSolo(`${S.gang.n} 解散咗`); openGang('mem'); });
 }
-/* 兄弟表現: 坐館 and 揸Fit人 see everyone, sortable; others see where they stand */
+/* 兄弟表現: 坐館 sees everyone, sortable; others see where they stand */
 const GSORT=[['c','7 日貢獻'],['on','上線日數'],['t','最後上線'],['k','做緊龍頭'],['tk','搶龍頭'],['lm','地標分'],['bs','懸紅'],['fl','校旗'],['dn','捐款'],['ct','總貢獻']];
 let gsSort='c';
 const gsVal=(k,w)=>k==='t'?(w.t>=now()-600000?'喺線':ago(w.t)):k==='on'?`${w.on}/7 日`:k==='dn'?`$${fmt(w.dn)}`:k==='c'||k==='ct'?`${fmt(w[k])} 點`:fmt(Math.floor(w[k]));
@@ -2743,10 +2745,10 @@ function gangPerfHTML(gid,members,officer){
   const mine=rows.find(x=>x.m.id===me()).w;
   const head=`<div class="perks"><div><b>${fmt(mine.c)}</b><small>你 7 日貢獻</small></div><div><b>${myRank}/${rows.length}</b><small>字頭排名</small></div><div><b>${fmt(mine.ct)}</b><small>總貢獻</small></div></div>`;
   if(!officer) return head+`<div class="sec">你嘅 7 日</div><div class="istat"><div>上線 <b>${mine.on}/7 日</b></div><div>搶龍頭 <b>${mine.tk}</b></div><div>地標分 <b>${fmt(Math.floor(mine.lm))}</b></div><div>懸紅 <b>${mine.bs}</b></div><div>校旗 <b>${mine.fl}</b></div><div>捐款 <b>$${fmt(mine.dn)}</b></div></div>`
-    +`<div class="sec">字頭職位加成</div>${gangTeamPerks(gid)}<div class="note">要有人做白紙扇、草鞋，而且 7 日內有上線先生效。</div>`+howTo+`<div class="note">兄弟表現全表只有坐館同揸Fit人睇到，佢哋會用嚟決定封邊個做職位。</div>`;
+    +`<div class="sec">字頭職位加成</div>${gangTeamPerks(gid)}<div class="note">要有人做白紙扇、草鞋，而且 7 日內有上線先生效。</div>`+howTo+`<div class="note">兄弟表現全表只有坐館睇到，佢哋會用嚟決定封邊個做職位。</div>`;
   const list=rows.map(({m,w,r})=>{ const R=ROLE[r], idle=r!=='mem'&&r!=='boss'&&now()-w.t>WEEK, up=canUp.has(m.id), on=now()-w.t<600000;
     const tag=idle?'<em class="gflag bad">7 日冇上線 · 考慮撤職</em>':up?'<em class="gflag up">可以升</em>':'';
-    return `<div class="mcard gsrow ${m.me?'me':''} ${idle?'idle':''}" ${!m.me&&(gid===me()||(r==='mem'||r==='cx'||r==='hg'))?`data-mm="${m.id}"`:''}><span class="av"><img src="${peerURL({nm:m.nm,c:S.gang.c,ar:m.ar})}" alt="">${on?'<i class="on"></i>':''}</span>
+    return `<div class="mcard gsrow ${m.me?'me':''} ${idle?'idle':''}" ${!m.me&&gid===me()?`data-mm="${m.id}"`:''}><span class="av"><img src="${peerURL({nm:m.nm,c:S.gang.c,ar:m.ar})}" alt="">${on?'<i class="on"></i>':''}</span>
       <span class="t"><b>${esc(m.nm||'無名')}${m.me?'（你）':''} <em style="--rc:${R[1]}">${R[0]}</em> ${tag}</b>
       <small class="wrap">${w.has?`7 日：貢獻 ${fmt(w.c)} · 上線 ${w.on} 日 · 搶龍頭 ${w.tk} · 地標 ${fmt(Math.floor(w.lm))} · 懸紅 ${w.bs} · 校旗 ${w.fl} · 捐 $${fmt(w.dn)}`:'未有數（佢更新咗遊戲、再上線先會有）'}<br>做緊 ${w.k} 龍頭 · 總貢獻 ${fmt(w.ct)} · ${m.me?'喺線':ago(w.t)}</small></span>
       <span class="gsv"><b>${gsVal(sk,w)}</b><small>${GSORT.find(x=>x[0]===sk)[1]}</small></span></div>`; }).join('');
@@ -2761,11 +2763,11 @@ function gangLogHTML(gid,members){ const ev=[]; const ep=(gdoc(gid)||{}).ep||0, 
 function memberCard(uid){ const gid=S.gang.id, p=PL[uid]; if(!p) return; const boss=gid===me(), role=roleOf(gid,uid), R=ROLE[role];
   const btns=[];
   if(TRD()&&uid!==me()) btns.push({t:'交易裝備',s:'同門兄弟交易得，兩邊確認先成交',c:'gold',dis:!DB,f:()=>openTrade(uid)});
-  if(boss&&uid!==me()){ const cnt=k=>k==='of'?(S.gof||[]).length:Object.values(S.grk||{}).filter(v=>v===k).length;
-    const setRole=k=>{ S.gof=(S.gof||[]).filter(x=>x!==uid); S.grk={...(S.grk||{})}; delete S.grk[uid]; if(k==='of') S.gof=[...S.gof,uid].slice(0,MAXOF); else if(k!=='mem') S.grk[uid]=k; glog(k==='mem'?`撤咗 ${p.nm} 嘅${ROLE[role][0]}`:`封 ${p.nm} 做${ROLE[k][0]}`); writeGang(); save(); flushPlayer(true); toast(`${p.nm} 而家係${ROLE[k][0]}`); log(`封 ${p.nm} 做${ROLE[k][0]}`); closeOv(); openGang(); };
-    for(const k of RANKROLES) if(role!==k) btns.push({t:`封做${ROLE[k][0]}`,s:`${ROLE[k][3]} · 而家 ${cnt(k)}/${ROLE[k][2]}`,c:k==='of'?'gold':'alt',dis:cnt(k)>=ROLE[k][2],f:()=>setRole(k)});
+  if(boss&&uid!==me()){ const cnt=k=>Object.values(S.grk||{}).filter(v=>v===k).length;
+    const setRole=k=>{ S.gof=(S.gof||[]).filter(x=>x!==uid); S.grk={...(S.grk||{})}; delete S.grk[uid]; if(k!=='mem') S.grk[uid]=k; glog(k==='mem'?`撤咗 ${p.nm} 嘅${ROLE[role][0]}`:`封 ${p.nm} 做${ROLE[k][0]}`); writeGang(); save(); flushPlayer(true); toast(`${p.nm} 而家係${ROLE[k][0]}`); log(`封 ${p.nm} 做${ROLE[k][0]}`); closeOv(); openGang(); };
+    for(const k of RANKROLES) if(role!==k) btns.push({t:`封做${ROLE[k][0]}`,s:`${ROLE[k][3]} · 而家 ${cnt(k)}/${ROLE[k][2]}`,c:'alt',dis:cnt(k)>=ROLE[k][2],f:()=>setRole(k)});
     if(role!=='mem') btns.push({t:'撤職',s:'變返四九仔',c:'ghost',f:()=>setRole('mem')}); }
-  if(uid!==me()&&(boss||((role==='mem'||role==='cx'||role==='hg')&&roleOf(gid,me())==='of'))) btns.push({t:'踢走',s:'佢會變返散仔，24 小時內唔入得返 · 會寫入字頭記錄',c:'',f:()=>{
+  if(uid!==me()&&boss) btns.push({t:'踢走',s:'佢會變返散仔，24 小時內唔入得返 · 會寫入字頭記錄',c:'',f:()=>{
     glog(`踢咗 ${p.nm}（${ROLE[role][0]}）出字頭`);
     if(boss){ S.gof=(S.gof||[]).filter(x=>x!==uid); S.grk={...(S.grk||{})}; delete S.grk[uid]; S.gkick=(S.gkick||[]).slice(-99); S.gkick.push([uid,now()]); writeGang(); }
     else { S.kk=(S.kk||[]).slice(-29); S.kk.push([uid,now()]); }
@@ -2832,7 +2834,7 @@ function openMe(){ const L=hqLv(), c=hqCost(), R=ROLE[S.gang.solo?'mem':roleOf(S
   openSheet('me',H(esc(S.nm),`${S.gang.solo?'':`${R[0]} · ${esc(S.gang.n)} · `}Lv ${S.lv}`,`<img src="${meURL()}" alt="" style="width:46px;height:46px;border-radius:13px;flex:none">`),
     `<div class="kv"><div><b>${atkPow()}</b><small>攻擊</small></div><div><b>${defPow()}</b><small>防守</small></div><div><b>${S.rep}</b><small>聲望${qm('聲望')}</small></div></div>
      <div class="kv"><div><b>${S.stats.jobs}</b><small>做嘢</small></div><div><b>${myKings().length}</b><small>龍頭</small></div><div><b>${S.stats.fights+S.stats.pvp}</b><small>打贏</small></div></div>
-     <div class="sec">字頭職位${qm('職位')}</div><div class="ladder">${['boss','of','wz','hg','cx','mem'].map(k=>`<span class="${!S.gang.solo&&roleOf(S.gang.id,me())===k?'cur got':''}"><b>${ROLE[k][0]}</b><small>${ROLE[k][3]||'普通成員'}</small></span>`).join('')}</div>
+     <div class="sec">字頭職位${qm('職位')}</div><div class="ladder">${['boss','wz','hg','cx','mem'].map(k=>`<span class="${!S.gang.solo&&roleOf(S.gang.id,me())===k?'cur got':''}"><b>${ROLE[k][0]}</b><small>${ROLE[k][3]||'普通成員'}</small></span>`).join('')}</div>
      <div class="sec">私竇${qm('私竇')}</div>
      ${ban('<b style="font-size:24px">竇</b>','#c77dff',L?`${L} 級私竇`:'私竇未裝修',`精力上限 +${5*L} · 體力上限 +${L} · 收入 +${4*L}%`,null)}
      <button class="btn gold" id="hqUp" ${S.cash>=c?'':'disabled'}>裝修到 ${L+1} 級 · $${fmt(c)}<small>永久升級：精力上限 +5、體力上限 +1、收入 +4% · ${S.cash>=c?'用身上嘅錢':'身上錢唔夠，先去銀行攞'}</small></button>
@@ -3461,7 +3463,7 @@ const GLOSS={
   聲望:'做到龍頭、打贏人會加，代表你喺江湖有幾威。',
   威望:'升到最高級之後，繼續儲經驗會加威望星，每粒收入 +1%。',
   私竇:'你自己嘅竇口。裝修私竇永久加精力上限、體力上限同收入。',
-  職位:'入咗字頭先有：坐館（開字頭嗰個）、揸Fit人、白紙扇、紅棍、草鞋由坐館封，其他人係四九仔。職位係份工：白紙扇、草鞋 7 日內有上線，成個字頭先有加成。坐館會睇兄弟表現決定封邊個。散仔冇職位。',
+  職位:'入咗字頭先有：坐館（開字頭嗰個，即係揸Fit人）；白紙扇、紅棍、草鞋由坐館封，其他人係四九仔。職位係份工：白紙扇、草鞋 7 日內有上線，成個字頭先有加成。坐館會睇兄弟表現決定封邊個。散仔冇職位。',
   入院:'血打到冇就要入院（10 分鐘，同坐監一樣），等夠鐘或者去涼茶舖睇跌打先出得。畀人打低之後，你其他地盤有 15 分鐘保護，人哋打唔到你；但你自己出手打人，保護即刻冇咗。',
   防爆符:'強化 +4 或以上時可以用，即係防跌又防爆：俾多啲錢，失手唔會跌級（+7 起本來會爆，用咗都唔會爆），只係冇咗啲錢。',
   裝修:'做龍頭嘅地方先有：一次過俾錢，收數每級 +30%，最多 3 級。失咗龍頭，裝修就冇。',
