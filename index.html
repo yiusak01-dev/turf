@@ -508,7 +508,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="cf474b7b4c";</script>
+<script>window.__BUILD="344272b47d";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="claude-shim.js?v=1ff5e6b4"></script>
 <script>
@@ -735,7 +735,13 @@ function pumpDm(){ if(dmBusy||!DMQ.length) return; dmBusy=true; const {txt,q}=DM
   document.body.appendChild(el); const w=el.offsetWidth, dur=Math.max(6500,(innerWidth+w)*13);
   el.animate([{transform:`translateX(${innerWidth}px)`},{transform:`translateX(${-w-20}px)`}],{duration:dur,easing:'linear'}).onfinish=()=>{ el.remove(); dmBusy=false; pumpDm(); };
   if(q>=4&&SFX.level) SFX.level(); }
-function giveItem(o){ S.newIt=(S.newIt||0)+1; if(S.inv.length>=INVCAP){ const cash=Math.round(iVal(o)*.3); S.cash+=cash; return `${iName(o)}（背包滿咗，自動賣咗 $${fmt(cash)}）`; } o.nw=now(); S.inv.push(o); shoutLoot(o); return iName(o); }
+/* bag full: never throw away something good — sell whichever is worth less, the new piece or the cheapest spare in the bag */
+function giveItem(o){ S.newIt=(S.newIt||0)+1;
+  if(S.inv.length>=INVCAP){ const eq=new Set(Object.values(S.eq)); const spare=S.inv.filter(x=>!eq.has(x.id)).sort((a,b)=>iVal(a)-iVal(b))[0];
+    if(!spare||iVal(spare)>=iVal(o)){ const cash=Math.round(iVal(o)*.3); S.cash+=cash; return `${iName(o)}（背包滿咗，自動賣咗 $${fmt(cash)}）`; }
+    const cash=Math.round(iVal(spare)*.3); S.cash+=cash; S.inv=S.inv.filter(x=>x!==spare); const m=`背包滿咗：賣咗最唔值錢嘅 ${iName(spare)}（$${fmt(cash)}），留低 ${iName(o)}`; feed(m); log(m);
+    o.nw=now(); S.inv.push(o); shoutLoot(o); return iName(o); }
+  o.nw=now(); S.inv.push(o); shoutLoot(o); return iName(o); }
 function dropGear(src,qw,slot){ const q=rollQ(qw||QW[clamp(src,0,3)]); if(q>=2) S.pity=0; else S.pity=(S.pity||0)+1;
   slot=slot||(Math.random()<.4?'w':Math.random()<.67?'a':'j'); const o=mkItem(pickBase(slot,S.lv+2),q); const lab=giveItem(o);
   if(q>=3){ log(`執到 ${iName(o)}`); SFX.level(); } return {o,lab,q}; }
@@ -2328,6 +2334,8 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop'].includes(
     const cells=Math.max(15,Math.ceil((tiles.length+1)/5)*5);
     body+=`<div class="inv">${tiles.join('')}${Array.from({length:cells-tiles.length}).map(()=>emptyTile()).join('')}</div>`;
     if(!tiles.length) body+=`<div class="note">呢度未有嘢。黑市有普通貨，靚貨要靠執。</div>`;
+    { const js=junkList(), pr=js.reduce((a,o)=>a+Math.round(iVal(o)*(svcHere(SELLK)?.3:.2)),0);
+      if(js.length) body+=`<button class="btn ghost" id="sellJunk">賣晒普通貨 · ${js.length} 件 · $${fmt(pr)}<small>唔包用緊嘅，同埋夠 3 件一樣、留嚟合成嘅</small></button>`; }
     body+=`<div class="note" style="font-size:12px">品質：${QN.map(q=>`<b style="color:${q.c}">${q.n}</b>`).join(' › ')} · 再跌 <b>${Math.max(0,30-(S.pity||0))}</b> 件冇稀有，下一件保證稀有</div>`;
   } else if(bagTab==='craft'){
     const gs=craftGroups();
@@ -2347,6 +2355,8 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop'].includes(
   on('[data-flt]',d=>{ bagFilter=d.flt; openBag(); });
   on('[data-it]',d=>itemCard(d.it));
   on('[data-flt-slot]',d=>{ bagFilter=d.fltSlot; openBag(); toast(`揀一件${SLOTN[d.fltSlot]}換上`); });
+  if($('sellJunk')) $('sellJunk').onclick=()=>{ const js=junkList(); const b2=[{t:`賣晒 ${js.length} 件`,c:'gold',f:()=>{ closeOv(); sellJunk(); }},{t:'唔賣住',c:'ghost',f:closeOv}];
+    openOv(`<h2 style="font-size:19px">賣晒普通貨？</h2><div class="note">${js.map(o=>esc(iName(o))).join('、')}</div>`+cardBtns(b2)); bindCard(b2); };
   if($('bagFix')) $('bagFix').onclick=()=>{ const worn=['w','a'].map(eqItem).filter(o=>o&&o.dur!=null&&o.dur<o.dm); if(fixAll(worn,svcHere(FIXK)?1:2)) openBag(); };
   on('[data-use-open]',d=>useCard(d.useOpen));
   on('[data-tat-open]',d=>tatCard(d.tatOpen==='t2'?'t2':'t'));
@@ -2358,6 +2368,11 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop'].includes(
 function cardHead(art,qc,name,sub){ return `<button class="ovx" aria-label="關閉">✕</button><div class="icard"><div class="ibig" style="--qc:${qc};--qb:${qc}55"><img src="${art}" alt=""></div><div class="ihd"><b style="color:${qc}">${esc(name)}</b><small>${sub}</small></div></div>`; }
 function cardBtns(list){ return `<div class="ibtns">${list.map((b,i)=>`<button class="btn ${b.c||''}" data-cb="${i}" ${b.dis?'disabled':''}>${b.t}${b.s?`<small>${b.s}</small>`:''}</button>`).join('')}</div>`; }
 function bindCard(list){ ov.querySelectorAll('[data-cb]').forEach(el=>el.onclick=()=>list[+el.dataset.cb].f()); }
+/* spare 普通 pieces, except sets of 3 identical ones kept for crafting */
+function junkList(){ const eq=new Set(Object.values(S.eq)), c={}; for(const o of S.inv) if(!eq.has(o.id)&&o.q===0) c[o.b]=(c[o.b]||0)+1;
+  return S.inv.filter(o=>!eq.has(o.id)&&o.q===0&&c[o.b]<3); }
+function sellJunk(){ const js=junkList(); if(!js.length) return; const mul=svcHere(SELLK)?.3:.2; let cash=0; for(const o of js) cash+=Math.round(iVal(o)*mul);
+  S.inv=S.inv.filter(o=>!js.includes(o)); S.cash+=cash; SFX.coin(); const m=`賣咗 ${js.length} 件普通貨，收 $${fmt(cash)}`; toast(m); log(m); save(); openBag(); }
 function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; save(); } const it=ITEMS[o.b], Q=QN[o.q], s=it.s, on=Object.values(S.eq).includes(o.id), atPawn=svcHere(SELLK), atFix=svcHere(FIXK);
   const rg=(it.a||it.d)?statRange(o.b,o.q):null;
   const main=s==='w'||s==='a'?`${s==='w'?'攻擊':'防守'} <b>+${iStat(o)}</b>${o.jp?' <span class="fxc" style="background:linear-gradient(135deg,#fff3a0,#ffd23f);color:#140f19">極品</span>':''}<br><small style="color:var(--tx2);font-size:12px">${QN[o.q].n}${ITEMS[o.b].n}（+0）一般 ${rg[0]}–${rg[1]}，極品會再高啲${o.e?`；強化 +${o.e} 再加 ${o.e*12}%`:''}</small>`:'';
