@@ -78,10 +78,11 @@ input{user-select:text;-webkit-user-select:text}
 .slot{position:relative;aspect-ratio:1/1;width:100%;border-radius:14px;border:2px solid var(--qc);background:radial-gradient(circle at 50% 35%,var(--qb),#120e17 74%);padding:7px;display:grid;place-items:center;overflow:hidden}
 .slot img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
 .slot.glow{box-shadow:0 0 12px var(--qc),inset 0 0 10px var(--qb)}
-.slot.e3::before,.slot.e6::before,.slot.e9::before{content:'';position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 70%,var(--qc) 80%,#fff 84%,var(--qc) 88%,transparent 95%);animation:espin 3.2s linear infinite;opacity:.55;z-index:0}
-.slot.e3::after,.slot.e6::after,.slot.e9::after{content:'';position:absolute;inset:3px;border-radius:11px;background:radial-gradient(circle at 50% 35%,var(--qb),#120e17 74%);z-index:0}
-.slot.e3>img,.slot.e6>img,.slot.e9>img,.slot.e3>i,.slot.e6>i,.slot.e9>i,.slot.e3>b,.slot.e6>b,.slot.e9>b{position:relative;z-index:1}.slot.e3>i,.slot.e6>i,.slot.e9>i{position:absolute}.slot.e3>b.dur,.slot.e6>b.dur,.slot.e9>b.dur{position:absolute}
-.slot.e6::before{opacity:1;animation-duration:2s;background:conic-gradient(from 0deg,transparent 0 62%,#ff3b6b 74%,#fff 80%,#ff3b6b 86%,transparent 96%)}.slot.e6{border-color:#ff3b6b;box-shadow:0 0 16px #ff3b6b,inset 0 0 10px rgba(255,59,107,.35)}
+.slot.e3::before,.slot.e5::before,.slot.e7::before,.slot.e9::before{content:'';position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 70%,var(--qc) 80%,#fff 84%,var(--qc) 88%,transparent 95%);animation:espin 3.2s linear infinite;opacity:.55;z-index:0}
+.slot.e3::after,.slot.e5::after,.slot.e7::after,.slot.e9::after{content:'';position:absolute;inset:3px;border-radius:11px;background:radial-gradient(circle at 50% 35%,var(--qb),#120e17 74%);z-index:0}
+.slot.e3>img,.slot.e5>img,.slot.e7>img,.slot.e9>img,.slot.e3>i,.slot.e5>i,.slot.e7>i,.slot.e9>i,.slot.e3>b,.slot.e5>b,.slot.e7>b,.slot.e9>b{position:relative;z-index:1}.slot.e3>i,.slot.e5>i,.slot.e7>i,.slot.e9>i{position:absolute}.slot.e3>b.dur,.slot.e5>b.dur,.slot.e7>b.dur,.slot.e9>b.dur{position:absolute}
+.slot.e7::before{opacity:1;animation-duration:2s;background:conic-gradient(from 0deg,transparent 0 62%,#ff3b6b 74%,#fff 80%,#ff3b6b 86%,transparent 96%)}.slot.e7{border-color:#ff3b6b;box-shadow:0 0 16px #ff3b6b,inset 0 0 10px rgba(255,59,107,.35)}
+.slot.e5::before{opacity:.95;animation-duration:2.2s}.slot.e5{border-color:var(--qc);box-shadow:0 0 12px var(--qc),inset 0 0 8px var(--qb)}
 .slot.e9::before{opacity:1;animation-duration:1.2s;background:conic-gradient(#ff3b6b,#ffd23f,#3ccf91,#3bf0ff,#c77dff,#ff3b6b)}.slot.e9{box-shadow:0 0 18px #ffd23f,0 0 30px #ff3b6b;animation:epulse 1.4s ease-in-out infinite}
 @keyframes espin{to{transform:rotate(360deg)}}
 .enhst{display:grid;justify-items:center;gap:10px;padding:6px 0 2px;text-align:center}
@@ -97,7 +98,7 @@ input{user-select:text;-webkit-user-select:text}
 @keyframes enhshake{0%,100%{transform:translate(0,0)}25%{transform:translate(-1px,1px)}50%{transform:translate(1px,-1px)}75%{transform:translate(1px,1px)}}
 @keyframes enhwin{0%{transform:scale(1)}40%{transform:scale(1.25);filter:brightness(1.8)}100%{transform:scale(1)}}@keyframes epulse{50%{box-shadow:0 0 26px #ffd23f,0 0 44px #ff3b6b}}
 .slot.jp{box-shadow:0 0 10px #ffd23f}.slot .jpt{position:absolute;bottom:3px;right:4px;font-style:normal;font-size:10px;font-weight:900;color:#140f19;background:linear-gradient(135deg,#fff3a0,#ffd23f);border-radius:5px;padding:0 3px;line-height:13px;z-index:2}
-@media (prefers-reduced-motion:reduce){.slot.e3::before,.slot.e6::before,.slot.e9::before,.slot.e9{animation:none}}
+@media (prefers-reduced-motion:reduce){.slot.e3::before,.slot.e5::before,.slot.e7::before,.slot.e9::before,.slot.e9{animation:none}}
 .slot.on{outline:2px solid #ffd23f;outline-offset:1px}
 .slot.empty{border:2px dashed #2f2738;background:#141019;display:grid;place-items:center;color:#4a4055;font-size:20px;font-weight:900}
 .slot.empty span{font-size:16px}
@@ -564,7 +565,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="da40227fc9";</script>
+<script>window.__BUILD="461cf75aac";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=c53c8e4e"></script>
@@ -738,11 +739,11 @@ const TQM=[1,1.2,1.45,1.75,2.1], TATSLOTS=['t','t2'], TENH=[1,1,.95,.9,.8,.7,.6,
    roll, +level, 極品 and effects; vehicle; both tattoos with quality and +level */
 function gearPub(){ if(!S) return null; const one=s=>{ const o=eqItem(s); return o?{b:o.b,q:o.q,e:o.e||0,jp:o.jp?1:0,r:o.r||0,fx:(o.fx||[]).slice(0,4),br:broken(o)?1:0}:null; };
   const tat=sl=>{ const k=S.eq&&S.eq[sl]; if(!k||!TATS[k]||!(S.tatU||[]).includes(k)) return null; const g=tatS(k); return {k,q:g.q,e:g.e}; };
-  return {w:one('w'),a:one('a'),j:one('j'),r:S.gear.r||'r0',t:tat('t'),t2:tat('t2')}; }
+  return {w:one('w'),a:one('a'),j:one('j'),r:S.gear.r||'r0',re:renh(S.gear.r||'r0'),t:tat('t'),t2:tat('t2')}; }
 function cleanGear(g){ if(!g||typeof g!=='object') return null; const one=o=>{ if(!o||typeof o!=='object'||!ITEMS[o.b]) return null;
     return {b:str(o.b,6),q:Math.round(num(o.q,0,4)),e:Math.round(num(o.e,0,9)),jp:o.jp?1:0,r:num(o.r,0,4)||undefined,fx:(Array.isArray(o.fx)?o.fx.slice(0,4):[]).filter(f=>Array.isArray(f)&&FXN[f[0]]).map(f=>[str(f[0],8),num(f[1],0,200)]),dur:o.br?0:1,dm:1}; };
   const tat=t=>t&&typeof t==='object'&&TATS[t.k]?{k:str(t.k,6),q:Math.round(num(t.q,0,4)),e:Math.round(num(t.e,0,9))}:null;
-  return {w:one(g.w),a:one(g.a),j:one(g.j),r:ITEMS[g.r]&&ITEMS[g.r].s==='r'?g.r:'r0',t:tat(g.t),t2:tat(g.t2)}; }
+  return {w:one(g.w),a:one(g.a),j:one(g.j),r:ITEMS[g.r]&&ITEMS[g.r].s==='r'?g.r:'r0',re:Math.round(num(g.re,0,9)),t:tat(g.t),t2:tat(g.t2)}; }
 const tatS=k=>{ S.tatQ=S.tatQ||{}; return S.tatQ[k]||(S.tatQ[k]={q:0,e:0}); };
 function tatFx(k){ const t=TATS[k], g=tatS(k), m=TQM[g.q]*(1+.15*g.e), out={}; for(const [a,b] of Object.entries(t.fx)) out[a]=Math.round(b*m*10)/10; return out; }
 const tatEnhCost=k=>{ const g=tatS(k); return 300*(g.q+1)*(g.e+1); }, tatUpCost=k=>{ const g=tatS(k); return 2000*(g.q+1)*(g.q+1); };
@@ -853,11 +854,18 @@ function fixAll(list,mul){ let c=0; for(const o of list) c+=repairCost(o); c=Mat
    cannot become a high-level weapon. Anything bought at the 黑市 (o.bm) rolls low and never comes out 極品;
    pieces that were already in bags before this rule count as found, not bought. ---- */
 function craftGroups(){ const g={}; for(const o of S.inv){ if(Object.values(S.eq).includes(o.id)||o.q>=4) continue; const k=o.b+'|'+o.q; (g[k]=g[k]||{k,b:o.b,s:ITEMS[o.b].s,q:o.q,l:[]}).l.push(o); }
-  return Object.values(g).filter(x=>x.l.length>=3).map(x=>{ x.l.sort((a,b)=>(a.bm?0:1)-(b.bm?0:1)); return x; }); }
+  /* materials: black-market goods first, then plain pieces; 極品 and enhanced ones last, so they are used only when needed */
+  return Object.values(g).filter(x=>x.l.length>=3).map(x=>{ x.l.sort((a,b)=>(a.bm?0:1)-(b.bm?0:1)||(a.jp?1:0)-(b.jp?1:0)||(a.e||0)-(b.e||0)||(a.r||0)-(b.r||0)); return x; }); }
 const craftUse=g=>g.l.slice(0,3);
 function craftOut(b){ const it=ITEMS[b]; if(it.s!=='w'&&it.s!=='a') return b; return topBase(it.s,Math.min(it.lv,S.lv+2)); }
 /* 2026-11-30: crafting always succeeds (the user: only 強化 should fail; the result is a new random piece anyway) */
 const CRAFTP=[1,1,1,1,1], CRAFTFEE=[.1,.1,.15,.2,.3];
+/* 2026-11-30 (user): if 極品 (or enhanced) pieces would be used, say first that the result is a new piece and may not be 極品 */
+function craftAsk(key){ const grp=craftGroups().find(x=>x.k===key); if(!grp) return; const use=craftUse(grp), jp=use.filter(o=>o.jp), en=use.filter(o=>(o.e||0)>0);
+  if(!jp.length&&!en.length) return craft(key);
+  const btns=[{t:'照樣合成',s:`手工費 $${fmt(craftFee(use,grp.q))}`,c:'gold',f:()=>{ closeOv(); craft(key); openBag('craft'); }},{t:'唔夾住',c:'ghost',f:closeOv}];
+  openOv(`<h2>會用到你啲靚嘢</h2><div class="inv" style="grid-template-columns:repeat(4,1fr)">${use.map(o=>tileHTML(o,{noCmp:1})).join('')}</div>
+    <div class="note">${jp.length?`材料入面有 <b>${jp.length} 件極品</b>。合成出嚟係一件全新裝備，數值重新抽，<b>未必係極品</b>。`:''}${en.length?`${jp.length?'<br>':''}有 <b>${en.length} 件強化過</b>（${en.map(o=>'+'+o.e).join('、')}），強化<b>唔會跟過去</b>新裝備。`:''}</div>`+cardBtns(btns)); bindCard(btns); }
 function craft(key){ const grp=craftGroups().find(x=>x.k===key); if(!grp) return; const q=grp.q, use=craftUse(grp), bm=use.some(o=>o.bm);
   const fee=craftFee(use,q); if(S.cash<fee){ toast('錢唔夠俾手工'); return; } S.cash-=fee; cnt('craft');
   if(Math.random()>=CRAFTP[q+1]){ const lost=use[rnd(3)]; S.inv=S.inv.filter(o=>o!==lost); SFX.lose(); const m=`合成失手！燒咗 ${iName(lost)}，其餘兩件仲喺度`; toast(m); log(m); save(); return; }
@@ -2484,12 +2492,14 @@ function compareHTML(o){ const s=ITEMS[o.b].s, cur=eqItem(s); if(Object.values(S
   if(cur.dur!=null&&o.dur!=null) dd(o.dur,cur.dur,'耐久','');
   return `<div class="gcmp"><b>同你用緊嘅 ${esc(iName(cur))} 比</b>${rows.join('')}</div>`; }
 function tileHTML(o,opts){ opts=opts||{}; const c=QN[o.q].c, it=ITEMS[o.b], dp=o.dur!=null?Math.round(100*o.dur/o.dm):null;
-  const ec=(o.e||0)>=9?'e9':(o.e||0)>=6?'e6':(o.e||0)>=3?'e3':'';
+  const ec=enhClass(o.e||0);
   return `<button class="slot ${o.q>=3?'glow':''} ${ec} ${o.jp?'jp':''} ${opts.on?'on':''}" style="--qc:${c};--qb:${c}44" ${opts.attr||''} aria-label="${esc(iName(o))}">
     <img src="${artURL(o.b)}" alt="">${o.e?`<i class="enh">+${o.e}</i>`:''}${o.nw&&!opts.on?'<i class="nw">新</i>':''}${o.jp?'<i class="jpt">極</i>':''}${opts.on?'<i class="eqd">裝</i>':''}${o.eqd&&!o.bd?'<i class="bdl">🔒</i>':''}${!opts.on&&!opts.noCmp&&S?(u=>u>0?'<i class="upg">▲</i>':u<0?'<i class="upg dn">▼</i>':'')(upgradeOf(o)):''}
     ${dp!=null?`<b class="dur"><i style="width:${dp}%;background:${dp<25?'#ff3b6b':dp<50?'#ffd23f':'#3ccf91'}"></i></b>`:''}</button>`; }
+/* enhancement glow, four steps (2026-11-30): +3 quality-coloured, +5 brighter, +7 red, +9 rainbow — gear, tattoos and vehicles alike */
+const enhClass=e=>e>=9?'e9':e>=7?'e7':e>=5?'e5':e>=3?'e3':'';
 function keyTile(k,opts){ opts=opts||{}; const it=ITEMS[k], c=opts.c||'#8f98a3';
-  return `<button class="slot" style="--qc:${c};--qb:${c}33" ${opts.attr||''} aria-label="${esc(it?it.n:k)}"><img src="${artURL(k)}" alt="">${opts.n?`<i class="cnt">×${opts.n}</i>`:''}${opts.tag?`<i class="tag2">${opts.tag}</i>`:''}</button>`; }
+  return `<button class="slot ${enhClass(opts.e||0)}" style="--qc:${c};--qb:${c}33" ${opts.attr||''} aria-label="${esc(it?it.n:k)}"><img src="${artURL(k)}" alt="">${opts.n?`<i class="cnt">×${opts.n}</i>`:''}${opts.tag?`<i class="tag2">${opts.tag}</i>`:''}</button>`; }
 function emptyTile(lbl){ return `<div class="slot empty">${lbl?`<span>${lbl}</span>`:''}</div>`; }
 function bagUnlockCard(){ if(invCap()>=BAGMAX){ toast(`背包已經開到最多 ${BAGMAX} 格`); return; }
   const k=(S.bagX||0)+1, p1=slotPrice(k), n5=Math.min(5,BAGMAX-invCap()), p5=Array.from({length:n5},(_,i)=>slotPrice(k+i)).reduce((a,b)=>a+b,0);
@@ -2503,11 +2513,11 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop','stash'].i
   const eqIds=new Set(Object.values(S.eq)); let body='';
   if(bagTab==='gear'){
     const sl=s=>{ const o=eqItem(s); return `<div class="dslot">${o?tileHTML(o,{attr:`data-it="${o.id}"`}):`<button class="slot empty" data-flt-slot="${s}"><span>＋</span></button>`}<small>${SLOTN[s]}</small></div>`; };
-    const car=S.gear.r||'r0', tslot=(sl,lbl)=>{ const k=S.eq[sl]&&TATS[S.eq[sl]]?S.eq[sl]:null, g=k?tatS(k):null; return `<div class="dslot">${k?keyTile(k,{c:QN[g.q].c,attr:`data-tat-open="${sl}"`,tag:g.e?'+'+g.e:''}):`<button class="slot empty" data-tat-open="${sl}"><span>＋</span></button>`}<small>${lbl}</small></div>`; };
+    const car=S.gear.r||'r0', tslot=(sl,lbl)=>{ const k=S.eq[sl]&&TATS[S.eq[sl]]?S.eq[sl]:null, g=k?tatS(k):null; return `<div class="dslot">${k?keyTile(k,{c:QN[g.q].c,e:g.e,attr:`data-tat-open="${sl}"`,tag:g.e?'+'+g.e:''}):`<button class="slot empty" data-tat-open="${sl}"><span>＋</span></button>`}<small>${lbl}</small></div>`; };
     body=`<div class="doll">
       <div class="dcol">${sl('w')}${sl('a')}${tslot('t2','紋身二')}</div>
       <div class="hero"><img src="${meURL()}" alt=""><div class="hstat"><span>攻 <b>${atkPow()}</b></span><span>守 <b>${defPow()}</b></span></div><small>${S.gang.solo?'':esc(roleName(S.gang.id,me()))+' · '}Lv ${S.lv}</small></div>
-      <div class="dcol">${sl('j')}${tslot('t','紋身一')}<div class="dslot">${keyTile(car,{c:'#4aa8ff',attr:'data-car-open="1"'})}<small>交通</small></div></div>
+      <div class="dcol">${sl('j')}${tslot('t','紋身一')}<div class="dslot">${keyTile(car,{c:'#4aa8ff',e:renh(car),tag:renh(car)?'+'+renh(car):'',attr:'data-car-open="1"'})}<small>交通</small></div></div>
     </div>`;
     { const worn=['w','a'].map(eqItem).filter(o=>o&&o.dur!=null&&o.dur<o.dm), rc=worn.reduce((a,o)=>a+repairCost(o),0), here=svcHere(FIXK);
       if(rc) body+=`<button class="btn jade" id="bagFix" ${S.cash<(here?rc:rc*2)?'disabled':''}>${here?'維修身上裝備':'叫師傅上門維修'} · $${fmt(here?rc:rc*2)}<small>${worn.map(o=>`${ITEMS[o.b].n} ${o.dur}/${o.dm}`).join(' · ')}${here?'':' · 去車房、大押、金行整半價'}</small></button>`; }
@@ -2565,7 +2575,7 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop','stash'].i
   on('[data-tat-open]',d=>tatCard(d.tatOpen==='t2'?'t2':'t'));
   on('[data-car-open]',()=>carCard());
   on('[data-shop]',d=>shopCard(d.shop));
-  on('[data-craft]',d=>{ craft(d.craft); openBag(); });
+  on('[data-craft]',d=>{ craftAsk(d.craft); if(ov.hidden) openBag(); });
 }
 /* detail cards (overlay) */
 function cardHead(art,qc,name,sub){ return `<button class="ovx" aria-label="關閉">✕</button><div class="icard"><div class="ibig" style="--qc:${qc};--qb:${qc}55"><img src="${art}" alt=""></div><div class="ihd"><b style="color:${qc}">${esc(name)}</b><small>${sub}</small></div></div>`; }
@@ -2611,7 +2621,7 @@ function useCard(k){ const it=ITEMS[k]; const eff=it.buff?'防守 +25%（24 小�
   openOv(cardHead(artURL(k),'#3ccf91',`${it.n}${hpSize(k)}`,'補給')+descHTML(k)+`<div class="istat"><div>${eff}</div></div>`+cardBtns(btns)); bindCard(btns); }
 function tatCard(slot){ slot=slot||'t'; const list=Object.entries(TATS), other=S.eq[slot==='t'?'t2':'t'];
   const h=`<h2 style="font-size:19px">${slot==='t'?'紋身一':'紋身二'} · 揀一個紋上身</h2><div class="note" style="font-size:12px">紋身永久唔會壞。可以同時紋兩個（唔可以重複）。撳已解鎖嘅紋身可以強化（+1 至 +9）；強化到 +5 就可以升品（普通→精良→稀有→史詩→傳說），強化等級會保留。</div>
-    <div class="inv">${list.map(([k,t])=>{ const has=(S.tatU||[]).includes(k), g=tatS(k), on=S.eq.t===k?'紋一':S.eq.t2===k?'紋二':''; return `<div class="shopt ${has?'':'lock'}">${keyTile(k,{c:has?QN[g.q].c:'#3a3145',attr:has?`data-tat="${k}"`:'',tag:on||(has&&g.e?'+'+g.e:'')})}<small>${t.n}</small></div>`; }).join('')}</div>
+    <div class="inv">${list.map(([k,t])=>{ const has=(S.tatU||[]).includes(k), g=tatS(k), on=S.eq.t===k?'紋一':S.eq.t2===k?'紋二':''; return `<div class="shopt ${has?'':'lock'}">${keyTile(k,{e:has?g.e:0,c:has?QN[g.q].c:'#3a3145',attr:has?`data-tat="${k}"`:'',tag:on||(has&&g.e?'+'+g.e:'')})}<small>${t.n}</small></div>`; }).join('')}</div>
     <div class="note" style="font-size:12px">${list.map(([k,t])=>{ const has=(S.tatU||[]).includes(k), g=tatS(k); return `<b style="color:${has?QN[g.q].c:'inherit'}">${t.n}</b>${has?` ${QN[g.q].n}${g.e?' +'+g.e:''}`:''}：${Object.entries(has?tatFx(k):t.fx).map(([a,b])=>fxStr(a,b)).join('、')}${has?'':`（${t.req}）`}`; }).join('<br>')}</div>`;
   const btns=[]; if(S.eq[slot]) btns.push({t:'除低呢格',c:'ghost',f:()=>{ delete S.eq[slot]; fxDirty(); save(); tatCard(slot); }});
   btns.push({t:'返去',c:'ghost',f:()=>{ closeOv(); openBag(); }}); openOv(h+cardBtns(btns)); bindCard(btns);
@@ -2631,7 +2641,7 @@ function tatOne(k,slot){ const t=TATS[k], g=tatS(k), Q=QN[g.q], ec=tatEnhCost(k)
   if(g.q<4) btns.push({t:`升品到${QN[g.q+1].n}`,s:g.e<5?'要強化到 +5 先升得':`$${fmt(uc)}`,c:'jade',dis:g.e<5||S.cash<uc,f:()=>{ if(g.e<5||S.cash<uc) return; S.cash-=uc; g.q++; SFX.win(); toast(`${t.n} 升到${QN[g.q].n}！`); log(`紋身${t.n}升到${QN[g.q].n}`); if(g.q>=3) shoutLoot({q:g.q,b:k,tat:t.n},'紋身'); fxDirty(); dirtyPlayer(); save(); tatOne(k,slot); }});
   btns.push({t:'返去',c:'ghost',f:()=>tatCard(slot)}); openOv(h+cardBtns(btns)); bindCard(btns); }
 function carCard(){ const own=Object.keys(ITEMS).filter(k=>ITEMS[k].s==='r'&&(ITEMS[k].p===0||S.bag[k]));
-  const h=`<h2 style="font-size:19px">交通</h2><div class="inv">${own.map(k=>`<div class="shopt">${keyTile(k,{c:'#4aa8ff',attr:`data-car="${k}"`,tag:S.gear.r===k?'用緊':(renh(k)?'+'+renh(k):'')})}<small>${ITEMS[k].n}</small></div>`).join('')}</div>
+  const h=`<h2 style="font-size:19px">交通</h2><div class="inv">${own.map(k=>`<div class="shopt">${keyTile(k,{c:'#4aa8ff',e:renh(k),attr:`data-car="${k}"`,tag:S.gear.r===k?'用緊':(renh(k)?'+'+renh(k):'')})}<small>${ITEMS[k].n}</small></div>`).join('')}</div>
     <div class="note" style="font-size:12px">${own.map(k=>{ const it=ITEMS[k]; return `<b>${it.n}</b>：${it.ra?`攻 +${rStat(k,'ra')} 守 +${rStat(k,'rd')} · `:''}速度 ×${it.sp}${it.fd?` · 車費 -${Math.round(it.fd*100)}%`:''}`; }).join('<br>')}</div>`;
   const cars=own.filter(k=>ITEMS[k].ra&&renh(k)<ENHMAX), cur=S.gear.r, btns=[];
   if(ITEMS[cur]&&ITEMS[cur].ra&&renh(cur)<ENHMAX){ const e=renh(cur), c=enhCostR(cur); btns.push({t:`強化${ITEMS[cur].n} +${e+1}`,s:`$${fmt(c)}`,dis:S.cash<c,f:()=>{ if(S.cash<c) return; S.cash-=c; S.renh=S.renh||{}; if(Math.random()<ENHP[e]){ S.renh[cur]=e+1; SFX.level(); toast(`強化成功！+${e+1}`); } else { if(e>=7) S.renh[cur]=e-1; SFX.lose(); toast('強化失手'); } dirtyPlayer(); save(); carCard(); }}); }
@@ -3286,7 +3296,7 @@ function bindFriends(re){ if($('frShare')) $('frShare').onclick=async()=>{ const
   on('[data-fr]',d=>friendCard(d.fr)); }
 function gearCard(uid,back){ const p=PL[uid]||{}, g=p.ge, nm=p.nm||'玩家';
   const slot=(o,lbl,ix)=>`<div class="dslot">${o?`<div data-pg="${ix}">${tileHTML(o,{noCmp:1})}</div>`:emptyTile()}<small>${lbl}</small></div>`;
-  const tat=(t,lbl,ix)=>`<div class="dslot">${t?`<div data-pt="${ix}">${keyTile(t.k,{c:QN[t.q].c,tag:t.e?'+'+t.e:''})}</div>`:emptyTile()}<small>${lbl}</small></div>`;
+  const tat=(t,lbl,ix)=>`<div class="dslot">${t?`<div data-pt="${ix}">${keyTile(t.k,{c:QN[t.q].c,e:t.e,tag:t.e?'+'+t.e:''})}</div>`:emptyTile()}<small>${lbl}</small></div>`;
   const btns=[{t:'返去',c:'ghost',f:()=>{ closeOv(); if(back) back(); }}];
   if(!g){ openOv(cardHead(peerURL(p),okColor(p.c),nm,`Lv ${p.lv||1}`)+`<div class="note">佢仲用緊舊版本，未顯示到身上裝備。佢開過新版本就睇到。${p.w&&ITEMS[p.w]?`<br>武器：${esc(ITEMS[p.w].n)}${p.a&&ITEMS[p.a]?` · 衫：${esc(ITEMS[p.a].n)}`:''}`:''}</div>`+cardBtns(btns)); bindCard(btns); return; }
   const items=[g.w,g.a,g.j], tats=[g.t,g.t2];
@@ -3295,7 +3305,7 @@ function gearCard(uid,back){ const p=PL[uid]||{}, g=p.ge, nm=p.nm||'玩家';
   for(const t of tats) if(t){ const m=TQM[t.q]*(1+.15*t.e); for(const [k,v] of Object.entries(TATS[t.k].fx)) if(FXN[k]) tot[k]=(tot[k]||0)+v*m; }
   const sum=Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="fxc">${fxStr(k,Math.round(v*10)/10)}</span>`).join('');
   openOv(cardHead(peerURL(p),okColor(p.c),nm,`${p.gid&&!isSolo(p.gid)?`${esc(roleName(p.gid,uid))} · ${esc(p.g||'')} · `:''}Lv ${p.lv||1}`)+
-    `<div class="doll peerdoll"><div class="dcol">${slot(g.w,'武器',0)}${slot(g.a,'衫',1)}${tat(g.t2,'紋身二',1)}</div><div class="hero"><img src="${peerURL(p)}" alt=""><div class="hstat"><span>攻 <b>${p.a!=null?Math.round(p.a):'?'}</b></span><span>守 <b>${Math.round(p.d||0)}</b></span></div></div><div class="dcol">${slot(g.j,'飾物',2)}${tat(g.t,'紋身一',0)}<div class="dslot">${keyTile(g.r,{c:'#4aa8ff'})}<small>${esc(ITEMS[g.r].n)}</small></div></div></div>
+    `<div class="doll peerdoll"><div class="dcol">${slot(g.w,'武器',0)}${slot(g.a,'衫',1)}${tat(g.t2,'紋身二',1)}</div><div class="hero"><img src="${peerURL(p)}" alt=""><div class="hstat"><span>攻 <b>${p.a!=null?Math.round(p.a):'?'}</b></span><span>守 <b>${Math.round(p.d||0)}</b></span></div></div><div class="dcol">${slot(g.j,'飾物',2)}${tat(g.t,'紋身一',0)}<div class="dslot">${keyTile(g.r,{c:'#4aa8ff',e:g.re||0,tag:g.re?'+'+g.re:''})}<small>${esc(ITEMS[g.r].n)}</small></div></div></div>
     <div class="sec">全身加成</div><div class="fxsum">${sum||'<span class="fxc">冇特效</span>'}</div><div class="note" style="font-size:12px;margin-top:8px">撳每件裝備睇詳細。</div>`+cardBtns(btns)); bindCard(btns);
   ov.querySelectorAll('[data-pg]').forEach(el=>el.onclick=()=>peerItemCard(items[+el.dataset.pg],uid,back));
   ov.querySelectorAll('[data-pt]').forEach(el=>el.onclick=()=>peerTatCard(tats[+el.dataset.pt],uid,back)); }
