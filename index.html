@@ -653,7 +653,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="1ef0bebc9e";</script>
+<script>window.__BUILD="28a8323786";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=69b3b061"></script>
@@ -801,6 +801,9 @@ Object.assign(ITEMS,{
 });
 SLOTN.j='飾物'; SLOTN.t='紋身';
 /* vehicles also add attack and defence (ramming / getaway), and can be enhanced like gear */
+/* 2026-11-30 balance: 小弟 were ~73% of a strong player's attack. Instead of shrinking them, gear counts ×3 (weapon, clothes, hat, pants, shoes)
+   and your own level counts 8 a level, so 小弟 drop to about half; everything you fight is raised 45% to match (NPCW). */
+const GEARK=3, SELFK=8; for(const it of Object.values(ITEMS)) if(['w','a','h','p','f'].includes(it.s)){ if(it.a) it.a*=GEARK; if(it.d) it.d*=GEARK; }
 Object.assign(ITEMS.r1,{ra:2,rd:2}); Object.assign(ITEMS.r2,{ra:4,rd:4}); Object.assign(ITEMS.r3,{ra:10,rd:8}); Object.assign(ITEMS.r4,{ra:18,rd:18}); Object.assign(ITEMS.r5,{ra:30,rd:25}); Object.assign(ITEMS.r6,{ra:45,rd:45});
 const renh=k=>(S.renh&&S.renh[k])||0;
 const rStat=(k,f)=>Math.round(((ITEMS[k]||{})[f]||0)*(1+.12*renh(k)));
@@ -1192,10 +1195,11 @@ const gLvNeed=L=>Math.round(20000*(Math.pow(1.8,L)-1)/.8);
 const gMul=()=>1+.03*gangLv();
 /* 2026-11-30: tried counting fighting 小弟 at half (v131); the player wanted the old numbers back, so full again */
 const CREWW=1;
-/* …so everything you fight is eased by about the same amount, and the difficulty stays where it was */
-const NPCW=1;
-const atkPow=()=>Math.round((6+3*S.lv+wStat()+rStat(S.gear.r,'ra')+CREWW*squad().reduce((a,c)=>a+cAtk(c),0))*gMul()*(1+(fx('atkp')+roleFx('atk'))/100));
-const defPow=()=>Math.round((5+3*S.lv+aStat()+rStat(S.gear.r,'rd')+CREWW*available().sort((a,b)=>cDef(b)-cDef(a)).slice(0,5).reduce((a,c)=>a+cDef(c),0))*((S.buff&&S.buff.banana>now())?1.25:1)*gMul()*(1+fx('defp')/100));
+/* everything you fight (place bosses, street fights, robberies, raids, 懸紅) is raised to match the bigger player numbers;
+   45% = what players who lean on 小弟 gained, so nobody finds fights harder than before */
+const NPCW=1.45;
+const atkPow=()=>Math.round((6+SELFK*S.lv+wStat()+rStat(S.gear.r,'ra')+CREWW*squad().reduce((a,c)=>a+cAtk(c),0))*gMul()*(1+(fx('atkp')+roleFx('atk'))/100));
+const defPow=()=>Math.round((5+SELFK*S.lv+aStat()+rStat(S.gear.r,'rd')+CREWW*available().sort((a,b)=>cDef(b)-cDef(a)).slice(0,5).reduce((a,c)=>a+cDef(c),0))*((S.buff&&S.buff.banana>now())?1.25:1)*gMul()*(1+fx('defp')/100));
 const crewCap=()=>8+2*S.lv+(hqHas(8)?5:0);
 const enMax=()=>40+4*(S.lv-1)+5*hqLv()+fx('en'), stMax=()=>10+S.lv+hqLv()+fx('st'), hpMax=()=>100+10*(S.lv-1);
 /* XP to go from lv to lv+1. Built so a regular player (5 sessions a day, uses all energy and stamina) reaches
@@ -2083,12 +2087,12 @@ function openVenue(v){ if(v.ty.safe) return openSchool(v);
     h+=`<div class="sec">${esc(v.dz)}地標 · 字頭爭奪戰</div><div class="note">呢度係<b>${esc(v.dz)}嘅地標</b>。全字頭兄弟喺呢度嘅分數加埋計，最高分嘅字頭控制地標，做<b>${esc(v.dz)}區霸</b>，成區收入 +15%。</div>
       <div class="list">${gb.slice(0,6).map((g,i)=>`<div class="lead ${g.gid===myGid()?'me':''}"><span class="rk">${i+1}</span><i style="background:${okColor(g.c)}"></i><b>${esc(g.n)}${g.gid===myGid()?'（你哋）':''} <small style="color:var(--muted)">${g.k} 人上榜</small></b><span>${g.pts}</span></div>`).join('')}</div>`; }
   if(!inR){ h+=`<div class="note">要行到 ${RANGE} 米內先做得嘢。而家距離 ${(d_/1000).toFixed(1)} 公里。</div><div class="row2">${d_<3500*RD().sp?`<button class="btn alt" id="walk">行過去</button>`:''}${(()=>{ const st=nearestStation(v); return st&&dist(st,P)>RANGE?`<button class="btn ghost" id="ride">${RD().fly?'飛':'搭港鐵'}去${esc(st.zh)}<small>$${fare(st)}</small></button>`:''; })()}</div>`; }
-  h+=`<div class="sec">做嘢${qm('做嘢')} · 用精力賺分、錢同經驗</div><div class="tasks">${Object.entries(TASKS).map(([id,t])=>{ const why=taskWhy(v,t), c=jobCash(v,t); return `<button class="task" data-task="${id}" ${why?'disabled':''}><b>${t.n}</b><small>${t.en} 精力 · +${t.pts} 分</small><small>$${c[0]}–${c[1]}${t.risk?` · ${Math.round(chance(atkPow(),vD(v)*t.risk*.7)*100)}%`:''}</small></button>`; }).join('')}</div>`;
+  h+=`<div class="sec">做嘢${qm('做嘢')} · 用精力賺分、錢同經驗</div><div class="tasks">${Object.entries(TASKS).map(([id,t])=>{ const why=taskWhy(v,t), c=jobCash(v,t); return `<button class="task" data-task="${id}" ${why?'disabled':''}><b>${t.n}</b><small>${t.en} 精力 · +${t.pts} 分</small><small>$${c[0]}–${c[1]}${t.risk?` · ${Math.round(chance(atkPow(),vD(v)*t.risk*.7*NPCW)*100)}%`:''}</small></button>`; }).join('')}</div>`;
   h+=`<div class="note" style="font-size:12px;padding:6px 10px">唔明邊個做咩？撳：巡場${qm('巡場')} 搞事${qm('搞事')} 勒索${qm('勒索')} 收爛數${qm('收爛數')} 搜查${qm('搜查')}</div>`;
   const scd=(S.cd['s:'+v.id]||0)-now();
   h+=`<button class="btn ghost" id="search" ${inR&&S.en>=2&&scd<=0?'':'disabled'}>搜查 · 2 精力<small>${scd>0?`${mins(scd)} 分鐘後再搜`:'可能搵到貨、跌打酒或者奇怪嘢'}</small></button>`;
   if(v.ty.sp){ const s=SPECIAL[v.ty.sp], xcd=(S.cd['x:'+v.id]||0)-now(), why=!inR?'行近啲先得':S.lv<s.lv?`Lv ${s.lv} 先做得`:xcd>0?`${mins(xcd)} 分鐘後再嚟`:S.en<s.en?'精力唔夠':s.risk&&S.hosp>now()?'入咗院':''; const c=jobCash(v,s);
-    h+=`<div class="sec">大茶飯${qm('大茶飯')} · 只有${esc(v.ty.n)}先有</div><div class="note" style="font-size:12.5px">一單大生意：錢同經驗多好多，但要夠級，做完要等一陣先再做得${s.risk?'，仲有機會失手入院或者俾差佬拉':''}。</div><button class="btn gold" id="sp" ${why?'disabled':''}>${s.n} · ${s.en} 精力<small>$${c[0]}–${c[1]} · ${s.xp} 經驗${s.risk?` · 成功率 ${Math.round(chance(atkPow(),vD(v)*s.risk*.8)*100)}%`:''}${why?' · '+why:''}</small></button>`; }
+    h+=`<div class="sec">大茶飯${qm('大茶飯')} · 只有${esc(v.ty.n)}先有</div><div class="note" style="font-size:12.5px">一單大生意：錢同經驗多好多，但要夠級，做完要等一陣先再做得${s.risk?'，仲有機會失手入院或者俾差佬拉':''}。</div><button class="btn gold" id="sp" ${why?'disabled':''}>${s.n} · ${s.en} 精力<small>$${c[0]}–${c[1]} · ${s.xp} 經驗${s.risk?` · 成功率 ${Math.round(chance(atkPow(),vD(v)*s.risk*.8*NPCW)*100)}%`:''}${why?' · '+why:''}</small></button>`; }
   if(FIXK.includes(v.k)){ const rc=repairAll(), dS=k=>{ const o=eqItem(k); return o&&o.dur!=null?`${o.dur}/${o.dm}`:'—'; };
     h+=`<button class="btn ghost" id="repair" ${inR&&rc>0&&S.cash>=rc?'':'disabled'}>維修身上裝備 · $${fmt(rc)}<small>武器耐久 ${dS('w')} · 衫耐久 ${dS('a')}${rc?'':' · 冇損壞'}${inR?'':' · 行近啲先得'}</small></button>`; }
   { const B=bossAtVenue(v); if(B){ const F=bossFoe(B), hp=Math.round(100*F.hp/F.hm), who=Object.keys(F.st.dmg).length, mine=F.st.dmg[me()]||0, tot=Object.values(F.st.dmg).reduce((x,y)=>x+y,0)||1;
