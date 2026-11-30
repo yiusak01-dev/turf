@@ -551,7 +551,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="67ea12531d";</script>
+<script>window.__BUILD="17cc8ef838";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=c53c8e4e"></script>
@@ -631,7 +631,7 @@ const ITEMS={
   r3:{n:'電單車',s:'r',sp:2.1,fd:.3,p:6000,lv:10}, r4:{n:'私家車',s:'r',sp:2.7,fd:.6,p:18000,lv:16}, r5:{n:'跑車',s:'r',sp:3.4,fd:.8,p:42000,lv:24},
   r6:{n:'直升機',s:'r',sp:5,fd:1,p:120000,lv:32,fly:1},
   c1:{n:'跌打酒',s:'c',hp:50,p:60,lv:1}, c2:{n:'凍檸茶',s:'c',en:15,p:80,lv:1}, c3:{n:'凍鴛鴦',s:'c',en:35,p:160,lv:3},
-  c4:{n:'菠蘿油',s:'c',st:4,p:120,lv:2}, c5:{n:'燉雞湯',s:'c',hp:150,st:3,p:320,lv:8}, c6:{n:'人參燉湯',s:'c',hp:300,st:5,p:700,lv:20},
+  c4:{n:'菠蘿油',s:'c',st:4,p:120,lv:2}, c5:{n:'燉雞湯',s:'c',hp:150,st:3,p:260,lv:8}, c6:{n:'人參燉湯',s:'c',hp:300,st:5,p:480,lv:20},
   x1:{n:'香蕉',s:'c',buff:'banana',p:0,lv:1},
   /* 奇兵: odd weapons, only from drops (about 1 in 15 weapon drops) */
   w20:{n:'牙刷',s:'w',a:4,p:120,lv:2,odd:1,fx:{crit:4}}, w21:{n:'鼻毛',s:'w',a:9,p:700,lv:5,odd:1,fx:{crit:8}},
@@ -641,7 +641,7 @@ const ITEMS={
 };
 const SLOTN={w:'武器',a:'衫',r:'交通',c:'補給'};
 /* refills get dearer as you level, and the black market only sells a few a day, so cash can't buy unlimited levels */
-const DLIM={c2:5,c3:5,c4:5,c5:3,c6:2};
+const DLIM={c1:10,c2:5,c3:5,c4:5,c5:3,c6:2};
 /* 2026-11-30: blood refills come in three sizes for early, mid and late game (max blood is 100 at Lv 1, 290 at Lv 20, 490 at Lv 40) */
 const HSIZE={c1:'細',c5:'中',c6:'大'};
 const hpSize=k=>HSIZE[k]?`（${HSIZE[k]}）`:'';
