@@ -552,6 +552,25 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 .bsell{display:flex;flex-direction:column;align-items:center;width:100%;margin-top:10px;border:1px dashed #3a3145;background:none;color:#cfc5db;font-weight:900;font-size:13px;border-radius:12px;padding:9px;font-family:inherit}
 .bsell small{font-size:11px;color:var(--tx2);font-weight:700}
 .bpity{text-align:center;font-size:11.5px;color:var(--tx2);margin-top:8px}.bpity b{color:#ffd23f}
+
+/* 2026-11-30 地盤 page */
+.tsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
+.tsum div{background:linear-gradient(180deg,#221a2a,#16111c);border:1px solid #3a3145;border-radius:14px;padding:8px;text-align:center}
+.tsum b{display:block;font-family:var(--num);font-size:22px;color:#ffd23f}.tsum small{font-size:11.5px;color:var(--tx2);font-weight:800}
+.tctl{display:flex;align-items:center;gap:6px;margin:12px 0 8px}
+.tctl .bf{display:flex;gap:2px;background:rgba(29,26,34,.94);border:1px solid #3a3145;border-radius:12px;padding:2px}
+.tctl .bf button{border:0;background:none;color:#cfc5db;font-weight:900;font-size:12.5px;border-radius:9px;padding:6px 10px;font-family:inherit;white-space:nowrap}
+.tctl .bf button[aria-pressed="true"]{background:#ffd23f;color:#140f19}
+.tctl .bsrt{margin-left:auto;border:1px solid #3a3145;background:#1d1a22;color:#cfc5db;font-weight:900;font-size:12.5px;border-radius:10px;padding:6px 10px;font-family:inherit;white-space:nowrap}
+.tlist{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.tlist .dhd{margin-top:6px}
+.trow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border-radius:14px;border:1px solid #3a3145;background:linear-gradient(180deg,#221a2a,#16111c);padding:8px 10px;color:#fff;font-family:inherit}
+.trow.k{border-color:rgba(255,210,63,.55)}.trow.d{border-color:#ff3b6b;box-shadow:0 0 10px rgba(255,59,107,.25)}
+.trow .g{position:relative;width:40px;height:40px;flex:none;border-radius:11px;background:var(--oc);display:grid;place-items:center;font-weight:900;font-size:18px;color:#fff}
+.trow .g i{position:absolute;right:-5px;bottom:-5px;font-style:normal;font-size:10px;font-weight:900;background:#3a3145;color:#fff;border-radius:8px;padding:0 5px;border:2px solid #16111c}.trow .g i.crown{background:#ffd23f;color:#140f19}
+.trow .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.trow .t b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trow .t small{font-size:11.5px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow .t em.dg{font-style:normal;color:#ff3b6b;font-weight:900}
+.trow .m{display:flex;flex-direction:column;align-items:flex-end;flex:none;text-align:right}.trow .m b{font-family:var(--num);color:#3ccf91;font-size:16px}.trow .m small{font-size:10.5px;color:var(--tx2)}
 </style>
 </head>
 <body>
@@ -600,7 +619,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="56b2cf79dd";</script>
+<script>window.__BUILD="159f5d4c9b";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=69b3b061"></script>
@@ -2849,22 +2868,47 @@ function crewCard(id){ const c=S.crew.find(x=>x.id===id); if(!c) return; const R
   openOv(cardHead(crewURL(c),R.c,c.n,`${R.n} · Lv ${c.lv}${inj?` · 受傷 ${mins(c.inj-now())} 分鐘`:''}`)+`<div class="istat"><div>攻擊 <b>${cAtk(c)}</b></div><div>防守 <b>${cDef(c)}</b></div><div style="font-size:12px;color:var(--tx2)">每升一級攻防 +15%。受傷嘅小弟唔會出戰，過一陣自己會好。</div></div>`+cardBtns(btns)); bindCard(btns); }
 
 /* ---------- 地盤 (centre): my turf by district, collect, vault ---------- */
+/* 地盤 page (2026-11-30): three counts on top, 收數, then 龍頭 / 上榜 / 有危險, one place per row so nothing is cut off.
+   有危險 = a 龍頭 where someone else fought in the last hour, or where the 2nd place has 80% of your points. */
+let turfTab='k', turfSort='m';
 function openTurf(){
   const list=myBoardVenues().map(v=>({v,r:myRank(v)})).filter(x=>x.r>=0), tot=list.reduce((a,x)=>a+accrued(x.v),0);
-  const perH=list.reduce((a,x)=>a+(x.r<20?rateOf(x.v,x.r):0),0), kings=list.filter(x=>x.r===0).length;
+  const perH=list.reduce((a,x)=>a+(x.r<20?rateOf(x.v,x.r):0),0), kings=list.filter(x=>x.r===0);
   if(holdersDirty||now()-holdT>5000) computeHolders(); const bossOf=new Set(DIST.filter(d=>HOLD[d.n]&&HOLD[d.n].gid===myGid()).map(d=>d.n));
-  const by={}; for(const x of list) (by[x.v.dz]=by[x.v.dz]||[]).push(x);
-  const groups=Object.entries(by).map(([dz,l])=>({dz,l:l.sort((a,b)=>a.r-b.r||accrued(b.v)-accrued(a.v)),k:l.filter(x=>x.r===0).length,m:l.reduce((a,x)=>a+accrued(x.v),0)})).sort((a,b)=>b.k-a.k||b.m-a.m);
-  const card=({v,r})=>{ const k=r===0, gap=k?0:king(v).pts-Math.round(S.pts[v.id])+1; return `<button class="vcard ${k?'k':''}" data-go="${v.id}"><span class="g" style="--oc:${ownerColor(v)}">${esc(v.ty.g)}<i class="${k?'crown':''}">${k?'王':r+1}</i></span><span class="t"><b>${esc(v.n)}</b><small>${Math.round(S.pts[v.id])} 分${k?' · 龍頭':r<20?` · 差 ${fmt(gap)} 分上位`:' · 未入頭 20'}</small><em>${r<20?'$'+fmt(Math.floor(accrued(v))):'冇收入'}</em></span></button>`; };
+  const second=v=>{ const b=board(v); return b[1]?b[1].pts:0; };
+  const hot=v=>recentAt(v,6).some(e=>e.uid!==me()&&now()-e.t<3600000);
+  const risky=x=>x.r===0&&(hot(x.v)||second(x.v)>=(S.pts[x.v.id]||0)*.8);
+  const rk=kings.filter(risky), rkSet=new Set(rk);
+  if(turfTab==='r'&&!rk.length) turfTab='k';
+  const shown=(turfTab==='k'?kings:turfTab==='r'?rk:list.filter(x=>x.r>0)).slice();
+  const gapOf=x=>x.r===0?Math.round(S.pts[x.v.id]||0)-second(x.v):king(x.v).pts-Math.round(S.pts[x.v.id]||0)+1;
+  if(turfSort==='m') shown.sort((a,b)=>accrued(b.v)-accrued(a.v)||a.r-b.r);
+  else if(turfSort==='g') shown.sort((a,b)=>gapOf(a)-gapOf(b));
+  else shown.sort((a,b)=>a.v.dz.localeCompare(b.v.dz)||a.r-b.r);
+  const row=x=>{ const {v,r}=x, k=r===0, danger=rkSet.has(x);
+    return `<button class="trow ${k?'k':''} ${danger?'d':''}" data-go="${v.id}"><span class="g" style="--oc:${ownerColor(v)}">${esc(v.ty.g)}<i class="${k?'crown':''}">${k?'王':r+1}</i></span><span class="t"><b>${esc(v.n)}</b><small>${esc(v.dz)} · ${k?(danger&&hot(v)?'<em class="dg">有人打緊</em>':danger?`<em class="dg">第二名就快追到（差 ${fmt(gapOf(x))} 分）</em>`:`領先第二名 ${fmt(gapOf(x))} 分`):`第 ${r+1} 名 · 差 ${fmt(gapOf(x))} 分做龍頭`}</small></span><span class="m">${r<20?`<b>$${fmt(Math.floor(accrued(v)))}</b><small>$${fmt(Math.round(rateOf(v,r)))}/個鐘</small>`:'<small>未入頭 20<br>冇收入</small>'}</span></button>`; };
+  /* by district: a header with who is 區霸 there and how far your gang is from it */
+  let rows='';
+  if(turfSort==='d'){ let cur=''; for(const x of shown){ if(x.v.dz!==cur){ cur=x.v.dz; const h=HOLD[cur]||{}, hi=h.gid?holderInfo(h.gid):null, mine=!S.gang.solo&&h.gid===myGid();
+        rows+=`<div class="dhd"><span>${esc(cur)}</span><small>${mine?'<b style="color:#ffd23f">你字頭係區霸</b>':hi?`區霸：${esc(hi.n)}${!S.gang.solo?` · 你字頭差 ${fmt(Math.max(0,Math.round((h.n||0)-(h.mine||0))+1))} 分`:''}`:'未有區霸'}</small></div>`; } rows+=row(x); } }
+  else rows=shown.map(row).join('');
+  const SN={m:'收入',g:'分差',d:'地區'};
   openSheet('turf',H('地盤',`銀行 $${fmt(S.bank)} · 身上 $${fmt(S.cash)}`),
-    ban('<b style="font-size:26px">盤</b>','#ffd23f',`${kings} 個龍頭 · ${list.length} 個上榜`,`睇場費 ${Math.round(upkeepRate()*100)}% · 錢最多儲 24 小時`,[['每小時',`$${fmt(Math.round(perH))}`],['聲望',S.rep],['區霸',bossOf.size]])+
-    `<button class="btn gold big" id="collect" ${tot<1?'disabled':''}>收數 $${fmt(Math.floor(tot))}<small>扣睇場費後入銀行 · 龍頭有機會出貢品裝備</small></button>
+    `<div class="tsum"><div><b>${kings.length}</b><small>龍頭</small></div><div><b>$${fmt(Math.round(perH))}</b><small>每個鐘</small></div><div><b>${bossOf.size}</b><small>區霸</small></div></div>
+     <button class="btn gold big" id="collect" ${tot<1?'disabled':''}>收數 $${fmt(Math.floor(tot))}<small>扣 ${Math.round(upkeepRate()*100)}% 睇場費後入銀行 · 錢最多儲 24 個鐘 · 龍頭有機會出貢品裝備</small></button>
      ${bossOf.size?`<button class="btn" id="vault" ${S.vault===today()?'disabled':''}>區霸寶庫 · 每日一個<small>${S.vault===today()?'今日領咗，聽日再嚟':`最少精良，四成機會稀有或以上${GST()&&!S.gang.solo?' · 開到嘅嘢入字頭倉庫':''}`}</small></button>`:''}
-     ${groups.length?groups.map(g=>`<div class="dhd"><span>${esc(g.dz)}</span><small>${g.k} 龍頭 · ${g.l.length} 上榜 · $${fmt(Math.floor(g.m))}</small>${bossOf.has(g.dz)?'<span class="boss">區霸 +15%</span>':''}</div><div class="vgrid">${g.l.map(card).join('')}</div>`).join('')
-      :'<div class="note">你未喺任何地方有分。行去舖頭、大廈或者港鐵站，巡場、勒索、搞事就有分，入到龍虎榜頭 20 名每個鐘有錢收，第一名就係 龍頭。</div>'}`,'turf');
+     ${list.length?`<div class="tctl"><div class="bf">${[['k',`龍頭 ${kings.length}`],['b',`上榜 ${list.length-kings.length}`],['r',`有危險 ${rk.length}`]].map(([k,n])=>`<button data-tt="${k}" aria-pressed="${turfTab===k}">${n}</button>`).join('')}</div><button class="bsrt" id="tSort">排序：${SN[turfSort]} ▾</button></div>
+     <div class="tlist">${rows||`<div class="note">${turfTab==='k'?'你而家未做任何龍頭。喺「上榜」揀個差少少分嘅地方去搶。':turfTab==='r'?'而家冇龍頭有危險。':'冇其他上咗榜嘅地方。'}</div>`}</div>
+     <button class="btn alt" id="turfMap">喺地圖睇晒我嘅地盤</button>`
+     :'<div class="note">你未喺任何地方有分。行去舖頭、大廈或者港鐵站，巡場、勒索、搞事就有分，入到龍虎榜頭 20 名每個鐘有錢收，第一名就係 龍頭。</div>'}`,'turf');
   if($('collect')) $('collect').onclick=()=>{ collectAll(); openTurf(); };
   if($('vault')) $('vault').onclick=async()=>{ $('vault').disabled=true; await claimVault(); openTurf(); };
   on('[data-go]',d=>gotoV(VM[d.go]));
+  on('[data-tt]',d=>{ turfTab=d.tt; openTurf(); });
+  if($('tSort')) $('tSort').onclick=()=>{ const b2=[['m','收入','儲咗最多錢嘅排先'],['g','分差','最易失或者最易搶嘅排先'],['d','地區','按區分開，睇埋邊個係區霸']].map(([k,n,d])=>({t:n,s:d,c:turfSort===k?'gold':'ghost',f:()=>{ turfSort=k; closeOv(); openTurf(); }}));
+    openOv('<h2 style="font-size:19px">點樣排？</h2>'+cardBtns(b2)); bindCard(b2); };
+  if($('turfMap')) $('turfMap').onclick=()=>{ const vs=list.map(x=>x.v); if(!vs.length) return; let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(const v of vs){ x0=Math.min(x0,v.x); y0=Math.min(y0,v.y); x1=Math.max(x1,v.x); y1=Math.max(y1,v.y); }
+    closeSheet(); cam.follow=false; cam.x=(x0+x1)/2; cam.y=(y0+y1)/2; cam.z=clamp(Math.min((Wd-120)/Math.max(200,x1-x0),(Ht-260)/Math.max(200,y1-y0)),.012,.3); if(mapMode()==='ppl'){ SET.mapMode='key'; store.set('turf_set',SET); mapSegUI(); } toast(`你嘅 ${vs.length} 個地盤：金色「王」係龍頭`); };
 }
 
 /* ---------- 銀行: opened from the cash pill ---------- */
