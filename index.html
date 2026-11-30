@@ -551,10 +551,10 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="2f7b8aa20c";</script>
+<script>window.__BUILD="d2e6bafb7d";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
-<script src="claude-shim.js?v=b5d6c9b8"></script>
+<script src="claude-shim.js?v=c53c8e4e"></script>
 <script>
 (()=>{
 'use strict';
@@ -630,8 +630,8 @@ const ITEMS={
   r0:{n:'行路',s:'r',sp:1,fd:0,p:0,lv:1}, r1:{n:'波鞋',s:'r',sp:1.3,fd:0,p:300,lv:2}, r2:{n:'單車',s:'r',sp:1.6,fd:.1,p:1500,lv:5},
   r3:{n:'電單車',s:'r',sp:2.1,fd:.3,p:6000,lv:10}, r4:{n:'私家車',s:'r',sp:2.7,fd:.6,p:18000,lv:16}, r5:{n:'跑車',s:'r',sp:3.4,fd:.8,p:42000,lv:24},
   r6:{n:'直升機',s:'r',sp:5,fd:1,p:120000,lv:32,fly:1},
-  c1:{n:'跌打酒',s:'c',hp:40,p:60,lv:1}, c2:{n:'凍檸茶',s:'c',en:15,p:80,lv:1}, c3:{n:'凍鴛鴦',s:'c',en:35,p:160,lv:3},
-  c4:{n:'菠蘿油',s:'c',st:4,p:120,lv:2}, c5:{n:'燉雞湯',s:'c',hp:100,st:3,p:320,lv:8},
+  c1:{n:'跌打酒',s:'c',hp:50,p:60,lv:1}, c2:{n:'凍檸茶',s:'c',en:15,p:80,lv:1}, c3:{n:'凍鴛鴦',s:'c',en:35,p:160,lv:3},
+  c4:{n:'菠蘿油',s:'c',st:4,p:120,lv:2}, c5:{n:'燉雞湯',s:'c',hp:150,st:3,p:320,lv:8}, c6:{n:'人參燉湯',s:'c',hp:300,st:5,p:700,lv:20},
   x1:{n:'香蕉',s:'c',buff:'banana',p:0,lv:1},
   /* 奇兵: odd weapons, only from drops (about 1 in 15 weapon drops) */
   w20:{n:'牙刷',s:'w',a:4,p:120,lv:2,odd:1,fx:{crit:4}}, w21:{n:'鼻毛',s:'w',a:9,p:700,lv:5,odd:1,fx:{crit:8}},
@@ -641,7 +641,12 @@ const ITEMS={
 };
 const SLOTN={w:'武器',a:'衫',r:'交通',c:'補給'};
 /* refills get dearer as you level, and the black market only sells a few a day, so cash can't buy unlimited levels */
-const DLIM={c2:5,c3:5,c4:5,c5:3};
+const DLIM={c2:5,c3:5,c4:5,c5:3,c6:2};
+/* 2026-11-30: blood refills come in three sizes for early, mid and late game (max blood is 100 at Lv 1, 290 at Lv 20, 490 at Lv 40) */
+const HSIZE={c1:'細',c5:'中',c6:'大'};
+const hpSize=k=>HSIZE[k]?`（${HSIZE[k]}）`:'';
+/* the refill a fight screen offers: the smallest you own that fills you up, else the biggest you own */
+function bestHeal(){ const own=['c1','c5','c6'].filter(k=>S.bag[k]>0); if(!own.length) return undefined; const miss=hpMax()-S.hp; return own.find(k=>ITEMS[k].hp>=miss)||own.at(-1); }
 const itemPrice=k=>{ const it=ITEMS[k]; return it.s==='c'&&S?Math.round(it.p*(1+.12*(S.lv-1))):it.p; };
 function buyLeft(k){ if(!(k in DLIM)) return null; const d=today(); if(!S.buyDay||S.buyDay.d!==d) S.buyDay={d,n:{}}; return Math.max(0,DLIM[k]-(S.buyDay.n[k]||0)); }
 function noteBuy(k){ if(!(k in DLIM)) return; buyLeft(k); S.buyDay.n[k]=(S.buyDay.n[k]||0)+1; }
@@ -719,7 +724,7 @@ const tatS=k=>{ S.tatQ=S.tatQ||{}; return S.tatQ[k]||(S.tatQ[k]={q:0,e:0}); };
 function tatFx(k){ const t=TATS[k], g=tatS(k), m=TQM[g.q]*(1+.15*g.e), out={}; for(const [a,b] of Object.entries(t.fx)) out[a]=Math.round(b*m*10)/10; return out; }
 const tatEnhCost=k=>{ const g=tatS(k); return 300*(g.q+1)*(g.e+1); }, tatUpCost=k=>{ const g=tatS(k); return 2000*(g.q+1)*(g.q+1); };
 /* one funny line per item, shown on its card */
-const IDESC={"w1": "人字拖一拍落去，對方未痛你自己先笑。", "w2": "阿媽留低嘅傳家寶，見過嘅人都驚。", "w3": "大排檔隨手攞，打完仲可以坐低飲杯嘢。", "w4": "工地執返嚟，簡單直接。", "w5": "香港冇人打棒球，但人人屋企都有支。", "w6": "學人揮兩下，小心打中自己後尾枕。", "w7": "街市師傅借嚟嘅，記得還。", "w8": "夏天切西瓜用，其他時間唔好問。", "w9": "關二哥同款，拎出嚟啲人自動企好。", "w10": "飲完唔好掉，仲有用。", "w11": "落雨遮雨，唔落雨遮仇家。", "w12": "車房師傅嘅心頭好，扭螺絲扭乜都得。", "w13": "甩甩下，連打兩下好順手。", "w14": "一甩就長，好有型。", "w15": "阿媽廚房順手借，煮完飯先還。", "w16": "行山開路專用，真係開山都得。", "w17": "睇得太多日本片嘅後果。", "w18": "一出場，全場靜晒。", "w20": "柄磨尖咗，刷完牙順手自衛。", "w21": "細細條，但插中好痛。", "w22": "炒完小炒皇順手拍落去，有鑊氣。", "w23": "射濕對方，佢分心嗰陣你出手。", "w24": "細個玩到大，終於派上用場。", "w25": "唔知邊度嚟，最好唔好問。", "w26": "一槍散開，邊個近邊個中。", "a1": "茶記標準裝束，出汗都要有型。", "a2": "球隊借嚟，號碼係老大揀嘅。", "a3": "九十年代古惑仔指定動作。", "a4": "夏天著都要扮唔熱。", "a5": "越花越大隻，一睇就知係江湖人。", "a6": "唔靚，但係會救命。", "a7": "條金鏈係重點，件恤衫係附送。", "a8": "著白色就唔可以污糟，所以一定要贏。", "a9": "老大出場服，坐低飲茶都有威。", "a10": "晨運伯伯同款，舒服至上。", "a11": "黑色耐髒，你明㗎啦。", "a12": "喺石屎森林迷彩冇乜用，但係型。", "a13": "冇袖，方便展示紋身。", "a14": "飲宴同講數兩用。", "a15": "有啲重，但值得。", "a16": "一行起嚟後面擺動，電影感十足。", "a17": "唔怕人見，最怕人見唔到。", "a18": "傳說中坐館先夠格著。", "j1": "阿嫲求返嚟，保佑執到好嘢。", "j2": "細細條，戴住出手特別準。", "j3": "泰國帶返嚟，差佬見到都繞路。", "j4": "撞爛咗就係幫你擋咗一劫。", "j5": "粗過手指先叫金頸鏈。", "j6": "打落去有印。", "j7": "收數嗰陣望下錶，對方即刻識做。", "j8": "一伸手，大家就知你係邊個。", "r0": "免費，仲可以減肥。", "r1": "走佬必備。", "r2": "新界行村一流。", "r3": "窄巷穿插，差佬追唔到。", "r4": "終於唔使逼地鐵。", "r5": "引擎聲一響，成條街望住你。", "r6": "塞車？咩係塞車？", "c1": "擦完成身藥油味，但好返。", "c2": "少甜，飲完即刻有精神。", "c3": "咖啡加奶茶，雙重提神。", "c4": "牛油要夠厚，食完有力打多兩場。", "c5": "阿媽煲，飲完乜都好返。", "x1": "唔知點解搜到，食咗防守好咗。"};
+const IDESC={"w1": "人字拖一拍落去，對方未痛你自己先笑。", "w2": "阿媽留低嘅傳家寶，見過嘅人都驚。", "w3": "大排檔隨手攞，打完仲可以坐低飲杯嘢。", "w4": "工地執返嚟，簡單直接。", "w5": "香港冇人打棒球，但人人屋企都有支。", "w6": "學人揮兩下，小心打中自己後尾枕。", "w7": "街市師傅借嚟嘅，記得還。", "w8": "夏天切西瓜用，其他時間唔好問。", "w9": "關二哥同款，拎出嚟啲人自動企好。", "w10": "飲完唔好掉，仲有用。", "w11": "落雨遮雨，唔落雨遮仇家。", "w12": "車房師傅嘅心頭好，扭螺絲扭乜都得。", "w13": "甩甩下，連打兩下好順手。", "w14": "一甩就長，好有型。", "w15": "阿媽廚房順手借，煮完飯先還。", "w16": "行山開路專用，真係開山都得。", "w17": "睇得太多日本片嘅後果。", "w18": "一出場，全場靜晒。", "w20": "柄磨尖咗，刷完牙順手自衛。", "w21": "細細條，但插中好痛。", "w22": "炒完小炒皇順手拍落去，有鑊氣。", "w23": "射濕對方，佢分心嗰陣你出手。", "w24": "細個玩到大，終於派上用場。", "w25": "唔知邊度嚟，最好唔好問。", "w26": "一槍散開，邊個近邊個中。", "a1": "茶記標準裝束，出汗都要有型。", "a2": "球隊借嚟，號碼係老大揀嘅。", "a3": "九十年代古惑仔指定動作。", "a4": "夏天著都要扮唔熱。", "a5": "越花越大隻，一睇就知係江湖人。", "a6": "唔靚，但係會救命。", "a7": "條金鏈係重點，件恤衫係附送。", "a8": "著白色就唔可以污糟，所以一定要贏。", "a9": "老大出場服，坐低飲茶都有威。", "a10": "晨運伯伯同款，舒服至上。", "a11": "黑色耐髒，你明㗎啦。", "a12": "喺石屎森林迷彩冇乜用，但係型。", "a13": "冇袖，方便展示紋身。", "a14": "飲宴同講數兩用。", "a15": "有啲重，但值得。", "a16": "一行起嚟後面擺動，電影感十足。", "a17": "唔怕人見，最怕人見唔到。", "a18": "傳說中坐館先夠格著。", "j1": "阿嫲求返嚟，保佑執到好嘢。", "j2": "細細條，戴住出手特別準。", "j3": "泰國帶返嚟，差佬見到都繞路。", "j4": "撞爛咗就係幫你擋咗一劫。", "j5": "粗過手指先叫金頸鏈。", "j6": "打落去有印。", "j7": "收數嗰陣望下錶，對方即刻識做。", "j8": "一伸手，大家就知你係邊個。", "r0": "免費，仲可以減肥。", "r1": "走佬必備。", "r2": "新界行村一流。", "r3": "窄巷穿插，差佬追唔到。", "r4": "終於唔使逼地鐵。", "r5": "引擎聲一響，成條街望住你。", "r6": "塞車？咩係塞車？", "c1": "擦完成身藥油味，但好返。", "c2": "少甜，飲完即刻有精神。", "c3": "咖啡加奶茶，雙重提神。", "c4": "牛油要夠厚，食完有力打多兩場。", "c5": "阿媽煲，飲完乜都好返。", "c6": "人參加老雞燉足四個鐘，打到殘都飲返轉頭。", "x1": "唔知點解搜到，食咗防守好咗。"};
 const descHTML=k=>IDESC[k]?`<div style="color:var(--tx2);font-size:13px;font-style:italic;padding:0 2px">「${IDESC[k]}」</div>`:'';
 const INVCAP=30;
 let IID=0;
@@ -2159,7 +2164,7 @@ async function bossFight(v){ const B=bossAtVenue(v); if(!B||brawling||queued||!n
   const txt=res.end==='ko'?'打低咗！':res.end==='flee'?'頂唔順，走佬！':res.end==='down'?'畀佢打瞓咗…':`扣咗 ${res.dealt} 血`;
   const sum=st.ko?`<b>${esc(B.n)}</b> 畀打低咗！獎勵已經派咗，睇吓背包。`:`佢仲有 ${Math.round(5000*(1-st.f))}/5000 血。你總共出咗 <b>${Math.round(mine/tot*100)}%</b> 力，而家排第 <b>${Object.values(st.dmg).filter(x=>x>mine).length+1}</b>。打低之後，第 1 名（或者補最後一刀）、第 2–3 名分到嘅裝備最好，錢按出力分。`;
   const btns=[]; if(!st.ko&&!down&&near(v)) btns.push({t:'再打 · 1 體力',s:fightDisabled()||'排返去隊尾',dis:!!fightDisabled(),f:()=>{ closeOv(); bossFight(v); }});
-  const heal=['c5','c1'].find(k=>S.bag[k]>0); if(!down&&heal&&S.hp<hpMax()) btns.push({t:`飲${ITEMS[heal].n}（剩 ${S.bag[heal]}）`,s:`血 +${ITEMS[heal].hp}`,c:'jade',f:()=>{ S.bag[heal]--; S.hp=Math.min(hpMax(),S.hp+ITEMS[heal].hp); save(); closeOv(); openVenue(v); }});
+  const heal=bestHeal(); if(!down&&heal&&S.hp<hpMax()) btns.push({t:`飲${ITEMS[heal].n}（剩 ${S.bag[heal]}）`,s:`血 +${ITEMS[heal].hp}`,c:'jade',f:()=>{ S.bag[heal]--; S.hp=Math.min(hpMax(),S.hp+ITEMS[heal].hp); save(); closeOv(); openVenue(v); }});
   btns.push({t:'收工',c:'ghost',f:()=>{ closeOv(); openVenue(v); }});
   brawlEnd(res.end==='ko'||res.end==='time'?'win':'lose',txt,sum,btns); }
 let brawling=false;
@@ -2190,7 +2195,7 @@ async function brawl(v,fid,inLine){
   else { cls='lose'; txt='畀人打瞓咗…'; injure(F.king?2:1,3); sum=`你畀 ${esc(F.n)} 打到冇晒血。佢都受咗 ${res.dealt} 傷（剩 ${left}/${F.hm}）。`; feed(`畀 ${F.n} 打瞓咗`); }
   (cls==='win'?SFX.win:cls==='lose'?SFX.lose:SFX.hit)(); kingCheck(v,before); dirtyPlayer();
   const down=S.hp<=0; checkHosp(); save(); brawling=false; if(inLine) vpres({});
-  const heal=['c5','c1'].find(k=>S.bag[k]>0), fd=fightDisabled(), canMore=!down&&left>0&&!ko&&near(v);
+  const heal=bestHeal(), fd=fightDisabled(), canMore=!down&&left>0&&!ko&&near(v);
   const btns=[];
   if(canMore) btns.push({t:'乘勝追擊 · 1 體力',s:fd||`你血 ${Math.round(S.hp)}/${hpMax()} · 佢血 ${left}/${F.hm}`,dis:!!fd,f:()=>{ closeOv(); queueFight(v,fid); }});
   if(!down&&heal&&S.hp<hpMax()) btns.push({t:`飲${ITEMS[heal].n}（剩 ${S.bag[heal]}）`,s:`血 +${ITEMS[heal].hp}`,c:'jade',f:()=>{ S.bag[heal]--; S.hp=Math.min(hpMax(),S.hp+ITEMS[heal].hp); if(ITEMS[heal].st) S.st=Math.min(stMax(),S.st+ITEMS[heal].st); SFX.coin(); save(); closeOv(); openFoe(v,fid); }});
@@ -2409,6 +2414,7 @@ const MISC_ART={
  c2:`<path d="M16 14h32l-4 42H20z" fill="rgba(200,120,40,.85)" stroke="${ARTK}" stroke-width="2.5"/><path d="M17 22h30" stroke="#fff" stroke-width="2" opacity=".6"/><ellipse cx="38" cy="14" rx="8" ry="4" fill="#ffe14a" stroke="${ARTK}" stroke-width="1.5"/><path d="M40 4l-4 40" stroke="#ff3b6b" stroke-width="3"/><rect x="22" y="26" width="6" height="6" fill="#bff0ff" opacity=".7"/><rect x="31" y="34" width="6" height="6" fill="#bff0ff" opacity=".7"/>`,
  c3:`<path d="M16 14h32l-4 42H20z" fill="#5a3418" stroke="${ARTK}" stroke-width="2.5"/><path d="M18 34h28l-2 22H20z" fill="#c98a4a"/><path d="M17 22h30" stroke="#fff" stroke-width="2" opacity=".5"/><path d="M40 4l-4 40" stroke="#3bf0ff" stroke-width="3"/>`,
  c4:`<path d="M10 40q0-22 22-22t22 22q0 8-22 8T10 40z" fill="#e8a43a" stroke="${ARTK}" stroke-width="2.5"/><path d="M16 30l8 8 8-8 8 8 8-8M14 38l8-8 8 8 8-8 8 8" fill="none" stroke="#a5661a" stroke-width="1.8"/><rect x="24" y="22" width="16" height="10" rx="2" fill="#ffe88a" stroke="${ARTK}" stroke-width="1.5"/>`,
+ c6:`<path d="M14 26h36v18q0 12-18 12T14 44z" fill="#a0522d" stroke="${ARTK}" stroke-width="2.5"/><path d="M12 26h40" stroke="${ARTK}" stroke-width="3" stroke-linecap="round"/><path d="M20 26q0-10 12-10t12 10" fill="#c46a3a" stroke="${ARTK}" stroke-width="2.5"/><circle cx="32" cy="14" r="3" fill="#e8b84a" stroke="${ARTK}" stroke-width="2"/><path d="M24 36q8-6 16 0M28 44q4 -8 8 -2M32 40v12" stroke="#f0d9a0" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
  c5:`<path d="M10 28h44v6q0 18-22 18T10 34z" fill="#c9ced6" stroke="${ARTK}" stroke-width="2.5"/><ellipse cx="32" cy="28" rx="22" ry="6" fill="#e8b84a" stroke="${ARTK}" stroke-width="2"/><path d="M6 32h6M52 32h6" stroke="${ARTK}" stroke-width="3" stroke-linecap="round"/><path d="M24 20q-3-5 0-9M32 20q-3-5 0-9M40 20q-3-5 0-9" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>`,
  x1:`<path d="M14 22q6 28 34 30 6 0 4-4-22-4-28-28-1-6-6-4z" fill="#ffe14a" stroke="${ARTK}" stroke-width="2.5"/><path d="M14 22l-3-8 5-1 2 7" fill="#5a3a22" stroke="${ARTK}" stroke-width="1.5"/>`,
  r0:`<path d="M18 50q-4-14 4-22t12-2l2 22q-2 8-18 2z" fill="#eec39a" stroke="${ARTK}" stroke-width="2.5"/><path d="M36 42q2-12 10-14t8 6l-4 16q-6 4-14-8z" fill="#eec39a" stroke="${ARTK}" stroke-width="2.5"/>`,
@@ -2489,7 +2495,7 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop','stash'].i
     const ks=Object.keys(ITEMS).filter(k=>ITEMS[k].p>0&&!ITEMS[k].odd&&(['w','a','j','c'].includes(ITEMS[k].s)||(ITEMS[k].s==='r'&&!S.bag[k]))).sort((a,b)=>'wajrc'.indexOf(ITEMS[a].s)-'wajrc'.indexOf(ITEMS[b].s)||ITEMS[a].lv-ITEMS[b].lv);
     body=`<div class="note">黑市只賣<b style="color:${QN[0].c}">普通</b>貨。撳一格睇詳情同買。<br><b>灰色</b>係你未夠級買：升到格仔上面寫嘅 Lv 就買得。執到、合成或者人哋送嘅裝備冇等級限制，邊件都裝得。</div>`;
     for(const [s,n] of [['w','武器'],['a','衫'],['j','飾物'],['r','交通'],['c','補給']]){ const list=ks.filter(k=>ITEMS[k].s===s); if(!list.length) continue;
-      body+=`<div class="sec">${n}</div><div class="inv">${list.map(k=>{ const it=ITEMS[k], lock=it.lv>S.lv, lim=buyLeft(k); return `<div class="shopt ${lock?'lock':''}">${keyTile(k,{c:'#8f98a3',attr:`data-shop="${k}"`,tag:lock?`Lv${it.lv}`:lim===0?'買晒':''})}<small>${lock?`Lv ${it.lv} 先買到`:'$'+fmt(itemPrice(k))}</small></div>`; }).join('')}</div>`; }
+      body+=`<div class="sec">${n}</div><div class="inv">${list.map(k=>{ const it=ITEMS[k], lock=it.lv>S.lv, lim=buyLeft(k); return `<div class="shopt ${lock?'lock':''}">${keyTile(k,{c:'#8f98a3',attr:`data-shop="${k}"`,tag:lock?`Lv${it.lv}`:lim===0?'買晒':(HSIZE[k]||'')})}<small>${lock?`Lv ${it.lv} 先買到`:'$'+fmt(itemPrice(k))}</small></div>`; }).join('')}</div>`; }
   }
   openSheet('bag',H('背包',`$${fmt(S.cash)}`),tabs+body,'bag:'+bagTab);
   on('[data-tab]',d=>openBag(d.tab));
@@ -2547,7 +2553,7 @@ function fixBtn(list,after){ const base=list.reduce((a,o)=>a+repairCost(o),0); i
   return {t:`叫師傅上門維修 · $${fmt(base*2)}`,s:fs?`雙倍價。去 ${fs.n}（${kmTxt(dist(fs,P))}）整只要 $${fmt(base)}`:'雙倍價。車房、大押、金行整就正價',c:'jade',dis:S.cash<base*2,f:()=>{ if(fixAll(list,2)) after(); }}; }
 function useCard(k){ const it=ITEMS[k]; const eff=it.buff?'防守 +25%（24 小時）':[it.hp?`血 +${it.hp}`:'',it.en?`精力 +${it.en}`:'',it.st?`體力 +${it.st}`:''].filter(Boolean).join(' · ');
   const btns=[{t:`用（剩 ${S.bag[k]||0}）`,c:'gold',dis:!S.bag[k],f:()=>{ if(!S.bag[k]) return; S.bag[k]--; if(it.hp) S.hp=Math.min(hpMax(),S.hp+it.hp); if(it.en) S.en=Math.min(enMax(),S.en+it.en); if(it.st) S.st=Math.min(stMax(),S.st+it.st); if(it.buff){ S.buff[it.buff]=now()+86400000; dirtyPlayer(); } SFX.coin(); toast(`${it.n}：${eff}`); save(); S.bag[k]?useCard(k):(closeOv(),openBag()); }},{t:'返去',c:'ghost',f:()=>{ closeOv(); openBag(); }}];
-  openOv(cardHead(artURL(k),'#3ccf91',it.n,'補給')+descHTML(k)+`<div class="istat"><div>${eff}</div></div>`+cardBtns(btns)); bindCard(btns); }
+  openOv(cardHead(artURL(k),'#3ccf91',`${it.n}${hpSize(k)}`,'補給')+descHTML(k)+`<div class="istat"><div>${eff}</div></div>`+cardBtns(btns)); bindCard(btns); }
 function tatCard(slot){ slot=slot||'t'; const list=Object.entries(TATS), other=S.eq[slot==='t'?'t2':'t'];
   const h=`<h2 style="font-size:19px">${slot==='t'?'紋身一':'紋身二'} · 揀一個紋上身</h2><div class="note" style="font-size:12px">紋身永久唔會壞。可以同時紋兩個（唔可以重複）。撳已解鎖嘅紋身可以強化（+1 至 +9）；強化到 +5 就可以升品（普通→精良→稀有→史詩→傳說），強化等級會保留。</div>
     <div class="inv">${list.map(([k,t])=>{ const has=(S.tatU||[]).includes(k), g=tatS(k), on=S.eq.t===k?'紋一':S.eq.t2===k?'紋二':''; return `<div class="shopt ${has?'':'lock'}">${keyTile(k,{c:has?QN[g.q].c:'#3a3145',attr:has?`data-tat="${k}"`:'',tag:on||(has&&g.e?'+'+g.e:'')})}<small>${t.n}</small></div>`; }).join('')}</div>
@@ -2583,7 +2589,7 @@ function shopCard(k){ const it=ITEMS[k], pr=itemPrice(k), lock=it.lv>S.lv, lim=b
       if(['w','a','j'].includes(it.s)){ if(S.inv.length>=INVCAP){ toast('背包滿咗'); return; } S.cash-=pr; const o=mkItem(k,0,true); o.nw=now(); o.bm=1; S.inv.push(o); const cur=eqItem(it.s); if(!cur||(cur.q===0&&iStat(cur)<iStat(o))) equip(o); }
       else { S.cash-=pr; S.bag[k]=(S.bag[k]||0)+1; noteBuy(k); if(it.s==='r'&&(ITEMS[S.gear.r]||{p:0}).p<it.p) S.gear.r=k; }
       SFX.coin(); toast(`買咗 ${it.n}`); save(); pushPresence(true); shopCard(k); }},{t:'返去',c:'ghost',f:()=>{ closeOv(); openBag('shop'); }}];
-  openOv(cardHead(artURL(k),'#c9c4bd',`普通${it.n}`,`${SLOTN[it.s]||''} · Lv ${it.lv} · 你有 $${fmt(S.cash)}`)+descHTML(k)+`<div class="istat"><div>${st}</div></div>`+cardBtns(btns)); bindCard(btns); }
+  openOv(cardHead(artURL(k),'#c9c4bd',it.s==='c'?`${it.n}${hpSize(k)}`:`普通${it.n}`,`${SLOTN[it.s]||''} · Lv ${it.lv} · 你有 $${fmt(S.cash)}`)+descHTML(k)+`<div class="istat"><div>${st}</div></div>`+cardBtns(btns)); bindCard(btns); }
 
 /* ================= game-style pages: 小弟 / 地盤 / 銀行 / 字頭 / 江湖 / 我 ================= */
 /* shared bits for the game-style pages */
@@ -3304,6 +3310,7 @@ const shLoot=(o,how)=>h=>{ const it=ITEMS[o.b]; return {tag:o.jp?'極品':QN[o.q
 const shEnh=(o,a0,a1)=>h=>({tag:'強化成功',img:artURL(o.b),badge:`+${o.e}`,color:'#ff3b6b',h1:`${S.nm} 搏到`,big:iName(o),h2:ITEMS[o.b].s==='j'?'飾物特效再升':`${ITEMS[o.b].s==='w'?'攻擊':'防守'} ${a0} → ${a1}`,sub:'+6 之後越嚟越難，佢搏到',chips:[`Lv ${S.lv}`,`+${o.e}`],seed:9,code:myCode()});
 let shT=0;
 function shareTick(){ if(!S||!started||now()-shT<20000) return; shT=now();
+  if(WEB&&window.__web&&window.__web.markActive&&MYID&&S.actDay!==today()){ const d=today(); window.__web.markActive(S.lv).then(()=>{ S.actDay=d; }).catch(()=>{}); }
   if(!S.gang.solo){ const ds=myDistricts(), had=S.myDs||null; if(had){ const nw=ds.filter(d=>!had.includes(d)); if(nw.length){ const n=gangMembers(S.gang.id).length; feed(`${S.gang.n} 做咗${nw[0]}區霸！`); shareNudge(`${nw[0]}區霸`,shDistrict(nw[0],n)); } } S.myDs=ds; } else S.myDs=[];
   inviteTick(); }
 /* invites: a friend who joined from your link (?f=code) and reached Lv 5 gives you both a 1-day ticket, 2 跌打酒 and $1,000

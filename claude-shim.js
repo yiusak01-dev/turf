@@ -111,5 +111,7 @@ const gstore={
   req:id=>rpc('gs_req',{p_id:id}), unreq:id=>rpc('gs_unreq',{p_id:id}), give:(id,to)=>rpc('gs_give',{p_id:id,p_to:to}), got:ids=>rpc('gs_got',{p_ids:ids}),
   async list(gid,ep){ await ensureUser(); const {data,error}=await withAuth(()=>sb.from('gstore').select('*').eq('gid',gid).eq('ep',ep).or(`st.in.(in,req),out_at.gte.${new Date(Date.now()-7*86400000).toISOString()}`).order('id',{ascending:false}).limit(250)); if(error) throw new Error(error.message); return data||[]; },
   async mine(){ const uid=await ensureUser(); const {data,error}=await withAuth(()=>sb.from('gstore').select('*').eq('to_uid',uid).eq('st','out').eq('got',false).limit(20)); if(error) throw new Error(error.message); return data||[]; } };
-window.__web={sb,acct,trade,gstore};
+/* one ping per Hong Kong day the game is open: the server keeps act(uid, day) for retention numbers */
+const markActive=lv=>rpc('mark_active',{p_lv:Math.round(lv||1)});
+window.__web={sb,acct,trade,gstore,markActive};
 })();
