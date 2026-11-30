@@ -457,6 +457,30 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 .whtile>i{position:absolute;left:2px;right:2px;bottom:2px;font-style:normal;font-size:10px;font-weight:900;text-align:center;background:#ffd23f;color:#140f19;border-radius:6px;padding:1px 0}
 .whrow{cursor:pointer}
 .hqlist{margin-top:8px;border:1px solid #3a3145;border-radius:12px;padding:6px 10px;background:#17121d}
+/* 稱號 */
+.ttl{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 11px;font-weight:900;font-size:14px;white-space:nowrap;vertical-align:middle;font-family:inherit}
+.ttl.j{background:#3a2a10;color:#ffd23f;border:1px solid #ffd23f77}.ttl.a{background:#0f3236;color:#5fe8f0;border:1px solid #3fe0e877}
+.ttl.s{background:#3a1018;color:#ff6b81;border:1px solid #ff3b6b77}.ttl.lim{background:linear-gradient(90deg,#4a1d6b,#1d3a6b);color:#fff;border:1px solid #c77dffaa;box-shadow:0 0 10px #c77dff55}
+.ttl.none{background:#2a2333;color:#cfc5db;border:1px dashed #6a5f78}.ttl.sm{font-size:11px;padding:1px 7px}.ttlbtn{cursor:pointer}.ttlbtn small{opacity:.7;font-weight:700}
+.tsec{font-weight:900;color:var(--tx2);font-size:13px;margin:14px 0 6px}
+.trow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#ffffff08;margin-bottom:6px;cursor:pointer;text-align:left}
+.trow.on{background:#ffd23f18;outline:2px solid #ffd23f}.trow .d{flex:1;font-size:12.5px;color:var(--tx2);line-height:1.35}
+.trow.lock{opacity:.55;cursor:default}.trow .pb{height:5px;border-radius:5px;background:#2a2333;margin-top:5px;overflow:hidden}.trow .pb i{display:block;height:100%;background:#3fe0e8}
+.trow .ck{font-weight:900;color:#ffd23f;white-space:nowrap}
+#ov .card.tall{max-height:86vh;overflow:auto}
+/* 2026-11-30 profile page */
+.meid{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:2px 0 12px;color:var(--tx2);font-size:15px}
+.rolechip{background:#3a2a10;color:#ffd23f;border:1px solid #ffd23f66;border-radius:999px;padding:4px 12px;font-weight:900}.rolechip.solo{background:#2a2333;color:#cfc5db;border-color:#3a3145}
+.mexp{margin-bottom:14px}.mexp>div{display:flex;justify-content:space-between;font-size:12.5px;color:var(--tx2);margin-bottom:4px}.mexp .pbar{display:block;height:8px}.mexp .pbar i{background:linear-gradient(90deg,#ffd23f,#ff9a3c)}
+.mepow{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}.mepow b{font:900 26px var(--num);color:#3fe0e8;margin-right:3px}.mepow .rep b{color:#ffd23f}
+.hqcard{background:linear-gradient(135deg,#2d1d3f,#1a1422);border:1px solid #c77dff55;border-radius:18px;padding:14px;margin-bottom:10px}.hqnow{font-size:14px;line-height:1.5}
+.hqtrack{display:flex;justify-content:space-between;margin:14px 2px 8px;position:relative}.hqtrack:before{content:'';position:absolute;left:14px;right:14px;top:12px;height:4px;background:#3a3145}
+.hqtrack s{position:absolute;left:14px;top:12px;height:4px;background:#c77dff}
+.hqtrack i{position:relative;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 12px var(--num);font-style:normal;background:#241d2c;color:#8d8399;border:2px solid #3a3145}
+.hqtrack i.got{background:#c77dff;color:#1a1422;border-color:#c77dff}.hqtrack i.nx{border-color:#ffd23f}.hqtrack i.wip{border-color:#ffd23f;border-style:dashed}
+.hqrooms{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.hqroom{background:#ffffff08;border-radius:12px;padding:8px 10px;opacity:.65}.hqroom.got{background:#c77dff22;opacity:1}
+.hqroom>div{display:flex;justify-content:space-between;align-items:center;gap:6px}.hqroom b{font-size:13.5px}.hqroom small{display:block;font-size:12px;color:var(--tx2);margin-top:2px}
+.hqroom span{font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;white-space:nowrap;background:#ffffff12;color:#b8aec4}.hqroom.got span{background:#3ccf9133;color:#5fe0a8}
 .hqlist summary{cursor:pointer;font-weight:900;color:#cfc5db;padding:4px 0}
 .hqrow{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #2a2232;font-size:12.5px;color:#cfc5db}
 .hqrow>b{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#241c2c;color:#fff;font:900 14px var(--num)}
@@ -655,7 +679,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="358efc8ccd";</script>
+<script>window.__BUILD="096fd2aa2f";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=69b3b061"></script>
@@ -1373,7 +1397,7 @@ const mineSave=()=>!S||!S.uid||S.uid===MYID;
 let lastSig='';
 async function flushPlayer(force){ if(!DB||!MYID||!S||!mineSave()) return; if(!force&&((!pDirty&&now()-lastPW<300000)||now()-lastPW<10000)) return; pDirty=false;
   const p={}; for(const [k,n] of Object.entries(S.pts)) if(n>0) p[k]=Math.round(n);
-  const doc={nm:S.nm,gid:S.gang.id,g:S.gang.n,c:S.gang.c,lv:S.lv,rep:S.rep,ar:S.gear.a,w:S.gear.w,wq:(eqItem('w')||{q:0}).q,aq:(eqItem('a')||{q:0}).q,d:defPow(),a:atkPow(),hp:Math.round(S.hp),hm:hpMax(),hs:S.hosp>now()?S.hosp:0,cn:S.crew.length,k:myKings().length,don:Math.round(S.don||0),gep:S.gang.solo?0:(S.gang.ep||0),bx:(S.bxo||[]).slice(-30),sfd:(S.sfd||[]).filter(e=>e[1]>now()).slice(-10),sp:Object.fromEntries(Object.entries(S.spts||{}).sort((a,b)=>b[1]-a[1]).slice(0,50)),sfw:(S.sfw||[]).slice(-60),fr:(S.fr||[]).slice(-100),jt:S.jt||0,kk:(S.kk||[]).slice(-30),gd:Object.fromEntries(Object.entries(S.guard||{}).filter(([,u])=>u>now()).slice(0,60)),gs:S.gang.solo||!S.gst?null:{k:S.gst.k,c:S.gst.c,d:S.gst.d},iv:S.invBy||'',ge:gearPub(),gl:S.gang.solo?[]:(S.gl||[]).slice(-15),p,t:now()};
+  const doc={tt:myTtlId(),nm:S.nm,gid:S.gang.id,g:S.gang.n,c:S.gang.c,lv:S.lv,rep:S.rep,ar:S.gear.a,w:S.gear.w,wq:(eqItem('w')||{q:0}).q,aq:(eqItem('a')||{q:0}).q,d:defPow(),a:atkPow(),hp:Math.round(S.hp),hm:hpMax(),hs:S.hosp>now()?S.hosp:0,cn:S.crew.length,k:myKings().length,don:Math.round(S.don||0),gep:S.gang.solo?0:(S.gang.ep||0),bx:(S.bxo||[]).slice(-30),sfd:(S.sfd||[]).filter(e=>e[1]>now()).slice(-10),sp:Object.fromEntries(Object.entries(S.spts||{}).sort((a,b)=>b[1]-a[1]).slice(0,50)),sfw:(S.sfw||[]).slice(-60),fr:(S.fr||[]).slice(-100),jt:S.jt||0,kk:(S.kk||[]).slice(-30),gd:Object.fromEntries(Object.entries(S.guard||{}).filter(([,u])=>u>now()).slice(0,60)),gs:S.gang.solo||!S.gst?null:{k:S.gst.k,c:S.gst.c,d:S.gst.d},iv:S.invBy||'',ge:gearPub(),gl:S.gang.solo?[]:(S.gl||[]).slice(-15),p,t:now()};
   const sig=JSON.stringify({...doc,t:0,hp:Math.round(10*doc.hp/Math.max(1,doc.hm))});
   if(!force&&sig===lastSig&&now()-lastPW<300000) return; lastSig=sig; lastPW=now();
   try{ await DB.doc('players/'+MYID).set(doc); }catch(e){ dbFail(); } }
@@ -1387,7 +1411,7 @@ function syncFlags(all){
   for(const v of V.slice()) if(v.k==='flag'&&!want.has(v.id)) removeVenue(v.id);
 }
 function cleanPlayer(d){ const p={}; if(d.p&&typeof d.p==='object'){ let n=0; for(const [k,v] of Object.entries(d.p)){ if(n++>500) break; const x=num(v,0,1e7); if(x>0) p[k]=x; } }
-  return {nm:str(d.nm,16)||'無名',gid:str(d.gid,64),g:str(d.g,16),c:okColor(d.c),lv:Math.round(num(d.lv,1,40)),rep:Math.round(num(d.rep,0,1e6)),ar:str(d.ar,4),w:str(d.w,4),wq:Math.round(num(d.wq,0,4)),aq:Math.round(num(d.aq,0,4)),d:num(d.d,0,1e5),a:d.a!=null?num(d.a,0,1e5):null,hp:d.hp!=null?num(d.hp,0,1e4):null,hm:d.hm!=null?num(d.hm,1,1e4):null,hs:num(d.hs,0,1e15),cn:Math.round(num(d.cn,0,200)),k:Math.round(num(d.k,0,1e4)),don:num(d.don,0,1e12),gep:num(d.gep,0,1e15),bx:(Array.isArray(d.bx)?d.bx.slice(-30):[]).map(x=>str(x,40)),sp:(()=>{ const o={}; if(d.sp&&typeof d.sp==='object') for(const [k,v] of Object.entries(d.sp).slice(0,50)){ const x=num(v,0,1e7); if(x>0) o[str(k,80)]=x; } return o; })(),sfd:(Array.isArray(d.sfd)?d.sfd.slice(-10):[]).filter(Array.isArray).map(e=>[str(e[0],80),num(e[1],0,1e15)]),sfw:(Array.isArray(d.sfw)?d.sfw.slice(-60):[]).filter(Array.isArray).map(e=>{ const sh={}; if(e[5]&&typeof e[5]==='object') for(const [k,v] of Object.entries(e[5]).slice(0,60)) sh[str(k,64)]=num(v,0,1); return [str(e[0],80),num(e[1],0,1e15),str(e[2],64),str(e[3],16),okColor(e[4]),sh]; }),fr:(Array.isArray(d.fr)?d.fr.slice(-100):[]).map(x=>str(x,64)),jt:num(d.jt,0,1e15),kk:(Array.isArray(d.kk)?d.kk.slice(-30):[]).filter(Array.isArray).map(k=>[str(k[0],64),num(k[1],0,1e15)]),gd:(()=>{ const o={}; if(d.gd&&typeof d.gd==='object') for(const [k,v] of Object.entries(d.gd).slice(0,60)){ const x=num(v,0,1e15); if(x>Date.now()) o[str(k,80)]=x; } return o; })(),gs:(()=>{ const g=d.gs; if(!g||typeof g!=='object') return null; const o={k:str(g.k,90),c:num(g.c,0,1e9),d:{}}; if(g.d&&typeof g.d==='object') for(const [k,v] of Object.entries(g.d).slice(0,10)) if(Array.isArray(v)) o.d[Math.round(num(k,0,1e7))]=v.slice(0,7).map(x=>num(x,0,1e9)); return o; })(),iv:str(d.iv,64),ge:cleanGear(d.ge),gl:(Array.isArray(d.gl)?d.gl.slice(-15):[]).filter(Array.isArray).map(e=>[num(e[0],0,1e15),str(e[1],60),str(e[2],8),num(e[3],0,1e4)]),p,t:num(d.t,0,1e15)}; }
+  return {tt:str(d.tt,40),nm:str(d.nm,16)||'無名',gid:str(d.gid,64),g:str(d.g,16),c:okColor(d.c),lv:Math.round(num(d.lv,1,40)),rep:Math.round(num(d.rep,0,1e6)),ar:str(d.ar,4),w:str(d.w,4),wq:Math.round(num(d.wq,0,4)),aq:Math.round(num(d.aq,0,4)),d:num(d.d,0,1e5),a:d.a!=null?num(d.a,0,1e5):null,hp:d.hp!=null?num(d.hp,0,1e4):null,hm:d.hm!=null?num(d.hm,1,1e4):null,hs:num(d.hs,0,1e15),cn:Math.round(num(d.cn,0,200)),k:Math.round(num(d.k,0,1e4)),don:num(d.don,0,1e12),gep:num(d.gep,0,1e15),bx:(Array.isArray(d.bx)?d.bx.slice(-30):[]).map(x=>str(x,40)),sp:(()=>{ const o={}; if(d.sp&&typeof d.sp==='object') for(const [k,v] of Object.entries(d.sp).slice(0,50)){ const x=num(v,0,1e7); if(x>0) o[str(k,80)]=x; } return o; })(),sfd:(Array.isArray(d.sfd)?d.sfd.slice(-10):[]).filter(Array.isArray).map(e=>[str(e[0],80),num(e[1],0,1e15)]),sfw:(Array.isArray(d.sfw)?d.sfw.slice(-60):[]).filter(Array.isArray).map(e=>{ const sh={}; if(e[5]&&typeof e[5]==='object') for(const [k,v] of Object.entries(e[5]).slice(0,60)) sh[str(k,64)]=num(v,0,1); return [str(e[0],80),num(e[1],0,1e15),str(e[2],64),str(e[3],16),okColor(e[4]),sh]; }),fr:(Array.isArray(d.fr)?d.fr.slice(-100):[]).map(x=>str(x,64)),jt:num(d.jt,0,1e15),kk:(Array.isArray(d.kk)?d.kk.slice(-30):[]).filter(Array.isArray).map(k=>[str(k[0],64),num(k[1],0,1e15)]),gd:(()=>{ const o={}; if(d.gd&&typeof d.gd==='object') for(const [k,v] of Object.entries(d.gd).slice(0,60)){ const x=num(v,0,1e15); if(x>Date.now()) o[str(k,80)]=x; } return o; })(),gs:(()=>{ const g=d.gs; if(!g||typeof g!=='object') return null; const o={k:str(g.k,90),c:num(g.c,0,1e9),d:{}}; if(g.d&&typeof g.d==='object') for(const [k,v] of Object.entries(g.d).slice(0,10)) if(Array.isArray(v)) o.d[Math.round(num(k,0,1e7))]=v.slice(0,7).map(x=>num(x,0,1e9)); return o; })(),iv:str(d.iv,64),ge:cleanGear(d.ge),gl:(Array.isArray(d.gl)?d.gl.slice(-15):[]).filter(Array.isArray).map(e=>[num(e[0],0,1e15),str(e[1],60),str(e[2],8),num(e[3],0,1e4)]),p,t:num(d.t,0,1e15)}; }
 const today=()=>Math.floor((now()+8*3600000)/86400000);
 let subChat=null;
 /* ================= cloud save: progress follows the player's account ================= */
@@ -1553,7 +1577,7 @@ function sendPres(name,r,body,minGap,force){ const k=JSON.stringify(body), o=PSE
 function pushPresence(force){ if(!S||!mineSave()||(!force&&now()-lastPres<500)) return; lastPres=now();
   if(ROOM&&wantCells().mine!==myCell) syncRooms();
   let x=P.x,y=P.y; if(GPS.on){ x=Math.round(x/100)*100; y=Math.round(y/100)*100; }
-  const base={u:SID,uid:MYID,nm:S.nm,gid:S.gang.id,g:S.gang.n,c:S.gang.c,lv:S.lv,d:defPow(),ar:S.gear.a,w:S.gear.w,r:S.gear.r||'r0',gl:hqHas(10)?1:0};
+  const base={u:SID,uid:MYID,tt:myTtlId(),nm:S.nm,gid:S.gang.id,g:S.gang.n,c:S.gang.c,lv:S.lv,d:defPow(),ar:S.gear.a,w:S.gear.w,r:S.gear.r||'r0',gl:hqHas(10)?1:0};
   const full={...base,x:Math.round(x),y:Math.round(y)}, [fx_,fy_]=fuzzXY(P.x,P.y), rough={...base,x:fx_,y:fy_,fz:1};
   const none={u:SID,uid:null,x:null,y:null,nm:null,gid:null,g:null,c:null,lv:null,d:null,ar:null,w:null};
   for(const [n,rec] of CROOMS) sendPres(n,rec.r,n===myCell&&showStrangers()?rough:none,3000,force);
@@ -1610,7 +1634,7 @@ function subscribeWorld(){ if(subW||!DB) return; subW=DB.collection('wchat').onS
     out.sort((a,b)=>a.t-b.t); wchats=out.filter(x=>now()-x.t<3*86400000).slice(-60); chatDots(); if(sheetKind==='chat'&&chatTab==='world') renderWorld(); },()=>{}); subscribeBans(); }
 async function sendWorld(m){ if(!DB||!MYID) return; S.myW=(S.myW||[]).slice(-7); S.myW.push([now(),m]); try{ await DB.doc('wchat/'+MYID).set({nm:S.nm,g:S.gang.n,c:S.pcol||S.gang.c,msgs:S.myW}); }catch(e){ dbFail(); } }
 function renderWorld(){ const el=$('wbox'); if(!el) return; const list=wchats.filter(c=>c.by===MYID||!muted(c.by));
-  el.innerHTML=list.length?list.map(c=>`<div class="msg" style="${c.by===MYID?'text-align:right':''}"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c.c};margin-right:5px;border:1px solid rgba(255,255,255,.4)"></i>${c.by===MYID?'<b>你</b>':`<b data-wu="${esc(c.by)}" style="cursor:pointer;text-decoration:underline dotted">${esc(c.nm)}</b>`}${c.g&&c.by!==MYID?`<small style="margin:0 4px 0 0">${esc(c.g)}</small>`:''}${esc(c.m)}<small>${clock(c.t)}</small></div>`).join(''):'<div class="msg" style="color:var(--muted)">未有人講嘢，打個招呼啦。</div>';
+  el.innerHTML=list.length?list.map(c=>`<div class="msg" style="${c.by===MYID?'text-align:right':''}"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c.c};margin-right:5px;border:1px solid rgba(255,255,255,.4)"></i>${c.by===MYID?'<b>你</b>':`${PL[c.by]?ttlTag(ttlOf(PL[c.by].tt,PL[c.by].gid,c.by),1)+' ':''}<b data-wu="${esc(c.by)}" style="cursor:pointer;text-decoration:underline dotted">${esc(c.nm)}</b>`}${c.g&&c.by!==MYID?`<small style="margin:0 4px 0 0">${esc(c.g)}</small>`:''}${esc(c.m)}<small>${clock(c.t)}</small></div>`).join(''):'<div class="msg" style="color:var(--muted)">未有人講嘢，打個招呼啦。</div>';
   el.querySelectorAll('[data-wu]').forEach(b=>b.onclick=()=>chatUserCard(b.dataset.wu));
   const nb=(S.blk||[]).length, ub=$('wUnblk'); if(ub){ ub.hidden=!nb; ub.textContent=`你封鎖咗 ${nb} 個人 · 撳呢度全部解除`; ub.onclick=()=>{ S.blk=[]; save(); renderWorld(); toast('解除咗封鎖'); }; }
   el.scrollTop=el.scrollHeight; }
@@ -1927,6 +1951,7 @@ function drawMarker(x,y,o){ const {im,ride,ang,moving,t,size,ring,alpha,glow}=o,
   ctx.shadowColor='rgba(0,0,0,.5)'; ctx.shadowBlur=8; ctx.shadowOffsetY=3; ctx.scale(L,L); vehTop(ride,t,moving); ctx.restore();
   if(moving&&ride!=='r6'){ const bx=x-Math.cos(ang)*L*.6, by=y-Math.sin(ang)*L*.6; for(let i=0;i<3;i++){ const ph=((t/300)+i/3)%1; ctx.globalAlpha=.35*(1-ph); ctx.fillStyle='#d9d4cc'; ctx.beginPath(); ctx.arc(bx-Math.cos(ang)*ph*14,by-Math.sin(ang)*ph*14,3+ph*5,0,7); ctx.fill(); } ctx.globalAlpha=1; }
   const br=r*.62, bx=x+L*.42, by=y-L*.42; roundAvatar(im,bx,by,br,ring,alpha); return {top:Math.min(y-L*.55,by-br-4),badge:[bx,by,br]}; }
+const TTLC={j:'#ffd23f',s:'#ff6b81',a:'#5fe8f0',lim:'#d9b3ff'};
 function drawPeers(){
   for(const {pr,x,y} of peerSpots()){ if(x<-40||x>Wd+40||y<-60||y>Ht+40) continue;
     const s=36, mate=!!pr.gid&&pr.gid===myGid(); const im=imgOf(peerURL(pr));
@@ -1934,7 +1959,9 @@ function drawPeers(){
     const ride=ITEMS[pr.r]&&ITEMS[pr.r].s==='r'?pr.r:'r0', mk=drawMarker(x,y-14,{im,ride,ang:pd.ang,moving:!pr.stale&&now()-pd.mt<6000,t:performance.now(),size:s,ring:pr.gl?'#ffd23f':mate?'#3ccf91':'#fff',glow:!!pr.gl,alpha:pr.stale?.45:1}), ly=y-s-5-mk.top+y-14;
     ctx.globalAlpha=pr.stale?.45:1;
     ctx.font='900 11.5px "Noto Sans HK",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.lineWidth=4; ctx.strokeStyle='rgba(10,8,14,.92)';
-    const label=(str(pr.nm,10)||'玩家')+(pr.stale?` · ${Math.max(1,Math.round(pr.stale/60000))}分鐘前`:' Lv'+Math.round(num(pr.lv,1,40))); ctx.strokeText(label,x,mk.top); ctx.fillStyle=mate?'#3ccf91':'#f3ece0'; ctx.fillText(label,x,mk.top); ctx.globalAlpha=1; }
+    const label=(str(pr.nm,10)||'玩家')+(pr.stale?` · ${Math.max(1,Math.round(pr.stale/60000))}分鐘前`:' Lv'+Math.round(num(pr.lv,1,40))); ctx.strokeText(label,x,mk.top); ctx.fillStyle=mate?'#3ccf91':'#f3ece0'; ctx.fillText(label,x,mk.top);
+    const tt=!pr.stale&&ttlOf(pr.tt,pr.gid,pr.by||pr.uid||''); if(tt){ const tl=`${tt.ic} ${tt.n}`; ctx.font='900 10.5px "Noto Sans HK",sans-serif'; ctx.strokeText(tl,x,mk.top-14); ctx.fillStyle=TTLC[tt.k]; ctx.fillText(tl,x,mk.top-14); }
+    ctx.globalAlpha=1; }
 }
 function drawCargo(t){ if(!S.cargo) return; const v=VM[S.cargo.to]; if(!v) return; const x=sx(v.x), y=sy(v.y);
   const pulse=(t/900)%1; ctx.strokeStyle=`rgba(60,207,145,${1-pulse})`; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(x,y,12+pulse*34,0,7); ctx.stroke();
@@ -2135,7 +2162,7 @@ function openVenue(v){ if(v.ty.safe) return openSchool(v);
 function lbRow(v,e,i,inR){ const mine=e.k==='me', mate=!mine&&e.gid===myGid(), hk=e.k==='npc'&&npcHosp(v,e.i);
   const F=mine?null:foeOf(v,e,i===0), hpP=F?(F.ko?0:Math.round(100*F.hp/F.hm)):100;
   const act=mine?'':mate?'<small class="tagm">同門</small>':(hk||F.ko)?`<small class="tagm">${!hk&&F.prot?'保護中':'入咗院'}</small>`:`<button class="mini red" data-fight="${fidOf(e)}">睇料</button>`;
-  return `<div class="lb ${mine?'me':''} ${i===0?'top':''}"><span class="rk">${i+1}</span><img src="${entryImg(v,e)}" alt=""><span class="t"><b>${esc(e.n)}${mine?'（你）':''}</b><small><i style="background:${okColor(e.c)}"></i>${esc(e.g)}${F?` · Lv ${F.lv}`:''}</small>${F?`<span class="hpb" style="height:5px;margin-top:3px"><i class="${hpP<35?'low':hpP<65?'mid':''}" style="width:${hpP}%"></i></span>`:''}</span><span class="pt">${e.pts}<small>分</small></span>${act}</div>`; }
+  return `<div class="lb ${mine?'me':''} ${i===0?'top':''}"><span class="rk">${i+1}</span><img src="${entryImg(v,e)}" alt=""><span class="t"><b>${esc(e.n)}${mine?'（你）':''}</b>${mine?ttlTag(myTtl(),1):e.k==='p'&&PL[e.uid]?ttlTag(ttlOf(PL[e.uid].tt,e.gid,e.uid),1):''}<small><i style="background:${okColor(e.c)}"></i>${esc(e.g)}${F?` · Lv ${F.lv}`:''}</small>${F?`<span class="hpb" style="height:5px;margin-top:3px"><i class="${hpP<35?'low':hpP<65?'mid':''}" style="width:${hpP}%"></i></span>`:''}</span><span class="pt">${e.pts}<small>分</small></span>${act}</div>`; }
 /* ===== opponent card: see exactly who you're about to fight ===== */
 const agoTxt=t=>{ const m=Math.floor((now()-t)/60000); return m<1?'啱啱':m<60?`${m} 分鐘前`:`${Math.floor(m/60)} 個鐘前`; };
 function hpCls(p){ return p<35?'low':p<65?'mid':''; }
@@ -2348,7 +2375,7 @@ async function bossFight(v){ const B=bossAtVenue(v); if(!B||brawling||queued||!n
   const res=simFight(L,F,{ex:3,kL:.14/BOSSX,kR:.09,flee:.15});
   await showBrawl(L,F,res,`懸紅：${esc(B.n)}`);
   S.hp=Math.max(0,res.lh); wear('w',1); if(res.taken>0) wear('a',1);
-  addBlow(key,res.dealt/F.hm,res.end==='ko',v.id,B.n,0); cnt('boss'); gainXP(fightXP(30,.6)); S.stats.fights++;
+  addBlow(key,res.dealt/F.hm,res.end==='ko',v.id,B.n,0); cnt('boss'); if(res.end==='ko') cnt('bosskill'); gainXP(fightXP(30,.6)); S.stats.fights++;
   brawling=false; if(r) vpres({}); dirtyPlayer(); const down=S.hp<=0; checkHosp(); save(); bossTick();
   const st=bossState(key), mine=st.dmg[me()]||0, tot=Object.values(st.dmg).reduce((a,b)=>a+b,0)||1;
   const txt=res.end==='ko'?'打低咗！':res.end==='flee'?'頂唔順，走佬！':res.end==='down'?'畀佢打瞓咗…':`扣咗 ${res.dealt} 血`;
@@ -2444,7 +2471,7 @@ function openPeer(pr){
     if($('pDm')) $('pDm').onclick=()=>openDM(fid); return; }
   const lv=Math.round(num(pr.lv,1,40)), mate=!!pr.gid&&pr.gid===myGid(), inR=Math.hypot(pr.x-P.x,pr.y-P.y)<RANGE, dp=Math.round(num(pr.d,1,1e5)), fd=fightDisabled();
   const cd=((S.pvpCd||{})[pr.u]||0)-now();
-  openSheet('peer',H(esc(str(pr.nm,16)||'玩家'),`${pr.gid&&!isSolo(pr.gid)?`${esc(roleName(pr.gid,pr.by||pr.uid||''))} · ${esc(str(pr.g,16))} · `:''}Lv ${lv}`,`<img src="${peerURL(pr)}" alt="" style="width:46px;height:46px;border-radius:13px;flex:none">`),
+  openSheet('peer',H(esc(str(pr.nm,16)||'玩家'),`${ttlTag(ttlOf(pr.tt,pr.gid,pr.by||pr.uid||''),1)} ${pr.gid&&!isSolo(pr.gid)?`${esc(str(pr.g,16))} · `:''}Lv ${lv}`,`<img src="${peerURL(pr)}" alt="" style="width:46px;height:46px;border-radius:13px;flex:none">`),
     mate?`<div class="note"><b>同門兄弟。</b>一齊出去搶地盤啦，喺字頭度可以傾偈。</div>`:
     `${pr.fz?'<div class="note">陌生人只會顯示大概位置（300 米範圍內），佢唔一定喺呢個點。</div>':''}<div class="kv"><div><b>${dp}</b><small>佢嘅防守</small></div><div><b>${atkPow()}</b><small>你嘅攻擊</small></div><div><b>${defPow()}</b><small>你嘅防守</small></div></div>
      ${(pr.by||pr.uid)&&PL[pr.by||pr.uid]?'<button class="btn alt" id="pGear">睇佢身上裝備</button>':''}
@@ -2741,7 +2768,7 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop','stash'].i
     const bs=bestSet();
     body=`<div class="doll">
       <div class="dcol">${sl('h')}${sl('a')}${sl('p')}${sl('f')}</div>
-      <div class="hero"><img src="${meURL()}" alt=""><div class="hstat"><span>攻 <b>${atkPow()}</b></span><span>守 <b>${defPow()}</b></span></div><div class="pow">戰力 <b>${power()}</b></div><small>${S.gang.solo?'':esc(roleName(S.gang.id,me()))+' · '}Lv ${S.lv}</small>
+      <div class="hero"><img src="${meURL()}" alt=""><div class="hstat"><span>攻 <b>${atkPow()}</b></span><span>守 <b>${defPow()}</b></span></div><div class="pow">戰力 <b>${power()}</b></div><small>${(t=>t?esc(ttlTxt(t))+' · ':'')(myTtl())}Lv ${S.lv}</small>
         <button class="mini ${bs.length?'gold':''}" id="bestOn" ${bs.length?'':'disabled'}>${bs.length?`著最好嘅（${bs.length} 件）`:'已經著緊最好'}</button>
         <div class="dslot">${keyTile(car,{c:'#4aa8ff',e:renh(car),tag:renh(car)?'+'+renh(car):'',attr:'data-car-open="1"'})}<small>載具</small></div></div>
       <div class="dcol">${sl('w')}${sl('j')}${tslot('t','紋身一')}${tslot('t2','紋身二')}</div>
@@ -3279,7 +3306,7 @@ function openSoloGang(){
   $('newG').onclick=()=>{ if(S.lv>=OPENLV) openNewGang(); };
   on('[data-join]',async d=>{ const g=gangs.find(x=>x.id===d.join); await joinGang(g); openGang('mem'); });
 }
-function renderChat(){ const el=$('chat'); if(!el) return; el.innerHTML=chats.length?chats.map(c=>`<div class="msg"><b>${esc(c.nm)}</b>${esc(c.m)}<small>${clock(c.t)}</small></div>`).join(''):'<div class="msg" style="color:var(--muted)">未有人講嘢。</div>'; el.scrollTop=el.scrollHeight; }
+function renderChat(){ const el=$('chat'); if(!el) return; el.innerHTML=chats.length?chats.map(c=>`<div class="msg">${c.by!==MYID&&PL[c.by]?ttlTag(ttlOf(PL[c.by].tt,PL[c.by].gid,c.by),1)+' ':''}<b>${esc(c.nm)}</b>${esc(c.m)}<small>${clock(c.t)}</small></div>`).join(''):'<div class="msg" style="color:var(--muted)">未有人講嘢。</div>'; el.scrollTop=el.scrollHeight; }
 
 /* ---------- 江湖: 排行 / 任務 / 懸紅 ---------- */
 let jhTab='rank', rankTab='gang';
@@ -3295,11 +3322,11 @@ function openJh(tab){ if(tab==='friends'){ openFriends(); return; } if(tab) jhTa
       if(!S.gang.solo&&gi>=0) mineRow=`<div class="mine">你字頭排 <i>#${gi+1}</i><span>${esc(S.gang.n)} · ${gr[gi][1]} 個龍頭</span></div>`;
       body+=`<div class="list">${gr.slice(0,30).map(([g,n],i)=>{ const h=holderInfo(g); return `<div class="lead ${g===myGid()?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="gemb sm" style="--bc:${okColor(h.c)}">${esc(h.n.slice(0,1))}</span><b>${esc(h.n)}${g.startsWith('npc.')?' <small style="color:var(--tx2)">電腦字頭</small>':g===myGid()?'（你哋）':''}</b><span>${n} 個</span></div>`; }).join('')}</div>`; }
     else if(rankTab==='solo'){ const kc={}; for(const v of V){ if(v.ty.safe) continue; const k=king(v); if(k.k!=='npc'&&k.uid) kc[k.uid]=(kc[k.uid]||0)+1; }
-      const rows=Object.entries(PL).filter(([id])=>id!==me()).map(([id,p])=>({id,nm:p.nm,g:p.g,c:p.c,lv:p.lv,rep:p.rep,k:kc[id]||0,ar:p.ar}));
+      const rows=Object.entries(PL).filter(([id])=>id!==me()).map(([id,p])=>({id,nm:p.nm,g:p.g,gid:p.gid,tt:p.tt,c:p.c,lv:p.lv,rep:p.rep,k:kc[id]||0,ar:p.ar}));
       rows.push({id:me(),nm:S.nm,g:S.gang.n,c:S.gang.c,lv:S.lv,rep:S.rep,k:kc[me()]||0,ar:S.gear.a,me:1});
       rows.sort((a,b)=>b.k-a.k||b.rep-a.rep); const mi=rows.findIndex(r=>r.me);
       mineRow=`<div class="mine">你嘅排名 <i>#${mi+1}</i><span>${rows[mi].k} 個龍頭 · 聲望 ${S.rep}</span></div>`;
-      body+=`<div class="list">${rows.slice(0,40).map((r,i)=>`<div class="lead ${r.me?'me':''}" ${r.me?'':`data-pu="${r.id}"`}><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><img class="lav" src="${peerURL(r)}" alt=""><b>${esc(r.nm||'無名')}${r.me?'（你）':''} <small style="color:var(--tx2)">${esc(r.g||'')} · Lv ${r.lv} · 聲望 ${r.rep}</small></b><span>${r.k} 個</span></div>`).join('')}</div>`; }
+      body+=`<div class="list">${rows.slice(0,40).map((r,i)=>`<div class="lead ${r.me?'me':''}" ${r.me?'':`data-pu="${r.id}"`}><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><img class="lav" src="${peerURL(r)}" alt=""><b>${esc(r.nm||'無名')}${r.me?'（你）':''} ${r.me?ttlTag(myTtl(),1):ttlTag(ttlOf(r.tt,r.gid,r.id),1)} <small style="color:var(--tx2)">${esc(r.g||'')} · Lv ${r.lv} · 聲望 ${r.rep}</small></b><span>${r.k} 個</span></div>`).join('')}</div>`; }
     else if(rankTab==='school'){ const cnt={}; for(const h of Object.values(sfCache().holder)){ if(!VM[h[0]]) continue; const g=cnt[h[2]]||(cnt[h[2]]={n:0,nm:h[3],c:h[4],l:[]}); g.n++; g.l.push(VM[h[0]].n); }
       body+=`<div class="note">邊個字頭插最多學校嘅校旗。冇人插嘅學校用精力插旗；有旗主嘅要用體力鬥低佢嘅護旗手。</div><div class="list">${Object.entries(cnt).sort((a,b)=>b[1].n-a[1].n).slice(0,30).map(([g,x],i)=>`<div class="lead ${g===myGid()?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="gemb sm" style="--bc:${okColor(x.c)}">${esc((x.nm||'?').slice(0,1))}</span><b>${esc(x.nm)} <small style="color:var(--tx2)">${esc(x.l.slice(0,3).join('、'))}${x.l.length>3?'…':''}</small></b><span>${x.n} 間</span></div>`).join('')||'<div class="note">未有人插校旗。</div>'}</div>`; }
     else { body+=`<div class="note">每區有一個<b>地標</b>。全字頭兄弟喺地標嘅分數加埋，最高分嘅字頭做嗰區<b>區霸</b>，成區收入 +15%。散仔爭唔到區霸。</div><div class="list">${DIST.slice().sort((a,b)=>(DMUL[b.n]||1)-(DMUL[a.n]||1)).map(d=>{ const h=HOLD[d.n], info=holderInfo(h.gid), lv=VM[h.lm]; return `<div class="lead ${h.gid===myGid()?'me':''}"><span class="gemb sm" style="--bc:${okColor(info.c)}">${esc((info.n||'?').slice(0,1))}</span><b>${esc(d.n)} · ${lv?esc(lv.n):''} <small style="color:var(--tx2)">${esc(info.n)} ${h.n} 分</small></b>${S.gang.solo?'':`<span style="font-size:13px">你哋 ${h.mine||0}</span>`}${lv?`<button class="mini" data-lm="${lv.id}">睇</button>`:''}</div>`; }).join('')}</div>`; }
@@ -3328,31 +3355,104 @@ function openJh(tab){ if(tab==='friends'){ openFriends(); return; } if(tab) jhTa
 const openRank=openJh;
 
 /* ---------- 我: profile, 私竇 upgrades, settings ---------- */
-function hqPanel(){ const L=hqLv();
-  const rows=Array.from({length:HQMAX},(_,i)=>i+1).map(n=>{ const room=HQROOM[n], got=L>=n, nx=n===L+1;
-    return `<div class="hqrow ${got?'got':''} ${nx?'nx':''}"><b>${n}</b><span>收入 +${hqIncAt(n)}% · 精力 +${5*n} · 體力 +${n} · ${10+5*n} 格${room?`<br><em>解鎖「${room[0]}」：${room[1]}</em>`:''}</span><small>${got?'✓':`$${fmt(hqCostAt(n-1))}${HQTIME[n]?`<br>${hqMinTxt(HQTIME[n])}`:''}`}</small></div>`; }).join('');
+/* ===== 稱號 (2026-11-30): players collect titles and choose one to wear, or none. Gang roles no longer show by default
+   outside the gang pages. Kinds: j 字頭職位 / s 身份 (only while it holds) / a 成就 (kept for good) / lim 限定 (can't be got any more).
+   S.ttl = worn id ('' = none), S.ttlGot = ids ever unlocked (for the one-time "unlocked" note). Published as players.tt and presence tt. ===== */
+const PIONEER_END=Date.UTC(2026,11,31,16); /* 開荒元老: characters made before launch; move this when the store release date is set */
+const invAll=()=>[...(S.inv||[]),...(S.stash||[])];
+const TROLE={boss:'👑',wz:'🪭',hg:'🔥',cx:'👟'};
+const TTL=[
+  ...Object.keys(TROLE).map(k=>({id:'r.'+k,ic:TROLE[k],n:ROLE[k][0],k:'j',how:`字頭職位 · 做緊${ROLE[k][0]}先戴得`,ok:()=>!S.gang.solo&&roleOf(S.gang.id,me())===k})),
+  {id:'kings10',ic:'🐛',n:'地頭蟲',k:'s',how:'同時做 10 個地方嘅龍頭，少過 10 個就冇',ok:()=>myKings().length>=10,pr:()=>[myKings().length,10]},
+  {id:'arena',ic:'🏆',n:'擂台主',k:'s',how:'擂台 · 即將推出',ok:()=>false,soon:1},
+  {id:'win100',ic:'🥊',n:'街頭霸王',k:'a',how:'打贏 100 場',pr:()=>[S.stats.fights+S.stats.pvp,100]},
+  {id:'win1000',ic:'🥊',n:'千場老手',k:'a',how:'打贏 1,000 場',pr:()=>[S.stats.fights+S.stats.pvp,1000]},
+  {id:'boss30',ic:'🎯',n:'懸紅獵人',k:'a',how:'打懸紅 30 次',pr:()=>[S.cnt.boss||0,30]},
+  {id:'bosskill5',ic:'🗡',n:'補刀王',k:'a',how:'懸紅補最後一刀 5 次',pr:()=>[S.cnt.bosskill||0,5]},
+  {id:'flag20',ic:'🚩',n:'校旗王',k:'a',how:'插過 20 支校旗',pr:()=>[S.cnt.flagwin||0,20]},
+  {id:'special20',ic:'💼',n:'大茶飯',k:'a',how:'大茶飯成功 20 次',pr:()=>[S.cnt.special||0,20]},
+  {id:'pkg50',ic:'📦',n:'速遞之王',k:'a',how:'送 50 件貨',pr:()=>[S.cnt.pkg||0,50]},
+  {id:'box50',ic:'🎁',n:'掘金王',k:'a',how:'開 50 個黑貨箱',pr:()=>[S.cnt.box||0,50]},
+  {id:'enh9',ic:'🔨',n:'強化狂人',k:'a',how:'有一件裝備強化到 +9',pr:()=>[Math.max(0,...invAll().map(o=>o.e||0)),9]},
+  {id:'leg3',ic:'💎',n:'傳說收藏家',k:'a',how:'同時有 3 件傳說裝備',pr:()=>[invAll().filter(o=>o.q===4).length,3]},
+  {id:'crew30',ic:'👥',n:'小弟成群',k:'a',how:'同時有 30 個小弟',pr:()=>[S.crew.length,30]},
+  {id:'collect500',ic:'💰',n:'收數佬',k:'a',how:'收數 500 次',pr:()=>[S.cnt.collect||0,500]},
+  {id:'gift50',ic:'🧧',n:'孟嘗君',k:'a',how:'送禮或者轉錢畀朋友 50 次',pr:()=>[S.cnt.gift||0,50]},
+  {id:'fly',ic:'✈️',n:'過江龍',k:'a',how:'喺香港以外坐飛機嚟玩',pr:()=>[S.cnt.fly||0,1]},
+  {id:'lv40',ic:'🐉',n:'江湖元老',k:'a',how:'升到 Lv 40',pr:()=>[S.lv,MAXLV]},
+  {id:'pioneer',ic:'✨',n:'開荒元老',k:'lim',how:'限定：正式上架之前開角色嘅玩家，以後冇得再攞',ok:()=>(S.born||0)<PIONEER_END}
+];
+const TTLM=Object.fromEntries(TTL.map(t=>[t.id,t]));
+const ttlOk=t=>t.ok?t.ok():(()=>{ const [a,b]=t.pr(); return a>=b; })();
+/* 話事人: one per district your gang holds as 區霸 */
+const distTtl=d=>({id:'d.'+d,ic:'🏙',n:`${d}話事人`,k:'s',how:`你字頭做緊${d}區霸先戴得，失咗就冇`});
+function myTtls(){ const out=[]; for(const t of TTL){ const live=t.k==='j'||t.k==='s'; const ok=live?ttlOk(t):(S.ttlGot||[]).includes(t.id)||ttlOk(t); out.push({t,got:ok}); }
+  const ds=S.gang.solo?[]:myDistricts(); for(const d of ds) out.splice(4,0,{t:distTtl(d),got:true});
+  if(!ds.length) out.splice(4,0,{t:{id:'d.?',ic:'🏙',n:'○○話事人',k:'s',how:'你字頭做咗一個區嘅區霸先戴得，失咗就冇'},got:false});
+  return out; }
+function myTtl(){ const id=S.ttl; if(!id) return null; if(id.startsWith('d.')){ const d=id.slice(2); return !S.gang.solo&&myDistricts().includes(d)?distTtl(d):null; }
+  const t=TTLM[id]; if(!t) return null; const live=t.k==='j'||t.k==='s'; return (live?ttlOk(t):(S.ttlGot||[]).includes(id))?t:null; }
+const myTtlId=()=>{ const t=myTtl(); return t?t.id:''; };
+/* someone else's title: role and 區霸 titles are checked against shared gang data; the rest are taken as sent */
+function ttlOf(id,gid,uid){ id=str(id,40); if(!id) return null;
+  if(id.startsWith('r.')){ const k=id.slice(2); return gid&&!isSolo(gid)&&TROLE[k]&&roleOf(gid,uid)===k?TTLM[id]:null; }
+  if(id.startsWith('d.')){ const d=id.slice(2); if(holdersDirty||now()-holdT>5000) computeHolders(); return gid&&HOLD[d]&&HOLD[d].gid===gid?distTtl(d):null; }
+  const t=TTLM[id]; return t&&!t.soon?t:null; }
+const ttlTag=(t,sm)=>t?`<span class="ttl ${t.k}${sm?' sm':''}">${t.ic} ${esc(t.n)}</span>`:'';
+const ttlTxt=t=>t?`${t.ic} ${t.n}`:'';
+function titleTick(){ if(!S||!started) return; S.ttlGot=S.ttlGot||[]; const fresh=[];
+  for(const t of TTL){ if(t.soon||S.ttlGot.includes(t.id)) continue; if(ttlOk(t)){ S.ttlGot.push(t.id); fresh.push(t); } }
+  for(const d of S.gang.solo?[]:myDistricts()){ const id='d.'+d; if(!S.ttlGot.includes(id)){ S.ttlGot.push(id); fresh.push(distTtl(d)); } }
+  if(!fresh.length) return; const names=fresh.map(t=>`「${t.n}」`).join('、');
+  const m=fresh.length>1?`解鎖咗 ${fresh.length} 個稱號：${names}！撳頭像揀一個戴`:`解鎖咗稱號${names}！撳頭像戴上`;
+  toast(m); feed(m); log(m); SFX.level(); save(); }
+setInterval(titleTick,10000);
+function openTitles(back){ const L=myTtls(), cur=myTtlId(); let pick=cur;
+  const row=({t,got})=>{ const pr=!got&&t.pr?t.pr():null;
+    return `<div class="trow ${got?'':'lock'} ${t.id===pick?'on':''}" ${got?`data-tt="${esc(t.id)}"`:''}>${ttlTag(t)}<div class="d">${esc(t.how)}${pr?` · 而家 ${fmt(Math.min(pr[0],pr[1]))}<div class="pb"><i style="width:${Math.min(100,100*pr[0]/pr[1])}%"></i></div>`:''}</div>${t.id===pick?'<span class="ck">戴緊</span>':''}</div>`; };
+  const draw=()=>{ const got=L.filter(x=>x.got), no=L.filter(x=>!x.got);
+    openOv(`<button class="ovx" aria-label="關閉">✕</button><h2 style="font-size:19px;margin-bottom:2px">揀稱號</h2><div class="note" style="margin:0">戴咗會喺地圖名牌、傾偈、排行榜同朋友卡顯示。稱號只可以玩返嚟。</div>
+      <div class="tsec">已經攞到 ${got.length} 個</div>${got.map(row).join('')}
+      <div class="trow ${pick?'':'on'}" data-tt=""><span style="font-weight:900">唔顯示</span><div class="d">乜都唔戴</div>${pick?'':'<span class="ck">戴緊</span>'}</div>
+      <div class="tsec">未攞到</div>${no.map(row).join('')}
+      <button class="btn gold" id="ttlOk" style="margin-top:10px">${pick?`戴住「${esc((L.find(x=>x.t.id===pick)||{t:{n:''}}).t.n)}」`:'唔顯示稱號'}</button>`);
+    ov.querySelector('.card').classList.add('tall');
+    ov.querySelectorAll('[data-tt]').forEach(el=>el.onclick=()=>{ pick=el.dataset.tt; const y=ov.querySelector('.card').scrollTop; draw(); ov.querySelector('.card').scrollTop=y; });
+    ov.querySelector('.ovx').onclick=closeOv;
+    $('ttlOk').onclick=()=>{ S.ttl=pick; save(); dirtyPlayer(); flushPlayer(true); pushPresence&&pushPresence(true); closeOv(); toast(pick?`戴咗「${ttlTxt(myTtl())}」`:'唔顯示稱號'); hud(); (back||openMe)(); }; };
+  draw(); }
+/* 2026-11-30 profile page: 私竇 shown as a renovation track with the rooms and what each one gives, instead of a hidden list */
+const HQROOMS={2:['🔐','入院最多跌 10% 錢'],4:['🩺','入院 7 分鐘就出得返'],6:['🔧','喺邊度維修都係正價'],8:['🛏','多 5 個小弟位、做嘢快 20%'],10:['🏮','頭像金框、地圖上發金光']};
+function hqPanel(){ const L=hqLv(), to=S.hqT?S.hqT.to:0;
+  const now1=L?`而家：精力上限 <b>+${5*L}</b>、體力上限 <b>+${L}</b>、收入 <b>+${hqInc()}%</b>、倉庫 <b>${stashCap()} 格</b>`:'未裝修。裝修第 1 級即刻有精力上限 +5、體力上限 +1、收入 +4%、倉庫 15 格。';
+  const dots=Array.from({length:HQMAX},(_,k)=>{ const n=k+1, r=HQROOMS[n]; return `<i class="${n<=L?'got':''} ${n===to?'wip':n===L+1&&!to?'nx':''}">${r?r[0]:n}</i>`; }).join('');
+  const rooms=Object.entries(HQROOMS).map(([n,[ic,d]])=>{ n=+n; const got=L>=n, wip=to===n;
+    return `<div class="hqroom ${got?'got':''}"><div><b>${HQROOM[n][0]}</b><span>${got?'已裝修':wip?'裝修緊':`${n} 級可以裝`}</span></div><small>${d}</small></div>`; }).join('');
   let btn='';
   if(S.hqT){ const left=Math.max(0,S.hqT.end-now()), tot=HQTIME[S.hqT.to]*60000||1, pc=Math.round(100*(1-left/tot));
     btn=`<div class="gfund"><div class="glv"><b>${S.hqT.to}</b><small>級</small></div><div class="t"><b>裝修緊…仲有 ${hqLeftTxt(left)}</b><span class="pbar"><i style="width:${pc}%"></i></span><small>裝修期間舊嘅好處照有，完成就即刻生效</small></div></div>`; }
-  else if(L<HQMAX){ const c=hqCost(), m=HQTIME[L+1];
-    btn=`<button class="btn gold" id="hqUp" ${S.cash>=c?'':'disabled'}>裝修到 ${L+1} 級 · $${fmt(c)}<small>${m?`要 ${hqMinTxt(m)}`:'即刻完成'} · ${S.cash>=c?'用身上嘅錢':'身上錢唔夠，先去銀行攞'}</small></button>`; }
+  else if(L<HQMAX){ const c=hqCost(), m=HQTIME[L+1], room=HQROOM[L+1];
+    const gain=`收入變 +${hqIncAt(L+1)}%、精力 +${5*(L+1)}${room?`、解鎖${room[0]}`:''}`;
+    btn=`<button class="btn gold" id="hqUp" ${S.cash>=c?'':'disabled'}>裝修到 ${L+1} 級 · $${fmt(c)}<small>${m?`要 ${hqMinTxt(m)}`:'即刻完成'} · ${gain} · ${S.cash>=c?'用身上嘅錢':'身上錢唔夠，先去銀行攞'}</small></button>`; }
   else btn='<div class="note">私竇已經裝修到最高。</div>';
-  return btn+`<details class="hqlist"><summary>每級有咩（撳開睇）</summary>${rows}</details>`; }
-function openMe(){ const L=hqLv(), c=hqCost(), R=ROLE[S.gang.solo?'mem':roleOf(S.gang.id,me())];
-  openSheet('me',H(esc(S.nm),`${S.gang.solo?'':`${R[0]} · ${esc(S.gang.n)} · `}Lv ${S.lv}`,`<img src="${meURL()}" alt="" style="width:46px;height:46px;border-radius:13px;flex:none">`),
-    `<div class="kv"><div><b>${atkPow()}</b><small>攻擊</small></div><div><b>${defPow()}</b><small>防守</small></div><div><b>${S.rep}</b><small>聲望${qm('聲望')}</small></div></div>
-     <div class="kv"><div><b>${S.stats.jobs}</b><small>做嘢</small></div><div><b>${myKings().length}</b><small>龍頭</small></div><div><b>${S.stats.fights+S.stats.pvp}</b><small>打贏</small></div></div>
-     <div class="sec">字頭職位${qm('職位')}</div><div class="ladder">${['boss','wz','hg','cx','mem'].map(k=>`<span class="${!S.gang.solo&&roleOf(S.gang.id,me())===k?'cur got':''}"><b>${ROLE[k][0]}</b><small>${ROLE[k][3]||'普通成員'}</small></span>`).join('')}</div>
-     <div class="sec">私竇${qm('私竇')}</div>
-     ${ban('<b style="font-size:24px">竇</b>','#c77dff',L?`${L} 級私竇${L>=HQMAX?'（最高）':''}`:'私竇未裝修',`精力上限 +${5*L} · 體力上限 +${L} · 收入 +${hqInc()}% · 倉庫 ${stashCap()} 格`,null)}
+  return `<div class="sec">私竇裝修進度 · ${L} 級${qm('私竇')}</div>
+    <div class="hqcard"><div class="hqnow">${now1}</div><div class="hqtrack"><s style="width:calc((100% - 28px) * ${Math.max(0,L-1)/(HQMAX-1)})"></s>${dots}</div><div class="hqrooms">${rooms}</div></div>${btn}`; }
+function openMe(){ const solo=S.gang.solo;
+  const days=S.born?Math.max(1,Math.ceil((now()-S.born)/DAYMS)):0, top=S.lv>=MAXLV;
+  const need=top?RENXP:xpNeed(S.lv), have=top?(S.rx||0):S.xp, pc=Math.min(100,have/Math.max(1,need)*100);
+  openSheet('me',H(esc(S.nm),'',`<img src="${meURL()}" alt="" style="width:46px;height:46px;border-radius:13px;flex:none">`),
+    `<div class="meid">${(t=>t?`<button class="ttl ${t.k} ttlbtn" id="ttlBtn">${t.ic} ${esc(t.n)} <small>✎</small></button>`:'<button class="ttl none ttlbtn" id="ttlBtn">＋ 揀稱號</button>')(myTtl())}<span>${solo?'':`${esc(S.gang.n)} · `}Lv ${S.lv}${days?` · 出嚟行咗 ${days} 日`:''}</span></div>
+     <div class="mexp"><div><span>${top?`威望 ★${S.ren||0}`:'經驗'}</span><span>${top?`再 ${fmt(need-have)} 升 ★${(S.ren||0)+1}`:`再 ${fmt(Math.max(0,need-have))} 升 Lv ${S.lv+1}`}</span></div><span class="pbar"><i style="width:${pc}%"></i></span></div>
+     <div class="mepow"><span><b>${atkPow()}</b>攻</span><span><b>${defPow()}</b>守</span><span class="rep"><b>${S.rep}</b>聲望${qm('聲望')}</span></div>
+     <div class="note">做咗 <b>${fmt(S.stats.jobs)}</b> 單嘢、打贏 <b>${fmt(S.stats.fights+S.stats.pvp)}</b> 場，而家 <b>${myKings().length}</b> 個龍頭。</div>
      ${hqPanel()}
      ${WEB&&!S.bound?'<div class="sec">帳號</div><div id="accNote"></div><button class="btn alt" id="accBtn">綁定電郵，保住你嘅進度</button>':''}
-     <button class="btn ghost" id="meSet">設定<small>帳號、位置私隱、音效、玩法、意見箱</small></button>`,'me');
+     <button class="btn ghost" id="meSet" style="margin-top:14px">⚙ 設定<small>帳號、位置私隱、音效、玩法、意見箱</small></button>`,'me');
   if($('hqUp')) $('hqUp').onclick=()=>{ if(S.hqT||hqLv()>=HQMAX) return; const to=hqLv()+1, c=hqCostAt(to-1), m=HQTIME[to]; if(!payFrom(c)) return;
     SFX.coin(); if(!m){ S.hq=to; fxDirty(); SFX.level(); toast(`私竇裝修到 ${to} 級`); log(`私竇升到 ${to} 級`); dirtyPlayer(); save(); openMe(); return; }
     S.hqT={to,end:now()+m*60000}; toast(`開始裝修，${hqMinTxt(m)}後完成`); log(`私竇開始裝修到 ${to} 級（$${fmt(c)}）`); save(); openMe(); };
   if($('accBtn')){ $('accBtn').onclick=openAccount; accountNote().then(h=>{ if($('accNote')) $('accNote').innerHTML=h; }); }
-  $('meSet').onclick=openSettings;
+  $('meSet').onclick=openSettings; $('ttlBtn').onclick=()=>openTitles();
 }
 /* ⚙ 設定 (2026-11-30): everything that is not playing the game, in one place */
 function openSettings(){ if(!S) return;
@@ -3627,7 +3727,7 @@ function playerCard(uid,back){ const p=PL[uid]; if(!p||uid===me()) return;
   if(isFriend(uid)) return friendCard(uid);
   const kc=V.reduce((a,v)=>a+(!v.ty.safe&&king(v).uid===uid?1:0),0);
   const btns=[gearBtn(uid,()=>playerCard(uid,back)),{t:'加佢做朋友',s:'加咗可以私訊、轉錢、交易',c:'gold',f:()=>{ S.fr=(S.fr||[]).slice(-99); S.fr.push(uid); dirtyPlayer(); flushPlayer(true); save(); toast(`加咗 ${p.nm} 做朋友`); friendCard(uid); }},{t:'返去',c:'ghost',f:()=>{ closeOv(); if(back) back(); }}];
-  openOv(cardHead(peerURL(p),okColor(p.c),p.nm||'玩家',`${p.gid&&!isSolo(p.gid)?`${esc(roleName(p.gid,uid))} · ${esc(p.g||'')} · `:'散仔 · '}Lv ${p.lv||1} · ${ago(p.t||0)}`)+
+  openOv(cardHead(peerURL(p),okColor(p.c),p.nm||'玩家',`${ttlTag(ttlOf(p.tt,p.gid,uid),1)} ${p.gid&&!isSolo(p.gid)?`${esc(p.g||'')} · `:'散仔 · '}Lv ${p.lv||1} · ${ago(p.t||0)}`)+
     `<div class="istat"><div>龍頭 <b>${kc}</b></div><div>聲望 <b>${p.rep||0}</b></div><div>攻 <b>${p.a!=null?Math.round(p.a):'?'}</b> · 守 <b>${Math.round(p.d||0)}</b></div></div>`+cardBtns(btns)); bindCard(btns); }
 function friendCard(uid){ const p=PL[uid]; if(!p) return; const ok=mutual(uid)||(!S.gang.solo&&p.gid===S.gang.id), left=Math.max(0,txCap()-txToday());
   const btns=[];
@@ -3641,7 +3741,7 @@ function friendCard(uid){ const p=PL[uid]; if(!p) return; const ok=mutual(uid)||
   btns.push({t:'送 5 精力',s:'每日最多送 10 個人',c:'ghost',dis:!DB||(S.giftOut.d===today()&&(S.giftOut.l.includes(uid)||S.giftOut.l.length>=10)),f:async()=>{ await sendGift(uid); toast('送咗 5 精力'); friendCard(uid); }});
   if(isFriend(uid)) btns.push({t:'刪除朋友',c:'ghost',f:()=>{ S.fr=(S.fr||[]).filter(x=>x!==uid); dirtyPlayer(); flushPlayer(true); save(); closeOv(); openJh('friends'); }});
   btns.push({t:'返去',c:'ghost',f:()=>{ closeOv(); if(sheetKind!=='rank') openJh('friends'); }});
-  openOv(cardHead(peerURL(p),okColor(p.c),p.nm,`${esc(p.g||'')} · Lv ${p.lv} · ${ago(p.t||0)} · 朋友碼 ${fcode(uid)}`)+cardBtns(btns)); bindCard(btns); }
+  openOv(cardHead(peerURL(p),okColor(p.c),p.nm,`${ttlTag(ttlOf(p.tt,p.gid,uid),1)} ${esc(p.g||'')} · Lv ${p.lv} · ${ago(p.t||0)} · 朋友碼 ${fcode(uid)}`)+cardBtns(btns)); bindCard(btns); }
 /* ================= 分享卡 (preview build: not wired to events yet) =================
    draws a 1080×1350 card on a canvas: backdrop scene, big headline, avatar or item art, stat chips, link + friend code */
 const SHARE_URL='yiusak01-dev.github.io/turf';
@@ -4206,7 +4306,7 @@ function loop(t){
 function hud(){
   if(!S) return;
   $('meImg').src=meURL(); $('meBtn').style.setProperty('--gc',S.gang.c);
-  $('meName').textContent=S.nm; $('meBtn').classList.toggle('gold10',hqHas(10)); $('meRank').innerHTML=`${S.gang.solo?'':`${esc(roleName(S.gang.id,me()))} · ${esc(S.gang.n)} · `}<span>Lv ${S.lv}${S.lv>=MAXLV?` ★${S.ren||0}`:''}</span>`;
+  $('meName').textContent=S.nm; $('meBtn').classList.toggle('gold10',hqHas(10)); $('meRank').innerHTML=`${(t=>t?esc(ttlTxt(t))+' · ':'')(myTtl())}${S.gang.solo?'':`${esc(S.gang.n)} · `}<span>Lv ${S.lv}${S.lv>=MAXLV?` ★${S.ren||0}`:''}</span>`;
   $('xpBar').style.width=(S.lv>=MAXLV?Math.min(100,(S.rx||0)/RENXP*100):Math.min(100,S.xp/xpNeed(S.lv)*100))+'%';
   $('cashTxt').textContent='$'+fmt(S.cash);
   const bar=(id,v,m)=>{ $(id+'Bar').style.width=Math.min(100,v/m*100)+'%'; $(id+'Txt').textContent=`${Math.floor(v)}/${Math.round(m)}`; };
@@ -4221,7 +4321,7 @@ setInterval(()=>{ if(S&&started) hud(); },400);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ save(); cloudSave(true); } else if(S&&started){ pushPresence(true); setTimeout(()=>pushPresence(true),2500); } });
 
 cam.x=1800; cam.y=4600; cam.z=.06;
-window.__turf={_gp:()=>gearPub(),_cg:g=>cleanGear(g),_gc:u=>gearCard(u),_sh:{kingCheck:(v,b)=>kingCheck(v,b),shareTick:()=>{ shT=0; shareTick(); },giveItem:o=>giveItem(o)},hqTick:()=>hqTick(),openMe:()=>openMe(),gainXP:x=>gainXP(x),gstat,glog,mstat,whTick:()=>{ whT=0; return whTick(); },whLoad,roleFx,rateOf:(v,r)=>rateOf(v,r),get QUESTS(){return QUESTS},questTick,talk,sceneURL,get RDS(){return RDS},get S(){return S},get ENC(){return ENC},get PL(){return PL},get NL(){return NL},V,VM,ST,SM,atkPow,defPow,P,cam,openVenue,doTask,doSearch,doSpecial,dropPk,board,king,isKing,myRank,addPts,collectAll,walkTo,ride,venuesNear,openBag,openRank,openJh,openGang,openTurf,openCrew,openMe,openWallet,computeHolders,joinGang,goSolo,gangMembers,gangCap,roleOf,get gangs(){return gangs},get HOLD(){return HOLD},visiblePeers,openPeer,myKings,simFight,enMax,stMax,box:()=>BOX.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),openBoxAt:i=>openBox(BOX[i]),dropGear,mkItem,equip,fx,fxDirty,wear,repairAll,ride,curBosses,bossState,bossTick,injectBlows(o){ Object.assign(BLOWS,o); rebuildBlows(); bump(); },claimKOs,openFoe,brawl,foeOf,simFight,get brawling(){return brawling},raidNow(){raidT=0;}};
+window.__turf={titleTick:()=>titleTick(),openTitles:b=>openTitles(b),myTtl:()=>myTtl(),_gp:()=>gearPub(),_cg:g=>cleanGear(g),_gc:u=>gearCard(u),_sh:{kingCheck:(v,b)=>kingCheck(v,b),shareTick:()=>{ shT=0; shareTick(); },giveItem:o=>giveItem(o)},hqTick:()=>hqTick(),openMe:()=>openMe(),gainXP:x=>gainXP(x),gstat,glog,mstat,whTick:()=>{ whT=0; return whTick(); },whLoad,roleFx,rateOf:(v,r)=>rateOf(v,r),get QUESTS(){return QUESTS},questTick,talk,sceneURL,get RDS(){return RDS},get S(){return S},get ENC(){return ENC},get PL(){return PL},get NL(){return NL},V,VM,ST,SM,atkPow,defPow,P,cam,openVenue,doTask,doSearch,doSpecial,dropPk,board,king,isKing,myRank,addPts,collectAll,walkTo,ride,venuesNear,openBag,openRank,openJh,openGang,openTurf,openCrew,openMe,openWallet,computeHolders,joinGang,goSolo,gangMembers,gangCap,roleOf,get gangs(){return gangs},get HOLD(){return HOLD},visiblePeers,openPeer,myKings,simFight,enMax,stMax,box:()=>BOX.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),openBoxAt:i=>openBox(BOX[i]),dropGear,mkItem,equip,fx,fxDirty,wear,repairAll,ride,curBosses,bossState,bossTick,injectBlows(o){ Object.assign(BLOWS,o); rebuildBlows(); bump(); },claimKOs,openFoe,brawl,foeOf,simFight,get brawling(){return brawling},raidNow(){raidT=0;}};
 Object.assign(window.__turf,{cloudSave:(f,t)=>cloudSave(f,t),codex:()=>{ const items={}; for(const [k,it] of Object.entries(ITEMS)) items[k]={...it,art:artURL(k),ds:IDESC[k]||''};
   const tats={}; for(const [k,t] of Object.entries(TATS)) tats[k]={n:t.n,fx:t.fx,req:t.req,art:artURL(k)};
   const types={}; for(const [k,t] of Object.entries(TYPES)) types[k]={n:t.n,g:t.g,t:t.t,sp:t.sp||'',pk:t.pk||0,heal:t.heal||0,safe:t.safe||0,pawn:t.pawn||0};
