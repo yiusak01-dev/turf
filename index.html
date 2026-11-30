@@ -474,6 +474,8 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 .slot.locked.buy span{opacity:1}
 .slot.locked small{font:400 11px var(--num);color:#ffd23f}
 .bagpg{margin-top:8px}
+.bagsort{margin-top:6px}
+.bagsort button{padding:4px 10px;font-size:12.5px}
 .mcard em,.vcard em.r{font-style:normal;font-size:10.5px;font-weight:900;color:#140f19;background:var(--rc);border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:2px}
 .gemb{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:19px;color:#fff;background:radial-gradient(circle at 50% 30%,var(--bc),#140f19 90%);border:2px solid var(--bc);text-shadow:0 1px 2px #000}
 .gemb.sm{width:28px;height:28px;font-size:14px;border-radius:9px}
@@ -562,7 +564,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="8d24337cee";</script>
+<script>window.__BUILD="da40227fc9";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=c53c8e4e"></script>
@@ -2511,7 +2513,12 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop','stash'].i
       if(rc) body+=`<button class="btn jade" id="bagFix" ${S.cash<(here?rc:rc*2)?'disabled':''}>${here?'維修身上裝備':'叫師傅上門維修'} · $${fmt(here?rc:rc*2)}<small>${worn.map(o=>`${ITEMS[o.b].n} ${o.dur}/${o.dm}`).join(' · ')}${here?'':' · 去車房、大押、金行整半價'}</small></button>`; }
     const F=[['all','全部'],['w','武器'],['a','衫'],['j','飾物'],['c','補給']];
     body+=`<div class="chips">${F.map(([k,n])=>`<button data-flt="${k}" aria-pressed="${bagFilter===k}">${n}</button>`).join('')}<span class="cap">${S.inv.length}/${invCap()}</span></div>`;
-    const gear=S.inv.filter(o=>!eqIds.has(o.id)&&(bagFilter==='all'||ITEMS[o.b].s===bagFilter)).sort((a,b)=>(b.nw||0)-(a.nw||0)||b.q-a.q||ITEMS[b.b].lv-ITEMS[a.b].lv);
+    /* sort chosen by the player (2026-11-30, a friend asked): 最新 / 品質 / 攻擊 / 防守 / 價值, remembered */
+    const srt=S.bagSort||'new', stOf=(o,s)=>ITEMS[o.b].s===s?iStat(o):-1;
+    const SORTF={new:(a,b)=>(b.nw||0)-(a.nw||0)||b.q-a.q||ITEMS[b.b].lv-ITEMS[a.b].lv, q:(a,b)=>b.q-a.q||(b.jp||0)-(a.jp||0)||(b.e||0)-(a.e||0)||iVal(b)-iVal(a),
+      atk:(a,b)=>stOf(b,'w')-stOf(a,'w')||b.q-a.q, def:(a,b)=>stOf(b,'a')-stOf(a,'a')||b.q-a.q, val:(a,b)=>iVal(b)-iVal(a)};
+    const gear=S.inv.filter(o=>!eqIds.has(o.id)&&(bagFilter==='all'||ITEMS[o.b].s===bagFilter)).sort(SORTF[srt]||SORTF.new);
+    body+=`<div class="chips bagsort"><span class="cap" style="margin:0 4px 0 0">排序</span>${[['new','最新'],['q','品質'],['atk','攻擊'],['def','防守'],['val','價值']].map(([k,n])=>`<button data-bsort="${k}" aria-pressed="${srt===k}">${n}</button>`).join('')}</div>`;
     const cons=(bagFilter==='all'||bagFilter==='c')?Object.keys(ITEMS).filter(k=>ITEMS[k].s==='c'&&S.bag[k]>0):[];
     const tiles=gear.map(o=>tileHTML(o,{attr:`data-it="${o.id}"`})).concat(cons.map(k=>keyTile(k,{n:S.bag[k],c:'#3ccf91',attr:`data-use-open="${k}"`})));
     if(bagFilter==='all'){ /* pages of 30: your pieces, then free slots, then locked slots you can buy one by one */
@@ -2547,6 +2554,7 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop','stash'].i
   if(bagTab==='stash') bindStash();
   on('[data-flt]',d=>{ bagFilter=d.flt; openBag(); });
   on('[data-bpg]',d=>{ bagPage=+d.bpg; openBag(); });
+  on('[data-bsort]',d=>{ S.bagSort=d.bsort; save(); openBag(); });
   on('[data-unlock]',()=>bagUnlockCard());
   on('[data-it]',d=>itemCard(d.it));
   on('[data-flt-slot]',d=>{ bagFilter=d.fltSlot; openBag(); toast(`揀一件${SLOTN[d.fltSlot]}換上`); });
