@@ -108,6 +108,9 @@ input{user-select:text;-webkit-user-select:text}
 .slot .enh{position:absolute;top:2px;right:4px;font:400 12px var(--num);color:#ffd23f;text-shadow:0 1px 2px #000;font-style:normal}
 .sharechip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:60;border:0;border-radius:999px;padding:11px 18px;font:900 15px inherit;font-family:inherit;color:#140f19;background:linear-gradient(135deg,#fff3a0,#ffd23f);box-shadow:0 6px 24px rgba(0,0,0,.55),0 0 18px rgba(255,210,63,.5);max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:shpop .35s ease-out}
 @keyframes shpop{from{transform:translateX(-50%) scale(.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+.peerdoll{margin-top:6px}
+.gearlist>div{line-height:1.45}
+.gearlist small{color:var(--tx2);font-size:12px}
 .slot .bdl{position:absolute;bottom:4px;right:3px;font-style:normal;font-size:10px;line-height:1;filter:drop-shadow(0 1px 1px #000)}
 .slot .eqd{position:absolute;top:2px;left:3px;font-style:normal;font-size:10px;font-weight:900;background:#ffd23f;color:#140f19;border-radius:5px;padding:0 3px}
 .slot .cnt{position:absolute;right:4px;bottom:2px;font:400 12px var(--num);color:#fff;text-shadow:0 1px 2px #000;font-style:normal}
@@ -556,7 +559,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="ede6a243fb";</script>
+<script>window.__BUILD="1be7bae49c";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=c53c8e4e"></script>
@@ -726,6 +729,15 @@ const TATS={t1:{n:'青龍',fx:{atkp:5},req:'升到 Lv 5',ok:()=>S.lv>=5},t2:{n:'
 /* tattoo grades: each unlocked tattoo has a 品質 (普通→傳說) and 強化 +0…+9. Power = base × quality × (1 + 15% per +1).
    Two tattoo slots. Enhance with cash; at +5 or above you can 升品 to the next grade, keeping the +N. */
 const TQM=[1,1.2,1.45,1.75,2.1], TATSLOTS=['t','t2'], TENH=[1,1,.95,.9,.8,.7,.6,.5,.4];
+/* worn gear is public (2026-11-30: the user wants people to show off): weapon, clothes, accessory with quality,
+   roll, +level, 極品 and effects; vehicle; both tattoos with quality and +level */
+function gearPub(){ if(!S) return null; const one=s=>{ const o=eqItem(s); return o?{b:o.b,q:o.q,e:o.e||0,jp:o.jp?1:0,r:o.r||0,fx:(o.fx||[]).slice(0,4),br:broken(o)?1:0}:null; };
+  const tat=sl=>{ const k=S.eq&&S.eq[sl]; if(!k||!TATS[k]||!(S.tatU||[]).includes(k)) return null; const g=tatS(k); return {k,q:g.q,e:g.e}; };
+  return {w:one('w'),a:one('a'),j:one('j'),r:S.gear.r||'r0',t:tat('t'),t2:tat('t2')}; }
+function cleanGear(g){ if(!g||typeof g!=='object') return null; const one=o=>{ if(!o||typeof o!=='object'||!ITEMS[o.b]) return null;
+    return {b:str(o.b,6),q:Math.round(num(o.q,0,4)),e:Math.round(num(o.e,0,9)),jp:o.jp?1:0,r:num(o.r,0,4)||undefined,fx:(Array.isArray(o.fx)?o.fx.slice(0,4):[]).filter(f=>Array.isArray(f)&&FXN[f[0]]).map(f=>[str(f[0],8),num(f[1],0,200)]),dur:o.br?0:1,dm:1}; };
+  const tat=t=>t&&typeof t==='object'&&TATS[t.k]?{k:str(t.k,6),q:Math.round(num(t.q,0,4)),e:Math.round(num(t.e,0,9))}:null;
+  return {w:one(g.w),a:one(g.a),j:one(g.j),r:ITEMS[g.r]&&ITEMS[g.r].s==='r'?g.r:'r0',t:tat(g.t),t2:tat(g.t2)}; }
 const tatS=k=>{ S.tatQ=S.tatQ||{}; return S.tatQ[k]||(S.tatQ[k]={q:0,e:0}); };
 function tatFx(k){ const t=TATS[k], g=tatS(k), m=TQM[g.q]*(1+.15*g.e), out={}; for(const [a,b] of Object.entries(t.fx)) out[a]=Math.round(b*m*10)/10; return out; }
 const tatEnhCost=k=>{ const g=tatS(k); return 300*(g.q+1)*(g.e+1); }, tatUpCost=k=>{ const g=tatS(k); return 2000*(g.q+1)*(g.q+1); };
@@ -1224,7 +1236,7 @@ const mineSave=()=>!S||!S.uid||S.uid===MYID;
 let lastSig='';
 async function flushPlayer(force){ if(!DB||!MYID||!S||!mineSave()) return; if(!force&&((!pDirty&&now()-lastPW<300000)||now()-lastPW<10000)) return; pDirty=false;
   const p={}; for(const [k,n] of Object.entries(S.pts)) if(n>0) p[k]=Math.round(n);
-  const doc={nm:S.nm,gid:S.gang.id,g:S.gang.n,c:S.gang.c,lv:S.lv,rep:S.rep,ar:S.gear.a,w:S.gear.w,wq:(eqItem('w')||{q:0}).q,aq:(eqItem('a')||{q:0}).q,d:defPow(),a:atkPow(),hp:Math.round(S.hp),hm:hpMax(),hs:S.hosp>now()?S.hosp:0,cn:S.crew.length,k:myKings().length,don:Math.round(S.don||0),gep:S.gang.solo?0:(S.gang.ep||0),bx:(S.bxo||[]).slice(-30),sfd:(S.sfd||[]).filter(e=>e[1]>now()).slice(-10),sp:Object.fromEntries(Object.entries(S.spts||{}).sort((a,b)=>b[1]-a[1]).slice(0,50)),sfw:(S.sfw||[]).slice(-60),fr:(S.fr||[]).slice(-100),jt:S.jt||0,kk:(S.kk||[]).slice(-30),gd:Object.fromEntries(Object.entries(S.guard||{}).filter(([,u])=>u>now()).slice(0,60)),gs:S.gang.solo||!S.gst?null:{k:S.gst.k,c:S.gst.c,d:S.gst.d},iv:S.invBy||'',gl:S.gang.solo?[]:(S.gl||[]).slice(-15),p,t:now()};
+  const doc={nm:S.nm,gid:S.gang.id,g:S.gang.n,c:S.gang.c,lv:S.lv,rep:S.rep,ar:S.gear.a,w:S.gear.w,wq:(eqItem('w')||{q:0}).q,aq:(eqItem('a')||{q:0}).q,d:defPow(),a:atkPow(),hp:Math.round(S.hp),hm:hpMax(),hs:S.hosp>now()?S.hosp:0,cn:S.crew.length,k:myKings().length,don:Math.round(S.don||0),gep:S.gang.solo?0:(S.gang.ep||0),bx:(S.bxo||[]).slice(-30),sfd:(S.sfd||[]).filter(e=>e[1]>now()).slice(-10),sp:Object.fromEntries(Object.entries(S.spts||{}).sort((a,b)=>b[1]-a[1]).slice(0,50)),sfw:(S.sfw||[]).slice(-60),fr:(S.fr||[]).slice(-100),jt:S.jt||0,kk:(S.kk||[]).slice(-30),gd:Object.fromEntries(Object.entries(S.guard||{}).filter(([,u])=>u>now()).slice(0,60)),gs:S.gang.solo||!S.gst?null:{k:S.gst.k,c:S.gst.c,d:S.gst.d},iv:S.invBy||'',ge:gearPub(),gl:S.gang.solo?[]:(S.gl||[]).slice(-15),p,t:now()};
   const sig=JSON.stringify({...doc,t:0,hp:Math.round(10*doc.hp/Math.max(1,doc.hm))});
   if(!force&&sig===lastSig&&now()-lastPW<300000) return; lastSig=sig; lastPW=now();
   try{ await DB.doc('players/'+MYID).set(doc); }catch(e){ dbFail(); } }
@@ -1238,7 +1250,7 @@ function syncFlags(all){
   for(const v of V.slice()) if(v.k==='flag'&&!want.has(v.id)) removeVenue(v.id);
 }
 function cleanPlayer(d){ const p={}; if(d.p&&typeof d.p==='object'){ let n=0; for(const [k,v] of Object.entries(d.p)){ if(n++>500) break; const x=num(v,0,1e7); if(x>0) p[k]=x; } }
-  return {nm:str(d.nm,16)||'無名',gid:str(d.gid,64),g:str(d.g,16),c:okColor(d.c),lv:Math.round(num(d.lv,1,40)),rep:Math.round(num(d.rep,0,1e6)),ar:str(d.ar,4),w:str(d.w,4),wq:Math.round(num(d.wq,0,4)),aq:Math.round(num(d.aq,0,4)),d:num(d.d,0,1e5),a:d.a!=null?num(d.a,0,1e5):null,hp:d.hp!=null?num(d.hp,0,1e4):null,hm:d.hm!=null?num(d.hm,1,1e4):null,hs:num(d.hs,0,1e15),cn:Math.round(num(d.cn,0,200)),k:Math.round(num(d.k,0,1e4)),don:num(d.don,0,1e12),gep:num(d.gep,0,1e15),bx:(Array.isArray(d.bx)?d.bx.slice(-30):[]).map(x=>str(x,40)),sp:(()=>{ const o={}; if(d.sp&&typeof d.sp==='object') for(const [k,v] of Object.entries(d.sp).slice(0,50)){ const x=num(v,0,1e7); if(x>0) o[str(k,80)]=x; } return o; })(),sfd:(Array.isArray(d.sfd)?d.sfd.slice(-10):[]).filter(Array.isArray).map(e=>[str(e[0],80),num(e[1],0,1e15)]),sfw:(Array.isArray(d.sfw)?d.sfw.slice(-60):[]).filter(Array.isArray).map(e=>{ const sh={}; if(e[5]&&typeof e[5]==='object') for(const [k,v] of Object.entries(e[5]).slice(0,60)) sh[str(k,64)]=num(v,0,1); return [str(e[0],80),num(e[1],0,1e15),str(e[2],64),str(e[3],16),okColor(e[4]),sh]; }),fr:(Array.isArray(d.fr)?d.fr.slice(-100):[]).map(x=>str(x,64)),jt:num(d.jt,0,1e15),kk:(Array.isArray(d.kk)?d.kk.slice(-30):[]).filter(Array.isArray).map(k=>[str(k[0],64),num(k[1],0,1e15)]),gd:(()=>{ const o={}; if(d.gd&&typeof d.gd==='object') for(const [k,v] of Object.entries(d.gd).slice(0,60)){ const x=num(v,0,1e15); if(x>Date.now()) o[str(k,80)]=x; } return o; })(),gs:(()=>{ const g=d.gs; if(!g||typeof g!=='object') return null; const o={k:str(g.k,90),c:num(g.c,0,1e9),d:{}}; if(g.d&&typeof g.d==='object') for(const [k,v] of Object.entries(g.d).slice(0,10)) if(Array.isArray(v)) o.d[Math.round(num(k,0,1e7))]=v.slice(0,7).map(x=>num(x,0,1e9)); return o; })(),iv:str(d.iv,64),gl:(Array.isArray(d.gl)?d.gl.slice(-15):[]).filter(Array.isArray).map(e=>[num(e[0],0,1e15),str(e[1],60),str(e[2],8),num(e[3],0,1e4)]),p,t:num(d.t,0,1e15)}; }
+  return {nm:str(d.nm,16)||'無名',gid:str(d.gid,64),g:str(d.g,16),c:okColor(d.c),lv:Math.round(num(d.lv,1,40)),rep:Math.round(num(d.rep,0,1e6)),ar:str(d.ar,4),w:str(d.w,4),wq:Math.round(num(d.wq,0,4)),aq:Math.round(num(d.aq,0,4)),d:num(d.d,0,1e5),a:d.a!=null?num(d.a,0,1e5):null,hp:d.hp!=null?num(d.hp,0,1e4):null,hm:d.hm!=null?num(d.hm,1,1e4):null,hs:num(d.hs,0,1e15),cn:Math.round(num(d.cn,0,200)),k:Math.round(num(d.k,0,1e4)),don:num(d.don,0,1e12),gep:num(d.gep,0,1e15),bx:(Array.isArray(d.bx)?d.bx.slice(-30):[]).map(x=>str(x,40)),sp:(()=>{ const o={}; if(d.sp&&typeof d.sp==='object') for(const [k,v] of Object.entries(d.sp).slice(0,50)){ const x=num(v,0,1e7); if(x>0) o[str(k,80)]=x; } return o; })(),sfd:(Array.isArray(d.sfd)?d.sfd.slice(-10):[]).filter(Array.isArray).map(e=>[str(e[0],80),num(e[1],0,1e15)]),sfw:(Array.isArray(d.sfw)?d.sfw.slice(-60):[]).filter(Array.isArray).map(e=>{ const sh={}; if(e[5]&&typeof e[5]==='object') for(const [k,v] of Object.entries(e[5]).slice(0,60)) sh[str(k,64)]=num(v,0,1); return [str(e[0],80),num(e[1],0,1e15),str(e[2],64),str(e[3],16),okColor(e[4]),sh]; }),fr:(Array.isArray(d.fr)?d.fr.slice(-100):[]).map(x=>str(x,64)),jt:num(d.jt,0,1e15),kk:(Array.isArray(d.kk)?d.kk.slice(-30):[]).filter(Array.isArray).map(k=>[str(k[0],64),num(k[1],0,1e15)]),gd:(()=>{ const o={}; if(d.gd&&typeof d.gd==='object') for(const [k,v] of Object.entries(d.gd).slice(0,60)){ const x=num(v,0,1e15); if(x>Date.now()) o[str(k,80)]=x; } return o; })(),gs:(()=>{ const g=d.gs; if(!g||typeof g!=='object') return null; const o={k:str(g.k,90),c:num(g.c,0,1e9),d:{}}; if(g.d&&typeof g.d==='object') for(const [k,v] of Object.entries(g.d).slice(0,10)) if(Array.isArray(v)) o.d[Math.round(num(k,0,1e7))]=v.slice(0,7).map(x=>num(x,0,1e9)); return o; })(),iv:str(d.iv,64),ge:cleanGear(d.ge),gl:(Array.isArray(d.gl)?d.gl.slice(-15):[]).filter(Array.isArray).map(e=>[num(e[0],0,1e15),str(e[1],60),str(e[2],8),num(e[3],0,1e4)]),p,t:num(d.t,0,1e15)}; }
 const today=()=>Math.floor((now()+8*3600000)/86400000);
 let subChat=null;
 /* ================= cloud save: progress follows the player's account ================= */
@@ -1971,6 +1983,7 @@ function openFoe(v,fid){
     <div class="hpb big"><i class="${hpCls(hpP)}" style="width:${hpP}%"></i></div><small>血 ${F.hp}/${F.hm}${F.prot?' · 保護中':F.ko?' · 入咗院':F.hp<F.hm?' · 有傷在身':' · 全滿'}</small></div></div>
    <div class="kv4"><div><b>${F.atk}</b><small>攻擊</small></div><div><b>${F.def}</b><small>防守</small></div><div><b>${F.cn}</b><small>帶小弟${qm('小弟')}</small></div><div><b>${F.pts}</b><small>分數</small></div></div>
    <div class="gear2"><div><img src="${wpnURL(F.w)}" alt=""><small>${esc(ITEMS[F.w].n)}<em>武器 · 攻 +${ITEMS[F.w].a}</em></small></div><div><span class="sw" style="background:${ITEMS[F.a].col}"></span><small>${esc(ITEMS[F.a].n)}<em>衫 · 守 +${ITEMS[F.a].d}</em></small></div></div>
+   ${F.k==='p'&&F.uid&&PL[F.uid]?'<button class="btn alt" id="fGear">睇佢全身裝備<small>品質、強化、特效、飾物、交通、紋身</small></button>':''}
    <div class="sec">你 vs 佢</div>
    <div class="cmp" style="font-size:12px"><span style="font-family:inherit;font-size:12px;color:var(--tx2)">你</span><b></b><span style="font-family:inherit;font-size:12px;color:var(--tx2)">佢</span></div>
    <div class="cmp"><span class="${c(L.atk,F.atk)}">${L.atk}</span><b>攻擊</b><span>${F.atk}</span></div>
@@ -1989,6 +2002,7 @@ function openFoe(v,fid){
   h+=`<button class="btn ghost" id="backF">返去${esc(v.n)}</button>`;
   openSheet('foe',H(F.king?'搶龍頭':'睇料',`${esc(v.n)} · 對手底細`,icoBox(v.ty.g,ownerColor(v))),h,'f:'+v.id+':'+fid);
   if($('goF')) $('goF').onclick=()=>queueFight(v,fid);
+  if($('fGear')) $('fGear').onclick=()=>gearCard(F.uid);
   /* live: who's fighting this target right now and how many are waiting */
   const key=F.k==='npc'?npcKey(v,F.i):'p:'+F.uid; vroom(v).then(()=>{ const tick=()=>{ const el=$('qInfo'); if(!el||sheetKind!=='foe') return; const L=lineInfo(key,null), n=L.all.filter(x=>x.st==='q').length;
     el.hidden=!(L.f||n); el.innerHTML=L.f?`而家 <b>${esc(L.f.nm)}</b> 打緊佢${n?`，仲有 <b>${n} 個人</b>排緊隊`:''}。你撳開打就會排喺後面，輪到你自動開打。`:n?`有 <b>${n} 個人</b>排緊隊打佢。`:''; setTimeout(tick,700); }; tick(); });
@@ -2268,9 +2282,11 @@ function openPeer(pr){
   openSheet('peer',H(esc(str(pr.nm,16)||'玩家'),`${pr.gid&&!isSolo(pr.gid)?`${esc(roleName(pr.gid,pr.by||pr.uid||''))} · ${esc(str(pr.g,16))} · `:''}Lv ${lv}`,`<img src="${peerURL(pr)}" alt="" style="width:46px;height:46px;border-radius:13px;flex:none">`),
     mate?`<div class="note"><b>同門兄弟。</b>一齊出去搶地盤啦，喺字頭度可以傾偈。</div>`:
     `${pr.fz?'<div class="note">陌生人只會顯示大概位置（300 米範圍內），佢唔一定喺呢個點。</div>':''}<div class="kv"><div><b>${dp}</b><small>佢嘅防守</small></div><div><b>${atkPow()}</b><small>你嘅攻擊</small></div><div><b>${defPow()}</b><small>你嘅防守</small></div></div>
+     ${(pr.by||pr.uid)&&PL[pr.by||pr.uid]?'<button class="btn alt" id="pGear">睇佢身上裝備</button>':''}
      <div class="note">喺地圖上挑機唔會搶到地方分數（要喺地方龍虎榜度打先有分）。打贏有錢、經驗同聲望，佢身上啲錢會畀你搶走少少（最多一成）。</div>
      ${inR?`<button class="btn" id="pvp" ${fd||cd>0?'disabled':''}>挑機 · 1 體力${fd?`<small>${fd}</small>`:cd>0?`<small>${mins(cd)} 分鐘後先可以再搵佢</small>`:''}</button>`:`<div class="note">要行到 ${RANGE} 米內先挑得機。</div><button class="btn alt" id="goP">行過去</button>`}`);
   if($('pvp')) $('pvp').onclick=()=>pvp(pr,dp);
+  { const pid=pr.by||pr.uid; if(pid&&PL[pid]&&$('pGear')) $('pGear').onclick=()=>gearCard(pid); }
   if($('goP')) $('goP').onclick=()=>{ closeSheet(); walkTo(pr.x+rr(-50,50),pr.y+rr(-50,50)); };
 }
 async function pvp(pr,dp){
@@ -2939,6 +2955,7 @@ async function whTick(){ const G=GST(); if(!G||!S||!started||!MYID||now()-whT<20
     await G.got(rows.map(r=>r.id)); }catch(e){} }
 function memberCard(uid){ const gid=S.gang.id, p=PL[uid]; if(!p) return; const boss=gid===me(), role=roleOf(gid,uid), R=ROLE[role];
   const btns=[];
+  if(uid!==me()) btns.push(gearBtn(uid,()=>memberCard(uid)));
   if(TRD()&&uid!==me()) btns.push({t:'交易裝備',s:'同門兄弟交易得，兩邊確認先成交',c:'gold',dis:!DB,f:()=>openTrade(uid)});
   if(boss&&uid!==me()){ const cnt=k=>Object.values(S.grk||{}).filter(v=>v===k).length;
     const setRole=k=>{ S.gof=(S.gof||[]).filter(x=>x!==uid); S.grk={...(S.grk||{})}; delete S.grk[uid]; if(k!=='mem') S.grk[uid]=k; glog(k==='mem'?`撤咗 ${p.nm} 嘅${ROLE[role][0]}`:`封 ${p.nm} 做${ROLE[k][0]}`); writeGang(); save(); flushPlayer(true); toast(`${p.nm} 而家係${ROLE[k][0]}`); log(`封 ${p.nm} 做${ROLE[k][0]}`); closeOv(); openGang(); };
@@ -3255,9 +3272,22 @@ function friendsTab(){ const rows=friendRows();
 function bindFriends(re){ if($('frShare')) $('frShare').onclick=async()=>{ const u=shareLink(), txt=`嚟爭地盤同我做兄弟！我嘅朋友碼係 ${fcode(me())}`; try{ if(navigator.share){ await navigator.share({title:'爭地盤',text:txt,url:u}); return; } }catch(e){ return; } try{ await navigator.clipboard.writeText(txt+' '+u); toast('複製咗連結，貼去 WhatsApp 就得'); }catch(e){ toast(u); } };
   if($('frAdd')) $('frAdd').onclick=()=>{ if(addFriendByCode($('frIn').value)) re(); };
   on('[data-fr]',d=>friendCard(d.fr)); }
+function gearCard(uid,back){ const p=PL[uid]||{}, g=p.ge, nm=p.nm||'玩家';
+  const slot=(o,lbl,ix)=>`<div class="dslot">${o?`<div data-pg="${ix}">${tileHTML(o,{noCmp:1})}</div>`:emptyTile()}<small>${lbl}</small></div>`;
+  const tat=(t,lbl)=>`<div class="dslot">${t?keyTile(t.k,{c:QN[t.q].c,tag:t.e?'+'+t.e:''}):emptyTile()}<small>${lbl}</small></div>`;
+  const btns=[{t:'返去',c:'ghost',f:()=>{ closeOv(); if(back) back(); }}];
+  if(!g){ openOv(cardHead(peerURL(p),okColor(p.c),nm,`Lv ${p.lv||1}`)+`<div class="note">佢仲用緊舊版本，未顯示到身上裝備。佢開過新版本就睇到。${p.w&&ITEMS[p.w]?`<br>武器：${esc(ITEMS[p.w].n)}${p.a&&ITEMS[p.a]?` · 衫：${esc(ITEMS[p.a].n)}`:''}`:''}</div>`+cardBtns(btns)); bindCard(btns); return; }
+  const items=[g.w,g.a,g.j];
+  const lines=items.map((o,i)=>o?`<div><b style="color:${QN[o.q].c}">${esc(iName(o))}</b>${ITEMS[o.b].s!=='j'?` · ${ITEMS[o.b].s==='w'?'攻':'守'} ${iStat(o)}`:''}${iFx(o).length?`<br><small>${iFx(o).map(f=>FXN[f[0]]?fxStr(f[0],f[1]):'').filter(Boolean).join('、')}</small>`:''}</div>`:'').join('');
+  const tl=[g.t,g.t2].filter(Boolean).map(t=>`<div><b style="color:${QN[t.q].c}">${QN[t.q].n}紋身「${TATS[t.k].n}」${t.e?` +${t.e}`:''}</b></div>`).join('');
+  openOv(cardHead(peerURL(p),okColor(p.c),nm,`${p.gid&&!isSolo(p.gid)?`${esc(roleName(p.gid,uid))} · ${esc(p.g||'')} · `:''}Lv ${p.lv||1}`)+
+    `<div class="doll peerdoll"><div class="dcol">${slot(g.w,'武器',0)}${slot(g.a,'衫',1)}${tat(g.t2,'紋身二')}</div><div class="hero"><img src="${peerURL(p)}" alt=""><div class="hstat"><span>攻 <b>${p.a!=null?Math.round(p.a):'?'}</b></span><span>守 <b>${Math.round(p.d||0)}</b></span></div></div><div class="dcol">${slot(g.j,'飾物',2)}${tat(g.t,'紋身一')}<div class="dslot">${keyTile(g.r,{c:'#4aa8ff'})}<small>${esc(ITEMS[g.r].n)}</small></div></div></div>
+    <div class="istat gearlist">${lines}${tl}</div>`+cardBtns(btns)); bindCard(btns); }
+const gearBtn=(uid,back)=>({t:'睇佢身上裝備',s:'武器、衫、飾物、交通、紋身',c:'alt',f:()=>gearCard(uid,back)});
 function friendCard(uid){ const p=PL[uid]; if(!p) return; const ok=mutual(uid)||(!S.gang.solo&&p.gid===S.gang.id), left=Math.max(0,txCap()-txToday());
   const btns=[];
   if(!isFriend(uid)) btns.push({t:'加返佢做朋友',c:'gold',f:()=>{ S.fr=(S.fr||[]).slice(-99); S.fr.push(uid); dirtyPlayer(); flushPlayer(true); save(); toast(`加咗 ${p.nm}`); friendCard(uid); if(sheetKind==='rank') openJh('friends'); }});
+  btns.push(gearBtn(uid,()=>friendCard(uid)));
   btns.push({t:'傾偈',c:'alt',f:()=>{ closeOv(); openDM(uid); }});
   btns.push({t:'轉錢',s:ok?`今日仲可以轉 $${fmt(left)} · 手續費 5%`:'要互相加咗朋友或者同字頭先轉得',c:'gold',dis:!ok||!DB,f:()=>transferCard(uid)});
   if(TRD()) btns.push({t:'交易裝備',s:ok||isFriend(uid)?'兩邊放裝備同錢，大家確認先成交':'要係朋友或者同字頭先交易得',c:'gold',dis:!(ok||isFriend(uid))||!DB,f:()=>openTrade(uid)});
@@ -3827,7 +3857,7 @@ setInterval(()=>{ if(S&&started) hud(); },400);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ save(); cloudSave(true); } else if(S&&started){ pushPresence(true); setTimeout(()=>pushPresence(true),2500); } });
 
 cam.x=1800; cam.y=4600; cam.z=.06;
-window.__turf={_sh:{kingCheck:(v,b)=>kingCheck(v,b),shareTick:()=>{ shT=0; shareTick(); },giveItem:o=>giveItem(o)},hqTick:()=>hqTick(),openMe:()=>openMe(),gainXP:x=>gainXP(x),gstat,glog,mstat,whTick:()=>{ whT=0; return whTick(); },whLoad,roleFx,rateOf:(v,r)=>rateOf(v,r),get QUESTS(){return QUESTS},questTick,talk,sceneURL,get RDS(){return RDS},get S(){return S},get ENC(){return ENC},get PL(){return PL},get NL(){return NL},V,VM,ST,SM,atkPow,defPow,P,cam,openVenue,doTask,doSearch,doSpecial,dropPk,board,king,isKing,myRank,addPts,collectAll,walkTo,ride,venuesNear,openBag,openRank,openJh,openGang,openTurf,openCrew,openMe,openWallet,computeHolders,joinGang,goSolo,gangMembers,gangCap,roleOf,get gangs(){return gangs},get HOLD(){return HOLD},visiblePeers,openPeer,myKings,simFight,enMax,stMax,box:()=>BOX.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),openBoxAt:i=>openBox(BOX[i]),dropGear,mkItem,equip,fx,fxDirty,wear,repairAll,ride,curBosses,bossState,bossTick,injectBlows(o){ Object.assign(BLOWS,o); rebuildBlows(); bump(); },claimKOs,openFoe,brawl,foeOf,simFight,get brawling(){return brawling},raidNow(){raidT=0;}};
+window.__turf={_gp:()=>gearPub(),_cg:g=>cleanGear(g),_gc:u=>gearCard(u),_sh:{kingCheck:(v,b)=>kingCheck(v,b),shareTick:()=>{ shT=0; shareTick(); },giveItem:o=>giveItem(o)},hqTick:()=>hqTick(),openMe:()=>openMe(),gainXP:x=>gainXP(x),gstat,glog,mstat,whTick:()=>{ whT=0; return whTick(); },whLoad,roleFx,rateOf:(v,r)=>rateOf(v,r),get QUESTS(){return QUESTS},questTick,talk,sceneURL,get RDS(){return RDS},get S(){return S},get ENC(){return ENC},get PL(){return PL},get NL(){return NL},V,VM,ST,SM,atkPow,defPow,P,cam,openVenue,doTask,doSearch,doSpecial,dropPk,board,king,isKing,myRank,addPts,collectAll,walkTo,ride,venuesNear,openBag,openRank,openJh,openGang,openTurf,openCrew,openMe,openWallet,computeHolders,joinGang,goSolo,gangMembers,gangCap,roleOf,get gangs(){return gangs},get HOLD(){return HOLD},visiblePeers,openPeer,myKings,simFight,enMax,stMax,box:()=>BOX.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),openBoxAt:i=>openBox(BOX[i]),dropGear,mkItem,equip,fx,fxDirty,wear,repairAll,ride,curBosses,bossState,bossTick,injectBlows(o){ Object.assign(BLOWS,o); rebuildBlows(); bump(); },claimKOs,openFoe,brawl,foeOf,simFight,get brawling(){return brawling},raidNow(){raidT=0;}};
 Object.assign(window.__turf,{cloudSave:(f,t)=>cloudSave(f,t),codex:()=>{ const items={}; for(const [k,it] of Object.entries(ITEMS)) items[k]={...it,art:artURL(k),ds:IDESC[k]||''};
   const tats={}; for(const [k,t] of Object.entries(TATS)) tats[k]={n:t.n,fx:t.fx,req:t.req,art:artURL(k)};
   const types={}; for(const [k,t] of Object.entries(TYPES)) types[k]={n:t.n,g:t.g,t:t.t,sp:t.sp||'',pk:t.pk||0,heal:t.heal||0,safe:t.safe||0,pawn:t.pawn||0};
