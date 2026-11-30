@@ -593,6 +593,13 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 .csum{display:flex;align-items:center;gap:12px;margin:4px 2px 10px;font-size:13px;color:#cfc5db;flex-wrap:wrap}.csum b{font-family:var(--num);font-size:22px;color:#3bf0ff;margin-right:4px}
 .cbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cbtn .btn{margin:0}
 .csec{display:flex;align-items:baseline;gap:8px;margin:14px 2px 6px;font-weight:900;color:#fff;font-size:14px}.csec small{color:var(--tx2);font-weight:700;font-size:11.5px}
+
+/* 2026-11-30: others' gear — details in place */
+.pgdet{margin:10px 0 4px;border:1px solid #3a3145;border-radius:14px;padding:10px;background:linear-gradient(180deg,#221a2a,#16111c);min-height:52px}
+.pgdet .istat{margin-top:8px}
+.pgh{display:flex;gap:10px;align-items:center;margin-bottom:6px}.pgh img{width:48px;height:48px;border-radius:12px;border:2px solid;background:#16111c;flex:none}
+.pgh span{display:flex;flex-direction:column;gap:2px;min-width:0}.pgh b{font-size:15px}.pgh small{font-size:11.5px;color:var(--tx2)}
+.peerdoll .dslot.pick .slot{outline:3px solid #ffd23f;outline-offset:2px;border-radius:14px}
 </style>
 </head>
 <body>
@@ -641,7 +648,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="1a1608fbb3";</script>
+<script>window.__BUILD="25f7a052e0";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=69b3b061"></script>
@@ -3578,9 +3585,19 @@ function gearCard(uid,back){ const p=PL[uid]||{}, g=p.ge, nm=p.nm||'玩家';
   const sum=Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="fxc">${fxStr(k,Math.round(v*10)/10)}</span>`).join('');
   openOv(cardHead(peerURL(p),okColor(p.c),nm,`${p.gid&&!isSolo(p.gid)?`${esc(roleName(p.gid,uid))} · ${esc(p.g||'')} · `:''}Lv ${p.lv||1}`)+
     `<div class="doll peerdoll"><div class="dcol">${slot(g.h,'頭',3)}${slot(g.a,'衫',1)}${slot(g.p,'褲',4)}${slot(g.f,'鞋',5)}</div><div class="hero"><img src="${peerURL(p)}" alt=""><div class="hstat"><span>攻 <b>${p.a!=null?Math.round(p.a):'?'}</b></span><span>守 <b>${Math.round(p.d||0)}</b></span></div><div class="dslot">${keyTile(g.r,{c:'#4aa8ff',e:g.re||0,tag:g.re?'+'+g.re:''})}<small>${esc(ITEMS[g.r].n)}</small></div></div><div class="dcol">${slot(g.w,'武器',0)}${slot(g.j,'飾物',2)}${tat(g.t,'紋身一',0)}${tat(g.t2,'紋身二',1)}</div></div>
-    <div class="sec">全身加成</div><div class="fxsum">${sum||'<span class="fxc">冇特效</span>'}</div><div class="note" style="font-size:12px;margin-top:8px">撳每件裝備睇詳細。</div>`+cardBtns(btns)); bindCard(btns);
-  ov.querySelectorAll('[data-pg]').forEach(el=>el.onclick=()=>peerItemCard(items[+el.dataset.pg],uid,back));
-  ov.querySelectorAll('[data-pt]').forEach(el=>el.onclick=()=>peerTatCard(tats[+el.dataset.pt],uid,back)); }
+    <div class="pgdet" id="pgDet"><div class="note" style="font-size:12px;margin:0">撳任何一件裝備或者紋身，詳細會喺呢度顯示。</div></div>
+    <div class="sec">全身加成</div><div class="fxsum">${sum||'<span class="fxc">冇特效</span>'}</div>`+cardBtns(btns)); bindCard(btns);
+  /* 2026-11-30: details open in place under the doll, so you can tap one piece after another without leaving the card
+     (before, a tap swapped the whole card and a quick second tap could land on 返去 and throw you back to the friend card) */
+  const pick=(el,html)=>{ ov.querySelectorAll('.peerdoll .dslot').forEach(d=>d.classList.remove('pick')); el.closest('.dslot').classList.add('pick'); $('pgDet').innerHTML=html; try{ $('pgDet').scrollIntoView({behavior:'smooth',block:'nearest'}); }catch(e){} };
+  ov.querySelectorAll('[data-pg]').forEach(el=>el.onclick=()=>{ const o=items[+el.dataset.pg]; if(o) pick(el,peerItemHTML(o)); });
+  ov.querySelectorAll('[data-pt]').forEach(el=>el.onclick=()=>{ const t=tats[+el.dataset.pt]; if(t) pick(el,peerTatHTML(t)); }); }
+function peerItemHTML(o){ const it=ITEMS[o.b], Q=QN[o.q], fx=iFx(o).filter(f=>FXN[f[0]]);
+  return `<div class="pgh"><img src="${artURL(o.b)}" alt="" style="border-color:${Q.c}"><span><b style="color:${Q.c}">${esc(iName(o))}</b><small>${Q.n} · ${it.odd?(it.s==='w'?'奇兵':`搞笑${SLOTN[it.s]}`):SLOTN[it.s]} · 款式 Lv ${it.lv}${broken(o)?' · 爛咗':''}</small></span></div>${descHTML(o.b)}
+    <div class="istat">${it.s!=='j'?`<div>${it.s==='w'?'攻擊':'防守'} <b>${iStat(o)}</b></div>`:''}${fx.map(f=>`<div>${fxStr(f[0],f[1])}</div>`).join('')}</div>`; }
+function peerTatHTML(t){ const m=TQM[t.q]*(1+.15*t.e);
+  return `<div class="pgh"><img src="${artURL(t.k)}" alt="" style="border-color:${QN[t.q].c}"><span><b style="color:${QN[t.q].c}">${QN[t.q].n}紋身「${esc(TATS[t.k].n)}」${t.e?` +${t.e}`:''}</b><small>紋身</small></span></div>
+    <div class="istat">${Object.entries(TATS[t.k].fx).map(([k,v])=>`<div>${fxStr(k,Math.round(v*m*10)/10)}</div>`).join('')}</div>`; }
 function peerItemCard(o,uid,back){ if(!o) return; const it=ITEMS[o.b], Q=QN[o.q], fx=iFx(o).filter(f=>FXN[f[0]]);
   const btns=[{t:'返去',c:'ghost',f:()=>gearCard(uid,back)}];
   openOv(cardHead(artURL(o.b),Q.c,iName(o),`${Q.n} · ${SLOTN[it.s]} · 款式 Lv ${it.lv}${broken(o)?' · 爛咗':''}`)+descHTML(o.b)+
