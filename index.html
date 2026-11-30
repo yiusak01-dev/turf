@@ -592,6 +592,8 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 /* 2026-11-30 小弟 */
 .csum{display:flex;align-items:center;gap:12px;margin:4px 2px 10px;font-size:13px;color:#cfc5db;flex-wrap:wrap}.csum b{font-family:var(--num);font-size:22px;color:#3bf0ff;margin-right:4px}
 .cbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cbtn .btn{margin:0}
+/* 2026-11-30: placeholder for 招兵令 gacha (like 擂台), not live yet */
+.soonbtn{margin-top:8px;width:100%;border:2px dashed rgba(255,210,63,.55)!important;opacity:.75;display:flex;flex-direction:column;align-items:center;line-height:1.2}.soonbtn small{font-size:11px;font-weight:700;opacity:.85}
 .csec{display:flex;align-items:baseline;gap:8px;margin:14px 2px 6px;font-weight:900;color:#fff;font-size:14px}.csec small{color:var(--tx2);font-weight:700;font-size:11.5px}
 
 /* 2026-11-30: others' gear — details in place */
@@ -653,7 +655,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="28a8323786";</script>
+<script>window.__BUILD="358efc8ccd";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=69b3b061"></script>
@@ -2904,6 +2906,7 @@ function openCrew(){
     `<div class="csum"><span><b>${atkPow()}</b>攻</span><span><b>${defPow()}</b>守</span><span>小弟 ${S.crew.length}/${crewCap()}</span><span>出戰 ${sq.size}</span>${injN?`<span style="color:#ff3b6b">受傷 ${injN}</span>`:''}</div>
      <div class="cbtn"><button class="btn gold" id="pack" ${S.cash<pack||full?'disabled':''}>招兵 · $${fmt(pack)}<small>${full?'人數滿咗，升級先加位':'精英28% 猛人7% 傳說1%'}</small></button>
        <button class="btn jade" id="sendAll" ${spare.length?'':'disabled'}>派晒後備出去<small>${spare.length?`${spare.length} 個得閒 · 出戰嗰啲留低`:'冇得閒嘅後備'}</small></button></div>
+     <button class="btn ghost soonbtn" disabled>🎟 招兵令抽卡 · 即將推出<small>十連抽 · 連續 50 抽冇傳說，下一抽一定傳說</small></button>
      ${jobsReady().length?`<button class="btn jade" id="jobAll" style="margin-top:8px">收晒做完嘢嘅小弟 · ${jobsReady().length} 個</button>`:''}
      ${S.crew.length?sec('出戰','最勁 5 個得閒嘅自動跟你打，佢哋嘅攻同守會加落你度',sqL)+sec('做緊嘢','返嚟就撳收數',jobs)+sec('後備','撳一個派出去、訓練或者遣散',rest)
        :'<div class="note">未有小弟。喺地圖上撳街頭人物，打贏佢就可以收佢；或者撳「招兵」即刻招一個。</div>'}`,'crew');
