@@ -562,7 +562,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="fb2602a7cb";</script>
+<script>window.__BUILD="8d24337cee";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=c53c8e4e"></script>
@@ -2959,7 +2959,7 @@ async function whTick(){ const G=GST(); if(!G||!S||!started||!MYID||now()-whT<20
 function memberCard(uid){ const gid=S.gang.id, p=PL[uid]; if(!p) return; const boss=gid===me(), role=roleOf(gid,uid), R=ROLE[role];
   const btns=[];
   if(uid!==me()) btns.push(gearBtn(uid,()=>memberCard(uid)));
-  if(TRD()&&uid!==me()) btns.push({t:'交易（裝備、錢）',s:'放裝備或者錢，兩邊確認先成交 · 只轉錢都得',c:'gold',dis:!DB,f:()=>openTrade(uid)});
+  if(TRD()&&uid!==me()) btns.push({t:'交易',s:'放裝備或者錢，兩邊確認先成交 · 只轉錢都得',c:'gold',dis:!DB,f:()=>openTrade(uid)});
   if(boss&&uid!==me()){ const cnt=k=>Object.values(S.grk||{}).filter(v=>v===k).length;
     const setRole=k=>{ S.gof=(S.gof||[]).filter(x=>x!==uid); S.grk={...(S.grk||{})}; delete S.grk[uid]; if(k!=='mem') S.grk[uid]=k; glog(k==='mem'?`撤咗 ${p.nm} 嘅${ROLE[role][0]}`:`封 ${p.nm} 做${ROLE[k][0]}`); writeGang(); save(); flushPlayer(true); toast(`${p.nm} 而家係${ROLE[k][0]}`); log(`封 ${p.nm} 做${ROLE[k][0]}`); closeOv(); openGang(); };
     for(const k of RANKROLES) if(role!==k) btns.push({t:`封做${ROLE[k][0]}`,s:`${ROLE[k][3]} · 而家 ${cnt(k)}/${ROLE[k][2]}`,c:'alt',dis:cnt(k)>=ROLE[k][2],f:()=>setRole(k)});
@@ -3312,7 +3312,7 @@ function friendCard(uid){ const p=PL[uid]; if(!p) return; const ok=mutual(uid)||
   btns.push(gearBtn(uid,()=>friendCard(uid)));
   btns.push({t:'傾偈',c:'alt',f:()=>{ closeOv(); openDM(uid); }});
   /* 2026-11-30: one door for both — the trade window takes gear and cash, so a plain 轉錢 is a trade with only cash in it */
-  if(TRD()) btns.push({t:'交易（裝備、錢）',s:ok||isFriend(uid)?`放裝備或者錢，兩邊確認先成交 · 只轉錢都得 · 收錢嗰邊收 95%`:'要係朋友或者同字頭先交易得',c:'gold',dis:!(ok||isFriend(uid))||!DB,f:()=>openTrade(uid)});
+  if(TRD()) btns.push({t:'交易',s:ok||isFriend(uid)?`放裝備或者錢，兩邊確認先成交 · 只轉錢都得 · 收錢嗰邊收 95%`:'要係朋友或者同字頭先交易得',c:'gold',dis:!(ok||isFriend(uid))||!DB,f:()=>openTrade(uid)});
   else btns.push({t:'轉錢',s:ok?`今日仲可以轉 $${fmt(left)} · 手續費 5%`:'要互相加咗朋友或者同字頭先轉得',c:'gold',dis:!ok||!DB,f:()=>transferCard(uid)});
   btns.push({t:'送一張 1 日機票',s:`$${fmt(ticketPrice())} · 佢喺外地可以飛嚟香港玩`,c:'alt',dis:!ok||!DB||S.cash<ticketPrice(),f:async()=>{ const c=ticketPrice(); if(S.cash<c) return; S.cash-=c; S.tks=(S.tks||[]); S.tks.push([uid,now()]); await writeOutbox(); save(); SFX.win(); toast(`送咗機票畀 ${p.nm}`); log(`送機票畀 ${p.nm}`); friendCard(uid); }});
   btns.push({t:'送 5 精力',s:'每日最多送 10 個人',c:'ghost',dis:!DB||(S.giftOut.d===today()&&(S.giftOut.l.includes(uid)||S.giftOut.l.length>=10)),f:async()=>{ await sendGift(uid); toast('送咗 5 精力'); friendCard(uid); }});
