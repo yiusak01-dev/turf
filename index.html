@@ -680,7 +680,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="02ba89f7f6";</script>
+<script>window.__BUILD="1a1e1cfdc9";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=69b3b061"></script>
@@ -2846,7 +2846,10 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop','stash'].i
   on('[data-flt]',d=>{ bagFilter=d.flt; openBag(); });
   if($('bSort')) $('bSort').onclick=()=>{ if(bagFilter!=='all'){ bagFilter='all'; openBag(); return; } const b2=[['new','最新','新攞到嘅排先'],['q','品質','傳說、史詩排先'],['atk','攻擊','武器排先，攻擊高嘅先'],['def','防守','衫排先，防守高嘅先'],['val','價值','最值錢嘅排先']].map(([k,n,d])=>({t:n,s:d,c:(S.bagSort||'new')===k?'gold':'ghost',f:()=>{ S.bagSort=k; save(); closeOv(); openBag(); }}));
     openOv('<h2 style="font-size:19px">點樣排？</h2>'+cardBtns(b2)); bindCard(b2); };
-  on('[data-slotf]',d=>{ bagFilter=bagFilter===d.slotf?'all':d.slotf; openBag(); if(bagFilter!=='all'){ const el=document.querySelector('#sheet .inv'); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); } });
+  /* 2026-12-01: tapping a worn piece opens its details straight away (players wanted to read their own weapon without
+     tapping something else first); the list below still narrows to that slot so swapping is one tap away */
+  on('[data-slotf]',d=>{ const o=eqItem(d.slotf); if(o){ bagFilter=d.slotf; openBag(); itemCard(o.id); return; }
+    bagFilter=bagFilter===d.slotf?'all':d.slotf; openBag(); if(bagFilter!=='all'){ const el=document.querySelector('#sheet .inv'); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); } });
   if($('bestOn')) $('bestOn').onclick=wearBest;
   { const d=document.querySelector('#sheet .mysum'); if(d) d.addEventListener('toggle',()=>{ SET.sumOff=!d.open; store.set('turf_set',SET); }); }
   on('[data-unlock]',()=>bagUnlockCard());
