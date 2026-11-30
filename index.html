@@ -454,7 +454,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 .glog div{padding:7px 2px;border-bottom:1px solid #2a2232;color:#e6deef;line-height:1.4}
 .glog time{float:right;font-size:11px;color:var(--tx2);margin-left:8px}
 .whtile{position:relative;cursor:pointer}
-.whtile i{position:absolute;left:2px;right:2px;bottom:2px;font-style:normal;font-size:10px;font-weight:900;text-align:center;background:#ffd23f;color:#140f19;border-radius:6px;padding:1px 0}
+.whtile>i{position:absolute;left:2px;right:2px;bottom:2px;font-style:normal;font-size:10px;font-weight:900;text-align:center;background:#ffd23f;color:#140f19;border-radius:6px;padding:1px 0}
 .whrow{cursor:pointer}
 .hqlist{margin-top:8px;border:1px solid #3a3145;border-radius:12px;padding:6px 10px;background:#17121d}
 .hqlist summary{cursor:pointer;font-weight:900;color:#cfc5db;padding:4px 0}
@@ -467,8 +467,8 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 #meBtn.gold10{border-color:#ffd23f!important;box-shadow:0 0 14px rgba(255,210,63,.55)}
 .whtile.dim{opacity:.45}
 .whtile.picked{outline:3px solid #ffd23f;border-radius:14px}
-.whtile.picked i{background:#3ccf91}
-.whtile i.lk{background:#8f98a3}
+.whtile.picked>i{background:#3ccf91}
+.whtile>i.lk{background:#8f98a3}
 .slot.locked span{font-size:14px;opacity:.5}
 .slot.locked{cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .slot.locked.buy{border-color:#ffd23f}
@@ -565,7 +565,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="37cb65dff2";</script>
+<script>window.__BUILD="870cdf6fea";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=69b3b061"></script>
@@ -646,6 +646,7 @@ const ITEMS={
   r6:{n:'直升機',s:'r',sp:5,fd:1,p:120000,lv:32,fly:1},
   c1:{n:'跌打酒',s:'c',hp:50,p:150,lv:1}, c2:{n:'凍檸茶',s:'c',en:15,p:150,lv:1}, c3:{n:'凍鴛鴦',s:'c',en:35,p:350,lv:1},
   c4:{n:'菠蘿油',s:'c',st:4,p:200,lv:1}, c5:{n:'燉雞湯',s:'c',hp:150,st:3,p:600,lv:1}, c6:{n:'人參燉湯',s:'c',hp:300,st:5,p:1200,lv:1},
+  c7:{n:'豬扒包',s:'c',st:10,p:500,lv:1}, c8:{n:'茶餐廳常餐',s:'c',st:20,p:1000,lv:1},
   x1:{n:'香蕉',s:'c',buff:'banana',p:0,lv:1},
   /* 奇兵: odd weapons, only from drops (about 1 in 15 weapon drops) */
   w20:{n:'牙刷',s:'w',a:4,p:120,lv:2,odd:1,fx:{crit:4}}, w21:{n:'鼻毛',s:'w',a:9,p:700,lv:5,odd:1,fx:{crit:8}},
@@ -655,9 +656,11 @@ const ITEMS={
 };
 const SLOTN={w:'武器',a:'衫',r:'交通',c:'補給'};
 /* the black market only sells a few refills a day, so cash cannot buy unlimited fighting */
-const DLIM={c1:10,c2:5,c3:5,c4:5,c5:3,c6:2};
+const DLIM={c1:10,c2:5,c3:5,c4:5,c5:3,c6:2,c7:3,c8:2};
 /* 2026-11-30: blood refills come in three sizes for early, mid and late game (max blood is 100 at Lv 1, 290 at Lv 20, 490 at Lv 40) */
-const HSIZE={c1:'細',c5:'中',c6:'大'};
+/* stamina refills too (2026-11-30): 菠蘿油 細 +4, 豬扒包 中 +10, 常餐 大 +20, all about $50 a point; drinks: 凍檸茶 細, 凍鴛鴦 中 */
+const HSIZE={c1:'細',c5:'中',c6:'大',c4:'細',c7:'中',c8:'大',c2:'細',c3:'中'};
+const CORD=['c1','c5','c6','c2','c3','c4','c7','c8'];
 const hpSize=k=>HSIZE[k]?`（${HSIZE[k]}）`:'';
 /* the refill a fight screen offers: the smallest you own that fills you up, else the biggest you own */
 function bestHeal(){ const own=['c1','c5','c6'].filter(k=>S.bag[k]>0); if(!own.length) return undefined; const miss=hpMax()-S.hp; return own.find(k=>ITEMS[k].hp>=miss)||own.at(-1); }
@@ -748,7 +751,7 @@ const tatS=k=>{ S.tatQ=S.tatQ||{}; return S.tatQ[k]||(S.tatQ[k]={q:0,e:0}); };
 function tatFx(k){ const t=TATS[k], g=tatS(k), m=TQM[g.q]*(1+.15*g.e), out={}; for(const [a,b] of Object.entries(t.fx)) out[a]=Math.round(b*m*10)/10; return out; }
 const tatEnhCost=k=>{ const g=tatS(k); return 300*(g.q+1)*(g.e+1); }, tatUpCost=k=>{ const g=tatS(k); return 2000*(g.q+1)*(g.q+1); };
 /* one funny line per item, shown on its card */
-const IDESC={"w1": "人字拖一拍落去，對方未痛你自己先笑。", "w2": "阿媽留低嘅傳家寶，見過嘅人都驚。", "w3": "大排檔隨手攞，打完仲可以坐低飲杯嘢。", "w4": "工地執返嚟，簡單直接。", "w5": "香港冇人打棒球，但人人屋企都有支。", "w6": "學人揮兩下，小心打中自己後尾枕。", "w7": "街市師傅借嚟嘅，記得還。", "w8": "夏天切西瓜用，其他時間唔好問。", "w9": "關二哥同款，拎出嚟啲人自動企好。", "w10": "飲完唔好掉，仲有用。", "w11": "落雨遮雨，唔落雨遮仇家。", "w12": "車房師傅嘅心頭好，扭螺絲扭乜都得。", "w13": "甩甩下，連打兩下好順手。", "w14": "一甩就長，好有型。", "w15": "阿媽廚房順手借，煮完飯先還。", "w16": "行山開路專用，真係開山都得。", "w17": "睇得太多日本片嘅後果。", "w18": "一出場，全場靜晒。", "w20": "柄磨尖咗，刷完牙順手自衛。", "w21": "細細條，但插中好痛。", "w22": "炒完小炒皇順手拍落去，有鑊氣。", "w23": "射濕對方，佢分心嗰陣你出手。", "w24": "細個玩到大，終於派上用場。", "w25": "唔知邊度嚟，最好唔好問。", "w26": "一槍散開，邊個近邊個中。", "a1": "茶記標準裝束，出汗都要有型。", "a2": "球隊借嚟，號碼係老大揀嘅。", "a3": "九十年代古惑仔指定動作。", "a4": "夏天著都要扮唔熱。", "a5": "越花越大隻，一睇就知係江湖人。", "a6": "唔靚，但係會救命。", "a7": "條金鏈係重點，件恤衫係附送。", "a8": "著白色就唔可以污糟，所以一定要贏。", "a9": "老大出場服，坐低飲茶都有威。", "a10": "晨運伯伯同款，舒服至上。", "a11": "黑色耐髒，你明㗎啦。", "a12": "喺石屎森林迷彩冇乜用，但係型。", "a13": "冇袖，方便展示紋身。", "a14": "飲宴同講數兩用。", "a15": "有啲重，但值得。", "a16": "一行起嚟後面擺動，電影感十足。", "a17": "唔怕人見，最怕人見唔到。", "a18": "傳說中坐館先夠格著。", "j1": "阿嫲求返嚟，保佑執到好嘢。", "j2": "細細條，戴住出手特別準。", "j3": "泰國帶返嚟，差佬見到都繞路。", "j4": "撞爛咗就係幫你擋咗一劫。", "j5": "粗過手指先叫金頸鏈。", "j6": "打落去有印。", "j7": "收數嗰陣望下錶，對方即刻識做。", "j8": "一伸手，大家就知你係邊個。", "r0": "免費，仲可以減肥。", "r1": "走佬必備。", "r2": "新界行村一流。", "r3": "窄巷穿插，差佬追唔到。", "r4": "終於唔使逼地鐵。", "r5": "引擎聲一響，成條街望住你。", "r6": "塞車？咩係塞車？", "c1": "擦完成身藥油味，但好返。", "c2": "少甜，飲完即刻有精神。", "c3": "咖啡加奶茶，雙重提神。", "c4": "牛油要夠厚，食完有力打多兩場。", "c5": "阿媽煲，飲完乜都好返。", "c6": "人參加老雞燉足四個鐘，打到殘都飲返轉頭。", "x1": "唔知點解搜到，食咗防守好咗。"};
+const IDESC={"w1": "人字拖一拍落去，對方未痛你自己先笑。", "w2": "阿媽留低嘅傳家寶，見過嘅人都驚。", "w3": "大排檔隨手攞，打完仲可以坐低飲杯嘢。", "w4": "工地執返嚟，簡單直接。", "w5": "香港冇人打棒球，但人人屋企都有支。", "w6": "學人揮兩下，小心打中自己後尾枕。", "w7": "街市師傅借嚟嘅，記得還。", "w8": "夏天切西瓜用，其他時間唔好問。", "w9": "關二哥同款，拎出嚟啲人自動企好。", "w10": "飲完唔好掉，仲有用。", "w11": "落雨遮雨，唔落雨遮仇家。", "w12": "車房師傅嘅心頭好，扭螺絲扭乜都得。", "w13": "甩甩下，連打兩下好順手。", "w14": "一甩就長，好有型。", "w15": "阿媽廚房順手借，煮完飯先還。", "w16": "行山開路專用，真係開山都得。", "w17": "睇得太多日本片嘅後果。", "w18": "一出場，全場靜晒。", "w20": "柄磨尖咗，刷完牙順手自衛。", "w21": "細細條，但插中好痛。", "w22": "炒完小炒皇順手拍落去，有鑊氣。", "w23": "射濕對方，佢分心嗰陣你出手。", "w24": "細個玩到大，終於派上用場。", "w25": "唔知邊度嚟，最好唔好問。", "w26": "一槍散開，邊個近邊個中。", "a1": "茶記標準裝束，出汗都要有型。", "a2": "球隊借嚟，號碼係老大揀嘅。", "a3": "九十年代古惑仔指定動作。", "a4": "夏天著都要扮唔熱。", "a5": "越花越大隻，一睇就知係江湖人。", "a6": "唔靚，但係會救命。", "a7": "條金鏈係重點，件恤衫係附送。", "a8": "著白色就唔可以污糟，所以一定要贏。", "a9": "老大出場服，坐低飲茶都有威。", "a10": "晨運伯伯同款，舒服至上。", "a11": "黑色耐髒，你明㗎啦。", "a12": "喺石屎森林迷彩冇乜用，但係型。", "a13": "冇袖，方便展示紋身。", "a14": "飲宴同講數兩用。", "a15": "有啲重，但值得。", "a16": "一行起嚟後面擺動，電影感十足。", "a17": "唔怕人見，最怕人見唔到。", "a18": "傳說中坐館先夠格著。", "j1": "阿嫲求返嚟，保佑執到好嘢。", "j2": "細細條，戴住出手特別準。", "j3": "泰國帶返嚟，差佬見到都繞路。", "j4": "撞爛咗就係幫你擋咗一劫。", "j5": "粗過手指先叫金頸鏈。", "j6": "打落去有印。", "j7": "收數嗰陣望下錶，對方即刻識做。", "j8": "一伸手，大家就知你係邊個。", "r0": "免費，仲可以減肥。", "r1": "走佬必備。", "r2": "新界行村一流。", "r3": "窄巷穿插，差佬追唔到。", "r4": "終於唔使逼地鐵。", "r5": "引擎聲一響，成條街望住你。", "r6": "塞車？咩係塞車？", "c1": "擦完成身藥油味，但好返。", "c2": "少甜，飲完即刻有精神。", "c3": "咖啡加奶茶，雙重提神。", "c4": "牛油要夠厚，食完有力打多兩場。", "c5": "阿媽煲，飲完乜都好返。", "c6": "人參加老雞燉足四個鐘，打到殘都飲返轉頭。", "c7": "茶餐廳豬扒包，一啖落去成個人醒晒。", "c8": "火腿通粉、煎蛋、牛油多士加杯熱飲，食飽可以打通宵。", "x1": "唔知點解搜到，食咗防守好咗。"};
 const descHTML=k=>IDESC[k]?`<div style="color:var(--tx2);font-size:13px;font-style:italic;padding:0 2px">「${IDESC[k]}」</div>`:'';
 /* bag: 背包一 is 30 slots; 背包二 and 背包三 (up to 90) open one slot at a time for cash — later also for 金條 / points */
 const INVCAP=30, BAGMAX=90, BAGPG=30;
@@ -1197,7 +1200,7 @@ function regenTo(t){ if(!S) return; const last=S.rgT||S.saved||t; S.rgT=t; const
   if(S.en<enMax()) S.en=Math.min(enMax(),S.en+el/ENSEC); if(S.st<stMax()) S.st=Math.min(stMax(),S.st+el/STSEC); if(S.hp<hpMax()) S.hp=Math.min(hpMax(),S.hp+hpMax()*HPREG*el/60); }
 function regenInfo(k){ const left=m=>{ const t=Math.max(1,Math.ceil(m)); return t<60?`${t} 分鐘`:`${Math.floor(t/60)} 個鐘${t%60?` ${t%60} 分`:''}`; };
   if(k==='en'){ const m=(enMax()-S.en)*ENSEC/60; return S.en>=enMax()?'精力滿咗，去做嘢啦':`精力每分鐘回 1 點，${left(m)}後回滿。急用可以飲凍檸茶或者凍鴛鴦`; }
-  if(k==='st'){ const m=(stMax()-S.st)*STSEC/60; return S.st>=stMax()?'體力滿咗，可以去打':`體力每 3 分鐘回 1 點，${left(m)}後回滿。急用可以食菠蘿油`; }
+  if(k==='st'){ const m=(stMax()-S.st)*STSEC/60; return S.st>=stMax()?'體力滿咗，可以去打':`體力每 3 分鐘回 1 點，${left(m)}後回滿。急用可以食菠蘿油（細）、豬扒包（中）或者常餐（大）`; }
   const m=(hpMax()-S.hp)/(hpMax()*HPREG); return S.hp>=hpMax()?'血滿咗':`血每分鐘回 2%，${left(m)}後回滿。急用可以飲跌打酒或者去跌打館`; }
 document.querySelectorAll('[data-rg]').forEach(el=>el.addEventListener('click',()=>{ if(S) toast(regenInfo(el.dataset.rg)); }));
 const hmOf=lv=>100+10*(Math.max(1,lv)-1);
@@ -2458,6 +2461,8 @@ const MISC_ART={
  c2:`<path d="M16 14h32l-4 42H20z" fill="rgba(200,120,40,.85)" stroke="${ARTK}" stroke-width="2.5"/><path d="M17 22h30" stroke="#fff" stroke-width="2" opacity=".6"/><ellipse cx="38" cy="14" rx="8" ry="4" fill="#ffe14a" stroke="${ARTK}" stroke-width="1.5"/><path d="M40 4l-4 40" stroke="#ff3b6b" stroke-width="3"/><rect x="22" y="26" width="6" height="6" fill="#bff0ff" opacity=".7"/><rect x="31" y="34" width="6" height="6" fill="#bff0ff" opacity=".7"/>`,
  c3:`<path d="M16 14h32l-4 42H20z" fill="#5a3418" stroke="${ARTK}" stroke-width="2.5"/><path d="M18 34h28l-2 22H20z" fill="#c98a4a"/><path d="M17 22h30" stroke="#fff" stroke-width="2" opacity=".5"/><path d="M40 4l-4 40" stroke="#3bf0ff" stroke-width="3"/>`,
  c4:`<path d="M10 40q0-22 22-22t22 22q0 8-22 8T10 40z" fill="#e8a43a" stroke="${ARTK}" stroke-width="2.5"/><path d="M16 30l8 8 8-8 8 8 8-8M14 38l8-8 8 8 8-8 8 8" fill="none" stroke="#a5661a" stroke-width="1.8"/><rect x="24" y="22" width="16" height="10" rx="2" fill="#ffe88a" stroke="${ARTK}" stroke-width="1.5"/>`,
+ c7:`<path d="M10 34q0-16 22-16t22 16z" fill="#e8a43a" stroke="${ARTK}" stroke-width="2.5"/><circle cx="24" cy="25" r="1.3" fill="#fff6d8"/><circle cx="32" cy="22" r="1.3" fill="#fff6d8"/><circle cx="40" cy="25" r="1.3" fill="#fff6d8"/><path d="M7 37q12-5 25 0t25 0l-2 6q-11 3-23 0T9 43z" fill="#8a4a24" stroke="${ARTK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 44h40q0 10-20 10T12 44z" fill="#f0c070" stroke="${ARTK}" stroke-width="2.5"/>`,
+ c8:`<ellipse cx="30" cy="42" rx="26" ry="13" fill="#f6f3ec" stroke="${ARTK}" stroke-width="2.5"/><path d="M14 38q2-8 10-7t9 6q4 6-4 9t-14-2z" fill="#fff" stroke="${ARTK}" stroke-width="2"/><circle cx="23" cy="38" r="4.5" fill="#ffb21f" stroke="${ARTK}" stroke-width="1.5"/><rect x="34" y="34" width="16" height="12" rx="2" fill="#e8a43a" stroke="${ARTK}" stroke-width="2" transform="rotate(-8 42 40)"/><path d="M36 38h12" stroke="#ffe88a" stroke-width="2.5" transform="rotate(-8 42 40)"/><path d="M48 12h10v14q0 5-5 5t-5-5z" fill="#c46a3a" stroke="${ARTK}" stroke-width="2.2"/><path d="M58 16q4 0 4 4t-4 4" fill="none" stroke="${ARTK}" stroke-width="2"/>`,
  c6:`<path d="M14 26h36v18q0 12-18 12T14 44z" fill="#a0522d" stroke="${ARTK}" stroke-width="2.5"/><path d="M12 26h40" stroke="${ARTK}" stroke-width="3" stroke-linecap="round"/><path d="M20 26q0-10 12-10t12 10" fill="#c46a3a" stroke="${ARTK}" stroke-width="2.5"/><circle cx="32" cy="14" r="3" fill="#e8b84a" stroke="${ARTK}" stroke-width="2"/><path d="M24 36q8-6 16 0M28 44q4 -8 8 -2M32 40v12" stroke="#f0d9a0" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
  c5:`<path d="M10 28h44v6q0 18-22 18T10 34z" fill="#c9ced6" stroke="${ARTK}" stroke-width="2.5"/><ellipse cx="32" cy="28" rx="22" ry="6" fill="#e8b84a" stroke="${ARTK}" stroke-width="2"/><path d="M6 32h6M52 32h6" stroke="${ARTK}" stroke-width="3" stroke-linecap="round"/><path d="M24 20q-3-5 0-9M32 20q-3-5 0-9M40 20q-3-5 0-9" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>`,
  x1:`<path d="M14 22q6 28 34 30 6 0 4-4-22-4-28-28-1-6-6-4z" fill="#ffe14a" stroke="${ARTK}" stroke-width="2.5"/><path d="M14 22l-3-8 5-1 2 7" fill="#5a3a22" stroke="${ARTK}" stroke-width="1.5"/>`,
@@ -2558,7 +2563,7 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop','stash'].i
         <button class="mini gold" data-craft="${esc(g.k)}" ${S.cash<fee?'disabled':''}>合成<br>$${fmt(fee)}</button><small>${g.l.length} 件${QN[g.q].n}${esc(ITEMS[g.b].n)} → <b style="color:${nq.c}">${nq.n}${esc(out.n)}</b></small></div>`; }).join('')
       :`<div class="note">未有 3 件一模一樣（同款同品質）嘅裝備。黑市買 3 件同款都合得。</div>`;
   } else {
-    const ks=Object.keys(ITEMS).filter(k=>ITEMS[k].p>0&&!ITEMS[k].odd&&(['w','a','j','c'].includes(ITEMS[k].s)||(ITEMS[k].s==='r'&&!S.bag[k]))).sort((a,b)=>'wajrc'.indexOf(ITEMS[a].s)-'wajrc'.indexOf(ITEMS[b].s)||ITEMS[a].lv-ITEMS[b].lv);
+    const ks=Object.keys(ITEMS).filter(k=>ITEMS[k].p>0&&!ITEMS[k].odd&&(['w','a','j','c'].includes(ITEMS[k].s)||(ITEMS[k].s==='r'&&!S.bag[k]))).sort((a,b)=>'wajrc'.indexOf(ITEMS[a].s)-'wajrc'.indexOf(ITEMS[b].s)||ITEMS[a].lv-ITEMS[b].lv||CORD.indexOf(a)-CORD.indexOf(b));
     body=`<div class="note">黑市只賣<b style="color:${QN[0].c}">普通</b>貨。撳一格睇詳情同買。<br><b>灰色</b>係你未夠級買：升到格仔上面寫嘅 Lv 就買得。執到、合成或者人哋送嘅裝備冇等級限制，邊件都裝得。</div>`;
     for(const [s,n] of [['w','武器'],['a','衫'],['j','飾物'],['r','交通'],['c','補給']]){ const list=ks.filter(k=>ITEMS[k].s===s); if(!list.length) continue;
       body+=`<div class="sec">${n}</div><div class="inv">${list.map(k=>{ const it=ITEMS[k], lock=it.lv>S.lv, lim=buyLeft(k); return `<div class="shopt ${lock?'lock':''}">${keyTile(k,{c:'#8f98a3',attr:`data-shop="${k}"`,tag:lock?`Lv${it.lv}`:lim===0?'買晒':(HSIZE[k]||'')})}<small>${lock?`Lv ${it.lv} 先買到`:'$'+fmt(itemPrice(k))}</small></div>`; }).join('')}</div>`; }
