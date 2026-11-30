@@ -519,6 +519,18 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 .gcmp>div.up:only-of-type{display:block}
 .quest.upd{border-color:#3ccf91;background:linear-gradient(90deg,#123024,#16111c)}
 .quest.upd b{color:#3ccf91}
+
+/* 2026-11-30 main screen: slim top, ⚙ settings, people on the left, map actions on the right, map filter under the top bar */
+.rgts{display:none!important}
+.setb{pointer-events:auto;flex:none;width:46px;border-radius:14px;background:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 rgba(0,0,0,.25);display:grid;place-items:center;color:#cfc5db;padding:0}
+.setb svg{width:22px;height:22px}
+#privBtn,#centerBtn{display:none!important}
+.side{bottom:auto;top:calc(var(--hudB,180px) + 46px)}
+#gpsBtn.away{border-color:var(--gold);color:var(--gold);box-shadow:0 0 12px rgba(255,210,63,.45)}
+.mseg{position:fixed;z-index:5;left:max(10px, env(safe-area-inset-left, 0px));top:calc(var(--hudB,180px) + 6px);display:flex;gap:2px;background:rgba(29,26,34,.94);border:2px solid var(--line);border-radius:13px;padding:2px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.mseg button{white-space:nowrap;border:0;background:none;color:#cfc5db;font-weight:900;font-size:11.5px;border-radius:10px;padding:5px 9px;font-family:inherit}
+.mseg button[aria-pressed="true"]{background:var(--gold);color:var(--ink)}
+.pkav{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:19px;color:#140f19}
 </style>
 </head>
 <body>
@@ -527,6 +539,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
   <div class="bar">
     <button class="me" id="meBtn" aria-label="我嘅資料"><img id="meImg" alt=""><span class="t"><b id="meName">未入會</b><small id="meRank"><span>Lv 1</span></small><span class="xp"><i id="xpBar"></i></span></span><span class="dot" id="meDot" hidden style="top:2px;right:2px"></span></button>
     <button class="cash" id="cashBtn" aria-label="銀行"><i></i><span id="cashTxt">$0</span></button>
+    <button class="setb" id="setBtn" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
   </div>
   <div class="pills">
     <div class="pill" data-rg="en" title="精力：做嘢用"><b style="color:var(--en)">精力</b><span class="m"><i id="enBar" style="background:var(--en)"></i></span><span id="enTxt">0</span></div>
@@ -542,9 +555,9 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 </div>
 <div class="side left">
   <button class="fab" id="chatBtn" aria-label="傾偈"><b>傾</b>傾偈<span class="dot" id="chatDot" hidden style="top:-3px;right:-3px"></span></button>
+  <button class="fab" id="frBtn" aria-label="朋友"><b>友</b>朋友<span class="dot" id="frDot" hidden style="top:-3px;right:-3px"></span></button>
   <button class="fab" id="missBtn" aria-label="任務"><b>任</b>任務<span class="dot" id="missDot" hidden style="top:-3px;right:-3px"></span></button>
   <button class="fab" id="logBtn" aria-label="記錄"><b>記</b>記錄<span class="dot" id="logDot" hidden style="top:-3px;right:-3px"></span></button>
-  <button class="fab" id="helpBtn" aria-label="玩法"><b>?</b>玩法</button>
 </div>
 <div class="side">
   <button class="fab" id="findBtn" aria-label="搵地方"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg><span>搵地方</span></button>
@@ -554,6 +567,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
   <button class="fab" id="gpsBtn" aria-label="真實定位"><b style="font-size:13px">GPS</b></button>
   <button class="fab" id="centerBtn" aria-label="返去自己位置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
 </div>
+<div class="mseg" id="mapSeg" hidden><button data-mm="key">重點</button><button data-mm="all">全部地方</button><button data-mm="ppl">只睇人</button></div>
 <div class="dock"><nav>
   <button id="tCrew" style="--c:#3bf0ff"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2.5 20c.6-4 2.8-6 5.5-6s4.9 2 5.5 6M13.5 15.2c.9-.8 1.9-1.2 3-1.2 2.3 0 4 1.7 4.6 5.5"/></svg></span>小弟<span class="bdg" id="crewBdg" hidden></span></button>
   <button id="tBag" style="--c:#c77dff"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/><path d="M9.5 12.5h5"/></svg></span>背包<span class="bdg" id="bagBdg" hidden></span></button>
@@ -565,7 +579,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="5106a4827a";</script>
+<script>window.__BUILD="36d1029e92";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=69b3b061"></script>
@@ -1534,7 +1548,20 @@ function logTarget(m,meta){ if(meta&&(VM[meta.v]||(meta.u&&PL[meta.u]))) return 
   const mm=/喺 (.+?) 打咗你|搶咗你 (.+?) 嘅龍頭|失咗 (.+?) 嘅 ?龍頭|做咗 (?:\S+ )?(.+?) 嘅 ?龍頭|攞到龍頭.*?(.+)$/.exec(m); const nm=mm&&(mm[1]||mm[2]||mm[3]||mm[4]); if(!nm) return null;
   const vs=V.filter(v=>v.n===nm.trim()); if(!vs.length) return null; const v=vs.find(x=>S.pts[x.id])||vs.sort((a,b)=>dist(a,P)-dist(b,P))[0]; return {v:v.id}; }
 $('logBtn').onclick=()=>{ if(S&&started) openLog(); };
-$('helpBtn').onclick=()=>{ if(S&&started) showHelp(); };
+$('setBtn').onclick=()=>{ if(S&&started) openSettings(); };
+$('frBtn').onclick=()=>{ if(S&&started) openFriends(); };
+function openFriends(){ openSheet('friends',H('朋友','加朋友、私訊、交易',icoBox('友','#3bf0ff')),friendsTab(),'friends'); bindFriends(openFriends); }
+/* map filter: 重點 (people, big places, your own and your gang's turf, places other players hold, the quest place, anything in reach),
+   全部地方 (every shop, like before), 只睇人 (people only). Remembered on this device. */
+const mapMode=()=>SET.mapMode==='all'||SET.mapMode==='ppl'?SET.mapMode:'key';
+function keyVenue(v){ if(v.t>=4||v.lm||v.k==='flag'||v.k==='stn'||!S) return true; if(S.pts[v.id]>0||S.qt===v.id||near(v)) return true;
+  if(v.ty.safe){ const h=flagHolder(v.id); return !!h&&h[2]===myGid(); } return king(v).k!=='npc'; }
+const venueShown=v=>{ const m=mapMode(); return m==='all'?true:m==='ppl'?false:keyVenue(v); };
+function mapSegUI(){ const el=$('mapSeg'); if(!el) return; el.hidden=!(S&&started); el.querySelectorAll('[data-mm]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mm===mapMode()))); }
+$('mapSeg').addEventListener('click',e=>{ const b=e.target.closest('[data-mm]'); if(!b) return; SET.mapMode=b.dataset.mm; store.set('turf_set',SET); mapSegUI(); toast(b.dataset.mm==='key'?'只顯示重點地方同人':b.dataset.mm==='all'?'顯示全部地方':'只顯示玩家'); });
+/* the rails and the map filter sit just under the top bar, whatever height it has right now */
+function layoutHud(){ const h=document.querySelector('.hud'); if(!h) return; const b=Math.round(h.getBoundingClientRect().bottom); if(b!==layoutHud.b){ layoutHud.b=b; document.documentElement.style.setProperty('--hudB',b+'px'); } }
+try{ new ResizeObserver(layoutHud).observe(document.querySelector('.hud')); }catch(e){} addEventListener('resize',layoutHud); setTimeout(layoutHud,0);
 async function sendChat(m){ if(!DB||!MYID) return; S.myMsgs=(S.myMsgs||[]).slice(-7); S.myMsgs.push([now(),m]); try{ await DB.doc('chat/'+MYID).set({gid:S.gang.id,nm:S.nm,msgs:S.myMsgs}); }catch(e){ dbFail(); } }
 
 /* ================= player & encounters ================= */
@@ -1664,12 +1691,12 @@ function drawVenues(t){
   const showShops=cam.z>=.11, showBig=cam.z>=.045, labels=cam.z>=.3;
   const vx0=wx(-40),vy0=wy(-40),vx1=wx(Wd+40),vy1=wy(Ht+40);
   let list=showShops?venuesNear((vx0+vx1)/2,(vy0+vy1)/2,Math.max(vx1-vx0,vy1-vy0)/2):V.filter(v=>v.t>=4||v.k==='flag'||v.lm);
-  if(S&&!showBig){ drawTurfDots(); }
+  if(S&&!showBig){ if(mapMode()!=='ppl') drawTurfDots(); }
   else if(S&&!showShops){ const T=turfCache(), have=new Set(list); list=list.concat(T.mine.map(x=>x.v).filter(v=>!have.has(v)),T.mate.filter(v=>!have.has(v))); }
   const SZQ=[13,15,17,20,24,28], sz0=clamp(cam.z*85,13,28), sz=SZQ.reduce((a,b)=>Math.abs(b-sz0)<Math.abs(a-sz0)?b:a);
   /* real map is dense: small shops fade in as you zoom (stable per shop), labels never overlap */
   const keep1=clamp((cam.z-.1)/.2,0,1), lab=[], LH=15;
-  const vis=[]; for(const v of list){ if(v.k==='stn') continue; if(!showBig&&v.k!=='flag') continue;
+  const vis=[]; for(const v of list){ if(v.k==='stn') continue; if(!showBig&&v.k!=='flag') continue; if(!venueShown(v)) continue;
     if(v.x<vx0||v.x>vx1||v.y<vy0||v.y>vy1) continue; if(v.t<=1&&v.k!=='flag'&&v.hs>keep1&&!(S&&S.pts[v.id]>0)&&!near(v)) continue; vis.push(v); }
   /* at most one icon per screen cell: big places, your own and the ones in reach win */
   const pri=v=>(v.t>=4?100:0)+((S&&S.pts[v.id]>0)?50:0)+(near(v)?40:0)+v.t*5+(1-v.hs);
@@ -1677,7 +1704,7 @@ function drawVenues(t){
   for(const v of vis){ const px=sx(v.x), py=sy(v.y), cx=Math.floor(px/D), cy=Math.floor(py/D); let hit=false;
     if(pri(v)<100) for(let i=-1;i<=1&&!hit;i++) for(let j=-1;j<=1&&!hit;j++){ const a=occ.get((cx+i)+','+(cy+j)); if(a) for(const q of a) if(Math.abs(q[0]-px)<D&&Math.abs(q[1]-py)<D){ hit=true; break; } }
     if(hit) continue; const k=cx+','+cy; if(!occ.has(k)) occ.set(k,[]); occ.get(k).push([px,py]); shown.push(v); }
-  vis.length=0; for(let i=shown.length-1;i>=0;i--) vis.push(shown[i]);
+  vis.length=0; for(let i=shown.length-1;i>=0;i--) vis.push(shown[i]); VDRAWN=new Set(vis);
   const free=(x,y,w)=>{ for(const r of lab) if(Math.abs(r[0]-x)<(r[2]+w)/2+2&&Math.abs(r[1]-y)<LH) return false; lab.push([x,y,w]); return true; };
   const labQ=[];
   for(const v of vis){
@@ -1691,7 +1718,8 @@ function drawVenues(t){
     ctx.font=`900 ${big?12.5:11}px "Noto Sans HK",sans-serif`; ctx.strokeText(v.n,x,y); ctx.fillText(v.n,x,y); }
 }
 function flagMark(x,y,col,size){ ctx.strokeStyle='#1d1a22'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x,y-size*1.6); ctx.stroke(); ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(x,y-size*1.6); ctx.lineTo(x+size*1.1,y-size*1.3); ctx.lineTo(x,y-size); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-function drawStations(t){
+let VDRAWN=null;
+function drawStations(t){ if(mapMode()==='ppl') return;
   const labels=cam.z>.07;
   for(const s of ST){ const v=VM[s.id]; const x=sx(s.x), y=sy(s.y); if(x<-60||x>Wd+60||y<-60||y>Ht+60) continue;
     const kp=king(v), o=kp.k==='npc'?null:{o:'p'}, col=okColor(kp.c), mine=kp.k==='me', r=(s.tier===3?11:s.tier===2?9:7)*clamp(cam.z/.09,.7,1.3);
@@ -1704,7 +1732,7 @@ function drawStations(t){
     if(labels||s.tier===3){ ctx.font=`900 ${s.tier===3?13:12}px "Noto Sans HK",sans-serif`; ctx.textAlign='center'; ctx.textBaseline='top'; ctx.lineWidth=4; ctx.strokeStyle='rgba(10,8,14,.92)'; ctx.strokeText(s.zh,x,y+r+5); ctx.fillStyle='#ffffff'; ctx.fillText(s.zh,x,y+r+5); }
   }
 }
-function drawLandmarks(t){ if(!S) return; if(holdersDirty||now()-holdT>5000) computeHolders();
+function drawLandmarks(t){ if(!S||mapMode()==='ppl') return; if(holdersDirty||now()-holdT>5000) computeHolders();
   for(const d of DIST){ const v=VM[LMK[d.n]]; if(!v) continue; const x=sx(v.x), y=sy(v.y); if(x<-80||x>Wd+80||y<-80||y>Ht+80) continue;
     const h=HOLD[d.n]||{}, info=holderInfo(h.gid), col=okColor(info.c), mine=h.gid===myGid(), sc=clamp(cam.z/.12,.75,1.25);
     const ph=46*sc, fx=x+10*sc, top=y-ph-8*sc; const wave=Math.sin(t/300+v.hs*6)*3*sc;
@@ -1714,7 +1742,7 @@ function drawLandmarks(t){ if(!S) return; if(holdersDirty||now()-holdT>5000) com
     ctx.font=`900 ${Math.round(11*sc)}px "Noto Sans HK",sans-serif`; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.lineWidth=3; ctx.strokeStyle='rgba(10,8,14,.92)';
     const lab=info.n.slice(0,5); ctx.strokeText(lab,fx+40*sc,top+9*sc+wave); ctx.fillStyle=mine?'#ffd23f':'#fff'; ctx.fillText(lab,fx+40*sc,top+9*sc+wave);
     if(cam.z<.11){ ctx.font='900 11px "Noto Sans HK",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='top'; ctx.strokeText(v.n,x,y+8); ctx.fillStyle='#ffd23f'; ctx.fillText(v.n,x,y+8); } } }
-function drawBoss(t){ if(!S) return; for(const B of curBosses()){ if(bossState(B.key).ko) continue; const v=B.v, x=sx(v.x), y=sy(v.y); if(x<-80||x>Wd+80||y<-80||y>Ht+80) continue;
+function drawBoss(t){ if(!S||mapMode()==='ppl') return; for(const B of curBosses()){ if(bossState(B.key).ko) continue; const v=B.v, x=sx(v.x), y=sy(v.y); if(x<-80||x>Wd+80||y<-80||y>Ht+80) continue;
   const pr=(Math.sin(t/260+v.hs*6)+1)/2, r=24+pr*9; ctx.save(); ctx.strokeStyle=`rgba(255,59,107,${.9-pr*.6})`; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.stroke();
   ctx.shadowColor='#ff3b6b'; ctx.shadowBlur=14; ctx.fillStyle='#ff3b6b'; ctx.beginPath(); ctx.arc(x-24,y-28,12,0,7); ctx.fill(); ctx.restore();
   ctx.font='900 13px "Noto Sans HK",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle='#fff'; ctx.fillText('懸',x-24,y-28);
@@ -1730,7 +1758,7 @@ function tickBox(){ if(!S) return; BOX=BOX.filter(b=>b.exp>now()&&dist(b,P)<3000
   /* quiet areas still get a private crate, always at a shop / estate / station door, never on a road */
   if(now()>=S.boxT&&BOX.length<1&&!sh.length){ const c=venuesNear(P.x,P.y,1000).filter(v=>!v.ty.safe&&v.k!=='flag'&&dist(v,P)>150&&dist(v,P)<1000&&!nearSchool(v.x,v.y));
     if(c.length){ const v=c[rnd(c.length)], a=rr(0,6.28); BOX.push({x:v.x+Math.cos(a)*22,y:v.y+Math.sin(a)*22,v,exp:now()+30*60000,ph:rr(0,6)}); S.boxT=now()+rr(20,40)*60000; feed(`附近有個黑貨箱，喺 ${v.n} 門口，30 分鐘內去開`); } } }
-function drawBox(t){ if(cam.z<.06) return; for(const b of visibleBoxes()){ const x=sx(b.x), y=sy(b.y); if(x<-40||x>Wd+40||y<-40||y>Ht+40) continue; const bob=Math.sin(t/300+b.ph)*3;
+function drawBox(t){ if(cam.z<.06||mapMode()==='ppl') return; for(const b of visibleBoxes()){ const x=sx(b.x), y=sy(b.y); if(x<-40||x>Wd+40||y<-40||y>Ht+40) continue; const bob=Math.sin(t/300+b.ph)*3;
   const pr=(Math.sin(t/400+b.ph)+1)/2; ctx.save(); ctx.strokeStyle=`rgba(255,210,63,${.7-pr*.5})`; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(x,y-12+bob,24+pr*8,0,7); ctx.stroke();
   ctx.shadowColor='#ffd23f'; ctx.shadowBlur=18; ctx.fillStyle='#ffd23f'; ctx.beginPath(); ctx.roundRect?ctx.roundRect(x-17,y-26+bob,34,26,5):ctx.rect(x-17,y-26+bob,34,26); ctx.fill(); ctx.restore();
   ctx.fillStyle='#3a2a14'; ctx.fillRect(x-17,y-18+bob,34,3); ctx.font='900 12px "Noto Sans HK",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('黑貨',x,y-8+bob);
@@ -1832,7 +1860,7 @@ const zooming=()=>ptrs.size>=2||now()-lastWheel<220;
 function drawStatic(){ ctx.setTransform(DPR,0,0,DPR,0,0); drawLand(); drawLines(); }
 function clampCam(){ if(!Number.isFinite(cam.z)||cam.z<=0) cam.z=ZOOM; if(!Number.isFinite(cam.x)||!Number.isFinite(cam.y)){ cam.x=Number.isFinite(P.x)?P.x:1800; cam.y=Number.isFinite(P.y)?P.y:4600; cam.follow=true; } const m=2500; cam.x=clamp(cam.x,BBOX[0]-m,BBOX[2]+m); cam.y=clamp(cam.y,BBOX[1]-m,BBOX[3]+m); }
 let offT=0;
-function render(t){ clampCam(); if(S&&started){ const px=sx(P.x), py=sy(P.y), off=px<-20||px>Wd+20||py<-20||py>Ht+20; $('centerBtn').classList.toggle('on',off); if(off&&!offT) offT=now(); if(!off) offT=0; if(offT&&now()-offT>2500&&!loop.hinted){ loop.hinted=1; toast('撳右下角準星返去自己位置'); } } ctx.setTransform(DPR,0,0,DPR,0,0); drawStatic(); drawVenues(t); drawStations(t); drawLandmarks(t); drawBoss(t); if(S&&started){ drawBox(t); drawEnc(t); drawPeers(); drawQuest(t); drawPlayer(t); } }
+function render(t){ clampCam(); if(S&&started){ const px=sx(P.x), py=sy(P.y), off=px<-20||px>Wd+20||py<-20||py>Ht+20; $('centerBtn').classList.toggle('on',off); $('gpsBtn').classList.toggle('away',off); if(off&&!offT) offT=now(); if(!off) offT=0; if(offT&&now()-offT>2500&&!loop.hinted){ loop.hinted=1; toast('撳右下角準星返去自己位置'); } } ctx.setTransform(DPR,0,0,DPR,0,0); drawStatic(); drawVenues(t); drawStations(t); drawLandmarks(t); drawBoss(t); if(S&&started){ drawBox(t); drawEnc(t); drawPeers(); drawQuest(t); drawPlayer(t); } }
 
 /* ================= input ================= */
 const ptrs=new Map(); let gest=null;
@@ -1847,18 +1875,24 @@ function regest(){ if(ptrs.size===1){ const [a]=[...ptrs.values()]; gest={sx:a.x
 function endPtr(e){ if(!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); if(gest&&!gest.pinch&&!gest.moved&&ptrs.size===0) tap(e.clientX,e.clientY); if(gest&&gest.pinch) regest(); if(ptrs.size===0) gest=null; }
 cv.addEventListener('pointerup',endPtr); cv.addEventListener('pointercancel',e=>{ ptrs.delete(e.pointerId); if(gest&&gest.pinch) regest(); if(!ptrs.size) gest=null; });
 cv.addEventListener('wheel',e=>{ e.preventDefault(); lastWheel=now(); const f=Math.exp(-e.deltaY*.0015), mx=wx(e.clientX), my=wy(e.clientY); cam.z=clamp(cam.z*f,.012,.6); cam.x=mx-(e.clientX-Wd/2)/cam.z; cam.y=my-(e.clientY-Ht/2)/cam.z; cam.follow=false; },{passive:false});
+/* tap: whatever is under the finger. Several things there (players, a crate, a shop, yourself) → a small list to pick from,
+   with 行去呢度 at the bottom, so a tap meant for a player or a walk never opens the wrong shop. */
 function tap(px,py){
   if(!S||!started) return;
   if(!sheet.hidden){ closeSheet(); return; }
-  for(const b of visibleBoxes()){ if(Math.hypot(sx(b.x)-px,sy(b.y)-9-py)<26) return openBox(b); }
-  for(const e of ENC){ if(Math.hypot(sx(e.x)-px,sy(e.y)-6-py)<24) return openEnc(e); }
-  { const hit=peerSpots().filter(o=>Math.hypot(o.x-px,o.y-20-py)<26); if(hit.length===1) return openPeer(hit[0].pr);
-    if(hit.length>1){ openSheet('peers',H('呢度有幾個玩家',`揀一個睇資料`),`<div class="list">${hit.map((o,i)=>`<div class="mcard" data-pk="${i}" style="cursor:pointer"><span class="av"><img src="${peerURL(o.pr)}" alt=""></span><span class="t"><b>${esc(str(o.pr.nm,16)||'玩家')}</b><small>${esc(str(o.pr.g,16)||'')} · Lv ${Math.round(num(o.pr.lv,1,40))}</small></span></div>`).join('')}</div>`); on('[data-pk]',d=>{ closeSheet(); openPeer(hit[+d.pk].pr); }); return; } }
-  if(Math.hypot(sx(P.x)-px,sy(P.y)-25-py)<22) return openMe();
-  let best=null,bd=24; const cand=cam.z>=.11?venuesNear(wx(px),wy(py),60/cam.z):V.filter(v=>v.k==='stn'||v.lm||(cam.z>=.045&&v.t>=4)||v.k==='flag');
-  for(const v of cand){ const d=Math.hypot(sx(v.x)-px,sy(v.y)-py); if(d<bd){bd=d;best=v;} }
-  if(best) return openVenue(best);
-  walkTo(wx(px),wy(py));
+  const ppl=mapMode()==='ppl', hits=[], tx=wx(px), ty=wy(py);
+  if(!ppl) for(const b of visibleBoxes()){ if(cam.z>=.06&&Math.hypot(sx(b.x)-px,sy(b.y)-9-py)<26) hits.push({n:'黑貨箱',s:'行過去開',ic:'箱',c:'#ffd23f',f:()=>openBox(b)}); }
+  for(const e of ENC){ if(Math.hypot(sx(e.x)-px,sy(e.y)-6-py)<24) hits.push({n:e.c.n,s:`街頭人物 · Lv ${e.c.lv}`,img:crewURL(e.c),f:()=>openEnc(e)}); }
+  for(const o of peerSpots()){ if(Math.hypot(o.x-px,o.y-20-py)<26) hits.push({n:str(o.pr.nm,16)||'玩家',s:`${str(o.pr.g,16)?esc(str(o.pr.g,16))+' · ':''}Lv ${Math.round(num(o.pr.lv,1,40))}${o.pr.stale?' · 唔喺線':''}`,img:peerURL(o.pr),f:()=>openPeer(o.pr)}); }
+  if(Math.hypot(sx(P.x)-px,sy(P.y)-25-py)<22) hits.push({n:`${S.nm}（你）`,s:'你嘅資料、私竇',img:meURL(),f:openMe});
+  if(!ppl){ const cand=(cam.z>=.11?venuesNear(tx,ty,60/cam.z):V.filter(v=>v.k==='stn'||v.lm||(cam.z>=.045&&v.t>=4)||v.k==='flag')).filter(v=>venueShown(v)&&(v.k==='stn'||v.lm||!VDRAWN||VDRAWN.has(v)));
+    const vs=cand.map(v=>[v,Math.hypot(sx(v.x)-px,sy(v.y)-py)]).filter(a=>a[1]<24).sort((a,b)=>a[1]-b[1]).slice(0,3);
+    for(const [v] of vs) hits.push({n:v.n,s:`${esc(v.ty.n)} · ${esc(v.dz)}`,ic:v.ty.g,c:okColor(ownerColor(v)),f:()=>openVenue(v)}); }
+  if(!hits.length){ walkTo(tx,ty); return; }
+  if(hits.length===1){ hits[0].f(); return; }
+  openSheet('pick',H('呢度有幾樣嘢','揀你想撳邊個'),`<div class="list">${hits.slice(0,7).map((h,i)=>`<div class="mcard" data-pk="${i}" style="cursor:pointer"><span class="av">${h.img?`<img src="${h.img}" alt="">`:`<span class="pkav" style="background:${h.c}">${esc(h.ic)}</span>`}</span><span class="t"><b>${esc(h.n)}</b><small>${h.s}</small></span></div>`).join('')}</div>
+    <button class="btn ghost" id="pkWalk">都唔係，行去呢度</button>`);
+  on('[data-pk]',d=>{ closeSheet(); hits[+d.pk].f(); }); $('pkWalk').onclick=()=>{ closeSheet(); walkTo(tx,ty); };
 }
 function walkTo(x,y){
   if(S&&S.trip&&!S.trip.fly){ const ax=S.trip.ax!=null?S.trip.ax:P.x, ay=S.trip.ay!=null?S.trip.ay:P.y; if(S.trip.ax==null){ S.trip.ax=ax; S.trip.ay=ay; }
@@ -1905,6 +1939,9 @@ function gpsUI(){ if(!WEB) return; const el=$('gpsPill'); if(!el) return;
   const m=GPS.err==='denied'?'未准許用位置：去瀏覽器設定准許，再撳呢度':GPS.err?'搵唔到你嘅位置，撳呢度再試':!GPS.fix?'搵緊你嘅位置…':GPS.out?'你唔喺香港：撳呢度坐飛機嚟玩':gpsStale()?`GPS ${Math.round((now()-GPS.fix.t)/60000)||1} 分鐘冇更新，撳呢度重新定位`:'';
   el.hidden=!m||!!(S&&S.trip&&GPS.out); el.textContent=m; }
 $('gpsBtn').onclick=()=>{
+  /* one button for both: if the map has wandered off you, first bring it back; tap again to re-locate */
+  if($('gpsBtn').classList.contains('away')){ cam.follow=true; cam.z=ZOOM; $('gpsBtn').classList.remove('away'); return; }
+  cam.follow=true;
   if(WEB){ restartGps(); const a=GPS.fix?Math.round((now()-GPS.fix.t)/1000):0; toast(GPS.fix?`重新定位緊…（上次 ${a<60?a+' 秒':Math.round(a/60)+' 分鐘'}前，準確度約 ${Math.round(GPS.fix.acc||0)} 米）`:'搵緊你嘅位置…'); return; }
   if(GPS.on){ stopGps(); toast('已轉返手動行'); return; }
   toast('搵緊你嘅位置…'); startGps();
@@ -2364,7 +2401,7 @@ function qClaimAll(kind){ const L=kind==='d'?DQ:WQ, q=qPeriod(kind); if(q.all||q
 const missionsReady=()=>MISSIONS.some((m,i)=>!S.mdone.includes(i)&&mprog(m)>=m[1])||qReady('d')||qReady('w');
 function refreshDots(){ if(!S) return;
   { const amt=Math.floor(myBoardVenues().reduce((a,v)=>a+accrued(v),0)+myFlags().reduce((a,f)=>a+scholarship(f),0)), el=$('turfAmt'); el.hidden=amt<30; el.textContent='$'+fmt(amt);
-    const nb=$('bagBdg'); nb.hidden=!S.newIt; nb.textContent=S.newIt>9?'9+':S.newIt; } $('turfDot').hidden=true; $('jhDot').hidden=!missionsReady()&&!S.dmNew&&!frPending().length; if($('missDot')) $('missDot').hidden=!missionsReady(); if($('logDot')) $('logDot').hidden=!(S.log&&S.log[0]&&S.log[0][0]>(S.logSeen||0)&&sheetKind!=='log'); chatDots(); const cb=$('crewBdg'), jr=jobsReady().length; cb.hidden=!jr; cb.textContent=jr; }
+    const nb=$('bagBdg'); nb.hidden=!S.newIt; nb.textContent=S.newIt>9?'9+':S.newIt; } $('turfDot').hidden=true; $('jhDot').hidden=!missionsReady()&&!S.dmNew&&!frPending().length; if($('missDot')) $('missDot').hidden=!missionsReady(); if($('frDot')) $('frDot').hidden=!frPending().length; if($('logDot')) $('logDot').hidden=!(S.log&&S.log[0]&&S.log[0][0]>(S.logSeen||0)&&sheetKind!=='log'); chatDots(); const cb=$('crewBdg'), jr=jobsReady().length; cb.hidden=!jr; cb.textContent=jr; }
 let raidT=now()+rr(150,280)*1000;
 function npcAttack(v){ const b=board(v), mi=b.findIndex(e=>e.k==='me'); if(mi<0) return 0; const r=b.find((e,i)=>e.k==='npc'&&i>mi)||b.find(e=>e.k==='npc'); if(!r) return 0;
   if(((S.guard||{})[v.id]||0)>now()) return {held:1,who:r.n,g:r.g,i:r.i,guard:1};
@@ -3073,14 +3110,27 @@ function openMe(){ const L=hqLv(), c=hqCost(), R=ROLE[S.gang.solo?'mem':roleOf(S
      <div class="sec">私竇${qm('私竇')}</div>
      ${ban('<b style="font-size:24px">竇</b>','#c77dff',L?`${L} 級私竇${L>=HQMAX?'（最高）':''}`:'私竇未裝修',`精力上限 +${5*L} · 體力上限 +${L} · 收入 +${hqInc()}% · 倉庫 ${stashCap()} 格`,null)}
      ${hqPanel()}
-     ${WEB?'<div class="sec">帳號</div><div id="accNote"></div><button class="btn alt" id="accBtn">綁定電郵 / 登入</button>':''}
-     <div class="sec">意見箱</div><div class="say"><input id="fbMe" maxlength="140" placeholder="有 bug、想加咩玩法，寫喺度…" aria-label="意見"><button class="mini gold" id="fbMeGo">送出</button></div>
-     <div class="row2"><button class="btn ghost" id="sfxT">音效：${SET.sfx?'開':'關'}</button><button class="btn ghost" id="helpT">玩法</button></div>
-     <div class="note" style="font-size:11.5px">地方資料：© OpenStreetMap contributors（ODbL）。地圖資料：運輸署道路網絡（DATA.GOV.HK）、Paulkit/hkmap 分區界線、fungyip/MTR 車站位置。${DISCLAIMER}</div><div class="note"><b>私隱</b>：其他玩家只會見到你嘅花名、字頭、等級、裝備同你喺各地方嘅分數。你嘅位置跟「位置私隱」設定，可以隨時收埋。</div>`,'me');
+     ${WEB&&!S.bound?'<div class="sec">帳號</div><div id="accNote"></div><button class="btn alt" id="accBtn">綁定電郵，保住你嘅進度</button>':''}
+     <button class="btn ghost" id="meSet">設定<small>帳號、位置私隱、音效、玩法、意見箱</small></button>`,'me');
   if($('hqUp')) $('hqUp').onclick=()=>{ if(S.hqT||hqLv()>=HQMAX) return; const to=hqLv()+1, c=hqCostAt(to-1), m=HQTIME[to]; if(!payFrom(c)) return;
     SFX.coin(); if(!m){ S.hq=to; fxDirty(); SFX.level(); toast(`私竇裝修到 ${to} 級`); log(`私竇升到 ${to} 級`); dirtyPlayer(); save(); openMe(); return; }
     S.hqT={to,end:now()+m*60000}; toast(`開始裝修，${hqMinTxt(m)}後完成`); log(`私竇開始裝修到 ${to} 級（$${fmt(c)}）`); save(); openMe(); };
-  $('sfxT').onclick=()=>{ SET.sfx=!SET.sfx; store.set('turf_set',SET); openMe(); };
+  if($('accBtn')){ $('accBtn').onclick=openAccount; accountNote().then(h=>{ if($('accNote')) $('accNote').innerHTML=h; }); }
+  $('meSet').onclick=openSettings;
+}
+/* ⚙ 設定 (2026-11-30): everything that is not playing the game, in one place */
+function openSettings(){ if(!S) return;
+  openSheet('set',H('設定','帳號、私隱、聲音、幫助',`<span class="ic" style="background:#3a3145;color:#cfc5db;display:grid;place-items:center">${$('setBtn').innerHTML}</span>`),
+    `${WEB?'<div class="sec">帳號</div><div id="accNote"></div><button class="btn alt" id="accBtn">綁定電郵 / 登入</button>':''}
+     <div class="sec">朋友碼</div><div class="note">你嘅朋友碼係 <b style="font-size:17px;letter-spacing:1px;color:#ffd23f">${fcode(me())}</b>。畀朋友喺「朋友」度輸入，或者喺嗰度撳「分享」send 邀請連結。</div>
+     <div class="sec">位置私隱</div>${privOptions()}
+     <div class="sec">遊戲</div><button class="btn ghost" id="sfxT">音效：${SET.sfx?'開':'關'}</button>
+     <div class="sec">幫助</div><button class="btn alt" id="helpT">玩法同字眼解釋</button>
+     <div class="sec">意見箱</div><div class="say"><input id="fbMe" maxlength="140" placeholder="有 bug、想加咩玩法，寫喺度…" aria-label="意見"><button class="mini gold" id="fbMeGo">送出</button></div>
+     <div class="sec">其他</div><div class="note"><b>私隱</b>：其他玩家只會見到你嘅花名、字頭、等級、裝備同你喺各地方嘅分數。你嘅位置跟上面「位置私隱」設定，可以隨時收埋。</div>
+     <div class="note" style="font-size:11.5px">地方資料：© OpenStreetMap contributors（ODbL）。地圖資料：運輸署道路網絡（DATA.GOV.HK）、Paulkit/hkmap 分區界線、fungyip/MTR 車站位置。${DISCLAIMER}</div>`,'set');
+  bindPriv(openSettings);
+  $('sfxT').onclick=()=>{ SET.sfx=!SET.sfx; store.set('turf_set',SET); openSettings(); };
   if($('accBtn')){ $('accBtn').onclick=openAccount; accountNote().then(h=>{ if($('accNote')) $('accNote').innerHTML=h; }); }
   $('fbMeGo').onclick=()=>sendFeedback('general','',$('fbMe').value).then(ok=>{ if(ok) $('fbMe').value=''; });
   $('helpT').onclick=()=>{ closeSheet(); showHelp(); };
@@ -3878,7 +3928,7 @@ function migrateVenues(){ if((S.vmig||0)>=3) return; const M=VND.mig||{}; let n=
 function start(){
   if(S&&!S.bindMig){ S.bindMig=1; for(const id of Object.values(S.eq||{})){ const o=inst(id); if(o) o.eqd=1; } }
   if(S&&!S.bindMig2){ S.bindMig2=1; for(const o of (S.inv||[]).concat(S.stash||[])) if(o&&o.eqd&&o.q<BINDQ) delete o.eqd; }
-  if(started) return; started=true; setTimeout(pendingFriend,4000); setTimeout(recoveryCheck,2500); if(WEB){ startGps(); gpsUI(); $('gpsBtn').classList.add('on'); } migrateGear(); if(!S.pcol) S.pcol=S.gang.c; migrateVenues();
+  if(started) return; started=true; setTimeout(()=>{ mapSegUI(); layoutHud(); },0); setTimeout(pendingFriend,4000); setTimeout(recoveryCheck,2500); if(WEB){ startGps(); gpsUI(); $('gpsBtn').classList.add('on'); } migrateGear(); if(!S.pcol) S.pcol=S.gang.c; migrateVenues();
   P.x=S.pos.x; P.y=S.pos.y; cam.x=P.x; cam.y=P.y;
   if(!DB) NL=S.npcl||{};
   if(S.myBlows&&!BLOWS[me()]){ BLOWS[me()]=S.myBlows; } rebuildBlows();
