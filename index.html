@@ -531,6 +531,27 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 .mseg button{white-space:nowrap;border:0;background:none;color:#cfc5db;font-weight:900;font-size:11.5px;border-radius:10px;padding:5px 9px;font-family:inherit}
 .mseg button[aria-pressed="true"]{background:var(--gold);color:var(--ink)}
 .pkav{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:19px;color:#140f19}
+
+/* 2026-11-30 bag: taller sheet, tighter doll, one control row, supplies on their own row */
+.sheet.tall{max-height:calc(100% - env(safe-area-inset-top, 0px) - 70px);height:calc(100% - env(safe-area-inset-top, 0px) - 70px)}
+.sheet.tall .doll{padding:10px 10px}
+.sheet.tall .dslot .slot{width:56px}
+.sheet.tall .hero img{width:104px;height:104px}
+.dslot.pick .slot{outline:3px solid #c77dff;outline-offset:2px;border-radius:14px}
+.hero .pow{font-size:12px;color:#cfc5db;font-weight:800}.hero .pow b{font-family:var(--num);font-size:16px;color:#fff;margin-left:3px}
+.hero .mini{margin-top:2px}
+.bctl{display:flex;align-items:center;gap:6px;margin:10px 0 8px}
+.bctl .bf{display:flex;gap:2px;background:rgba(29,26,34,.94);border:1px solid #3a3145;border-radius:12px;padding:2px}
+.bctl .bf button{border:0;background:none;color:#cfc5db;font-weight:900;font-size:12.5px;border-radius:9px;padding:6px 10px;font-family:inherit}
+.bctl .bf button[aria-pressed="true"]{background:#c77dff;color:#140f19}
+.bctl .cap{margin:0}
+.bctl .bsrt{margin-left:auto;border:1px solid #3a3145;background:#1d1a22;color:#cfc5db;font-weight:900;font-size:12.5px;border-radius:10px;padding:6px 10px;font-family:inherit;white-space:nowrap}
+.bsup{display:flex;gap:8px;align-items:center;overflow-x:auto;padding:2px 0 10px}
+.bsup>b{font-size:12px;color:#cfc5db;flex:none}
+.bsup .slot{width:54px;height:54px;flex:none}
+.bsell{display:flex;flex-direction:column;align-items:center;width:100%;margin-top:10px;border:1px dashed #3a3145;background:none;color:#cfc5db;font-weight:900;font-size:13px;border-radius:12px;padding:9px;font-family:inherit}
+.bsell small{font-size:11px;color:var(--tx2);font-weight:700}
+.bpity{text-align:center;font-size:11.5px;color:var(--tx2);margin-top:8px}.bpity b{color:#ffd23f}
 </style>
 </head>
 <body>
@@ -579,7 +600,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="36d1029e92";</script>
+<script>window.__BUILD="48d2908e2c";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=69b3b061"></script>
@@ -668,7 +689,7 @@ const ITEMS={
   w24:{n:'BB槍',s:'w',a:30,p:7000,lv:15,odd:1,fx:{crit:8}}, w25:{n:'手槍',s:'w',a:77,p:50000,lv:33,odd:1,fx:{pierce:12}},
   w26:{n:'霰彈槍',s:'w',a:91,p:72000,lv:38,odd:1,fx:{dmg:15}}
 };
-const SLOTN={w:'武器',a:'衫',r:'交通',c:'補給'};
+const SLOTN={w:'武器',a:'衫',j:'飾物',r:'載具',c:'補給'};
 /* the black market only sells a few refills a day, so cash cannot buy unlimited fighting */
 const DLIM={c1:10,c2:5,c3:5,c4:5,c5:3,c6:2,c7:3,c8:2};
 /* 2026-11-30: blood refills come in three sizes for early, mid and late game (max blood is 100 at Lv 1, 290 at Lv 20, 490 at Lv 40) */
@@ -1950,7 +1971,7 @@ $('gpsBtn').onclick=()=>{
 /* ================= sheets ================= */
 const sheet=$('sheet'); let sheetKind='', sheetKey='';
 function openSheet(kind,head,body,key){ const keep=key&&sheetKey===key&&!sheet.hidden; const st=keep&&sheet.querySelector('.bd')?sheet.querySelector('.bd').scrollTop:0;
-  sheetKind=kind; sheetKey=key||''; sheet.innerHTML=`<div class="grab"></div><div class="hd">${head}<button class="x" id="shX" aria-label="關閉">✕</button></div><div class="bd">${body}</div>`; sheet.hidden=false; $('shX').onclick=closeSheet;
+  sheetKind=kind; sheetKey=key||''; sheet.classList.toggle('tall',kind==='bag'); sheet.innerHTML=`<div class="grab"></div><div class="hd">${head}<button class="x" id="shX" aria-label="關閉">✕</button></div><div class="bd">${body}</div>`; sheet.hidden=false; $('shX').onclick=closeSheet;
   if(keep) sheet.querySelector('.bd').scrollTop=st; }
 const H=(title,sub,icon)=>`${icon||''}<h2>${title}${sub?`<small>${sub}</small>`:''}</h2>`;
 const icoBox=(g,col)=>`<span class="ic" style="background:${col}">${esc(g)}</span>`;
@@ -2040,7 +2061,7 @@ function openFoe(v,fid){
     <div class="hpb big"><i class="${hpCls(hpP)}" style="width:${hpP}%"></i></div><small>血 ${F.hp}/${F.hm}${F.prot?' · 保護中':F.ko?' · 入咗院':F.hp<F.hm?' · 有傷在身':' · 全滿'}</small></div></div>
    <div class="kv4"><div><b>${F.atk}</b><small>攻擊</small></div><div><b>${F.def}</b><small>防守</small></div><div><b>${F.cn}</b><small>帶小弟${qm('小弟')}</small></div><div><b>${F.pts}</b><small>分數</small></div></div>
    <div class="gear2"><div><img src="${wpnURL(F.w)}" alt=""><small>${esc(ITEMS[F.w].n)}<em>武器 · 攻 +${ITEMS[F.w].a}</em></small></div><div><span class="sw" style="background:${ITEMS[F.a].col}"></span><small>${esc(ITEMS[F.a].n)}<em>衫 · 守 +${ITEMS[F.a].d}</em></small></div></div>
-   ${F.k==='p'&&F.uid&&PL[F.uid]?'<button class="btn alt" id="fGear">睇佢全身裝備<small>品質、強化、特效、飾物、交通、紋身</small></button>':''}
+   ${F.k==='p'&&F.uid&&PL[F.uid]?'<button class="btn alt" id="fGear">睇佢全身裝備<small>品質、強化、特效、飾物、載具、紋身</small></button>':''}
    <div class="sec">你 vs 佢</div>
    <div class="cmp" style="font-size:12px"><span style="font-family:inherit;font-size:12px;color:var(--tx2)">你</span><b></b><span style="font-family:inherit;font-size:12px;color:var(--tx2)">佢</span></div>
    <div class="cmp"><span class="${c(L.atk,F.atk)}">${L.atk}</span><b>攻擊</b><span>${F.atk}</span></div>
@@ -2554,43 +2575,61 @@ function bagUnlockCard(){ if(invCap()>=BAGMAX){ toast(`背包已經開到最多 
   if(n5>1) btns.push({t:`一次開 ${n5} 格 · $${fmt(p5)}`,c:'alt',dis:S.cash<p5,f:()=>buy(n5,p5)});
   btns.push({t:'返去',c:'ghost',f:closeOv});
   openOv(`<h2>開多啲背包格</h2><div class="note">而家 ${invCap()} 格，最多 ${BAGMAX} 格（背包一、二、三）。每格越開越貴少少，開咗就永久有。</div>`+cardBtns(btns)); bindCard(btns); }
+/* 戰力: one number to compare before and after a change, and with an opponent */
+const power=()=>atkPow()+defPow();
+/* the best piece for each slot you could wear right now (broken ones skipped) */
+function bestSet(){ const out=[], eqIds=new Set(Object.values(S.eq));
+  for(const s of ['w','a','j']){ const cur=eqItem(s); let best=null;
+    for(const o of S.inv){ if(eqIds.has(o.id)||ITEMS[o.b].s!==s||(o.dur!=null&&o.dur<=0)) continue; if(upgradeOf(o)<=0) continue;
+      if(!best) best=o; else if(s==='j'){ const sc=m=>Object.values(m).reduce((x,y)=>x+y,0); if(sc(fxMap(o))>sc(fxMap(best))) best=o; } else if(iStat(o)>iStat(best)) best=o; }
+    if(best) out.push({s,o:best,cur}); }
+  return out; }
+function wearBest(){ const bs=bestSet(); if(!bs.length){ toast('已經著緊最好'); return; }
+  const lose=bs.filter(x=>x.cur&&(x.cur.e||0)>0), bind=bs.filter(x=>x.o.q>=BINDQ&&!x.o.eqd);
+  const go=()=>{ const p0=power(); for(const x of bs){ equip(x.o); delete x.o.nw; } fxDirty(); dirtyPlayer(); save(); SFX.card(); const p1=power(); toast(`換上 ${bs.map(x=>iName(x.o)).join('、')} · 戰力 ${p0} → ${p1}`); closeOv(); openBag('gear'); };
+  if(!lose.length&&!bind.length){ go(); return; }
+  const b2=[{t:'照換',c:'gold',f:go},{t:'唔換住',c:'ghost',f:closeOv}];
+  openOv(`<h2 style="font-size:19px">換上最好嘅？</h2><div class="note">${bs.map(x=>`${SLOTN[x.s]}：${x.cur?esc(iName(x.cur))+' → ':''}<b style="color:${QN[x.o.q].c}">${esc(iName(x.o))}</b>`).join('<br>')}</div>
+    ${lose.length?`<div class="note" style="border:1px solid rgba(255,210,63,.5)">${lose.map(x=>`${esc(iName(x.cur))} 有 +${x.cur.e} 強化`).join('、')}，換落嚟會留喺背包，強化唔會跟過去新裝備。</div>`:''}
+    ${bind.length?`<div class="note" style="border:1px solid rgba(255,59,107,.5)">${bind.map(x=>esc(iName(x.o))).join('、')} 著咗之後會綁定（之後要俾錢解綁先交易到）。</div>`:''}`+cardBtns(b2)); bindCard(b2); }
 function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop','stash'].includes(bagTab)) bagTab='gear'; migrateGear(); S.newIt=0; refreshDots();
   const tabs=`<div class="btabs b4">${[['gear','背包','#c77dff'],['stash','私竇','#3b93f0'],['craft','合成','#3bf0ff'],['shop','黑市','#ffd23f']].map(([k,n,c])=>`<button data-tab="${k}" aria-pressed="${bagTab===k}" style="--c:${c}">${n}</button>`).join('')}</div>`;
   const eqIds=new Set(Object.values(S.eq)); let body='';
   if(bagTab==='gear'){
-    const sl=s=>{ const o=eqItem(s); return `<div class="dslot">${o?tileHTML(o,{attr:`data-it="${o.id}"`}):`<button class="slot empty" data-flt-slot="${s}"><span>＋</span></button>`}<small>${SLOTN[s]}</small></div>`; };
+    /* 2026-11-30: same doll (the player likes it), tighter; tap a worn piece to see only that kind, best first */
+    const sl=s=>{ const o=eqItem(s); return `<div class="dslot ${bagFilter===s?'pick':''}">${o?tileHTML(o,{attr:`data-slotf="${s}"`}):`<button class="slot empty" data-slotf="${s}"><span>＋</span></button>`}<small>${SLOTN[s]}</small></div>`; };
     const car=S.gear.r||'r0', tslot=(sl,lbl)=>{ const k=S.eq[sl]&&TATS[S.eq[sl]]?S.eq[sl]:null, g=k?tatS(k):null; return `<div class="dslot">${k?keyTile(k,{c:QN[g.q].c,e:g.e,attr:`data-tat-open="${sl}"`,tag:g.e?'+'+g.e:''}):`<button class="slot empty" data-tat-open="${sl}"><span>＋</span></button>`}<small>${lbl}</small></div>`; };
+    const bs=bestSet();
     body=`<div class="doll">
       <div class="dcol">${sl('w')}${sl('a')}${tslot('t2','紋身二')}</div>
-      <div class="hero"><img src="${meURL()}" alt=""><div class="hstat"><span>攻 <b>${atkPow()}</b></span><span>守 <b>${defPow()}</b></span></div><small>${S.gang.solo?'':esc(roleName(S.gang.id,me()))+' · '}Lv ${S.lv}</small></div>
-      <div class="dcol">${sl('j')}${tslot('t','紋身一')}<div class="dslot">${keyTile(car,{c:'#4aa8ff',e:renh(car),tag:renh(car)?'+'+renh(car):'',attr:'data-car-open="1"'})}<small>交通</small></div></div>
+      <div class="hero"><img src="${meURL()}" alt=""><div class="hstat"><span>攻 <b>${atkPow()}</b></span><span>守 <b>${defPow()}</b></span></div><div class="pow">戰力 <b>${power()}</b></div><small>${S.gang.solo?'':esc(roleName(S.gang.id,me()))+' · '}Lv ${S.lv}</small>
+        <button class="mini ${bs.length?'gold':''}" id="bestOn" ${bs.length?'':'disabled'}>${bs.length?`著最好嘅（${bs.length} 件）`:'已經著緊最好'}</button></div>
+      <div class="dcol">${sl('j')}${tslot('t','紋身一')}<div class="dslot">${keyTile(car,{c:'#4aa8ff',e:renh(car),tag:renh(car)?'+'+renh(car):'',attr:'data-car-open="1"'})}<small>載具</small></div></div>
     </div>`;
     { const worn=['w','a'].map(eqItem).filter(o=>o&&o.dur!=null&&o.dur<o.dm), rc=worn.reduce((a,o)=>a+repairCost(o),0), here=svcHere(FIXK);
       if(rc) body+=`<button class="btn jade" id="bagFix" ${S.cash<(here?rc:rc*2)?'disabled':''}>${here?'維修身上裝備':'叫師傅上門維修'} · $${fmt(here?rc:rc*2)}<small>${worn.map(o=>`${ITEMS[o.b].n} ${o.dur}/${o.dm}`).join(' · ')}${here?'':' · 去車房、大押、金行整半價'}</small></button>`; }
-    const F=[['all','全部'],['w','武器'],['a','衫'],['j','飾物'],['c','補給']];
-    body+=`<div class="chips">${F.map(([k,n])=>`<button data-flt="${k}" aria-pressed="${bagFilter===k}">${n}</button>`).join('')}<span class="cap">${S.inv.length}/${invCap()}</span></div>`;
-    /* sort chosen by the player (2026-11-30, a friend asked): 最新 / 品質 / 攻擊 / 防守 / 價值, remembered */
-    const srt=S.bagSort||'new', stOf=(o,s)=>ITEMS[o.b].s===s?iStat(o):-1;
+    if(bagFilter==='c') bagFilter='all';
+    /* one row: kind, how full, sort (2026-11-30, a friend asked for sorting: 最新 / 品質 / 攻擊 / 防守 / 價值, remembered) */
+    const srt=S.bagSort||'new', SN={new:'最新',q:'品質',atk:'攻擊',def:'防守',val:'價值'}, stOf=(o,s)=>ITEMS[o.b].s===s?iStat(o):-1;
     const SORTF={new:(a,b)=>(b.nw||0)-(a.nw||0)||b.q-a.q||ITEMS[b.b].lv-ITEMS[a.b].lv, q:(a,b)=>b.q-a.q||(b.jp||0)-(a.jp||0)||(b.e||0)-(a.e||0)||iVal(b)-iVal(a),
       atk:(a,b)=>stOf(b,'w')-stOf(a,'w')||b.q-a.q, def:(a,b)=>stOf(b,'a')-stOf(a,'a')||b.q-a.q, val:(a,b)=>iVal(b)-iVal(a)};
-    const gear=S.inv.filter(o=>!eqIds.has(o.id)&&(bagFilter==='all'||ITEMS[o.b].s===bagFilter)).sort(SORTF[srt]||SORTF.new);
-    body+=`<div class="chips bagsort"><span class="cap" style="margin:0 4px 0 0">排序</span>${[['new','最新'],['q','品質'],['atk','攻擊'],['def','防守'],['val','價值']].map(([k,n])=>`<button data-bsort="${k}" aria-pressed="${srt===k}">${n}</button>`).join('')}</div>`;
-    const cons=(bagFilter==='all'||bagFilter==='c')?Object.keys(ITEMS).filter(k=>ITEMS[k].s==='c'&&S.bag[k]>0):[];
-    const tiles=gear.map(o=>tileHTML(o,{attr:`data-it="${o.id}"`})).concat(cons.map(k=>keyTile(k,{n:S.bag[k],c:'#3ccf91',attr:`data-use-open="${k}"`})));
-    if(bagFilter==='all'){ /* pages of 30: your pieces, then free slots, then locked slots you can buy one by one */
-      const free=Math.max(0,invCap()-S.inv.length), locked=Math.max(invCap()<BAGMAX?1:0,Math.min(BAGMAX-invCap(),BAGMAX-tiles.length-free)), nxt=(S.bagX||0)+1;
-      const L=tiles.concat(Array.from({length:free},()=>emptyTile()),Array.from({length:locked},(_,i)=>i===0?`<button class="slot empty locked buy" data-unlock="1"><span>🔒</span><small>$${fmt(slotPrice(nxt))}</small></button>`:'<button class="slot empty locked" data-unlock="1"><span>🔒</span></button>'));
-      const pages=Math.max(3,Math.ceil(L.length/BAGPG)); bagPage=Math.min(bagPage,pages-1);
-      const pgOpen=p=>invCap()>p*BAGPG;
-      body+=`<div class="chips bagpg">${Array.from({length:pages},(_,p)=>`<button data-bpg="${p}" aria-pressed="${bagPage===p}">背包${'一二三四五'.charAt(p)}${pgOpen(p)?'':' 🔒'}</button>`).join('')}</div>`;
-      body+=`<div class="inv">${L.slice(bagPage*BAGPG,(bagPage+1)*BAGPG).join('')}</div>`;
-      if(!pgOpen(bagPage)||invCap()<(bagPage+1)*BAGPG) body+=`<div class="note" style="font-size:12px">撳 🔒 開多一格：下一格 $${fmt(slotPrice(nxt))}，越開越貴少少。背包最多 ${BAGMAX} 格。</div>`; }
-    else { const cells=Math.max(15,Math.ceil((tiles.length+1)/5)*5);
+    const slotBest={w:SORTF.atk,a:SORTF.def,j:(a,b)=>upgradeOf(b)-upgradeOf(a)||SORTF.q(a,b)};
+    body+=`<div class="bctl"><div class="bf">${[['all','全部'],['w','武器'],['a','衫'],['j','飾物']].map(([k,n])=>`<button data-flt="${k}" aria-pressed="${bagFilter===k}">${n}</button>`).join('')}</div><span class="cap">${S.inv.length}/${invCap()}</span><button class="bsrt" id="bSort">${bagFilter==='all'?`排序：${SN[srt]||'最新'}`:'最好排先'} ▾</button></div>`;
+    const cons=Object.keys(ITEMS).filter(k=>ITEMS[k].s==='c'&&S.bag[k]>0);
+    if(cons.length&&bagFilter==='all') body+=`<div class="bsup"><b>補給</b>${cons.map(k=>keyTile(k,{n:S.bag[k],c:'#3ccf91',attr:`data-use-open="${k}"`})).join('')}</div>`;
+    if(bagFilter!=='all'){ const cur=eqItem(bagFilter); body+=`<div class="note" style="font-size:12.5px;display:flex;align-items:center;gap:8px">${cur?`用緊：<b style="color:${QN[cur.q].c}">${esc(iName(cur))}</b> <button class="mini" data-it="${cur.id}">詳情</button>`:`${SLOTN[bagFilter]}格空咗，揀一件換上`}<button class="mini" data-flt="all" style="margin-left:auto">睇返全部</button></div>`; }
+    const gear=S.inv.filter(o=>!eqIds.has(o.id)&&(bagFilter==='all'||ITEMS[o.b].s===bagFilter)).sort(bagFilter==='all'?(SORTF[srt]||SORTF.new):slotBest[bagFilter]);
+    const tiles=gear.map(o=>tileHTML(o,{attr:`data-it="${o.id}"`}));
+    if(bagFilter==='all'){ /* one grid, no pages: your pieces, free slots, then one row of locked slots to buy */
+      const free=Math.max(0,invCap()-S.inv.length), lockN=invCap()<BAGMAX?Math.min(5,BAGMAX-invCap()):0, nxt=(S.bagX||0)+1;
+      const L=tiles.concat(Array.from({length:free},()=>emptyTile()),Array.from({length:lockN},(_,i)=>i===0?`<button class="slot empty locked buy" data-unlock="1"><span>🔒</span><small>$${fmt(slotPrice(nxt))}</small></button>`:'<button class="slot empty locked" data-unlock="1"><span>🔒</span></button>'));
+      body+=`<div class="inv">${L.join('')}</div>`; }
+    else { const cells=Math.max(10,Math.ceil((tiles.length+1)/5)*5);
       body+=`<div class="inv">${tiles.join('')}${Array.from({length:cells-tiles.length}).map(()=>emptyTile()).join('')}</div>`; }
-    if(!tiles.length) body+=`<div class="note">呢度未有嘢。黑市有普通貨，靚貨要靠執。</div>`;
+    if(!tiles.length&&bagFilter!=='all') body+=`<div class="note">背包冇${SLOTN[bagFilter]}。黑市有普通貨，靚貨要靠執。</div>`;
     { const js=junkList(), pr=js.reduce((a,o)=>a+Math.round(iVal(o)*(svcHere(SELLK)?.3:.2)),0);
-      if(js.length) body+=`<button class="btn ghost" id="sellJunk">賣晒普通貨 · ${js.length} 件 · $${fmt(pr)}<small>唔包用緊嘅，同埋夠 3 件一樣、留嚟合成嘅</small></button>`; }
-    body+=`<div class="note" style="font-size:12px">品質：${QN.map(q=>`<b style="color:${q.c}">${q.n}</b>`).join(' › ')} · 再跌 <b>${Math.max(0,30-(S.pity||0))}</b> 件冇稀有，下一件保證稀有</div>`;
+      if(js.length) body+=`<button class="bsell" id="sellJunk">賣晒普通貨 · ${js.length} 件 · $${fmt(pr)}<small>唔包用緊嘅，同埋夠 3 件一樣、留嚟合成嘅</small></button>`; }
+    body+=`<div class="bpity">再跌 <b>${Math.max(0,30-(S.pity||0))}</b> 件冇稀有，下一件保證稀有</div>`;
   } else if(bagTab==='stash'){ body=stashHTML();
   } else if(bagTab==='craft'){
     const gs=craftGroups();
@@ -2602,18 +2641,19 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop','stash'].i
   } else {
     const ks=Object.keys(ITEMS).filter(k=>ITEMS[k].p>0&&!ITEMS[k].odd&&(['w','a','j','c'].includes(ITEMS[k].s)||(ITEMS[k].s==='r'&&!S.bag[k]))).sort((a,b)=>'wajrc'.indexOf(ITEMS[a].s)-'wajrc'.indexOf(ITEMS[b].s)||ITEMS[a].lv-ITEMS[b].lv||CORD.indexOf(a)-CORD.indexOf(b));
     body=`<div class="note">黑市只賣<b style="color:${QN[0].c}">普通</b>貨。撳一格睇詳情同買。<br><b>灰色</b>係你未夠級買：升到格仔上面寫嘅 Lv 就買得。執到、合成或者人哋送嘅裝備冇等級限制，邊件都裝得。</div>`;
-    for(const [s,n] of [['w','武器'],['a','衫'],['j','飾物'],['r','交通'],['c','補給']]){ const list=ks.filter(k=>ITEMS[k].s===s); if(!list.length) continue;
+    for(const [s,n] of [['w','武器'],['a','衫'],['j','飾物'],['r','載具'],['c','補給']]){ const list=ks.filter(k=>ITEMS[k].s===s); if(!list.length) continue;
       body+=`<div class="sec">${n}</div><div class="inv">${list.map(k=>{ const it=ITEMS[k], lock=it.lv>S.lv, lim=buyLeft(k); return `<div class="shopt ${lock?'lock':''}">${keyTile(k,{c:'#8f98a3',attr:`data-shop="${k}"`,tag:lock?`Lv${it.lv}`:lim===0?'買晒':(HSIZE[k]||'')})}<small>${lock?`Lv ${it.lv} 先買到`:'$'+fmt(itemPrice(k))}</small></div>`; }).join('')}</div>`; }
   }
   openSheet('bag',H('背包',`$${fmt(S.cash)}`),tabs+body,'bag:'+bagTab);
   on('[data-tab]',d=>openBag(d.tab));
   if(bagTab==='stash') bindStash();
   on('[data-flt]',d=>{ bagFilter=d.flt; openBag(); });
-  on('[data-bpg]',d=>{ bagPage=+d.bpg; openBag(); });
-  on('[data-bsort]',d=>{ S.bagSort=d.bsort; save(); openBag(); });
+  if($('bSort')) $('bSort').onclick=()=>{ if(bagFilter!=='all'){ bagFilter='all'; openBag(); return; } const b2=[['new','最新','新攞到嘅排先'],['q','品質','傳說、史詩排先'],['atk','攻擊','武器排先，攻擊高嘅先'],['def','防守','衫排先，防守高嘅先'],['val','價值','最值錢嘅排先']].map(([k,n,d])=>({t:n,s:d,c:(S.bagSort||'new')===k?'gold':'ghost',f:()=>{ S.bagSort=k; save(); closeOv(); openBag(); }}));
+    openOv('<h2 style="font-size:19px">點樣排？</h2>'+cardBtns(b2)); bindCard(b2); };
+  on('[data-slotf]',d=>{ bagFilter=bagFilter===d.slotf?'all':d.slotf; openBag(); if(bagFilter!=='all'){ const el=document.querySelector('#sheet .inv'); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); } });
+  if($('bestOn')) $('bestOn').onclick=wearBest;
   on('[data-unlock]',()=>bagUnlockCard());
   on('[data-it]',d=>itemCard(d.it));
-  on('[data-flt-slot]',d=>{ bagFilter=d.fltSlot; openBag(); toast(`揀一件${SLOTN[d.fltSlot]}換上`); });
   if($('sellJunk')) $('sellJunk').onclick=()=>{ const js=junkList(); const b2=[{t:`賣晒 ${js.length} 件`,c:'gold',f:()=>{ closeOv(); sellJunk(); }},{t:'唔賣住',c:'ghost',f:closeOv}];
     openOv(`<h2 style="font-size:19px">賣晒普通貨？</h2><div class="note">${js.map(o=>esc(iName(o))).join('、')}</div>`+cardBtns(b2)); bindCard(b2); };
   if($('bagFix')) $('bagFix').onclick=()=>{ const worn=['w','a'].map(eqItem).filter(o=>o&&o.dur!=null&&o.dur<o.dm); if(fixAll(worn,svcHere(FIXK)?1:2)) openBag(); };
@@ -2687,7 +2727,7 @@ function tatOne(k,slot){ const t=TATS[k], g=tatS(k), Q=QN[g.q], ec=tatEnhCost(k)
   if(g.q<4) btns.push({t:`升品到${QN[g.q+1].n}`,s:g.e<5?'要強化到 +5 先升得':`$${fmt(uc)}`,c:'jade',dis:g.e<5||S.cash<uc,f:()=>{ if(g.e<5||S.cash<uc) return; S.cash-=uc; g.q++; SFX.win(); toast(`${t.n} 升到${QN[g.q].n}！`); log(`紋身${t.n}升到${QN[g.q].n}`); if(g.q>=3) shoutLoot({q:g.q,b:k,tat:t.n},'紋身'); fxDirty(); dirtyPlayer(); save(); tatOne(k,slot); }});
   btns.push({t:'返去',c:'ghost',f:()=>tatCard(slot)}); openOv(h+cardBtns(btns)); bindCard(btns); }
 function carCard(){ const own=Object.keys(ITEMS).filter(k=>ITEMS[k].s==='r'&&(ITEMS[k].p===0||S.bag[k]));
-  const h=`<h2 style="font-size:19px">交通</h2><div class="inv">${own.map(k=>`<div class="shopt">${keyTile(k,{c:'#4aa8ff',e:renh(k),attr:`data-car="${k}"`,tag:S.gear.r===k?'用緊':(renh(k)?'+'+renh(k):'')})}<small>${ITEMS[k].n}</small></div>`).join('')}</div>
+  const h=`<h2 style="font-size:19px">載具</h2><div class="inv">${own.map(k=>`<div class="shopt">${keyTile(k,{c:'#4aa8ff',e:renh(k),attr:`data-car="${k}"`,tag:S.gear.r===k?'用緊':(renh(k)?'+'+renh(k):'')})}<small>${ITEMS[k].n}</small></div>`).join('')}</div>
     <div class="note" style="font-size:12px">${own.map(k=>{ const it=ITEMS[k]; return `<b>${it.n}</b>：${it.ra?`攻 +${rStat(k,'ra')} 守 +${rStat(k,'rd')} · `:''}速度 ×${it.sp}${it.fd?` · 車費 -${Math.round(it.fd*100)}%`:''}`; }).join('<br>')}</div>`;
   const cars=own.filter(k=>ITEMS[k].ra&&renh(k)<ENHMAX), cur=S.gear.r, btns=[];
   if(ITEMS[cur]&&ITEMS[cur].ra&&renh(cur)<ENHMAX){ const e=renh(cur), c=enhCostR(cur); btns.push({t:`強化${ITEMS[cur].n} +${e+1}`,s:`$${fmt(c)}`,dis:S.cash<c,f:()=>{ if(S.cash<c) return; S.cash-=c; S.renh=S.renh||{}; if(Math.random()<ENHP[e]){ S.renh[cur]=e+1; SFX.level(); toast(`強化成功！+${e+1}`); } else { if(e>=7) S.renh[cur]=e-1; SFX.lose(); toast('強化失手'); } dirtyPlayer(); save(); carCard(); }}); }
@@ -3374,7 +3414,7 @@ function peerItemCard(o,uid,back){ if(!o) return; const it=ITEMS[o.b], Q=QN[o.q]
     `<div class="istat">${it.s!=='j'?`<div>${it.s==='w'?'攻擊':'防守'} <b>${iStat(o)}</b></div>`:''}${fx.map(f=>`<div>${fxStr(f[0],f[1])}</div>`).join('')}</div>`+cardBtns(btns)); bindCard(btns); }
 function peerTatCard(t,uid,back){ if(!t) return; const m=TQM[t.q]*(1+.15*t.e), btns=[{t:'返去',c:'ghost',f:()=>gearCard(uid,back)}];
   openOv(cardHead(artURL(t.k),QN[t.q].c,`${QN[t.q].n}紋身「${TATS[t.k].n}」${t.e?` +${t.e}`:''}`,'紋身')+`<div class="istat">${Object.entries(TATS[t.k].fx).map(([k,v])=>`<div>${fxStr(k,Math.round(v*m*10)/10)}</div>`).join('')}</div>`+cardBtns(btns)); bindCard(btns); }
-const gearBtn=(uid,back)=>({t:'睇佢身上裝備',s:'武器、衫、飾物、交通、紋身',c:'alt',f:()=>gearCard(uid,back)});
+const gearBtn=(uid,back)=>({t:'睇佢身上裝備',s:'武器、衫、飾物、載具、紋身',c:'alt',f:()=>gearCard(uid,back)});
 /* any player: brothers get the 字頭 card, friends the friend card, everyone else a short card (level, turf, gear, add friend) */
 function playerCard(uid,back){ const p=PL[uid]; if(!p||uid===me()) return;
   if(!S.gang.solo&&p.gid===S.gang.id&&gangMembers(S.gang.id).some(m=>m.id===uid)) return memberCard(uid);
@@ -3894,7 +3934,7 @@ function showHelp(){
     <div class="note"><b>維修</b>：每次用都會蝕耐久，用完能力減半。喺車房、大押、金行整係正價，喺其他地方叫師傅上門要雙倍。<br>${gBtn(['gar','pawn','gold'])}</div>
     <div class="note"><b>賣嘢</b>：大押、金行、找換店收三成價；喺其他地方網上放售得兩成。<br>${gBtn(['pawn','gold','fx'])}</div>
     <div class="note"><b>紋身</b>：背包嘅「紋身」格。達成條件就解鎖，永久加成，唔會爛。</div>
-    <div class="note"><b>交通工具</b>：背包嘅「交通」格。好車行得快、散步圈大啲、搭車可以留耐啲。</div>`],
+    <div class="note"><b>載具</b>：背包公仔下面嗰格。好車行得快、散步圈大啲、搭車可以留耐啲。</div>`],
    ['money','錢、朋友、字頭',`
     <div class="note"><b>銀行</b>：撳右上角個錢。身上嘅錢俾人打低會跌一部分，擺入銀行就安全（存錢收 1% 手續費）。買嘢要用身上嘅錢，所以要先攞出嚟。</div>
     <div class="note"><b>朋友</b>：下面「江湖」→「朋友」。用朋友碼加朋友，可以轉錢、送機票、私訊。</div>
