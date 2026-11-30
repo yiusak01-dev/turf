@@ -457,6 +457,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 .whtile>i{position:absolute;left:2px;right:2px;bottom:2px;font-style:normal;font-size:10px;font-weight:900;text-align:center;background:#ffd23f;color:#140f19;border-radius:6px;padding:1px 0}
 .whrow{cursor:pointer}
 .hqlist{margin-top:8px;border:1px solid #3a3145;border-radius:12px;padding:6px 10px;background:#17121d}
+.taxi{color:#fff;border-radius:6px;padding:0 6px;margin:0 3px;font-weight:900}
 /* 稱號 */
 .ttl{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 11px;font-weight:900;font-size:14px;white-space:nowrap;vertical-align:middle;font-family:inherit}
 .ttl.j{background:#3a2a10;color:#ffd23f;border:1px solid #ffd23f77}.ttl.a{background:#0f3236;color:#5fe8f0;border:1px solid #3fe0e877}
@@ -679,7 +680,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="096fd2aa2f";</script>
+<script>window.__BUILD="29caecaccf";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=69b3b061"></script>
@@ -716,8 +717,16 @@ function inRing(x,y,r){ let c=false; for(let i=0,j=r.length-1;i<r.length;j=i++){
 const onLand=(x,y)=>RINGS.some(o=>x>=o.bb[0]&&x<=o.bb[2]&&y>=o.bb[1]&&y<=o.bb[3]&&inRing(x,y,o.r));
 function districtAt(x,y){ for(let i=0;i<DIST.length;i++){ const d=DIST[i]; if(x<d.bb[0]||x>d.bb[2]||y<d.bb[1]||y>d.bb[3]) continue; for(let k=0;k<d.r.length;k++){ const b=d.bbs[k]; if(x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]&&inRing(x,y,d.r[k])) return i; } } return -1; }
 const ST=STD.st.map(a=>({id:a[0],zh:a[1],en:a[2],x:a[3],y:a[4],tier:a[5],dz:a[6]}));
+/* 2026-12-01 渡輪: outlying islands had no station (長洲's nearest was 迪士尼) and taxis can't go there, so piers are
+   ride stops too. They sit in ST as 'stations' with pier:1 and their own 渡輪 tab; fares a little above MTR. */
+const snapLand=(x,y)=>{ if(onLand(x,y)) return [x,y]; for(let r=20;r<=500;r+=20) for(let a=0;a<12;a++){ const xx=x+Math.cos(a*Math.PI/6)*r, yy=y+Math.sin(a*Math.PI/6)*r; if(onLand(xx,yy)) return [xx,yy]; } return [x,y]; };
+const PIERS=[['pier.cc','長洲碼頭',-12458,15558],['pier.ysw','南丫島榕樹灣碼頭',-3902,13612],['pier.skw','南丫島索罟灣碼頭',-1915,15945],['pier.pc','坪洲碼頭',-11449,7121],['pier.db','愉景灣碼頭',-12396,6214],['pier.mw','梅窩碼頭',-15382,9355],['pier.to','大澳碼頭',-29549,10759]];
+for(const [id,zh,x0,y0] of PIERS){ const [x,y]=snapLand(x0,y0); ST.push({id,zh,en:'',x,y,tier:1,dz:'離島',pier:1}); }
 const SM=Object.fromEntries(ST.map(s=>[s.id,s]));
-const LINES=STD.ln;
+const LINES=STD.ln.concat([['渡輪','#3bf0ff',PIERS.map(p=>p[0])]]);
+/* islands with no taxis: [centre x, y, radius m, pier] */
+const NOTAXI=[[-12664,15480,2200,'pier.cc'],[-3089,15480,4000,'pier.ysw'],[-11449,7121,1000,'pier.pc'],[-13384,5860,1800,'pier.db']];
+const islandOf=p=>{ const z=NOTAXI.find(([x,y,r])=>Math.hypot(p.x-x,p.y-y)<r); return z?SM[z[3]]:null; };
 const LINEOF={}; for(const [n,,ids] of LINES) for(const id of ids) (LINEOF[id]=LINEOF[id]||new Set()).add(n);
 
 /* ================= catalog ================= */
@@ -1087,7 +1096,7 @@ const DISCLAIMER='遊戲內容純屬虛構。地方名稱只作位置參考，�
 function addVenue(v){ if(VM[v.id]) return VM[v.id]; if(REMOVED.has(v.id)) return null; if(NAME_MODE==='alias'&&ALIAS[v.id]) v.n=ALIAS[v.id]; v.dz=v.di>=0?DIST[v.di].n:'離島'; v.dm=DMUL[v.dz]||1; v.ty=TYPES[v.k]||TYPES.cha; if(!v.t) v.t=v.ty.t;
   v.hs=(hash(v.id)%1000)/1000; V.push(v); VM[v.id]=v; const k=gkey(v.x,v.y); if(!GRID.has(k)) GRID.set(k,[]); GRID.get(k).push(v); return v; }
 function removeVenue(id){ const v=VM[id]; if(!v) return; delete VM[id]; V.splice(V.indexOf(v),1); const a=GRID.get(gkey(v.x,v.y)); if(a&&a.includes(v)) a.splice(a.indexOf(v),1); }
-for(const s of ST) addVenue({id:s.id,n:s.zh+'站',k:'stn',x:s.x,y:s.y,di:DIST.findIndex(d=>d.n===s.dz),t:s.tier+1,stn:s});
+for(const s of ST) addVenue({id:s.id,n:s.pier?s.zh:s.zh+'站',k:'stn',x:s.x,y:s.y,di:DIST.findIndex(d=>d.n===s.dz),t:s.tier+1,stn:s});
 for(const a of VND.v) addVenue({id:a[0],n:a[1],k:a[2],x:a[3],y:a[4],di:a[5]});
 const nearSchool=(x,y,r=150)=>venuesNear(x,y,r).some(v=>v.ty.safe&&Math.hypot(v.x-x,v.y-y)<r);
 function venuesNear(x,y,r){ const out=[]; const x0=Math.floor((x-r)/CELL),x1=Math.floor((x+r)/CELL),y0=Math.floor((y-r)/CELL),y1=Math.floor((y+r)/CELL);
@@ -2032,10 +2041,10 @@ function walkTo(x,y){
   if(S&&S.trip&&!S.trip.fly){ const ax=S.trip.ax!=null?S.trip.ax:P.x, ay=S.trip.ay!=null?S.trip.ay:P.y; if(S.trip.ax==null){ S.trip.ax=ax; S.trip.ay=ay; }
     if(Math.hypot(x-ax,y-ay)>tripR()){ const c=walkCost(x,y); if(S.st<c){ toast(`行出圈外要 ${c} 體力（每 ${WALKM} 米 1 點），你得 ${Math.floor(S.st)}。可以再搭車`); return; }
       S.st-=c; S.trip.ax=x; S.trip.ay=y; toast(`行出圈外，用咗 ${c} 體力`); } }
-  if(GPS.on&&!(S&&S.trip)){ if(!GPS.fix||Math.hypot(x-GPS.fix.x,y-GPS.fix.y)>leashR()){ toast(`散步圈外：要真係行過去先得（圈半徑 ${leashR()} 米）`); return; } }
+  if(GPS.on&&!(S&&S.trip)){ if(!GPS.fix||Math.hypot(x-GPS.fix.x,y-GPS.fix.y)>leashR()){ if(GPS.fix&&onLand(x,y)&&Math.hypot(x-P.x,y-P.y)>RANGE) offerTaxi(x,y,`散步圈外（半徑 ${leashR()} 米）`); else toast(`散步圈外：要真係行過去先得（圈半徑 ${leashR()} 米）`); return; } }
   const fly=RD().fly;
   if(!fly&&!onLand(x,y)){ toast('嗰度係海，搭車過去啦'); return; }
-  const d=Math.hypot(x-P.x,y-P.y); if(d>3500*RD().sp){ toast('太遠喇，搭車快啲'); return; }
+  const d=Math.hypot(x-P.x,y-P.y); if(d>3500*RD().sp){ if(!onLand(x,y)){ toast('太遠喇，搭車快啲'); return; } offerTaxi(x,y,'太遠喇，行唔到'); return; }
   if(!fly){ let wet=0; for(let i=1;i<20;i++){ const k=i/20; if(!onLand(P.x+(x-P.x)*k,P.y+(y-P.y)*k)) wet++; } if(wet>3){ toast('隔住個海，搭車啦'); return; } }
   P.dx=x; P.dy=y; cam.follow=true;
 }
@@ -2115,7 +2124,8 @@ function openVenue(v){ if(v.ty.safe) return openSchool(v);
   if(v.lm){ if(holdersDirty||now()-holdT>5000) computeHolders(); const hd=HOLD[v.dz]||{}, gb=hd.gb||gangBoard(v);
     h+=`<div class="sec">${esc(v.dz)}地標 · 字頭爭奪戰</div><div class="note">呢度係<b>${esc(v.dz)}嘅地標</b>。全字頭兄弟喺呢度嘅分數加埋計，最高分嘅字頭控制地標，做<b>${esc(v.dz)}區霸</b>，成區收入 +15%。</div>
       <div class="list">${gb.slice(0,6).map((g,i)=>`<div class="lead ${g.gid===myGid()?'me':''}"><span class="rk">${i+1}</span><i style="background:${okColor(g.c)}"></i><b>${esc(g.n)}${g.gid===myGid()?'（你哋）':''} <small style="color:var(--muted)">${g.k} 人上榜</small></b><span>${g.pts}</span></div>`).join('')}</div>`; }
-  if(!inR){ h+=`<div class="note">要行到 ${RANGE} 米內先做得嘢。而家距離 ${(d_/1000).toFixed(1)} 公里。</div><div class="row2">${d_<3500*RD().sp?`<button class="btn alt" id="walk">行過去</button>`:''}${(()=>{ const st=nearestStation(v); return st&&dist(st,P)>RANGE?`<button class="btn ghost" id="ride">${RD().fly?'飛':'搭港鐵'}去${esc(st.zh)}<small>$${fare(st)}</small></button>`:''; })()}</div>`; }
+  if(!inR){ h+=`<div class="note">要行到 ${RANGE} 米內先做得嘢。而家距離 ${(d_/1000).toFixed(1)} 公里。</div><div class="row2">${d_<3500*RD().sp?`<button class="btn alt" id="walk">行過去</button>`:''}${(()=>{ const st=nearestStation(v); return st&&dist(st,P)>RANGE?`<button class="btn ghost" id="ride">${RD().fly?'飛':st.pier?'搭渡輪':'搭港鐵'}去${esc(st.zh)}<small>$${fare(st)}</small></button>`:''; })()}</div>${v.stn?'':(islandOf(v)||islandOf(P))&&!RD().fly?`<button class="btn ghost" disabled style="margin-top:8px">🚕 ${islandOf(v)?'的士去唔到離島':'你喺離島，冇的士'}<small>長洲、南丫島、坪洲、愉景灣要搭渡輪${islandOf(v)?'':'出去'}</small></button>`
+    :`<button class="btn gold" id="taxi" style="margin-top:8px" ${S.cash<taxiFare(v)?'disabled':''}>${RD().fly?'🚁 直升機飛去門口':`🚕 搭${taxiTag(v)}去門口 · $${fmt(taxiFare(v))}`}<small>${(d_/1000).toFixed(1)} 公里 · 直接停喺 ${esc(v.n)}${S.trip?` · 轉車唔會重新計時`:` · 留 ${stayMin()} 分鐘`}${S.cash<taxiFare(v)?' · 身上錢唔夠':''}</small></button>`}`; }
   h+=`<div class="sec">做嘢${qm('做嘢')} · 用精力賺分、錢同經驗</div><div class="tasks">${Object.entries(TASKS).map(([id,t])=>{ const why=taskWhy(v,t), c=jobCash(v,t); return `<button class="task" data-task="${id}" ${why?'disabled':''}><b>${t.n}</b><small>${t.en} 精力 · +${t.pts} 分</small><small>$${c[0]}–${c[1]}${t.risk?` · ${Math.round(chance(atkPow(),vD(v)*t.risk*.7*NPCW)*100)}%`:''}</small></button>`; }).join('')}</div>`;
   h+=`<div class="note" style="font-size:12px;padding:6px 10px">唔明邊個做咩？撳：巡場${qm('巡場')} 搞事${qm('搞事')} 勒索${qm('勒索')} 收爛數${qm('收爛數')} 搜查${qm('搜查')}</div>`;
   const scd=(S.cd['s:'+v.id]||0)-now();
@@ -2155,6 +2165,7 @@ function openVenue(v){ if(v.ty.safe) return openSchool(v);
   if(g('bossGo')) g('bossGo').onclick=()=>bossFight(v);
   if(g('heal')) g('heal').onclick=()=>{ const fee=healFee(); if(S.cash<fee) return; S.cash-=fee; S.hp=hpMax(); S.hosp=0; SFX.coin(); toast('跌打師傅搞掂，血回滿'); save(); openVenue(v); };
   if(g('ride')) g('ride').onclick=()=>ride(nearestStation(v));
+  if(g('taxi')) g('taxi').onclick=()=>taxi(v);
   if(g('walk')) g('walk').onclick=()=>{ closeSheet(); const a=Math.atan2(P.y-v.y,P.x-v.x); walkTo(v.x+Math.cos(a)*90,v.y+Math.sin(a)*90); };
   if(g('unflag')) g('unflag').onclick=()=>removeFlag(v);
   if(g('ownerReq')) g('ownerReq').onclick=e=>{ e.preventDefault(); openOwnerReq(v); };
@@ -2204,7 +2215,21 @@ function nearestStation(v){ let b=null,bd=1e9; for(const s of ST){ const d=dist(
 /* paid trips: ride somewhere (fare by distance), stay a while, then you're taken back to where you really are.
    A car / sports car / helicopter lets you stay longer and pay less. */
 const fuelKing=()=>myKings().some(v=>v.k==='fuel');
-const fare=s=>Math.round((15+4*dist(s,P)/1000)*(1+.06*(S.lv-1))*(1-RD().fd)*(fuelKing()?.8:1));
+/* 的士 (2026-12-01): straight to the door of anywhere you can't walk to; about 2–3× the MTR. Red in town, green in the
+   New Territories, blue on 大嶼山; none to islands without roads for them (長洲、南丫島、坪洲、愉景灣) — take the ferry. */
+const taxiFare=p=>Math.round((30+9*dist(p,P)/1000)*(1+.06*(S.lv-1))*(1-RD().fd)*(fuelKing()?.8:1));
+const GREENTAXI=new Set(['北區','大埔','元朗','屯門']);
+/* 西貢 district: green only up in 西貢 itself (north of 22.35°N, y<0); 將軍澳 is red-taxi town */
+const taxiKind=p=>{ const d=p.dz||(DIST[districtAt(p.x,p.y)]||{}).n||''; return d==='離島'?['藍的','#2f7df6']:GREENTAXI.has(d)||(d==='西貢'&&p.y<0)?['綠的','#2fae5a']:['紅的','#e0393e']; };
+const taxiTag=p=>{ const [n,c]=taxiKind(p); return `<span class="taxi" style="background:${c}">${n}</span>`; };
+function offerTaxi(x,y,title){ const d=Math.hypot(x-P.x,y-P.y), p={x,y,zh:(DIST[districtAt(x,y)]||{}).n||'呢度'}; p.dz=p.zh;
+  if(islandOf(p)&&!RD().fly){ toast(`${title}。的士去唔到離島，可以搭渡輪去${islandOf(p).zh}`); return; }
+  if(islandOf(P)&&!RD().fly){ toast(`${title}。你喺離島，冇的士，撳右邊「車」搭渡輪或者港鐵出去`); return; }
+  if(!S.trip&&(S.rideCD||0)>now()){ toast(`${title}。啱啱搭完車返嚟，${mmss(S.rideCD-now())} 後先可以再搭`); return; }
+  const f=taxiFare(p), b2=[{t:RD().fly?'🚁 直升機飛過去':`🚕 搭${taxiKind(p)[0]}過去 · $${fmt(f)}`,s:`${(d/1000).toFixed(1)} 公里 · 停喺你撳嗰個位${S.cash<f?' · 身上錢唔夠':''}`,c:'gold',f:()=>{ closeOv(); if(S.cash<f){ toast('身上錢唔夠搭的士'); return; } ride({...p,taxi:1}); }},{t:'返去',c:'ghost',f:closeOv}];
+  openOv(`<h2 style="font-size:19px">${title}</h2><div class="note">可以搭的士直接去，或者撳右邊「車」搭港鐵、渡輪。</div>`+cardBtns(b2)); bindCard(b2); }
+function taxi(p){ if(!p) return; if(!RD().fly&&islandOf(p)){ toast('的士去唔到離島，要搭渡輪'); return; } if(!RD().fly&&islandOf(P)){ toast('你喺離島，冇的士，要先搭渡輪出去'); return; } ride({x:p.x,y:p.y,zh:p.n||p.zh,taxi:1,dz:p.dz}); }
+const fare=s=>Math.round((15+4*dist(s,P)/1000)*(s&&s.pier?1.2:1)*(1+.06*(S.lv-1))*(1-RD().fd)*(fuelKing()?.8:1));
 const stayMin=()=>({r4:20,r5:25,r6:30})[S.gear.r]||15;
 /* a ride drops you at one spot: you can walk around it, not across the district. Changing trains keeps the same clock,
    and once you're back you wait a while before the next ride. */
@@ -2234,12 +2259,12 @@ function openFly(){ if(!S) return; const inTrip=S.trip&&S.trip.fly; const newbie
     cnt('fly'); const m=`坐飛機嚟到香港，可以留 ${n} 日`; feed(m); log(m); toast(m); SFX.win(); ENC=[]; tickEnc(); gpsUI(); save(); pushPresence(true); }); }
 function endTrip(msg){ if(!S.trip) return; if(!S.trip.fly) S.rideCD=now()+RIDECD; setTimeout(gpsUI,0); P.x=S.trip.hx; P.y=S.trip.hy; P.dx=null; cam.follow=true; cam.x=P.x; cam.y=P.y; S.trip=null; ENC=[]; tickEnc(); feed(msg); toast(msg); save(); pushPresence(true); }
 const mmss=ms=>{ const t=Math.max(0,Math.ceil(ms/1000)); return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`; };
-function ride(s){ if(!s) return; if(WEB&&GPS.out&&!S.trip){ openFly(); return; } const f=fare(s); if(S.cash<f){ toast('錢唔夠搭車'); return; }
-  if(S.trip&&S.trip.fly){ S.cash-=f; closeSheet(); const ang=rr(0,Math.PI*2); P.x=s.x+Math.cos(ang)*60; P.y=s.y+Math.sin(ang)*60; P.dx=null; cam.follow=true; cam.x=P.x; cam.y=P.y; cam.z=ZOOM; S.trip.to=s.zh;
+function ride(s){ if(!s) return; if(WEB&&GPS.out&&!S.trip){ openFly(); return; } const f=s.taxi?taxiFare(s):fare(s), land=s.taxi?20:60; if(S.cash<f){ toast('錢唔夠搭車'); return; }
+  if(S.trip&&S.trip.fly){ S.cash-=f; closeSheet(); const ang=rr(0,Math.PI*2); [P.x,P.y]=snapLand(s.x+Math.cos(ang)*land,s.y+Math.sin(ang)*land); P.dx=null; cam.follow=true; cam.x=P.x; cam.y=P.y; cam.z=ZOOM; S.trip.to=s.zh;
     cnt('mtr'); feed(`搭車去咗 ${s.zh}`); ENC=[]; tickEnc(); save(); pushPresence(true); return; }
   if(!S.trip&&(S.rideCD||0)>now()){ toast(`啱啱搭完車返嚟，${mmss(S.rideCD-now())} 後先可以再搭`); return; }
-  const xfer=!!S.trip; S.cash-=f; closeSheet(); if(!S.trip) S.trip={hx:P.x,hy:P.y,until:now()+stayMin()*60000}; S.trip.to=s.zh; const ang=rr(0,Math.PI*2); P.x=s.x+Math.cos(ang)*60; P.y=s.y+Math.sin(ang)*60; S.trip.ax=P.x; S.trip.ay=P.y; P.dx=null; cam.follow=true; cam.x=P.x; cam.y=P.y; cam.z=ZOOM;
-  cnt('mtr'); feed(xfer?`轉車去 ${s.zh}，仲有 ${mmss(S.trip.until-now())} 就要返`:`${RD().fly?'揸直升機飛咗':'搭車'}去 ${s.zh}，可以喺附近 ${tripR()} 米內留 ${stayMin()} 分鐘`); ENC=[]; tickEnc(); save(); pushPresence(true); }
+  const xfer=!!S.trip; S.cash-=f; closeSheet(); if(!S.trip) S.trip={hx:P.x,hy:P.y,until:now()+stayMin()*60000}; S.trip.to=s.zh; const ang=rr(0,Math.PI*2); [P.x,P.y]=snapLand(s.x+Math.cos(ang)*land,s.y+Math.sin(ang)*land); S.trip.ax=P.x; S.trip.ay=P.y; P.dx=null; cam.follow=true; cam.x=P.x; cam.y=P.y; cam.z=ZOOM;
+  cnt('mtr'); const how=RD().fly?'揸直升機飛咗':s.taxi?`搭${taxiKind(s)[0]}`:s.pier?'搭船':'搭車'; feed(xfer?`轉車去 ${s.zh}，仲有 ${mmss(S.trip.until-now())} 就要返`:`${how}去 ${s.zh}，可以喺附近 ${tripR()} 米內留 ${stayMin()} 分鐘`); ENC=[]; tickEnc(); save(); pushPresence(true); }
 const healFee=()=>5+3*S.lv;
 
 /* ================= tasks ================= */
@@ -4248,7 +4273,7 @@ function showHelp(){
     <div class="note"><b>私竇</b>：撳左上角自己個頭像。裝修私竇永久加精力上限、體力上限同收入。</div>`],
    ['words','字眼解釋',Object.entries(GLOSS).map(([k,t])=>`<div class="note" style="font-size:12.5px"><b>${k}</b>：${t}</div>`).join('')],
    ['go','出行',`
-    <div class="note"><b>搭車</b>：右邊「車」掣，去全港任何一個站。落車之後 ${tripR()} 米內免費行，行出圈外每 ${WALKM} 米扣 1 體力。可以留 ${stayMin()} 分鐘，返嚟之後要等 10 分鐘先再搭得。</div>
+    <div class="note"><b>搭車</b>：右邊「車」掣，去全港任何一個港鐵站或者渡輪碼頭。想去門口就喺地方卡撳「搭的士」（貴啲；市區紅的、新界綠的、大嶼山藍的，長洲、南丫島、坪洲、愉景灣冇的士要搭船）。落車之後 ${tripR()} 米內免費行，行出圈外每 ${WALKM} 米扣 1 體力。可以留 ${stayMin()} 分鐘，返嚟之後要等 10 分鐘先再搭得。</div>
     <div class="note"><b>坐飛機</b>：人唔喺香港先用。喺機場落機，可以留 1 至 3 日，第一次免費。</div>
     <div class="note"><b>私隱</b>：右邊個眼掣，揀公開、淨係同門見到，或者隱身。</div>`]];
   openSheet('help',H('玩法','所有功能喺邊、點玩',icoBox('?','#3bf0ff')),
