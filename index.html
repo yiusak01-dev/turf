@@ -465,6 +465,8 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 .hqrow.nx>b{background:#ffd23f;color:#140f19}
 #meBtn.gold10{border-color:#ffd23f!important;box-shadow:0 0 14px rgba(255,210,63,.55)}
 .whtile.dim{opacity:.45}
+.whtile.picked{outline:3px solid #ffd23f;border-radius:14px}
+.whtile.picked i{background:#3ccf91}
 .whtile i.lk{background:#8f98a3}
 .slot.locked span{font-size:14px;opacity:.5}
 .slot.locked{cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
@@ -560,7 +562,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="db38443ef4";</script>
+<script>window.__BUILD="6cf0b94793";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=c53c8e4e"></script>
@@ -3427,16 +3429,34 @@ async function tradePoll(){ const w=TW, t0=now(); while(TW===w&&now()-t0<31*6000
 async function tradeRefresh(){ const w=TW; if(!w) return; const r=await TRD().get(w.id); if(TW!==w) return; w.row=r;
   if(!r||r.st==='cancel'){ TW=null; toast('交易取消咗'); closeOv(); return; }
   if(r.st==='done'){ TW=null; applyTrade(r,!!$('trWin')||ov.hidden); return; }
-  if(!w.picking&&($('trWin')||!w.shown)){ w.shown=true; renderTrade(); } }
+  /* redraw only when something changed (it used to redraw every 2 s and flicker) */
+  const sig=JSON.stringify([r.st,(r.ia||[]).map(o=>o.id),(r.ib||[]).map(o=>o.id),r.ca,r.cb,r.oka,r.okb]);
+  if(!w.busy&&($('trWin')||!w.shown)&&(sig!==w.sig||!$('trWin'))){ w.sig=sig; w.shown=true; renderTrade(); } }
 function trSide(r){ const a=r.a===MYID; return {mine:a?r.ia:r.ib, theirs:a?r.ib:r.ia, mc:a?r.ca:r.cb, tc:a?r.cb:r.ca, mok:a?r.oka:r.okb, tok:a?r.okb:r.oka, other:a?r.b:r.a}; }
-function renderTrade(){ const w=TW, r=w&&w.row; if(!r) return; const d=trSide(r);
-  const pane=(its,cash,lab,ok)=>`<div class="sec" style="display:flex;justify-content:space-between">${lab}${ok?'<b style="color:#3ccf91">✓ 確認咗</b>':''}</div>
-    <div class="inv" style="grid-template-columns:repeat(4,1fr)">${its.map(o=>tileHTML(o,{noCmp:1})).join('')||'<div class="note" style="grid-column:1/-1;margin:0">（未放裝備）</div>'}</div>${its.length?`<div style="font-size:12px;color:var(--tx2);margin-top:4px">${its.map(o=>`<b style="color:${QN[o.q].c}">${esc(iName(o))}</b>${ITEMS[o.b].s!=='j'?`（${ITEMS[o.b].s==='w'?'攻':'守'} ${iStat(o)}）`:''}`).join('、')}</div>`:''}${cash?`<div class="note" style="margin:4px 0 0">💰 $${fmt(cash)}（收錢嗰邊收 95%）</div>`:''}`;
-  openOv(`<div id="trWin"><h2 style="font-size:19px">同 ${esc(w.nm)} 交易</h2>${pane(d.mine,d.mc,'你畀佢',d.mok)}<button class="btn alt" id="trPick" style="margin-top:6px">揀裝備同錢</button>${pane(d.theirs,d.tc,`${esc(w.nm)} 畀你`,d.tok)}
-    <div class="note" style="font-size:12px">兩邊都撳「確認」先成交；任何一邊改咗嘢，要重新確認。著過嘅裝備要先解綁。每日最多 10 次。</div>
+/* laid out like the warehouse: what they give, what you give, then your bag — tap a piece in your bag to put it up, tap
+   it again (or the piece in "你畀佢") to take it back; every change goes to the server at once */
+function renderTrade(){ const w=TW, r=w&&w.row; if(!r) return; const d=trSide(r), mine=new Set(d.mine.map(o=>o.id));
+  const grid=(its,attr,n)=>`<div class="inv">${its.map(o=>`<div class="whtile" ${attr?`${attr}="${o.id}"`:''}>${tileHTML(o,{noCmp:1})}</div>`).join('')}${Array.from({length:Math.max(0,n-its.length)}).map(()=>emptyTile()).join('')}</div>`;
+  const eqIds=new Set(Object.values(S.eq)), bag=S.inv.filter(o=>!eqIds.has(o.id)&&['w','a','j'].includes(ITEMS[o.b].s)).sort((a,b)=>tradable(b)-tradable(a)||b.q-a.q);
+  const btot=Math.max(10,Math.ceil((bag.length||1)/5)*5);
+  const bagHTML=`<div class="inv">${bag.map(o=>`<div class="whtile ${tradable(o)?'':'dim'} ${mine.has(o.id)?'picked':''}" data-tb="${o.id}">${tileHTML(o,{noCmp:1})}${!tradable(o)?'<i class="lk">綁定</i>':mine.has(o.id)?'<i>放咗</i>':''}</div>`).join('')}${Array.from({length:btot-bag.length}).map(()=>emptyTile()).join('')}</div>`;
+  const maxC=Math.max(0,Math.min(Math.floor(S.cash),Math.max(0,txCap()-txToday())));
+  openOv(`<div id="trWin"><h2 style="font-size:19px">同 ${esc(w.nm)} 交易</h2>
+    <div class="chips" style="margin-top:4px"><b style="color:#fff">${esc(w.nm)} 畀你</b><span class="cap">${d.tok?'<b style="color:#3ccf91">✓ 佢確認咗</b>':''}${d.tc?` 💰 $${fmt(d.tc)}`:''}</span></div>${grid(d.theirs,'',5)}
+    <div class="chips" style="margin-top:12px"><b style="color:#fff">你畀佢</b><span class="cap">${d.mok?'<b style="color:#3ccf91">✓ 你確認咗</b>':''}${d.mc?` 💰 $${fmt(d.mc)}`:''} · ${d.mine.length}/6</span></div>${grid(d.mine,'data-tm',5)}
+    <div class="say" style="margin-top:6px"><input id="trCash" type="number" inputmode="numeric" min="0" step="100" value="${d.mc||''}" placeholder="再加錢（今日最多 $${fmt(maxC)}）" aria-label="加錢"><button class="mini gold" id="trCashGo">放錢</button></div>
+    <div class="chips" style="margin-top:12px"><b style="color:#fff">你嘅背包</b><span class="cap">撳件嘢放上去／拎返</span></div>${bagHTML}
+    <div class="note" style="font-size:12px" id="trMsg">兩邊都撳「確認」先成交；任何一邊改咗嘢，要重新確認。史詩、傳說著過要先解綁。收錢嗰邊收 95%。每日最多 10 次。</div>
     <div class="row2"><button class="btn ghost" id="trX">取消交易</button><button class="btn gold" id="trOk" ${d.mok||(!d.mine.length&&!d.theirs.length&&!d.mc&&!d.tc)?'disabled':''}>${d.mok?'等緊佢確認…':'確認交易'}</button></div></div>`);
-  $('trPick').onclick=()=>tradePick(); $('trX').onclick=async()=>{ try{ await TRD().cancel(w.id); }catch(e){} TW=null; closeOv(); toast('取消咗交易'); };
-  $('trOk').onclick=async()=>{ if(w.busy) return; w.busy=true; $('trOk').disabled=true; try{ const res=await TRD().ok(w.id); if(String(res).startsWith('changed')) toast('有嘢變咗，要兩邊重新確認'); await tradeRefresh(); if(TW===w&&$('trWin')) renderTrade(); }catch(e){ toast(trErr(e)); } w.busy=false; }; }
+  const offer=async(ids,cash)=>{ if(w.busy) return; w.busy=true; if($('trMsg')) $('trMsg').textContent='上緊…';
+    try{ await syncNow(); await TRD().set(w.id,ids,Math.max(0,Math.min(maxC,Math.round(cash||0)))); }catch(e){ toast(trErr(e)); }
+    w.busy=false; w.sig=''; await tradeRefresh().catch(()=>{}); };
+  ov.querySelectorAll('[data-tb]').forEach(el=>el.onclick=()=>{ const o=inst(el.dataset.tb); if(!o) return; if(!tradable(o)){ toast('呢件史詩／傳說著過、綁定咗，要先喺背包解綁'); return; }
+    const ids=[...mine]; if(mine.has(o.id)) offer(ids.filter(x=>x!==o.id),d.mc); else if(ids.length>=6) toast('每次最多 6 件'); else offer(ids.concat(o.id),d.mc); });
+  ov.querySelectorAll('[data-tm]').forEach(el=>el.onclick=()=>offer([...mine].filter(x=>x!==el.dataset.tm),d.mc));
+  $('trCashGo').onclick=()=>offer([...mine],+$('trCash').value||0);
+  $('trX').onclick=async()=>{ try{ await TRD().cancel(w.id); }catch(e){} TW=null; closeOv(); toast('取消咗交易'); };
+  $('trOk').onclick=async()=>{ if(w.busy) return; w.busy=true; $('trOk').disabled=true; try{ const res=await TRD().ok(w.id); if(String(res).startsWith('changed')) toast('有嘢變咗，要兩邊重新確認'); }catch(e){ toast(trErr(e)); } w.busy=false; w.sig=''; await tradeRefresh().catch(()=>{}); }; }
 function tradePick(){ const w=TW; if(!w) return; w.picking=true; const d=trSide(w.row); const sel=new Set(d.mine.map(o=>o.id).filter(id=>inst(id))); let cash=d.mc||0;
   const left=Math.max(0,txCap()-txToday()), maxC=Math.max(0,Math.min(Math.floor(S.cash),left));
   const render=()=>{ const list=S.inv.filter(tradable), bound=S.inv.filter(o=>o.eqd&&!Object.values(S.eq).includes(o.id)).length;
