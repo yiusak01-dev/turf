@@ -565,7 +565,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="870cdf6fea";</script>
+<script>window.__BUILD="5106a4827a";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=69b3b061"></script>
@@ -3339,7 +3339,7 @@ function friendCard(uid){ const p=PL[uid]; if(!p) return; const ok=mutual(uid)||
   btns.push(gearBtn(uid,()=>friendCard(uid)));
   btns.push({t:'傾偈',c:'alt',f:()=>{ closeOv(); openDM(uid); }});
   /* 2026-11-30: one door for both — the trade window takes gear and cash, so a plain 轉錢 is a trade with only cash in it */
-  if(TRD()) btns.push({t:'交易',s:ok||isFriend(uid)?`放裝備或者錢，兩邊確認先成交 · 只轉錢都得 · 收錢嗰邊收 95%`:'要係朋友或者同字頭先交易得',c:'gold',dis:!(ok||isFriend(uid))||!DB,f:()=>openTrade(uid)});
+  if(TRD()) btns.push({t:'交易',s:ok||isFriend(uid)?`放裝備或者錢，兩邊確認先成交 · 只轉錢都得 · 錢收 5% 手續費`:'要係朋友或者同字頭先交易得',c:'gold',dis:!(ok||isFriend(uid))||!DB,f:()=>openTrade(uid)});
   else btns.push({t:'轉錢',s:ok?`今日仲可以轉 $${fmt(left)} · 手續費 5%`:'要互相加咗朋友或者同字頭先轉得',c:'gold',dis:!ok||!DB,f:()=>transferCard(uid)});
   btns.push({t:'送一張 1 日機票',s:`$${fmt(ticketPrice())} · 佢喺外地可以飛嚟香港玩`,c:'alt',dis:!ok||!DB||S.cash<ticketPrice(),f:async()=>{ const c=ticketPrice(); if(S.cash<c) return; S.cash-=c; S.tks=(S.tks||[]); S.tks.push([uid,now()]); await writeOutbox(); save(); SFX.win(); toast(`送咗機票畀 ${p.nm}`); log(`送機票畀 ${p.nm}`); friendCard(uid); }});
   btns.push({t:'送 5 精力',s:'每日最多送 10 個人',c:'ghost',dis:!DB||(S.giftOut.d===today()&&(S.giftOut.l.includes(uid)||S.giftOut.l.length>=10)),f:async()=>{ await sendGift(uid); toast('送咗 5 精力'); friendCard(uid); }});
@@ -3474,7 +3474,7 @@ function renderTrade(){ const w=TW, r=w&&w.row; if(!r) return; const d=trSide(r)
     <div class="chips" style="margin-top:12px"><b style="color:#fff">你畀佢</b><span class="cap">${d.mok?'<b style="color:#3ccf91">✓ 你確認咗</b>':''}${d.mc?` 💰 $${fmt(d.mc)}`:''} · ${d.mine.length}/6</span></div>${grid(d.mine,'data-tm',5)}
     <div class="say" style="margin-top:6px"><input id="trCash" type="number" inputmode="numeric" min="0" step="100" value="${d.mc||''}" placeholder="再加錢（今日最多 $${fmt(maxC)}）" aria-label="加錢"><button class="mini gold" id="trCashGo">放錢</button></div>
     <div class="chips" style="margin-top:12px"><b style="color:#fff">你嘅背包</b><span class="cap">撳件嘢放上去／拎返</span></div>${bagHTML}
-    <div class="note" style="font-size:12px" id="trMsg">兩邊都撳「確認」先成交；任何一邊改咗嘢，要重新確認。史詩、傳說著過要先解綁。收錢嗰邊收 95%。每日最多 10 次。</div>
+    <div class="note" style="font-size:12px" id="trMsg">兩邊都撳「確認」先成交；任何一邊改咗嘢，要重新確認。史詩、傳說著過要先解綁。錢收 5% 手續費。每日最多 10 次。</div>
     <div class="row2"><button class="btn ghost" id="trX">取消交易</button><button class="btn gold" id="trOk" ${d.mok||(!d.mine.length&&!d.theirs.length&&!d.mc&&!d.tc)?'disabled':''}>${d.mok?'等緊佢確認…':'確認交易'}</button></div></div>`);
   const offer=async(ids,cash)=>{ if(w.busy) return; w.busy=true; if($('trMsg')) $('trMsg').textContent='上緊…';
     try{ await syncNow(); await TRD().set(w.id,ids,Math.max(0,Math.min(maxC,Math.round(cash||0)))); }catch(e){ toast(trErr(e)); }
