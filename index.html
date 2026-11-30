@@ -583,6 +583,11 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 .gnote{border:1px solid rgba(255,210,63,.5);background:linear-gradient(90deg,#2a2210,#16111c);border-radius:14px;padding:10px 12px;font-size:13.5px;margin-bottom:8px;display:flex;gap:8px;align-items:center}
 .gnote b{color:#ffd23f;flex:none}.gnote span{flex:1;min-width:0}.gnote button{border:0;background:#3a3145;color:#fff;border-radius:9px;padding:5px 10px;font-weight:900;font-family:inherit;font-size:12px;flex:none}
 .gline{font-size:13px;color:#cfc5db;margin:0 2px 8px}.gline b{color:#fff}.gline .on{color:#3ccf91}
+
+/* 2026-11-30 江湖 */
+.btabs .soon{opacity:.55;border-style:dashed;display:flex;flex-direction:column;align-items:center;line-height:1.1}.btabs .soon small{font-size:10px;font-weight:700}
+.mine{position:sticky;bottom:-1px;margin-top:10px;border:2px solid #ffd23f;border-radius:14px;background:#2a2210;padding:10px 12px;display:flex;gap:10px;align-items:center;font-weight:900;color:#fff;font-size:14px;z-index:2}
+.mine i{font-style:normal;font-family:var(--num);font-size:20px;color:#ffd23f}.mine span{color:var(--tx2);font-weight:700;margin-left:auto;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -631,7 +636,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="2bcabdfb45";</script>
+<script>window.__BUILD="8db4c77024";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=69b3b061"></script>
@@ -2024,7 +2029,7 @@ $('gpsBtn').onclick=()=>{
 /* ================= sheets ================= */
 const sheet=$('sheet'); let sheetKind='', sheetKey='';
 function openSheet(kind,head,body,key){ const keep=key&&sheetKey===key&&!sheet.hidden; const st=keep&&sheet.querySelector('.bd')?sheet.querySelector('.bd').scrollTop:0;
-  sheetKind=kind; sheetKey=key||''; sheet.classList.toggle('tall',kind==='bag'||kind==='gang'); sheet.innerHTML=`<div class="grab"></div><div class="hd">${head}<button class="x" id="shX" aria-label="關閉">✕</button></div><div class="bd">${body}</div>`; sheet.hidden=false; $('shX').onclick=closeSheet;
+  sheetKind=kind; sheetKey=key||''; sheet.classList.toggle('tall',['bag','gang','rank','miss'].includes(kind)); sheet.innerHTML=`<div class="grab"></div><div class="hd">${head}<button class="x" id="shX" aria-label="關閉">✕</button></div><div class="bd">${body}</div>`; sheet.hidden=false; $('shX').onclick=closeSheet;
   if(keep) sheet.querySelector('.bd').scrollTop=st; }
 const H=(title,sub,icon)=>`${icon||''}<h2>${title}${sub?`<small>${sub}</small>`:''}</h2>`;
 const icoBox=(g,col)=>`<span class="ic" style="background:${col}">${esc(g)}</span>`;
@@ -2475,7 +2480,7 @@ function qClaimAll(kind){ const L=kind==='d'?DQ:WQ, q=qPeriod(kind); if(q.all||q
 const missionsReady=()=>MISSIONS.some((m,i)=>!S.mdone.includes(i)&&mprog(m)>=m[1])||qReady('d')||qReady('w');
 function refreshDots(){ if(!S) return;
   { const amt=Math.floor(myBoardVenues().reduce((a,v)=>a+accrued(v),0)+myFlags().reduce((a,f)=>a+scholarship(f),0)), el=$('turfAmt'); el.hidden=amt<30; el.textContent='$'+fmt(amt);
-    const nb=$('bagBdg'); nb.hidden=!S.newIt; nb.textContent=S.newIt>9?'9+':S.newIt; } $('turfDot').hidden=true; $('jhDot').hidden=!missionsReady()&&!S.dmNew&&!frPending().length; if($('missDot')) $('missDot').hidden=!missionsReady(); if($('frDot')) $('frDot').hidden=!frPending().length; if($('logDot')) $('logDot').hidden=!(S.log&&S.log[0]&&S.log[0][0]>(S.logSeen||0)&&sheetKind!=='log'); chatDots(); const cb=$('crewBdg'), jr=jobsReady().length; cb.hidden=!jr; cb.textContent=jr; }
+    const nb=$('bagBdg'); nb.hidden=!S.newIt; nb.textContent=S.newIt>9?'9+':S.newIt; } $('turfDot').hidden=true; $('jhDot').hidden=true; if($('missDot')) $('missDot').hidden=!missionsReady(); if($('frDot')) $('frDot').hidden=!frPending().length; if($('logDot')) $('logDot').hidden=!(S.log&&S.log[0]&&S.log[0][0]>(S.logSeen||0)&&sheetKind!=='log'); chatDots(); const cb=$('crewBdg'), jr=jobsReady().length; cb.hidden=!jr; cb.textContent=jr; }
 let raidT=now()+rr(150,280)*1000;
 function npcAttack(v){ const b=board(v), mi=b.findIndex(e=>e.k==='me'); if(mi<0) return 0; const r=b.find((e,i)=>e.k==='npc'&&i>mi)||b.find(e=>e.k==='npc'); if(!r) return 0;
   if(((S.guard||{})[v.id]||0)>now()) return {held:1,who:r.n,g:r.g,i:r.i,guard:1};
@@ -3238,17 +3243,23 @@ function renderChat(){ const el=$('chat'); if(!el) return; el.innerHTML=chats.le
 
 /* ---------- 江湖: 排行 / 任務 / 懸紅 ---------- */
 let jhTab='rank', rankTab='gang';
-function openJh(tab){ if(tab) jhTab=tab; computeHolders();
-  const tabs=`<div class="btabs b4">${[['rank','排行','#7dff6a'],['miss','任務','#ffd23f'],['boss','懸紅','#ff3b6b'],['friends','朋友','#3bf0ff']].map(([k,n,c])=>`<button data-jt="${k}" aria-pressed="${jhTab===k}" style="--c:${c}">${n}${k==='miss'&&missionsReady()?' ●':''}${k==='friends'&&(S.dmNew||frPending().length)?' ●':''}</button>`).join('')}</div>`;
-  let body='';
+/* 2026-11-30: 江湖 = 排行 + 懸紅 (擂台 next). 任務 and 朋友 open from the buttons on the left; old calls still land there. */
+function openJh(tab){ if(tab==='friends'){ openFriends(); return; } if(tab) jhTab=tab; if(!['rank','boss','miss'].includes(jhTab)) jhTab='rank'; computeHolders();
+  const missMode=jhTab==='miss';
+  const tabs=missMode?'':`<div class="btabs">${[['rank','排行','#7dff6a'],['boss','懸紅','#ff3b6b']].map(([k,n,c])=>`<button data-jt="${k}" aria-pressed="${jhTab===k}" style="--c:${c}">${n}</button>`).join('')}<button class="soon" disabled style="--c:#c77dff">擂台<small>即將推出</small></button></div>`;
+  let body='', mineRow='';
   if(jhTab==='rank'){
     body=`<div class="seg">${[['gang','字頭'],['solo','個人'],['dist','區霸'],['school','校旗']].map(([k,n])=>`<button data-rt="${k}" aria-pressed="${rankTab===k}">${n}</button>`).join('')}</div>`;
     if(rankTab==='gang'){ const cnt={}; for(const v of V){ if(v.ty.safe) continue; const g=king(v).gid; if(isSolo(g)) continue; cnt[g]=(cnt[g]||0)+1; } if(!S.gang.solo&&!cnt[myGid()]) cnt[myGid()]=0;
-      body+=`<div class="list">${Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,30).map(([g,n],i)=>{ const h=holderInfo(g); return `<div class="lead ${g===myGid()?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="gemb sm" style="--bc:${okColor(h.c)}">${esc(h.n.slice(0,1))}</span><b>${esc(h.n)}${g.startsWith('npc.')?' <small style="color:var(--tx2)">電腦字頭</small>':g===myGid()?'（你哋）':''}</b><span>${n} 個</span></div>`; }).join('')}</div>`; }
+      const gr=Object.entries(cnt).sort((a,b)=>b[1]-a[1]), gi=gr.findIndex(x=>x[0]===myGid());
+      if(!S.gang.solo&&gi>=0) mineRow=`<div class="mine">你字頭排 <i>#${gi+1}</i><span>${esc(S.gang.n)} · ${gr[gi][1]} 個龍頭</span></div>`;
+      body+=`<div class="list">${gr.slice(0,30).map(([g,n],i)=>{ const h=holderInfo(g); return `<div class="lead ${g===myGid()?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="gemb sm" style="--bc:${okColor(h.c)}">${esc(h.n.slice(0,1))}</span><b>${esc(h.n)}${g.startsWith('npc.')?' <small style="color:var(--tx2)">電腦字頭</small>':g===myGid()?'（你哋）':''}</b><span>${n} 個</span></div>`; }).join('')}</div>`; }
     else if(rankTab==='solo'){ const kc={}; for(const v of V){ if(v.ty.safe) continue; const k=king(v); if(k.k!=='npc'&&k.uid) kc[k.uid]=(kc[k.uid]||0)+1; }
       const rows=Object.entries(PL).filter(([id])=>id!==me()).map(([id,p])=>({id,nm:p.nm,g:p.g,c:p.c,lv:p.lv,rep:p.rep,k:kc[id]||0,ar:p.ar}));
       rows.push({id:me(),nm:S.nm,g:S.gang.n,c:S.gang.c,lv:S.lv,rep:S.rep,k:kc[me()]||0,ar:S.gear.a,me:1});
-      body+=`<div class="list">${rows.sort((a,b)=>b.k-a.k||b.rep-a.rep).slice(0,40).map((r,i)=>`<div class="lead ${r.me?'me':''}" ${r.me?'':`data-pu="${r.id}"`}><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><img class="lav" src="${peerURL(r)}" alt=""><b>${esc(r.nm||'無名')}${r.me?'（你）':''} <small style="color:var(--tx2)">${esc(r.g||'')} · Lv ${r.lv} · 聲望 ${r.rep}</small></b><span>${r.k} 個</span></div>`).join('')}</div>`; }
+      rows.sort((a,b)=>b.k-a.k||b.rep-a.rep); const mi=rows.findIndex(r=>r.me);
+      mineRow=`<div class="mine">你嘅排名 <i>#${mi+1}</i><span>${rows[mi].k} 個龍頭 · 聲望 ${S.rep}</span></div>`;
+      body+=`<div class="list">${rows.slice(0,40).map((r,i)=>`<div class="lead ${r.me?'me':''}" ${r.me?'':`data-pu="${r.id}"`}><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><img class="lav" src="${peerURL(r)}" alt=""><b>${esc(r.nm||'無名')}${r.me?'（你）':''} <small style="color:var(--tx2)">${esc(r.g||'')} · Lv ${r.lv} · 聲望 ${r.rep}</small></b><span>${r.k} 個</span></div>`).join('')}</div>`; }
     else if(rankTab==='school'){ const cnt={}; for(const h of Object.values(sfCache().holder)){ if(!VM[h[0]]) continue; const g=cnt[h[2]]||(cnt[h[2]]={n:0,nm:h[3],c:h[4],l:[]}); g.n++; g.l.push(VM[h[0]].n); }
       body+=`<div class="note">邊個字頭插最多學校嘅校旗。冇人插嘅學校用精力插旗；有旗主嘅要用體力鬥低佢嘅護旗手。</div><div class="list">${Object.entries(cnt).sort((a,b)=>b[1].n-a[1].n).slice(0,30).map(([g,x],i)=>`<div class="lead ${g===myGid()?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="gemb sm" style="--bc:${okColor(x.c)}">${esc((x.nm||'?').slice(0,1))}</span><b>${esc(x.nm)} <small style="color:var(--tx2)">${esc(x.l.slice(0,3).join('、'))}${x.l.length>3?'…':''}</small></b><span>${x.n} 間</span></div>`).join('')||'<div class="note">未有人插校旗。</div>'}</div>`; }
     else { body+=`<div class="note">每區有一個<b>地標</b>。全字頭兄弟喺地標嘅分數加埋，最高分嘅字頭做嗰區<b>區霸</b>，成區收入 +15%。散仔爭唔到區霸。</div><div class="list">${DIST.slice().sort((a,b)=>(DMUL[b.n]||1)-(DMUL[a.n]||1)).map(d=>{ const h=HOLD[d.n], info=holderInfo(h.gid), lv=VM[h.lm]; return `<div class="lead ${h.gid===myGid()?'me':''}"><span class="gemb sm" style="--bc:${okColor(info.c)}">${esc((info.n||'?').slice(0,1))}</span><b>${esc(d.n)} · ${lv?esc(lv.n):''} <small style="color:var(--tx2)">${esc(info.n)} ${h.n} 分</small></b>${S.gang.solo?'':`<span style="font-size:13px">你哋 ${h.mine||0}</span>`}${lv?`<button class="mini" data-lm="${lv.id}">睇</button>`:''}</div>`; }).join('')}</div>`; }
@@ -3266,7 +3277,8 @@ function openJh(tab){ if(tab) jhTab=tab; computeHolders();
     body=`<div class="note">每 2 個鐘每區出一個<b>懸紅頭目</b>，全港玩家一齊打同一條血，有份打嘅都有裝備分，打得最多同埋打低佢嗰個有機會出傳說。</div>
       <div class="list">${bs.map(({B,F,d})=>{ const hp=Math.round(100*F.hp/F.hm), mine=F.st.dmg[me()]; return `<div class="mcard ${F.ko?'done':''}" data-lm="${B.v.id}"><span class="av"><img src="${F.img}" alt=""></span><span class="t"><b>${esc(B.n)} <em style="--rc:#ff3b6b">${F.ko?'打低咗':hp+'%'}</em></b><span class="pbar red"><i style="width:${hp}%"></i></span><small>${esc(DIST[B.di].n)} · ${esc(B.v.n)} · ${d<1000?Math.round(d)+'m':(d/1000).toFixed(1)+'km'} · ${mins(B.t1-now())} 分鐘後走${mine?' · 你有份':''}</small></span></div>`; }).join('')||'<div class="note">而家冇懸紅。</div>'}</div>`;
   }
-  openSheet('rank',H('江湖',DB?'全港玩家同電腦字頭':'單機模式：你同四個電腦字頭'),tabs+body,'jh:'+jhTab+':'+rankTab);
+  if(missMode) openSheet('miss',H('任務','每日、每週同成就',icoBox('任','#ffd23f')),body,'miss');
+  else openSheet('rank',H('江湖',DB?'全港玩家同電腦字頭':'單機模式：你同四個電腦字頭'),tabs+body+mineRow,'jh:'+jhTab+':'+rankTab);
   on('[data-jt]',d=>openJh(d.jt)); on('[data-rt]',d=>{ rankTab=d.rt; openJh(); }); if(jhTab==='friends') bindFriends(()=>openJh('friends'));
   on('[data-lm]',d=>gotoV(VM[d.lm]));
   on('[data-pu]',d=>playerCard(d.pu,()=>openJh()));
@@ -3818,7 +3830,7 @@ $('mtrBtn').onclick=ready(()=>{ if(WEB&&GPS.out&&!(S.trip)) openFly(); else open
 $('findBtn').onclick=ready(openFind);
 $('tripPill').onclick=ready(()=>{ if(S.trip&&S.trip.fly) openFly(); else endTrip('提早返咗去自己位置'); });
 $('gpsPill').onclick=()=>{ if(GPS.out&&GPS.fix&&!GPS.err&&!gpsStale()){ if(S&&started) openFly(); return; } restartGps(); gpsUI(); toast('重新定位緊…'); };
-$('tCrew').onclick=ready(openCrew); $('tTurf').onclick=ready(()=>openTurf()); $('tBag').onclick=ready(()=>openBag()); $('tGang').onclick=ready(openGang); $('tRank').onclick=ready(()=>openJh()); $('meBtn').onclick=ready(openMe); $('cashBtn').onclick=ready(openWallet);
+$('tCrew').onclick=ready(openCrew); $('tTurf').onclick=ready(()=>openTurf()); $('tBag').onclick=ready(()=>openBag()); $('tGang').onclick=ready(openGang); $('tRank').onclick=ready(()=>openJh(jhTab==='miss'?'rank':undefined)); $('meBtn').onclick=ready(openMe); $('cashBtn').onclick=ready(openWallet);
 
 /* ================= feed & toast & sound ================= */
 let feedT=null; function feed(m){ const f=$('feed'); f.textContent=m; f.style.opacity=1; clearTimeout(feedT); feedT=setTimeout(()=>f.style.opacity=.55,6000); }
