@@ -600,7 +600,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="48d2908e2c";</script>
+<script>window.__BUILD="56b2cf79dd";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=69b3b061"></script>
@@ -676,20 +676,33 @@ const ITEMS={
   a1:{n:'白背心',s:'a',d:2,p:0,lv:1,col:'#e9e4d8'}, a2:{n:'波衫',s:'a',d:5,p:180,lv:2,col:'#d33b3b'}, a3:{n:'牛仔褸',s:'a',d:9,p:500,lv:4,col:'#3a5a8c'},
   a4:{n:'皮褸',s:'a',d:14,p:1200,lv:7,col:'#2a2630'}, a5:{n:'花恤衫',s:'a',d:20,p:2600,lv:10,col:'#e07a2f'}, a6:{n:'防刀背心',s:'a',d:28,p:5500,lv:14,col:'#556b2f'},
   a7:{n:'金鏈黑恤',s:'a',d:38,p:11000,lv:18,col:'#1d1a22',chain:1}, a8:{n:'白西裝',s:'a',d:52,p:22000,lv:24,col:'#f6f3ec',chain:1}, a9:{n:'唐裝',s:'a',d:72,p:45000,lv:30,col:'#8b1a1a',chain:1},
-  r0:{n:'行路',s:'r',sp:1,fd:0,p:0,lv:1}, r1:{n:'波鞋',s:'r',sp:1.3,fd:0,p:300,lv:2}, r2:{n:'單車',s:'r',sp:1.6,fd:.1,p:1500,lv:5},
+  r0:{n:'行路',s:'r',sp:1,fd:0,p:0,lv:1}, r1:{n:'滑板',s:'r',sp:1.3,fd:0,p:300,lv:2}, r2:{n:'單車',s:'r',sp:1.6,fd:.1,p:1500,lv:5},
   r3:{n:'電單車',s:'r',sp:2.1,fd:.3,p:6000,lv:10}, r4:{n:'私家車',s:'r',sp:2.7,fd:.6,p:18000,lv:16}, r5:{n:'跑車',s:'r',sp:3.4,fd:.8,p:42000,lv:24},
   r6:{n:'直升機',s:'r',sp:5,fd:1,p:120000,lv:32,fly:1},
   c1:{n:'跌打酒',s:'c',hp:50,p:150,lv:1}, c2:{n:'凍檸茶',s:'c',en:15,p:150,lv:1}, c3:{n:'凍鴛鴦',s:'c',en:35,p:350,lv:1},
   c4:{n:'菠蘿油',s:'c',st:4,p:200,lv:1}, c5:{n:'燉雞湯',s:'c',hp:150,st:3,p:600,lv:1}, c6:{n:'人參燉湯',s:'c',hp:300,st:5,p:1200,lv:1},
   c7:{n:'豬扒包',s:'c',st:10,p:500,lv:1}, c8:{n:'茶餐廳常餐',s:'c',st:20,p:1000,lv:1},
   x1:{n:'香蕉',s:'c',buff:'banana',p:0,lv:1},
+  /* 2026-11-30 頭 / 褲 / 鞋: 頭 ≈ 3/10 of a shirt's defence, 褲 ≈ 2/10 + 體力上限, 鞋 ≈ 1/10 + 散步圈 (metres) */
+  h1:{n:'鴨舌帽',s:'h',d:1,p:60,lv:1}, h2:{n:'漁夫帽',s:'h',d:2,p:200,lv:3}, h3:{n:'冷帽',s:'h',d:4,p:450,lv:6}, h4:{n:'頭巾',s:'h',d:5,p:900,lv:9},
+  h5:{n:'電單車頭盔',s:'h',d:8,p:1800,lv:13}, h6:{n:'地盤安全帽',s:'h',d:11,p:3200,lv:17}, h7:{n:'紳士帽',s:'h',d:14,p:6500,lv:22}, h8:{n:'鋼盔',s:'h',d:20,p:13000,lv:28}, h9:{n:'龍頭金冠',s:'h',d:26,p:27000,lv:34},
+  p1:{n:'短褲',s:'p',d:1,fx:{st:1},p:50,lv:1}, p2:{n:'運動褲',s:'p',d:1,fx:{st:1},p:160,lv:3}, p3:{n:'牛仔褲',s:'p',d:2,fx:{st:2},p:380,lv:6}, p4:{n:'工裝褲',s:'p',d:4,fx:{st:2},p:750,lv:9},
+  p5:{n:'皮褲',s:'p',d:5,fx:{st:3},p:1500,lv:13}, p6:{n:'迷彩褲',s:'p',d:7,fx:{st:3},p:2700,lv:17}, p7:{n:'西褲',s:'p',d:9,fx:{st:4},p:5400,lv:22}, p8:{n:'唐裝褲',s:'p',d:13,fx:{st:4},p:11000,lv:28}, p9:{n:'金線龍紋褲',s:'p',d:17,fx:{st:5},p:22000,lv:34},
+  f1:{n:'白飯魚',s:'f',d:1,fx:{walk:10},p:40,lv:1}, f2:{n:'波鞋',s:'f',d:1,fx:{walk:15},p:130,lv:3}, f3:{n:'皮鞋',s:'f',d:1,fx:{walk:20},p:300,lv:6}, f4:{n:'行山鞋',s:'f',d:2,fx:{walk:25},p:600,lv:9},
+  f5:{n:'軍靴',s:'f',d:3,fx:{walk:30},p:1200,lv:13}, f6:{n:'鋼頭靴',s:'f',d:4,fx:{walk:35},p:2200,lv:17}, f7:{n:'尖頭皮鞋',s:'f',d:5,fx:{walk:40},p:4300,lv:22}, f8:{n:'唐鞋',s:'f',d:7,fx:{walk:45},p:8800,lv:28}, f9:{n:'金靴',s:'f',d:9,fx:{walk:50},p:18000,lv:34},
+  /* 搞笑款: only from drops (about 1 in 15 of that kind), odd powers; minus numbers do not grow with quality */
+  h20:{n:'浴帽',s:'h',d:2,p:500,lv:4,odd:1,fx:{xp:8}}, h21:{n:'電飯煲',s:'h',d:16,p:2600,lv:10,odd:1,fx:{atkp:-8}}, h22:{n:'紅白藍頭套',s:'h',d:6,p:3600,lv:14,odd:1,fx:{safe:20}}, h23:{n:'菠蘿包帽',s:'h',d:8,p:6000,lv:18,odd:1,fx:{st:3}},
+  p20:{n:'孖煙通',s:'p',d:1,p:300,lv:3,odd:1,fx:{combo:6}}, p21:{n:'秋褲',s:'p',d:5,p:1500,lv:8,odd:1,fx:{defp:5}}, p22:{n:'睡褲',s:'p',d:3,p:2500,lv:12,odd:1,fx:{en:8}}, p23:{n:'紅底褲',s:'p',d:4,p:4500,lv:16,odd:1,fx:{luck:12}},
+  f20:{n:'木屐',s:'f',d:1,p:400,lv:4,odd:1,fx:{dmg:6}}, f21:{n:'溜冰鞋',s:'f',d:1,p:1500,lv:9,odd:1,fx:{walk:80}}, f22:{n:'高踭鞋',s:'f',d:2,p:3000,lv:14,odd:1,fx:{crit:8,walk:-30}}, f23:{n:'水鞋',s:'f',d:4,p:5000,lv:18,odd:1,fx:{cargo:12}},
   /* 奇兵: odd weapons, only from drops (about 1 in 15 weapon drops) */
   w20:{n:'牙刷',s:'w',a:4,p:120,lv:2,odd:1,fx:{crit:4}}, w21:{n:'鼻毛',s:'w',a:9,p:700,lv:5,odd:1,fx:{crit:8}},
   w22:{n:'鐵鑊',s:'w',a:18,p:2400,lv:9,odd:1,fx:{dmg:8}}, w23:{n:'水槍',s:'w',a:22,p:3600,lv:11,odd:1,fx:{combo:10}},
   w24:{n:'BB槍',s:'w',a:30,p:7000,lv:15,odd:1,fx:{crit:8}}, w25:{n:'手槍',s:'w',a:77,p:50000,lv:33,odd:1,fx:{pierce:12}},
   w26:{n:'霰彈槍',s:'w',a:91,p:72000,lv:38,odd:1,fx:{dmg:15}}
 };
-const SLOTN={w:'武器',a:'衫',j:'飾物',r:'載具',c:'補給'};
+const SLOTN={w:'武器',a:'衫',h:'頭',p:'褲',f:'鞋',j:'飾物',r:'載具',c:'補給'};
+/* every slot you wear gear in; 防具 = the four that give defence */
+const GSL=['w','a','h','p','f','j'], ARMS=['a','h','p','f'], isGear=s=>GSL.includes(s);
 /* the black market only sells a few refills a day, so cash cannot buy unlimited fighting */
 const DLIM={c1:10,c2:5,c3:5,c4:5,c5:3,c6:2,c7:3,c8:2};
 /* 2026-11-30: blood refills come in three sizes for early, mid and late game (max blood is 100 at Lv 1, 290 at Lv 20, 490 at Lv 40) */
@@ -760,11 +773,11 @@ Object.assign(WART,(()=>{ const M='#cfd6e0', K='#1a1420'; return {
 function gearFor(lv,s){ let best=s+'1', bl=-1; for(const [k,it] of Object.entries(ITEMS)) if(it.s===s&&it.lv<=lv&&it.lv>bl&&(it.a||it.d)){ best=k; bl=it.lv; } return best; }
 const QN=[{n:'普通',c:'#c9c4bd',m:1,dm:100,v:1,fx:0},{n:'精良',c:'#3ccf91',m:1.3,dm:120,v:2,fx:1},{n:'稀有',c:'#3b93f0',m:1.7,dm:140,v:4,fx:2},{n:'史詩',c:'#c77dff',m:2.3,dm:170,v:8,fx:3},{n:'傳說',c:'#f0a020',m:3.1,dm:200,v:16,fx:3}];
 /* no lifesteal / regen / reflect: they'd make people too hard to wear down in 車輪戰 */
-const FXN={crit:'爆擊率',dmg:'出拳傷害',inc:'收數',rob:'大茶飯成功率',luck:'執寶運',xp:'經驗',atkp:'攻擊',defp:'防守',combo:'連擊率',safe:'被拉機會',en:'精力上限',st:'體力上限',cargo:'送貨收入',pierce:'破甲'};
-const FXFLAT={en:1,st:1};
-const fxStr=(k,v)=>`${FXN[k]} ${k==='safe'?'−':'+'}${v}${FXFLAT[k]?'':'%'}`;
+const FXN={crit:'爆擊率',dmg:'出拳傷害',inc:'收數',rob:'大茶飯成功率',luck:'執寶運',xp:'經驗',atkp:'攻擊',defp:'防守',combo:'連擊率',safe:'被拉機會',en:'精力上限',st:'體力上限',cargo:'送貨收入',pierce:'破甲',walk:'散步圈'};
+const FXFLAT={en:1,st:1,walk:1};
+const fxStr=(k,v)=>k==='walk'?`散步圈 ${v<0?'−'+(-v):'+'+v} 米`:`${FXN[k]} ${k==='safe'?'−':v<0?'−':'+'}${Math.abs(v)}${FXFLAT[k]?'':'%'}`;
 /* one plain line per bonus, shown on the item card so nobody has to guess */
-const FXD={crit:'有機會打出重擊，傷害大好多',dmg:'打中人扣佢多啲血',inc:'地盤收入多啲',rob:'做大茶飯易成功啲',luck:'易啲執到裝備',xp:'升級快啲',
+const FXD={walk:'可以喺 GPS 位置附近行遠啲',crit:'有機會打出重擊，傷害大好多',dmg:'打中人扣佢多啲血',inc:'地盤收入多啲',rob:'做大茶飯易成功啲',luck:'易啲執到裝備',xp:'升級快啲',
   atkp:'攻擊力再高啲',defp:'防守力再高啲',combo:'有機會一次打兩下',safe:'少啲俾差佬拉',en:'精力可以儲多幾點',st:'體力可以儲多幾點',cargo:'送貨賺多啲',pierce:'打人無視對方部分防守'};
 const FXR={combo:[3,8],crit:[2,6],dmg:[4,10],inc:[2,6],rob:[3,8],luck:[4,10],xp:[2,5],atkp:[3,7],defp:[3,7],safe:[5,15],en:[3,8],st:[1,3],cargo:[5,15]};
 const TATS={t1:{n:'青龍',fx:{atkp:5},req:'升到 Lv 5',ok:()=>S.lv>=5},t2:{n:'白虎',fx:{defp:5},req:'做第一個龍頭',ok:()=>(S.stats.taken||0)>=1},
@@ -777,16 +790,22 @@ const TQM=[1,1.2,1.45,1.75,2.1], TATSLOTS=['t','t2'], TENH=[1,1,.95,.9,.8,.7,.6,
    roll, +level, 極品 and effects; vehicle; both tattoos with quality and +level */
 function gearPub(){ if(!S) return null; const one=s=>{ const o=eqItem(s); return o?{b:o.b,q:o.q,e:o.e||0,jp:o.jp?1:0,r:o.r||0,fx:(o.fx||[]).slice(0,4),br:broken(o)?1:0}:null; };
   const tat=sl=>{ const k=S.eq&&S.eq[sl]; if(!k||!TATS[k]||!(S.tatU||[]).includes(k)) return null; const g=tatS(k); return {k,q:g.q,e:g.e}; };
-  return {w:one('w'),a:one('a'),j:one('j'),r:S.gear.r||'r0',re:renh(S.gear.r||'r0'),t:tat('t'),t2:tat('t2')}; }
+  return {w:one('w'),a:one('a'),h:one('h'),p:one('p'),f:one('f'),j:one('j'),r:S.gear.r||'r0',re:renh(S.gear.r||'r0'),t:tat('t'),t2:tat('t2')}; }
 function cleanGear(g){ if(!g||typeof g!=='object') return null; const one=o=>{ if(!o||typeof o!=='object'||!ITEMS[o.b]) return null;
     return {b:str(o.b,6),q:Math.round(num(o.q,0,4)),e:Math.round(num(o.e,0,9)),jp:o.jp?1:0,r:num(o.r,0,4)||undefined,fx:(Array.isArray(o.fx)?o.fx.slice(0,4):[]).filter(f=>Array.isArray(f)&&FXN[f[0]]).map(f=>[str(f[0],8),num(f[1],0,200)]),dur:o.br?0:1,dm:1}; };
   const tat=t=>t&&typeof t==='object'&&TATS[t.k]?{k:str(t.k,6),q:Math.round(num(t.q,0,4)),e:Math.round(num(t.e,0,9))}:null;
-  return {w:one(g.w),a:one(g.a),j:one(g.j),r:ITEMS[g.r]&&ITEMS[g.r].s==='r'?g.r:'r0',re:Math.round(num(g.re,0,9)),t:tat(g.t),t2:tat(g.t2)}; }
+  return {w:one(g.w),a:one(g.a),h:one(g.h),p:one(g.p),f:one(g.f),j:one(g.j),r:ITEMS[g.r]&&ITEMS[g.r].s==='r'?g.r:'r0',re:Math.round(num(g.re,0,9)),t:tat(g.t),t2:tat(g.t2)}; }
 const tatS=k=>{ S.tatQ=S.tatQ||{}; return S.tatQ[k]||(S.tatQ[k]={q:0,e:0}); };
 function tatFx(k){ const t=TATS[k], g=tatS(k), m=TQM[g.q]*(1+.15*g.e), out={}; for(const [a,b] of Object.entries(t.fx)) out[a]=Math.round(b*m*10)/10; return out; }
 const tatEnhCost=k=>{ const g=tatS(k); return 300*(g.q+1)*(g.e+1); }, tatUpCost=k=>{ const g=tatS(k); return 2000*(g.q+1)*(g.q+1); };
 /* one funny line per item, shown on its card */
-const IDESC={"w1": "人字拖一拍落去，對方未痛你自己先笑。", "w2": "阿媽留低嘅傳家寶，見過嘅人都驚。", "w3": "大排檔隨手攞，打完仲可以坐低飲杯嘢。", "w4": "工地執返嚟，簡單直接。", "w5": "香港冇人打棒球，但人人屋企都有支。", "w6": "學人揮兩下，小心打中自己後尾枕。", "w7": "街市師傅借嚟嘅，記得還。", "w8": "夏天切西瓜用，其他時間唔好問。", "w9": "關二哥同款，拎出嚟啲人自動企好。", "w10": "飲完唔好掉，仲有用。", "w11": "落雨遮雨，唔落雨遮仇家。", "w12": "車房師傅嘅心頭好，扭螺絲扭乜都得。", "w13": "甩甩下，連打兩下好順手。", "w14": "一甩就長，好有型。", "w15": "阿媽廚房順手借，煮完飯先還。", "w16": "行山開路專用，真係開山都得。", "w17": "睇得太多日本片嘅後果。", "w18": "一出場，全場靜晒。", "w20": "柄磨尖咗，刷完牙順手自衛。", "w21": "細細條，但插中好痛。", "w22": "炒完小炒皇順手拍落去，有鑊氣。", "w23": "射濕對方，佢分心嗰陣你出手。", "w24": "細個玩到大，終於派上用場。", "w25": "唔知邊度嚟，最好唔好問。", "w26": "一槍散開，邊個近邊個中。", "a1": "茶記標準裝束，出汗都要有型。", "a2": "球隊借嚟，號碼係老大揀嘅。", "a3": "九十年代古惑仔指定動作。", "a4": "夏天著都要扮唔熱。", "a5": "越花越大隻，一睇就知係江湖人。", "a6": "唔靚，但係會救命。", "a7": "條金鏈係重點，件恤衫係附送。", "a8": "著白色就唔可以污糟，所以一定要贏。", "a9": "老大出場服，坐低飲茶都有威。", "a10": "晨運伯伯同款，舒服至上。", "a11": "黑色耐髒，你明㗎啦。", "a12": "喺石屎森林迷彩冇乜用，但係型。", "a13": "冇袖，方便展示紋身。", "a14": "飲宴同講數兩用。", "a15": "有啲重，但值得。", "a16": "一行起嚟後面擺動，電影感十足。", "a17": "唔怕人見，最怕人見唔到。", "a18": "傳說中坐館先夠格著。", "j1": "阿嫲求返嚟，保佑執到好嘢。", "j2": "細細條，戴住出手特別準。", "j3": "泰國帶返嚟，差佬見到都繞路。", "j4": "撞爛咗就係幫你擋咗一劫。", "j5": "粗過手指先叫金頸鏈。", "j6": "打落去有印。", "j7": "收數嗰陣望下錶，對方即刻識做。", "j8": "一伸手，大家就知你係邊個。", "r0": "免費，仲可以減肥。", "r1": "走佬必備。", "r2": "新界行村一流。", "r3": "窄巷穿插，差佬追唔到。", "r4": "終於唔使逼地鐵。", "r5": "引擎聲一響，成條街望住你。", "r6": "塞車？咩係塞車？", "c1": "擦完成身藥油味，但好返。", "c2": "少甜，飲完即刻有精神。", "c3": "咖啡加奶茶，雙重提神。", "c4": "牛油要夠厚，食完有力打多兩場。", "c5": "阿媽煲，飲完乜都好返。", "c6": "人參加老雞燉足四個鐘，打到殘都飲返轉頭。", "c7": "茶餐廳豬扒包，一啖落去成個人醒晒。", "c8": "火腿通粉、煎蛋、牛油多士加杯熱飲，食飽可以打通宵。", "x1": "唔知點解搜到，食咗防守好咗。"};
+const IDESC={"w1": "人字拖一拍落去，對方未痛你自己先笑。", "w2": "阿媽留低嘅傳家寶，見過嘅人都驚。", "w3": "大排檔隨手攞，打完仲可以坐低飲杯嘢。", "w4": "工地執返嚟，簡單直接。", "w5": "香港冇人打棒球，但人人屋企都有支。", "w6": "學人揮兩下，小心打中自己後尾枕。", "w7": "街市師傅借嚟嘅，記得還。", "w8": "夏天切西瓜用，其他時間唔好問。", "w9": "關二哥同款，拎出嚟啲人自動企好。", "w10": "飲完唔好掉，仲有用。", "w11": "落雨遮雨，唔落雨遮仇家。", "w12": "車房師傅嘅心頭好，扭螺絲扭乜都得。", "w13": "甩甩下，連打兩下好順手。", "w14": "一甩就長，好有型。", "w15": "阿媽廚房順手借，煮完飯先還。", "w16": "行山開路專用，真係開山都得。", "w17": "睇得太多日本片嘅後果。", "w18": "一出場，全場靜晒。", "w20": "柄磨尖咗，刷完牙順手自衛。", "w21": "細細條，但插中好痛。", "w22": "炒完小炒皇順手拍落去，有鑊氣。", "w23": "射濕對方，佢分心嗰陣你出手。", "w24": "細個玩到大，終於派上用場。", "w25": "唔知邊度嚟，最好唔好問。", "w26": "一槍散開，邊個近邊個中。", "a1": "茶記標準裝束，出汗都要有型。", "a2": "球隊借嚟，號碼係老大揀嘅。", "a3": "九十年代古惑仔指定動作。", "a4": "夏天著都要扮唔熱。", "a5": "越花越大隻，一睇就知係江湖人。", "a6": "唔靚，但係會救命。", "a7": "條金鏈係重點，件恤衫係附送。", "a8": "著白色就唔可以污糟，所以一定要贏。", "a9": "老大出場服，坐低飲茶都有威。", "a10": "晨運伯伯同款，舒服至上。", "a11": "黑色耐髒，你明㗎啦。", "a12": "喺石屎森林迷彩冇乜用，但係型。", "a13": "冇袖，方便展示紋身。", "a14": "飲宴同講數兩用。", "a15": "有啲重，但值得。", "a16": "一行起嚟後面擺動，電影感十足。", "a17": "唔怕人見，最怕人見唔到。", "a18": "傳說中坐館先夠格著。", "j1": "阿嫲求返嚟，保佑執到好嘢。", "j2": "細細條，戴住出手特別準。", "j3": "泰國帶返嚟，差佬見到都繞路。", "j4": "撞爛咗就係幫你擋咗一劫。", "j5": "粗過手指先叫金頸鏈。", "j6": "打落去有印。", "j7": "收數嗰陣望下錶，對方即刻識做。", "j8": "一伸手，大家就知你係邊個。", "r0": "免費，仲可以減肥。", "r1": "走佬必備。", "r2": "新界行村一流。", "r3": "窄巷穿插，差佬追唔到。", "r4": "終於唔使逼地鐵。", "r5": "引擎聲一響，成條街望住你。", "r6": "塞車？咩係塞車？", "c1": "擦完成身藥油味，但好返。", "c2": "少甜，飲完即刻有精神。", "c3": "咖啡加奶茶，雙重提神。", "c4": "牛油要夠厚，食完有力打多兩場。", "c5": "阿媽煲，飲完乜都好返。", "c6": "人參加老雞燉足四個鐘，打到殘都飲返轉頭。", "c7": "茶餐廳豬扒包，一啖落去成個人醒晒。", "c8": "火腿通粉、煎蛋、牛油多士加杯熱飲，食飽可以打通宵。", "x1": "唔知點解搜到，食咗防守好咗。", "r1": "唔識滑都要攬住，型先。",
+ "h1": "反轉戴先夠型。", "h2": "行山釣魚收數都用得。", "h3": "冬天戴，夏天都唔除。", "h4": "一綁上頭就知今晚有嘢做。", "h5": "電單車唔喺度，頭盔照戴。", "h6": "工地借返嚟，掟樽都唔怕。", "h7": "金絲眼鏡加紳士帽，講數先有氣勢。", "h8": "戰場級保護，扑頭都唔痛。", "h9": "坐館先戴得起，金光閃閃。",
+ "h20": "沖完涼即刻出嚟打，精神爽利。", "h21": "電掣都未熄，防守一流但睇唔到前面。", "h22": "紅白藍膠袋改，差佬認唔到你。", "h23": "頂住個菠蘿包，肚餓咬一啖。",
+ "p1": "茶記標準，涼爽方便走佬。", "p2": "三條間，跑得快。", "p3": "洗水牛仔，耐打耐磨。", "p4": "袋多，裝嘢多。", "p5": "電單車黨指定，著落有殺氣。", "p6": "行山同開片兩用。", "p7": "褲骨要熨直，輸人唔輸陣。", "p8": "絲質闊腳，坐低飲茶好舒服。", "p9": "金線繡龍，江湖地位一睇就知。",
+ "p20": "阿爺嘅孖煙通，出手特別快。", "p21": "著住秋褲打交，穩陣。", "p22": "瞓醒就出嚟，精神好好。", "p23": "本命年必備，運氣爆燈。",
+ "f1": "白飯魚，香港人嘅集體回憶。", "f2": "走佬必備。", "f3": "飲宴講數都得體。", "f4": "郊野公園行到深水埗。", "f5": "踩落去好大聲，嚇人一流。", "f6": "地盤指定，踢門唔痛。", "f7": "尖到可以當武器。", "f8": "布鞋輕身，行得遠。", "f9": "金光閃閃，邊個都知你到咗。",
+ "f20": "啲噠啲噠，未到先聽到，一踢好痛。", "f21": "滑過去收數，快過搭車。", "f22": "行唔快，但一踩落腳背好準。", "f23": "落雨送貨唔怕濕。"};
 const descHTML=k=>IDESC[k]?`<div style="color:var(--tx2);font-size:13px;font-style:italic;padding:0 2px">「${IDESC[k]}」</div>`:'';
 /* bag: 背包一 is 30 slots; 背包二 and 背包三 (up to 90) open one slot at a time for cash — later also for 金條 / points */
 const INVCAP=30, BAGMAX=90, BAGPG=30;
@@ -797,7 +816,7 @@ let IID=0;
 function mkItem(b,q,plain){ const it=ITEMS[b], Q=QN[q]; const o={id:'i'+now().toString(36)+(IID++).toString(36)+rnd(1296).toString(36),b,q,e:0,fx:[]};
   if(it.s!=='j'){ o.dm=Q.dm; o.dur=Q.dm; } if(it.a||it.d){ const R=rollQ2(q); o.r=R.r; if(R.jp) o.jp=1; }
   if(!plain){ const pool=Object.keys(FXR).filter(k=>!(it.fx&&it.fx[k])); for(let i=0;i<Q.fx&&pool.length;i++){ const k=pool.splice(rnd(pool.length),1)[0], [lo,hi]=FXR[k]; o.fx.push([k,Math.round(rr(lo,hi)*(1+.15*q))]); }
-    if(q===4) o.fx.push(it.s==='w'?['pierce',15]:it.s==='a'?['st',5]:['inc',10]); }
+    if(q===4) o.fx.push(it.s==='w'?['pierce',15]:it.s==='a'?['st',5]:it.s==='h'?['defp',6]:it.s==='p'?['st',3]:it.s==='f'?['walk',40]:['inc',10]); }
   return o; }
 const inst=id=>S&&S.inv?S.inv.find(o=>o.id===id):null;
 const eqItem=s=>S&&S.eq?inst(S.eq[s]):null;
@@ -810,14 +829,14 @@ const mulOf=o=>o.r||QN[o.q].m;
 const statRange=(b,q)=>{ const v=ITEMS[b].a||ITEMS[b].d||0; return [Math.round(v*QR[q][0]),Math.round(v*QR[q][1])]; };
 const iStat=o=>{ const it=ITEMS[o.b]; return Math.round((it.a||it.d||0)*mulOf(o)*(1+.12*(o.e||0))*(broken(o)?.5:1)); };
 const iName=o=>`${o.jp?'極品':''}${QN[o.q].n}${ITEMS[o.b].n}${o.e?` +${o.e}`:''}`;
-function iFx(o){ const out=[]; const it=ITEMS[o.b]; if(it.fx) for(const [k,v] of Object.entries(it.fx)) out.push([k,Math.round(v*QN[o.q].m*(1+.1*(o.e||0)))]); return out.concat(o.fx||[]); }
+function iFx(o){ const out=[]; const it=ITEMS[o.b]; if(it.fx) for(const [k,v] of Object.entries(it.fx)) out.push([k,v<0?v:Math.round(v*QN[o.q].m*(1+.1*(o.e||0)))]); return out.concat(o.fx||[]); }
 let FXC=null, FXT=0;
 function fx(k){ if(!S) return 0; if(!FXC||now()-FXT>500){ FXC={}; FXT=now();
-    for(const s of ['w','a','j']){ const o=eqItem(s); if(!o||broken(o)) continue; for(const [kk,v] of iFx(o)) FXC[kk]=(FXC[kk]||0)+v; }
+    for(const s of GSL){ const o=eqItem(s); if(!o||broken(o)) continue; for(const [kk,v] of iFx(o)) FXC[kk]=(FXC[kk]||0)+v; }
     for(const sl of TATSLOTS){ const k=S.eq&&S.eq[sl]; if(k&&TATS[k]&&(S.tatU||[]).includes(k)) for(const [kk,v] of Object.entries(tatFx(k))) FXC[kk]=(FXC[kk]||0)+v; } }
   return FXC[k]||0; }
 const fxDirty=()=>{ FXC=null; };
-const wStat=()=>{ const o=eqItem('w'); return o?iStat(o):0; }, aStat=()=>{ const o=eqItem('a'); return o?iStat(o):0; };
+const wStat=()=>{ const o=eqItem('w'); return o?iStat(o):0; }, aStat=()=>ARMS.reduce((t,s)=>{ const o=eqItem(s); return t+(o?iStat(o):0); },0);
 const robCh=(a,d)=>Math.min(.95,chance(a,d)+fx('rob')/100);
 function fxText(o){ return iFx(o).map(([k,v])=>fxStr(k,v)).join(' · '); }
 /* old saves: turn plain items into 普通 items, keep enhancement */
@@ -835,8 +854,8 @@ function rollQ(w){ w=w.slice(); const lk=1+fx('luck')/100; for(let i=2;i<5;i++) 
   let t=Math.random()*w.reduce((a,b)=>a+b,0); for(let i=0;i<5;i++){ if((t-=w[i])<=0) return i; } return 0; }
 /* the strongest ordinary base up to a level (crafting uses it with the materials' level) */
 function topBase(slot,lvCap){ let best=slot+'1',bl=-1; for(const [k,it] of Object.entries(ITEMS)) if(it.s===slot&&it.p>0&&!it.odd&&it.lv<=lvCap&&it.lv>bl&&(it.a||it.d)){ best=k; bl=it.lv; } return best; }
-const oddBase=lvCap=>{ const c=Object.keys(ITEMS).filter(k=>ITEMS[k].odd&&!ITEMS[k].excl&&ITEMS[k].lv<=lvCap); return c.length?c[rnd(c.length)]:null; };
-function pickBase(slot,lvCap){ if(slot==='w'&&Math.random()<1/15){ const o=oddBase(lvCap); if(o) return o; } const c=Object.entries(ITEMS).filter(([k,it])=>it.s===slot&&it.p>0&&!it.odd&&it.lv<=lvCap).sort((a,b)=>b[1].lv-a[1].lv).slice(0,3); return c.length?c[rnd(c.length)][0]:slot+'1'; }
+const oddBase=(lvCap,slot)=>{ const c=Object.keys(ITEMS).filter(k=>ITEMS[k].odd&&!ITEMS[k].excl&&ITEMS[k].lv<=lvCap&&(!slot||ITEMS[k].s===slot)); return c.length?c[rnd(c.length)]:null; };
+function pickBase(slot,lvCap){ if('whpf'.includes(slot)&&Math.random()<1/15){ const o=oddBase(lvCap,slot); if(o) return o; } const c=Object.entries(ITEMS).filter(([k,it])=>it.s===slot&&it.p>0&&!it.odd&&it.lv<=lvCap).sort((a,b)=>b[1].lv-a[1].lv).slice(0,3); return c.length?c[rnd(c.length)][0]:slot+'1'; }
 /* 彈幕: 史詩 or 傳說 gear scrolls across every online player's screen */
 function shoutLoot(o,how){ if(!o||(o.q<3&&!o.jp)||!S) return; if(!o.tat&&ITEMS[o.b]&&(o.q>=4||o.jp||o.q>=3)) setTimeout(()=>shareNudge(iName(o),shLoot(o,how?`${how}出`:'執到')),600); const d={nm:S.nm,g:S.gang.solo?'':S.gang.n,q:o.q,jp:o.jp?1:0,it:o.tat||iName(o),how:how||'',x:Math.round(P.x),y:Math.round(P.y),t:now()};
   danmaku(d,true); if(ROOM&&ROOM.emit) try{ ROOM.emit('loot',d); }catch(e){} }
@@ -852,7 +871,7 @@ function pumpDm(){ if(dmBusy||!DMQ.length) return; dmBusy=true; const {txt,q}=DM
   if(q>=4&&SFX.level) SFX.level(); }
 /* a new piece that beats what you wear: offer to swap (and sell the old one) once nothing else is on screen */
 const slotPow=o=>!o?-1:ITEMS[o.b].s==='j'?iVal(o):iStat(o);
-function noteUpgrade(o){ const sl=ITEMS[o.b].s; if(!['w','a','j'].includes(sl)) return; const cur=eqItem(sl); if(cur&&slotPow(o)<=slotPow(cur)) return;
+function noteUpgrade(o){ const sl=ITEMS[o.b].s; if(!isGear(sl)) return; const cur=eqItem(sl); if(cur&&slotPow(o)<=slotPow(cur)) return;
   const q=(S.upq||[]).filter(id=>inst(id)), i=q.findIndex(id=>ITEMS[inst(id).b].s===sl);
   if(i>=0){ if(slotPow(inst(q[i]))>=slotPow(o)){ S.upq=q; return; } q.splice(i,1); } q.push(o.id); S.upq=q; }
 function upgradeTick(){ if(!S||!started||!S.upq||!S.upq.length||!ov.hidden||brawling||talking) return;
@@ -870,8 +889,10 @@ function giveItem(o){ S.newIt=(S.newIt||0)+1;
     const cash=Math.round(iVal(spare)*.3); S.cash+=cash; S.inv=S.inv.filter(x=>x!==spare); const m=`背包滿咗：賣咗最唔值錢嘅 ${iName(spare)}（$${fmt(cash)}），留低 ${iName(o)}`; feed(m); log(m);
     o.nw=now(); S.inv.push(o); shoutLoot(o); noteUpgrade(o); return iName(o); }
   o.nw=now(); S.inv.push(o); shoutLoot(o); noteUpgrade(o); return iName(o); }
+const SLOTW=[['w',30],['a',20],['h',12],['p',12],['f',10],['j',16]];
+function rollSlot(){ let t=Math.random()*100; for(const [s,w] of SLOTW){ if((t-=w)<=0) return s; } return 'w'; }
 function dropGear(src,qw,slot){ const q=rollQ(qw||QW[clamp(src,0,3)]); if(q>=2) S.pity=0; else S.pity=(S.pity||0)+1;
-  slot=slot||(Math.random()<.4?'w':Math.random()<.67?'a':'j'); const o=mkItem(pickBase(slot,S.lv+2),q); const lab=giveItem(o);
+  slot=slot||rollSlot(); const o=mkItem(pickBase(slot,S.lv+2),q); const lab=giveItem(o);
   if(q>=3){ log(`執到 ${iName(o)}`); SFX.level(); } return {o,lab,q}; }
 /* gear drops are plain fixed chances (no hot/cold places); oil() stays as a constant 1 so the call sites read simply */
 const oil=v=>1, useOil=()=>{}, oilSrc=v=>0;
@@ -895,7 +916,7 @@ function craftGroups(){ const g={}; for(const o of S.inv){ if(Object.values(S.eq
   /* materials: black-market goods first, then plain pieces; 極品 and enhanced ones last, so they are used only when needed */
   return Object.values(g).filter(x=>x.l.length>=3).map(x=>{ x.l.sort((a,b)=>(a.bm?0:1)-(b.bm?0:1)||(a.jp?1:0)-(b.jp?1:0)||(a.e||0)-(b.e||0)||(a.r||0)-(b.r||0)); return x; }); }
 const craftUse=g=>g.l.slice(0,3);
-function craftOut(b){ const it=ITEMS[b]; if(it.s!=='w'&&it.s!=='a') return b; return topBase(it.s,Math.min(it.lv,S.lv+2)); }
+function craftOut(b){ const it=ITEMS[b]; if(it.s==='j') return b; return topBase(it.s,Math.min(it.lv,S.lv+2)); }
 /* 2026-11-30: crafting always succeeds (the user: only 強化 should fail; the result is a new random piece anyway) */
 const CRAFTP=[1,1,1,1,1], CRAFTFEE=[.1,.1,.15,.2,.3];
 /* 2026-11-30 (user): if 極品 (or enhanced) pieces would be used, say first that the result is a new piece and may not be 極品 */
@@ -919,7 +940,7 @@ function tribute(v,hrs){ const p=Math.min(24,hrs)/24*.12*(1+fx('luck')/100); if(
 /* ---- district treasury: gang holding a landmark, once a day ---- */
 const myDistricts=()=>{ if(holdersDirty||now()-holdT>5000) computeHolders(); return DIST.filter(d=>HOLD[d.n]&&HOLD[d.n].gid===myGid()).map(d=>d.n); };
 async function claimVault(){ const d=today(); if(S.vault===d||!myDistricts().length) return; S.vault=d; const G=GST();
-  if(G&&!S.gang.solo){ const q=rollQ([0,60,30,8.5,1.5]), slot=Math.random()<.4?'w':Math.random()<.67?'a':'j', o=mkItem(pickBase(slot,S.lv+2),q); save();
+  if(G&&!S.gang.solo){ const q=rollQ([0,60,30,8.5,1.5]), slot=rollSlot(), o=mkItem(pickBase(slot,S.lv+2),q); save();
     try{ await G.vault(o); gstat({c:5}); const m=`區霸寶庫：開到 ${iName(o)}，放咗入字頭倉庫`; toast(m); feed(m); log(m); if(q>=3) shoutLoot(o); WH.t=0; save(); return; }
     catch(e){ if(String(e&&e.message||e).includes('vault_today')){ toast('你今日已經開過寶庫'); return; }
       const full=String(e&&e.message||e).includes('full'), lab=giveItem(o), m=`區霸寶庫：開到 ${lab}${full?'（字頭倉庫滿咗，直接畀咗你）':''}`; toast(m); feed(m); log(m); save(); return; } }
@@ -933,7 +954,7 @@ const bossSlot=()=>Math.floor(now()/BOSSMS);
 function bossState(key){ let f=0, by=null, at=0, ko=false; const dmg={};
   for(const e of BIDX.get(key)||[]){ if(ko) break; f+=e.ko?1:e.d; dmg[e.uid]=(dmg[e.uid]||0)+e.d; if(f>=.999){ ko=true; by=e.uid; at=e.t; } }
   return {f:Math.min(1,f),ko,by,at,dmg}; }
-function bossFoe(B){ const st=bossState(B.key), hm=5000; return {k:'boss',n:B.n,g:'懸紅',c:'#ff3b6b',lv:30,atk:260,def:250,hm,hp:Math.round(hm*(1-st.f)),w:'w18',a:'a18',cn:5,pts:0,king:false,
+function bossFoe(B){ const st=bossState(B.key), hm=5000; return {k:'boss',n:B.n,g:'懸紅',c:'#ff3b6b',lv:30,atk:285,def:250,hm,hp:Math.round(hm*(1-st.f)),w:'w18',a:'a18',cn:5,pts:0,king:false,
   img:avatarURL('boss'+B.s,'#7a1424','#1a1420',true,{shades:1,scar:1,suit:1,tie:'#b3122e'}),ko:st.ko,st}; }
 let BC={slot:-1,list:[]};
 function curBosses(){ const sl=bossSlot(); if(BC.slot!==sl) BC={slot:sl,list:DIST.map((d,i)=>bossAt(sl,i)).filter(Boolean)}; return BC.list.filter(B=>now()<B.t1); }
@@ -1243,7 +1264,7 @@ const hmOf=lv=>100+10*(Math.max(1,lv)-1);
 function foeOf(v,e,isK){
   if(e.k==='npc'){ const pow=Math.round(entryPow(v,e)*(isK?1.15:1)), lv=clamp(Math.round(pow/9),1,40), R=prng(hash(v.id+':'+e.i+'f'));
     const hm=Math.round(hmOf(lv)*(isK?1.3:1)), hp=Math.round(hm*(1-npcFrac(v,e.i)));
-    return {k:'npc',i:e.i,n:e.n,g:e.g,c:e.c,lv,atk:Math.round(pow*(1+.12*R())),def:pow,hm,hp,w:gearFor(lv,'w'),a:gearFor(lv,'a'),cn:Math.min(5,v.t+Math.floor(R()*3)),pts:e.pts,king:!!isK,img:entryImg(v,e),ko:npcHosp(v,e.i)}; }
+    return {k:'npc',i:e.i,n:e.n,g:e.g,c:e.c,lv,atk:Math.round(pow*1.1*(1+.12*R())),def:pow,hm,hp,w:gearFor(lv,'w'),a:gearFor(lv,'a'),cn:Math.min(5,v.t+Math.floor(R()*3)),pts:e.pts,king:!!isK,img:entryImg(v,e),ko:npcHosp(v,e.i)}; }
   const p=PL[e.uid]||{}, lv=e.lv||1, ps=pState(e.uid), hm=ps.hm, hp=Math.max(0,Math.round(hm*(1-ps.f)));
   const hk=(p.hs||0)>now()||ps.hosp>now()||hp<=0, prot=!hk&&ps.pe>now(), gd=((p.gd||{})[v.id]||0)>now();
   return {k:'p',uid:e.uid,n:e.n,g:e.g,c:e.c,lv,atk:p.a||e.d||10,def:Math.round((e.d||10)*(gd?GUARDDEF:1)),gd,hm,hp,w:ITEMS[p.w]?p.w:'w1',a:ITEMS[e.ar]?e.ar:'a1',cn:p.cn||0,pts:e.pts,king:!!isK,img:entryImg(v,e),ko:hk||prot,prot,pe:ps.pe}; }
@@ -1929,7 +1950,8 @@ function walkTo(x,y){
 $('centerBtn').onclick=()=>{ cam.follow=true; cam.z=ZOOM; };
 
 /* ================= GPS (works in the app build; the Claude viewer refuses it) ================= */
-const leashR=()=>({r1:175,r2:200,r3:250,r4:300,r5:350,r6:400})[S&&S.gear.r]||150;
+const leashR=()=>Math.max(100,(({r1:175,r2:200,r3:250,r4:300,r5:350,r6:400})[S&&S.gear.r]||150)+Math.round(S?fx('walk'):0));
+
 const inHK=w=>w.x>=BBOX[0]-300&&w.x<=BBOX[2]+300&&w.y>=BBOX[1]-300&&w.y<=BBOX[3]+300&&districtAt(w.x,w.y)>=0;
 function startGps(){ if(GPS.watch!=null) return; if(!navigator.geolocation){ GPS.err='nogeo'; gpsNotify(); return; }
   try{ GPS.watch=navigator.geolocation.watchPosition(onGps,onGpsErr,{enableHighAccuracy:true,maximumAge:5000,timeout:20000}); }
@@ -2472,7 +2494,7 @@ $('privBtn').onclick=()=>{ if(S&&started) openPriv(); };
 /* ================= tabs (see the game-style pages after the bag) ================= */
 
 let bagTab='gear';
-function itemRow(k,act,cur){ const it=ITEMS[k]; const e=0, st=it.s==='w'?`攻 +${it.a}`:it.s==='a'?`守 +${it.d}`:it.s==='j'?Object.entries(it.fx).map(([x,y])=>fxStr(x,y)).join(' · '):it.s==='r'?`${it.ra?`攻 +${rStat(k,'ra')} · 守 +${rStat(k,'rd')}${renh(k)?` (+${renh(k)})`:''} · `:''}速度 ×${it.sp}${it.fd?` · 車費 -${Math.round(it.fd*100)}%`:''}${it.fly?' · 飛得過海':''}`:it.buff?'防守 +25%（24 小時）':[it.hp?`血 +${it.hp}`:'',it.en?`精力 +${it.en}`:'',it.st?`體力 +${it.st}`:''].filter(Boolean).join(' · ');
+function itemRow(k,act,cur){ const it=ITEMS[k]; const e=0, st=it.s==='w'?`攻 +${it.a}`:ARMS.includes(it.s)?`守 +${it.d}${it.fx?' · '+Object.entries(it.fx).map(([x,y])=>fxStr(x,y)).join(' · '):''}`:it.s==='j'?Object.entries(it.fx).map(([x,y])=>fxStr(x,y)).join(' · '):it.s==='r'?`${it.ra?`攻 +${rStat(k,'ra')} · 守 +${rStat(k,'rd')}${renh(k)?` (+${renh(k)})`:''} · `:''}速度 ×${it.sp}${it.fd?` · 車費 -${Math.round(it.fd*100)}%`:''}${it.fly?' · 飛得過海':''}`:it.buff?'防守 +25%（24 小時）':[it.hp?`血 +${it.hp}`:'',it.en?`精力 +${it.en}`:'',it.st?`體力 +${it.st}`:''].filter(Boolean).join(' · ');
   const col=it.s==='a'?it.col:it.s==='w'?'#ff5a46':it.s==='r'?'#4aa8ff':'#3ccf91'; const light=it.s==='a'&&/^#[ef]/i.test(it.col);
   return `<div class="card2 ${cur?'on':''}">${it.s==='w'?`<span class="gi" style="background:#140f19;border-color:#3a3145;padding:3px"><img src="${wpnURL(k)}" alt="" style="width:100%;height:100%;border-radius:0"></span>`:`<span class="gi" style="background:${col};color:${light?'#1d1a22':'#fff'}">${esc(it.n[0])}</span>`}<div class="t"><b>${esc(it.n)}</b><small>${st}${it.lv>1?` · Lv ${it.lv}`:''}</small></div>${act}</div>`; }
 /* ===================== item art (vector, 64x64) ===================== */
@@ -2534,6 +2556,58 @@ const MISC_ART={
 };
 const TAT_ART={t1:['龍','#3ccf91'],t2:['虎','#e8e4d8'],t3:['關','#ff3b6b'],t4:['紋','#3b93f0'],t5:['鳳','#ff7a3b'],t6:['麟','#ffd23f']};
 function tatSVG(k){ const [ch,c]=TAT_ART[k]; return `<circle cx="32" cy="32" r="27" fill="#140f19" stroke="${c}" stroke-width="3"/><circle cx="32" cy="32" r="22" fill="none" stroke="${c}" stroke-width="1.2" stroke-dasharray="3 3" opacity=".7"/><text x="32" y="43" font-size="30" font-weight="900" text-anchor="middle" fill="${c}" font-family="'Noto Serif HK',serif">${ch}</text>`; }
+/* ---- 頭 / 褲 / 鞋 art (2026-11-30): drawn from a few shapes with colours, so the set stays consistent ---- */
+{ const K=ARTK, sk=w=>`stroke="${K}" stroke-width="${w||2.5}" stroke-linejoin="round"`;
+  const HAT={
+    cap:(c,c2)=>`<path d="M14 38q0-20 20-20t20 20z" fill="${c}" ${sk()}/><path d="M34 38h24q2 6-6 6H34z" fill="${c2}" ${sk()}/><circle cx="34" cy="18" r="2.5" fill="${c2}" ${sk(1.5)}/>`,
+    bucket:(c,c2)=>`<path d="M20 38l4-18q10-6 20 0l4 18z" fill="${c}" ${sk()}/><path d="M8 40q26-8 52 0l-4 6q-22-6-44 0z" fill="${c}" ${sk()}/><path d="M22 34h28" stroke="${c2}" stroke-width="4"/>`,
+    beanie:(c,c2)=>`<path d="M14 42q0-26 20-26t20 26z" fill="${c}" ${sk()}/><rect x="12" y="38" width="44" height="10" rx="3" fill="${c2}" ${sk()}/><circle cx="34" cy="14" r="5" fill="${c2}" ${sk(2)}/><path d="M24 22v14M34 18v18M44 22v14" stroke="rgba(0,0,0,.18)" stroke-width="2"/>`,
+    bandana:(c,c2)=>`<path d="M12 40q0-22 22-22t22 22q-22-6-44 0z" fill="${c}" ${sk()}/><path d="M50 36l8 10-4 4-8-10z" fill="${c}" ${sk(2)}/><circle cx="24" cy="30" r="2" fill="${c2}"/><circle cx="34" cy="26" r="2" fill="${c2}"/><circle cx="44" cy="30" r="2" fill="${c2}"/>`,
+    helmet:(c,c2)=>`<path d="M10 40q0-28 24-28t24 28v6H10z" fill="${c}" ${sk()}/><path d="M26 30h30v12H26z" fill="${c2}" ${sk(2)}/><path d="M16 22q8-6 16-6" stroke="#fff" stroke-width="2.5" opacity=".6" fill="none"/>`,
+    hard:(c,c2)=>`<path d="M14 40q0-24 20-24t20 24z" fill="${c}" ${sk()}/><path d="M8 40h48v6H8z" fill="${c}" ${sk()}/><path d="M34 16v24" stroke="${c2}" stroke-width="4"/>`,
+    fedora:(c,c2)=>`<path d="M18 34l4-16q12-6 24 0l4 16z" fill="${c}" ${sk()}/><path d="M6 36q28-8 56 0l-4 5q-24-6-48 0z" fill="${c}" ${sk()}/><path d="M20 30h28" stroke="${c2}" stroke-width="4"/><circle cx="24" cy="50" r="6" fill="none" stroke="#d9a520" stroke-width="2.5"/><circle cx="42" cy="50" r="6" fill="none" stroke="#d9a520" stroke-width="2.5"/><path d="M30 50h6" stroke="#d9a520" stroke-width="2.5"/>`,
+    steel:(c,c2)=>`<path d="M8 42q2-28 26-28t26 28z" fill="${c}" ${sk()}/><path d="M4 42h56l-4 6H8z" fill="${c2}" ${sk()}/><path d="M18 24q8-6 16-6" stroke="#fff" stroke-width="2.5" opacity=".5" fill="none"/>`,
+    crown:(c,c2)=>`<path d="M10 46l4-26 10 12 10-18 10 18 10-12 4 26z" fill="${c}" ${sk()}/><rect x="10" y="42" width="44" height="8" rx="2" fill="${c}" ${sk()}/><circle cx="34" cy="16" r="3.5" fill="${c2}" ${sk(1.5)}/><circle cx="22" cy="46" r="2.5" fill="${c2}"/><circle cx="34" cy="46" r="2.5" fill="#3ccf91"/><circle cx="46" cy="46" r="2.5" fill="${c2}"/>`,
+    shower:(c,c2)=>`<path d="M10 40q0-24 24-24t24 24q-6 4-12 0-6 4-12 0-6 4-12 0-6 4-12 0z" fill="${c}" ${sk()}/><circle cx="24" cy="28" r="3" fill="${c2}"/><circle cx="38" cy="24" r="3" fill="${c2}"/><circle cx="44" cy="34" r="3" fill="${c2}"/>`,
+    cooker:(c,c2)=>`<rect x="12" y="20" width="40" height="30" rx="10" fill="${c}" ${sk()}/><path d="M14 26q18-12 36 0" fill="${c2}" ${sk(2)}/><rect x="28" y="12" width="8" height="8" rx="2" fill="#3a3145" ${sk(2)}/><rect x="26" y="36" width="12" height="6" rx="2" fill="#ff3b6b" ${sk(1.5)}/><path d="M52 32q8 0 8 8" stroke="${K}" stroke-width="2.5" fill="none"/>`,
+    bag:(c,c2)=>`<path d="M12 50l2-30q20-12 36 0l2 30z" fill="#f6f3ec" ${sk()}/><path d="M13 26h38M13 34h38M13 42h38" stroke="${c}" stroke-width="3.5"/><path d="M14 30h36M14 38h36" stroke="${c2}" stroke-width="3.5"/><rect x="24" y="30" width="16" height="7" rx="3" fill="#1a1420"/>`,
+    bun:(c,c2)=>`<path d="M10 42q0-26 24-26t24 26q-24 6-48 0z" fill="${c}" ${sk()}/><path d="M16 26l10 10 8-10 8 10 8-10M14 34l8 8 10-8 10 8 8-8" fill="none" stroke="${c2}" stroke-width="2"/>`};
+  const PANT=(c,c2,o)=>{ o=o||{}; const L=o.short?40:56; let h=`<path d="M16 8h32l4 ${L-8}h-14l-6-${L-24}-6 ${L-24}H12z" fill="${c}" ${sk()}/><rect x="15" y="8" width="34" height="6" fill="${c2}" ${sk(2)}/>`;
+    if(o.stripe) h+=`<path d="M17 16l-3 ${L-12}M47 16l3 ${L-12}" stroke="${o.stripe}" stroke-width="3"/>`;
+    if(o.stitch) h+=`<path d="M22 18q4 6 0 12M42 18q-4 6 0 12" stroke="#ffd23f" stroke-width="1.5" fill="none" stroke-dasharray="2 2"/>`;
+    if(o.pocket) h+=`<rect x="13" y="30" width="9" height="10" rx="1" fill="${c2}" ${sk(1.5)}/><rect x="42" y="30" width="9" height="10" rx="1" fill="${c2}" ${sk(1.5)}/>`;
+    if(o.shine) h+=`<path d="M20 18l-2 22M44 18l2 22" stroke="#fff" stroke-width="2" opacity=".35"/>`;
+    if(o.camo) h+=`<circle cx="22" cy="24" r="4" fill="${o.camo}"/><circle cx="40" cy="30" r="5" fill="${o.camo}"/><circle cx="20" cy="44" r="3.5" fill="${o.camo}"/><circle cx="46" cy="48" r="3.5" fill="${o.camo}"/>`;
+    if(o.crease) h+=`<path d="M22 16l-2 ${L-12}M42 16l2 ${L-12}" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>`;
+    if(o.dragon) h+=`<path d="M20 22q8 4 4 10t6 10 4 10" stroke="${o.dragon}" stroke-width="2.5" fill="none"/><path d="M44 22q-8 4-4 10t-6 10" stroke="${o.dragon}" stroke-width="2.5" fill="none"/>`;
+    if(o.dots) h+=`<circle cx="22" cy="20" r="2" fill="${o.dots}"/><circle cx="40" cy="22" r="2" fill="${o.dots}"/><circle cx="30" cy="30" r="2" fill="${o.dots}"/><circle cx="20" cy="36" r="2" fill="${o.dots}"/><circle cx="44" cy="36" r="2" fill="${o.dots}"/>`;
+    if(o.check) h+=`<path d="M16 22h32M14 34h36M13 46h38M24 10v${L}M40 10v${L}" stroke="${o.check}" stroke-width="2" opacity=".6"/>`;
+    return h; };
+  const BRIEF=(c,c2)=>`<path d="M10 18h44l-6 22q-8 4-12 10h-8q-4-6-12-10z" fill="${c}" ${sk()}/><rect x="10" y="14" width="44" height="7" fill="${c2}" ${sk(2)}/>`;
+  const SHOE=(c,c2,o)=>{ o=o||{}; let h='';
+    if(o.boot) h+=`<path d="M18 10h18v30l18 6q4 2 4 8v2H14V10z" fill="${c}" ${sk()}/><path d="M18 18h18" stroke="${c2}" stroke-width="2.5"/>`;
+    else if(o.heel) h+=`<path d="M12 22q6-3 10 0 8 14 28 18 10 2 10 10v2H30q-8-10-14-14z" fill="${c}" ${sk()}/><path d="M12 22v36h5l4-20z" fill="${c2}" ${sk(2)}/><path d="M26 30q10 10 24 12" stroke="#fff" stroke-width="2" opacity=".45" fill="none"/>`;
+    else if(o.clog) h+=`<rect x="8" y="40" width="48" height="8" rx="2" fill="${c}" ${sk()}/><rect x="14" y="48" width="8" height="8" fill="${c}" ${sk(2)}/><rect x="42" y="48" width="8" height="8" fill="${c}" ${sk(2)}/><path d="M24 40q8-14 16 0" fill="none" stroke="${c2}" stroke-width="4"/>`;
+    else h+=`<path d="M8 46q0-12 12-14l10-10q8-2 12 6l8 6q8 2 8 10v4H8z" fill="${c}" ${sk()}/>`;
+    if(o.sole!==false&&!o.clog) h+=`<path d="M8 48h52v6H8z" fill="${o.sole||c2}" ${sk(2)}/>`;
+    if(o.lace) h+=`<path d="M26 30l6 4M30 26l6 4M34 22l6 4" stroke="${o.lace}" stroke-width="2"/>`;
+    if(o.swoosh) h+=`<path d="M18 42q14 2 28-8" stroke="${o.swoosh}" stroke-width="3" fill="none"/>`;
+    if(o.toe) h+=`<path d="M44 40q10 0 14 8H40z" fill="#c9ced6" ${sk(2)}/>`;
+    if(o.point) h+=`<path d="M48 40l14 10H44z" fill="${c}" ${sk(2)}/>`;
+    if(o.wheels) h+=`<circle cx="16" cy="58" r="4" fill="${o.wheels}" ${sk(2)}/><circle cx="30" cy="58" r="4" fill="${o.wheels}" ${sk(2)}/><circle cx="44" cy="58" r="4" fill="${o.wheels}" ${sk(2)}/>`;
+    if(o.shine) h+=`<path d="M22 36q6-6 12-8" stroke="#fff" stroke-width="2" opacity=".5" fill="none"/>`;
+    return h; };
+  Object.assign(MISC_ART,{
+    h1:HAT.cap('#d33b3b','#fff'), h2:HAT.bucket('#c9b48a','#6b4a2f'), h3:HAT.beanie('#3b93f0','#1a3a6a'), h4:HAT.bandana('#b3122e','#fff'), h5:HAT.helmet('#ff6a2a','#1a1420'),
+    h6:HAT.hard('#ffd23f','#e0a800'), h7:HAT.fedora('#2a2630','#8b1a1a'), h8:HAT.steel('#556b2f','#3d4f22'), h9:HAT.crown('#ffd23f','#ff3b6b'),
+    h20:HAT.shower('#ff9ec7','#fff'), h21:HAT.cooker('#f6f3ec','#c9ced6'), h22:HAT.bag('#d33b3b','#3b6fd0'), h23:HAT.bun('#e8a43a','#a5661a'),
+    p1:PANT('#e8503a','#1a1420',{short:1}), p2:PANT('#2a2630','#1a1420',{stripe:'#fff'}), p3:PANT('#3a6fb5','#2a4f85',{stitch:1}), p4:PANT('#8a7a52','#6b5f3f',{pocket:1}),
+    p5:PANT('#1d1a22','#000',{shine:1}), p6:PANT('#6b7a3a','#4a5a2a',{camo:'#3d4a1f'}), p7:PANT('#4a4f5a','#2a2e36',{crease:1}), p8:PANT('#1d1a22','#8b1a1a',{dragon:'#3a3145'}), p9:PANT('#8b1a1a','#ffd23f',{dragon:'#ffd23f'}),
+    p20:BRIEF('#f6f3ec','#3b93f0').replace('/>','/><path d="M16 22h32M16 30h28" stroke="#3b93f0" stroke-width="2" opacity=".6"/>'), p21:PANT('#e9d8b0','#c9b48a',{}), p22:PANT('#7fb3e8','#3b6fd0',{check:'#fff'}), p23:BRIEF('#e8203a','#b3122e'),
+    f1:SHOE('#f6f3ec','#e9e4d8',{lace:'#c9c4bd',sole:'#fff'}), f2:SHOE('#f2eee4','#d33b3b',{lace:'#3b93f0',swoosh:'#d33b3b'}), f3:SHOE('#6b3f1f','#2a1a10',{shine:1}), f4:SHOE('#8a6a3a','#3a2a1a',{lace:'#ffd23f'}),
+    f5:SHOE('#2a2630','#000',{boot:1}), f6:SHOE('#8a6a3a','#3a2a1a',{boot:1,toe:1}), f7:SHOE('#1d1a22','#000',{point:1,shine:1}), f8:SHOE('#1d1a22','#f6f3ec',{}), f9:SHOE('#ffd23f','#c99a12',{boot:1,shine:1}),
+    f20:SHOE('#c9935a','#e8203a',{clog:1}), f21:SHOE('#ff6fae','#fff',{boot:1,wheels:'#ffd23f',sole:'#fff'}), f22:SHOE('#e8203a','#1a1420',{heel:1,sole:false}), f23:SHOE('#2f9e44','#1f6e2f',{boot:1}).replace('</path>','')+`<path d="M20 24h14M20 30h14" stroke="#1f6e2f" stroke-width="2.5"/><circle cx="27" cy="14" r="2.5" fill="#ffd23f"/>`,
+    r1:`<rect x="6" y="34" width="52" height="8" rx="4" fill="#ff6a2a" stroke="${K}" stroke-width="2.5"/><path d="M14 36h36" stroke="#fff" stroke-width="2" opacity=".5"/><circle cx="16" cy="48" r="5" fill="#ffd23f" stroke="${K}" stroke-width="2.5"/><circle cx="48" cy="48" r="5" fill="#ffd23f" stroke="${K}" stroke-width="2.5"/>`}); }
 const ARTC={};
 function artURL(k){ if(ARTC[k]) return ARTC[k]; const it=ITEMS[k];
   if(it&&it.s==='w') return ARTC[k]=wpnURL(k);
@@ -2547,14 +2621,14 @@ const enhCostI=o=>Math.round(Math.max(200,Math.max(60,ITEMS[o.b].p)*(1+.5*o.q)*.
 let bagFilter='all';
 /* compare with what is worn in the same slot */
 function fxMap(o){ const m={}; if(o) for(const [k,v] of iFx(o)) m[k]=(m[k]||0)+v; return m; }
-function upgradeOf(o){ const s=ITEMS[o.b].s; if(!['w','a','j'].includes(s)||Object.values(S.eq).includes(o.id)) return 0; const cur=eqItem(s); if(!cur) return 1;
+function upgradeOf(o){ const s=ITEMS[o.b].s; if(!isGear(s)||Object.values(S.eq).includes(o.id)) return 0; const cur=eqItem(s); if(!cur) return 1;
   if(s==='j'){ const a=fxMap(o), b=fxMap(cur); const sc=m=>Object.values(m).reduce((x,y)=>x+y,0); return sc(a)>sc(b)?1:sc(a)<sc(b)?-1:0; }
   const d=iStat(o)-iStat(cur); return d>0?1:d<0?-1:0; }
 function compareHTML(o){ const s=ITEMS[o.b].s, cur=eqItem(s); if(Object.values(S.eq).includes(o.id)) return '';
   if(!cur) return `<div class="gcmp"><b>同你而家比</b><div class="up">呢個位冇裝備，換上一定好啲</div></div>`;
   const rows=[], dd=(a,b,lab,pct)=>{ const d=a-b; if(!a&&!b) return; rows.push(`<div class="${d>0?'up':d<0?'dn':''}"><span>${lab}</span><span>${b}${pct}</span><i>→</i><span>${a}${pct}</span><em>${d>0?'▲ +'+d:d<0?'▼ '+d:'＝'}</em></div>`); };
   if(s==='w') dd(iStat(o),iStat(cur),'攻擊','');
-  if(s==='a') dd(iStat(o),iStat(cur),'防守','');
+  if(ARMS.includes(s)) dd(iStat(o),iStat(cur),'防守','');
   const A=fxMap(o), B=fxMap(cur); for(const k of new Set([...Object.keys(A),...Object.keys(B)])) dd(A[k]||0,B[k]||0,FXN[k],FXFLAT[k]?'':'%');
   if(cur.dur!=null&&o.dur!=null) dd(o.dur,cur.dur,'耐久','');
   return `<div class="gcmp"><b>同你用緊嘅 ${esc(iName(cur))} 比</b>${rows.join('')}</div>`; }
@@ -2579,7 +2653,7 @@ function bagUnlockCard(){ if(invCap()>=BAGMAX){ toast(`背包已經開到最多 
 const power=()=>atkPow()+defPow();
 /* the best piece for each slot you could wear right now (broken ones skipped) */
 function bestSet(){ const out=[], eqIds=new Set(Object.values(S.eq));
-  for(const s of ['w','a','j']){ const cur=eqItem(s); let best=null;
+  for(const s of GSL){ const cur=eqItem(s); let best=null;
     for(const o of S.inv){ if(eqIds.has(o.id)||ITEMS[o.b].s!==s||(o.dur!=null&&o.dur<=0)) continue; if(upgradeOf(o)<=0) continue;
       if(!best) best=o; else if(s==='j'){ const sc=m=>Object.values(m).reduce((x,y)=>x+y,0); if(sc(fxMap(o))>sc(fxMap(best))) best=o; } else if(iStat(o)>iStat(best)) best=o; }
     if(best) out.push({s,o:best,cur}); }
@@ -2601,24 +2675,26 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop','stash'].i
     const car=S.gear.r||'r0', tslot=(sl,lbl)=>{ const k=S.eq[sl]&&TATS[S.eq[sl]]?S.eq[sl]:null, g=k?tatS(k):null; return `<div class="dslot">${k?keyTile(k,{c:QN[g.q].c,e:g.e,attr:`data-tat-open="${sl}"`,tag:g.e?'+'+g.e:''}):`<button class="slot empty" data-tat-open="${sl}"><span>＋</span></button>`}<small>${lbl}</small></div>`; };
     const bs=bestSet();
     body=`<div class="doll">
-      <div class="dcol">${sl('w')}${sl('a')}${tslot('t2','紋身二')}</div>
+      <div class="dcol">${sl('h')}${sl('a')}${sl('p')}${sl('f')}</div>
       <div class="hero"><img src="${meURL()}" alt=""><div class="hstat"><span>攻 <b>${atkPow()}</b></span><span>守 <b>${defPow()}</b></span></div><div class="pow">戰力 <b>${power()}</b></div><small>${S.gang.solo?'':esc(roleName(S.gang.id,me()))+' · '}Lv ${S.lv}</small>
-        <button class="mini ${bs.length?'gold':''}" id="bestOn" ${bs.length?'':'disabled'}>${bs.length?`著最好嘅（${bs.length} 件）`:'已經著緊最好'}</button></div>
-      <div class="dcol">${sl('j')}${tslot('t','紋身一')}<div class="dslot">${keyTile(car,{c:'#4aa8ff',e:renh(car),tag:renh(car)?'+'+renh(car):'',attr:'data-car-open="1"'})}<small>載具</small></div></div>
+        <button class="mini ${bs.length?'gold':''}" id="bestOn" ${bs.length?'':'disabled'}>${bs.length?`著最好嘅（${bs.length} 件）`:'已經著緊最好'}</button>
+        <div class="dslot">${keyTile(car,{c:'#4aa8ff',e:renh(car),tag:renh(car)?'+'+renh(car):'',attr:'data-car-open="1"'})}<small>載具</small></div></div>
+      <div class="dcol">${sl('w')}${sl('j')}${tslot('t','紋身一')}${tslot('t2','紋身二')}</div>
     </div>`;
     { const worn=['w','a'].map(eqItem).filter(o=>o&&o.dur!=null&&o.dur<o.dm), rc=worn.reduce((a,o)=>a+repairCost(o),0), here=svcHere(FIXK);
       if(rc) body+=`<button class="btn jade" id="bagFix" ${S.cash<(here?rc:rc*2)?'disabled':''}>${here?'維修身上裝備':'叫師傅上門維修'} · $${fmt(here?rc:rc*2)}<small>${worn.map(o=>`${ITEMS[o.b].n} ${o.dur}/${o.dm}`).join(' · ')}${here?'':' · 去車房、大押、金行整半價'}</small></button>`; }
     if(bagFilter==='c') bagFilter='all';
     /* one row: kind, how full, sort (2026-11-30, a friend asked for sorting: 最新 / 品質 / 攻擊 / 防守 / 價值, remembered) */
-    const srt=S.bagSort||'new', SN={new:'最新',q:'品質',atk:'攻擊',def:'防守',val:'價值'}, stOf=(o,s)=>ITEMS[o.b].s===s?iStat(o):-1;
+    const srt=S.bagSort||'new', SN={new:'最新',q:'品質',atk:'攻擊',def:'防守',val:'價值'}, stOf=(o,s)=>(s==='a'?ARMS.includes(ITEMS[o.b].s):ITEMS[o.b].s===s)?iStat(o):-1;
     const SORTF={new:(a,b)=>(b.nw||0)-(a.nw||0)||b.q-a.q||ITEMS[b.b].lv-ITEMS[a.b].lv, q:(a,b)=>b.q-a.q||(b.jp||0)-(a.jp||0)||(b.e||0)-(a.e||0)||iVal(b)-iVal(a),
       atk:(a,b)=>stOf(b,'w')-stOf(a,'w')||b.q-a.q, def:(a,b)=>stOf(b,'a')-stOf(a,'a')||b.q-a.q, val:(a,b)=>iVal(b)-iVal(a)};
-    const slotBest={w:SORTF.atk,a:SORTF.def,j:(a,b)=>upgradeOf(b)-upgradeOf(a)||SORTF.q(a,b)};
-    body+=`<div class="bctl"><div class="bf">${[['all','全部'],['w','武器'],['a','衫'],['j','飾物']].map(([k,n])=>`<button data-flt="${k}" aria-pressed="${bagFilter===k}">${n}</button>`).join('')}</div><span class="cap">${S.inv.length}/${invCap()}</span><button class="bsrt" id="bSort">${bagFilter==='all'?`排序：${SN[srt]||'最新'}`:'最好排先'} ▾</button></div>`;
+    const byStat=(a,b)=>iStat(b)-iStat(a)||b.q-a.q, slotBest={w:SORTF.atk,a:byStat,h:byStat,p:byStat,f:byStat,arm:SORTF.def,j:(a,b)=>upgradeOf(b)-upgradeOf(a)||SORTF.q(a,b)};
+    body+=`<div class="bctl"><div class="bf">${[['all','全部'],['w','武器'],['arm','防具'],['j','飾物']].map(([k,n])=>`<button data-flt="${k}" aria-pressed="${bagFilter===k}">${n}</button>`).join('')}</div><span class="cap">${S.inv.length}/${invCap()}</span><button class="bsrt" id="bSort">${bagFilter==='all'?`排序：${SN[srt]||'最新'}`:'最好排先'} ▾</button></div>`;
     const cons=Object.keys(ITEMS).filter(k=>ITEMS[k].s==='c'&&S.bag[k]>0);
     if(cons.length&&bagFilter==='all') body+=`<div class="bsup"><b>補給</b>${cons.map(k=>keyTile(k,{n:S.bag[k],c:'#3ccf91',attr:`data-use-open="${k}"`})).join('')}</div>`;
-    if(bagFilter!=='all'){ const cur=eqItem(bagFilter); body+=`<div class="note" style="font-size:12.5px;display:flex;align-items:center;gap:8px">${cur?`用緊：<b style="color:${QN[cur.q].c}">${esc(iName(cur))}</b> <button class="mini" data-it="${cur.id}">詳情</button>`:`${SLOTN[bagFilter]}格空咗，揀一件換上`}<button class="mini" data-flt="all" style="margin-left:auto">睇返全部</button></div>`; }
-    const gear=S.inv.filter(o=>!eqIds.has(o.id)&&(bagFilter==='all'||ITEMS[o.b].s===bagFilter)).sort(bagFilter==='all'?(SORTF[srt]||SORTF.new):slotBest[bagFilter]);
+    if(bagFilter!=='all'&&bagFilter!=='arm'){ const cur=eqItem(bagFilter); body+=`<div class="note" style="font-size:12.5px;display:flex;align-items:center;gap:8px">${cur?`用緊：<b style="color:${QN[cur.q].c}">${esc(iName(cur))}</b> <button class="mini" data-it="${cur.id}">詳情</button>`:`${SLOTN[bagFilter]}格空咗，揀一件換上`}<button class="mini" data-flt="all" style="margin-left:auto">睇返全部</button></div>`; }
+    const inF=o=>bagFilter==='all'||(bagFilter==='arm'?ARMS.includes(ITEMS[o.b].s):ITEMS[o.b].s===bagFilter);
+    const gear=S.inv.filter(o=>!eqIds.has(o.id)&&inF(o)).sort(bagFilter==='all'?(SORTF[srt]||SORTF.new):(slotBest[bagFilter]||SORTF.def));
     const tiles=gear.map(o=>tileHTML(o,{attr:`data-it="${o.id}"`}));
     if(bagFilter==='all'){ /* one grid, no pages: your pieces, free slots, then one row of locked slots to buy */
       const free=Math.max(0,invCap()-S.inv.length), lockN=invCap()<BAGMAX?Math.min(5,BAGMAX-invCap()):0, nxt=(S.bagX||0)+1;
@@ -2626,7 +2702,7 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop','stash'].i
       body+=`<div class="inv">${L.join('')}</div>`; }
     else { const cells=Math.max(10,Math.ceil((tiles.length+1)/5)*5);
       body+=`<div class="inv">${tiles.join('')}${Array.from({length:cells-tiles.length}).map(()=>emptyTile()).join('')}</div>`; }
-    if(!tiles.length&&bagFilter!=='all') body+=`<div class="note">背包冇${SLOTN[bagFilter]}。黑市有普通貨，靚貨要靠執。</div>`;
+    if(!tiles.length&&bagFilter!=='all') body+=`<div class="note">背包冇${SLOTN[bagFilter]||'防具'}。黑市有普通貨，靚貨要靠執。</div>`;
     { const js=junkList(), pr=js.reduce((a,o)=>a+Math.round(iVal(o)*(svcHere(SELLK)?.3:.2)),0);
       if(js.length) body+=`<button class="bsell" id="sellJunk">賣晒普通貨 · ${js.length} 件 · $${fmt(pr)}<small>唔包用緊嘅，同埋夠 3 件一樣、留嚟合成嘅</small></button>`; }
     body+=`<div class="bpity">再跌 <b>${Math.max(0,30-(S.pity||0))}</b> 件冇稀有，下一件保證稀有</div>`;
@@ -2639,9 +2715,9 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop','stash'].i
         <button class="mini gold" data-craft="${esc(g.k)}" ${S.cash<fee?'disabled':''}>合成<br>$${fmt(fee)}</button><small>${g.l.length} 件${QN[g.q].n}${esc(ITEMS[g.b].n)} → <b style="color:${nq.c}">${nq.n}${esc(out.n)}</b></small></div>`; }).join('')
       :`<div class="note">未有 3 件一模一樣（同款同品質）嘅裝備。黑市買 3 件同款都合得。</div>`;
   } else {
-    const ks=Object.keys(ITEMS).filter(k=>ITEMS[k].p>0&&!ITEMS[k].odd&&(['w','a','j','c'].includes(ITEMS[k].s)||(ITEMS[k].s==='r'&&!S.bag[k]))).sort((a,b)=>'wajrc'.indexOf(ITEMS[a].s)-'wajrc'.indexOf(ITEMS[b].s)||ITEMS[a].lv-ITEMS[b].lv||CORD.indexOf(a)-CORD.indexOf(b));
+    const ks=Object.keys(ITEMS).filter(k=>ITEMS[k].p>0&&!ITEMS[k].odd&&([...GSL,'c'].includes(ITEMS[k].s)||(ITEMS[k].s==='r'&&!S.bag[k]))).sort((a,b)=>'wahpfjrc'.indexOf(ITEMS[a].s)-'wahpfjrc'.indexOf(ITEMS[b].s)||ITEMS[a].lv-ITEMS[b].lv||CORD.indexOf(a)-CORD.indexOf(b));
     body=`<div class="note">黑市只賣<b style="color:${QN[0].c}">普通</b>貨。撳一格睇詳情同買。<br><b>灰色</b>係你未夠級買：升到格仔上面寫嘅 Lv 就買得。執到、合成或者人哋送嘅裝備冇等級限制，邊件都裝得。</div>`;
-    for(const [s,n] of [['w','武器'],['a','衫'],['j','飾物'],['r','載具'],['c','補給']]){ const list=ks.filter(k=>ITEMS[k].s===s); if(!list.length) continue;
+    for(const [s,n] of [['c','補給'],['w','武器'],['a','衫'],['h','頭'],['p','褲'],['f','鞋'],['j','飾物'],['r','載具']]){ const list=ks.filter(k=>ITEMS[k].s===s); if(!list.length) continue;
       body+=`<div class="sec">${n}</div><div class="inv">${list.map(k=>{ const it=ITEMS[k], lock=it.lv>S.lv, lim=buyLeft(k); return `<div class="shopt ${lock?'lock':''}">${keyTile(k,{c:'#8f98a3',attr:`data-shop="${k}"`,tag:lock?`Lv${it.lv}`:lim===0?'買晒':(HSIZE[k]||'')})}<small>${lock?`Lv ${it.lv} 先買到`:'$'+fmt(itemPrice(k))}</small></div>`; }).join('')}</div>`; }
   }
   openSheet('bag',H('背包',`$${fmt(S.cash)}`),tabs+body,'bag:'+bagTab);
@@ -2674,16 +2750,16 @@ function sellJunk(){ const js=junkList(); if(!js.length) return; const mul=svcHe
   S.inv=S.inv.filter(o=>!js.includes(o)); S.cash+=cash; SFX.coin(); const m=`賣咗 ${js.length} 件普通貨，收 $${fmt(cash)}`; toast(m); log(m); save(); openBag(); }
 function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; save(); } const it=ITEMS[o.b], Q=QN[o.q], s=it.s, on=Object.values(S.eq).includes(o.id), atPawn=svcHere(SELLK), atFix=svcHere(FIXK);
   const rg=(it.a||it.d)?statRange(o.b,o.q):null;
-  const main=s==='w'||s==='a'?`${s==='w'?'攻擊':'防守'} <b>+${iStat(o)}</b>${o.jp?' <span class="fxc" style="background:linear-gradient(135deg,#fff3a0,#ffd23f);color:#140f19">極品</span>':''}<br><small style="color:var(--tx2);font-size:12px">${QN[o.q].n}${ITEMS[o.b].n}（+0）一般 ${rg[0]}–${rg[1]}，極品會再高啲${o.e?`；強化 +${o.e} 再加 ${o.e*12}%`:''}</small>`:'';
+  const main=s==='w'||ARMS.includes(s)?`${s==='w'?'攻擊':'防守'} <b>+${iStat(o)}</b>${o.jp?' <span class="fxc" style="background:linear-gradient(135deg,#fff3a0,#ffd23f);color:#140f19">極品</span>':''}<br><small style="color:var(--tx2);font-size:12px">${QN[o.q].n}${ITEMS[o.b].n}（+0）一般 ${rg[0]}–${rg[1]}，極品會再高啲${o.e?`；強化 +${o.e} 再加 ${o.e*12}%`:''}</small>`:'';
   const fxs=iFx(o).map(([k,v])=>`<span class="fxc">${fxStr(k,v)}</span>`).join('');
   const e=o.e||0, c=enhCostI(o);
-  let h=cardHead(artURL(o.b),Q.c,iName(o),`${Q.n} · ${it.odd?'奇兵':SLOTN[s]} · 款式 Lv ${it.lv}${on?' · 用緊':''}`)+descHTML(o.b)+(it.excl||o.bd||o.eqd?`<div style="display:flex;gap:6px;flex-wrap:wrap">${o.eqd&&!o.bd?'<span class="fxc" style="border:1px solid #8f98a3;color:#c4cad1">🔒 著過・綁定咗（史詩、傳說先會綁）</span>':''}${it.excl?`<span class="fxc" style="background:linear-gradient(135deg,#fff3a0,#ffd23f);color:#140f19">${esc(it.excl)}</span>`:''}${o.bd?'<span class="fxc" style="border:1px solid #ff3b6b;color:#ff9db4">綁定・唔可以交易</span>':''}</div>`:'');
+  let h=cardHead(artURL(o.b),Q.c,iName(o),`${Q.n} · ${it.odd?(s==='w'?'奇兵':`搞笑${SLOTN[s]}`):SLOTN[s]} · 款式 Lv ${it.lv}${on?' · 用緊':''}`)+descHTML(o.b)+(it.excl||o.bd||o.eqd?`<div style="display:flex;gap:6px;flex-wrap:wrap">${o.eqd&&!o.bd?'<span class="fxc" style="border:1px solid #8f98a3;color:#c4cad1">🔒 著過・綁定咗（史詩、傳說先會綁）</span>':''}${it.excl?`<span class="fxc" style="background:linear-gradient(135deg,#fff3a0,#ffd23f);color:#140f19">${esc(it.excl)}</span>`:''}${o.bd?'<span class="fxc" style="border:1px solid #ff3b6b;color:#ff9db4">綁定・唔可以交易</span>':''}</div>`:'');
   h+=`<div class="istat">${main?`<div>${main}${broken(o)?' <span style="color:#ff3b6b">（爛咗，減半）</span>':''}</div>`:''}${fxs?`<div style="display:grid;gap:6px">${iFx(o).map(([k,v])=>`<div style="display:flex;align-items:baseline;gap:8px"><span class="fxc" style="flex:none">${fxStr(k,v)}</span><span style="color:var(--tx2);font-size:12.5px">${FXD[k]||''}</span></div>`).join('')}</div>`:''}
     ${o.dur!=null?`<div class="durl"><span>耐久${qm('耐久')} ${o.dur}/${o.dm}</span><b class="dur big"><i style="width:${Math.round(100*o.dur/o.dm)}%"></i></b></div>`:''}
     <div style="color:var(--tx2);font-size:12px">價值 $${fmt(iVal(o))}${e?` · 強化 +${e}`:''}</div></div>`+compareHTML(o);
   const btns=[];
   if(!on) btns.push({t:'換上',c:'gold',f:()=>{ equip(o); SFX.card(); save(); closeOv(); openBag(); }});
-  else btns.push({t:'除低',s:s==='w'?'除低就係空手打交':s==='a'?'除低就冇衫嘅防守':'',c:'ghost',f:()=>{ delete S.eq[s]; if(s==='w'||s==='a'){ S.eqOff=S.eqOff||{}; S.eqOff[s]=1; S.gear[s]=s+'1'; } fxDirty(); dirtyPlayer(); pushPresence(true); SFX.card&&SFX.card(); toast(`除低咗 ${iName(o)}`); save(); closeOv(); openBag(); }});
+  else btns.push({t:'除低',s:s==='w'?'除低就係空手打交':ARMS.includes(s)?`除低就冇${SLOTN[s]}嘅防守`:'',c:'ghost',f:()=>{ delete S.eq[s]; if(s==='w'||s==='a'){ S.eqOff=S.eqOff||{}; S.eqOff[s]=1; S.gear[s]=s+'1'; } fxDirty(); dirtyPlayer(); pushPresence(true); SFX.card&&SFX.card(); toast(`除低咗 ${iName(o)}`); save(); closeOv(); openBag(); }});
   const worn=o.dur!=null&&o.dur<o.dm;
   if(o.eqd&&!on&&!o.bd&&TRD()){ const uf=Math.max(200,Math.round(iVal(o)*.2)); btns.push({t:'解綁',s:`$${fmt(uf)} · 解綁之後先可以同朋友交易（再著就會再綁）`,c:'ghost',dis:S.cash<uf,f:()=>{ if(S.cash<uf) return; S.cash-=uf; delete o.eqd; SFX.coin(); toast(`解綁咗 ${iName(o)}`); save(); itemCard(o.id); }}); }
   if(e<ENHMAX){ const pf=protFee(o), why=worn?`耐久要 100% 先強化得（而家 ${Math.round(100*o.dur/o.dm)}%），先維修`:'';
@@ -2734,10 +2810,10 @@ function carCard(){ const own=Object.keys(ITEMS).filter(k=>ITEMS[k].s==='r'&&(IT
   btns.push({t:'返去',c:'ghost',f:()=>{ closeOv(); openBag(); }}); openOv(h+cardBtns(btns)); bindCard(btns);
   ov.querySelectorAll('[data-car]').forEach(el=>el.onclick=()=>{ S.gear.r=el.dataset.car; SFX.card(); save(); pushPresence(true); carCard(); }); }
 function shopCard(k){ const it=ITEMS[k], pr=itemPrice(k), lock=it.lv>S.lv, lim=buyLeft(k);
-  const st=it.s==='w'?`攻擊 +${it.a}`:it.s==='a'?`防守 +${it.d}`:it.s==='j'?Object.entries(it.fx).map(([a,b])=>fxStr(a,b)).join('、'):it.s==='r'?`${it.ra?`攻 +${it.ra} 守 +${it.rd} · `:''}速度 ×${it.sp}${it.fd?` · 車費 -${Math.round(it.fd*100)}%`:''}`:[it.hp?`血 +${it.hp}`:'',it.en?`精力 +${it.en}`:'',it.st?`體力 +${it.st}`:''].filter(Boolean).join(' · ');
+  const st=it.s==='w'?`攻擊 +${it.a}`:ARMS.includes(it.s)?`防守 +${it.d}${it.fx?'、'+Object.entries(it.fx).map(([x,y])=>fxStr(x,y)).join('、'):''}`:it.s==='j'?Object.entries(it.fx).map(([a,b])=>fxStr(a,b)).join('、'):it.s==='r'?`${it.ra?`攻 +${it.ra} 守 +${it.rd} · `:''}速度 ×${it.sp}${it.fd?` · 車費 -${Math.round(it.fd*100)}%`:''}`:[it.hp?`血 +${it.hp}`:'',it.en?`精力 +${it.en}`:'',it.st?`體力 +${it.st}`:''].filter(Boolean).join(' · ');
   const btns=[{t:lock?`Lv ${it.lv} 先買得`:lim===0?'今日買晒':`買 $${fmt(pr)}`,s:lim!=null&&lim>0?`今日仲可以買 ${lim} 件`:'',c:'gold',dis:lock||S.cash<pr||lim===0,f:()=>{
       if(S.cash<pr||lock||buyLeft(k)===0) return;
-      if(['w','a','j'].includes(it.s)){ if(S.inv.length>=invCap()){ toast('背包滿咗，可以喺背包開多啲格'); return; } S.cash-=pr; const o=mkItem(k,0,true); o.nw=now(); o.bm=1; S.inv.push(o); const cur=eqItem(it.s); if(!cur||(cur.q===0&&iStat(cur)<iStat(o))) equip(o); }
+      if(isGear(it.s)){ if(S.inv.length>=invCap()){ toast('背包滿咗，可以喺背包開多啲格'); return; } S.cash-=pr; const o=mkItem(k,0,true); o.nw=now(); o.bm=1; S.inv.push(o); const cur=eqItem(it.s); if(!cur||(cur.q===0&&iStat(cur)<iStat(o))) equip(o); }
       else { S.cash-=pr; S.bag[k]=(S.bag[k]||0)+1; noteBuy(k); if(it.s==='r'&&(ITEMS[S.gear.r]||{p:0}).p<it.p) S.gear.r=k; }
       SFX.coin(); toast(`買咗 ${it.n}`); save(); pushPresence(true); shopCard(k); }},{t:'返去',c:'ghost',f:()=>{ closeOv(); openBag('shop'); }}];
   openOv(cardHead(artURL(k),'#c9c4bd',it.s==='c'?`${it.n}${hpSize(k)}`:`普通${it.n}`,`${SLOTN[it.s]||''} · Lv ${it.lv} · 你有 $${fmt(S.cash)}`)+descHTML(k)+`<div class="istat"><div>${st}</div></div>`+cardBtns(btns)); bindCard(btns); }
@@ -2993,7 +3069,7 @@ const stashCap=()=>Math.min(60,10+5*hqLv());
 function stashHTML(){ S.stash=S.stash||[]; const cap=stashCap(), eqIds=new Set(Object.values(S.eq));
   const sorted=[...S.stash].sort((a,b)=>b.q-a.q||ITEMS[b.b].lv-ITEMS[a.b].lv);
   const st=sorted.map(o=>`<div class="whtile" data-st="${o.id}">${tileHTML(o,{noCmp:1})}</div>`), stot=Math.max(10,Math.ceil(Math.max(cap,st.length)/5)*5);
-  const mine=S.inv.filter(o=>!eqIds.has(o.id)&&['w','a','j'].includes(ITEMS[o.b].s)).sort((a,b)=>(b.nw||0)-(a.nw||0)||b.q-a.q||ITEMS[b.b].lv-ITEMS[a.b].lv);
+  const mine=S.inv.filter(o=>!eqIds.has(o.id)&&isGear(ITEMS[o.b].s)).sort((a,b)=>(b.nw||0)-(a.nw||0)||b.q-a.q||ITEMS[b.b].lv-ITEMS[a.b].lv);
   const bt=mine.map(o=>`<div class="whtile" data-sb="${o.id}">${tileHTML(o,{noCmp:1})}</div>`), btot=Math.max(10,Math.ceil((bt.length||1)/5)*5);
   return `<div class="chips" style="margin-top:4px"><b style="color:#fff">私竇倉庫</b><span class="cap">${S.stash.length}/${cap} 格 · 撳件嘢攞返背包</span></div>
     <div class="inv">${st.join('')}${Array.from({length:stot-st.length}).map((_,i)=>st.length+i<cap?emptyTile():'<div class="slot empty locked"><span>🔒</span></div>').join('')}</div>
@@ -3019,7 +3095,7 @@ function gangStoreHTML(gid){ if(!GST()) return '<div class="note">字頭倉庫�
   const wgrid=`<div class="chips" style="margin-top:4px"><b style="color:#fff">字頭倉庫</b><span class="cap">${live.length}/${I.cap} 格 · 今日收咗 ${I.today}/3</span></div>
     <div class="inv">${wcells.join('')}${Array.from({length:wtot-wcells.length}).map((_,i)=>wcells.length+i<I.cap?emptyTile():'<div class="slot empty locked"><span>🔒</span></div>').join('')}</div>
     <div class="note" style="font-size:12px;margin-top:6px">撳倉庫件嘢${mgr?'可以派畀兄弟或者自己':'可以申請，坐館或者白紙扇批咗就會派畀你'}。每人每日最多收 3 件。字頭升級加格（最多 60）。</div>`;
-  const eqIds=new Set(Object.values(S.eq)), mine=S.inv.filter(o=>!eqIds.has(o.id)&&['w','a','j'].includes(ITEMS[o.b].s)).sort((a,b)=>tradable(b)-tradable(a)||b.q-a.q||ITEMS[b.b].lv-ITEMS[a.b].lv);
+  const eqIds=new Set(Object.values(S.eq)), mine=S.inv.filter(o=>!eqIds.has(o.id)&&isGear(ITEMS[o.b].s)).sort((a,b)=>tradable(b)-tradable(a)||b.q-a.q||ITEMS[b.b].lv-ITEMS[a.b].lv);
   const bcells=mine.map(o=>`<div class="whtile ${tradable(o)?'':'dim'}" data-wb="${o.id}">${tileHTML(o,{noCmp:1})}${tradable(o)?'':'<i class="lk">綁定</i>'}</div>`);
   const btot=Math.max(10,Math.ceil((bcells.length||1)/5)*5);
   const bgrid=`<div class="chips" style="margin-top:14px"><b style="color:#fff">你嘅背包</b><span class="cap">撳件嘢存入倉</span></div>
@@ -3398,13 +3474,13 @@ function gearCard(uid,back){ const p=PL[uid]||{}, g=p.ge, nm=p.nm||'玩家';
   const tat=(t,lbl,ix)=>`<div class="dslot">${t?`<div data-pt="${ix}">${keyTile(t.k,{c:QN[t.q].c,e:t.e,tag:t.e?'+'+t.e:''})}</div>`:emptyTile()}<small>${lbl}</small></div>`;
   const btns=[{t:'返去',c:'ghost',f:()=>{ closeOv(); if(back) back(); }}];
   if(!g){ openOv(cardHead(peerURL(p),okColor(p.c),nm,`Lv ${p.lv||1}`)+`<div class="note">佢仲用緊舊版本，未顯示到身上裝備。佢開過新版本就睇到。${p.w&&ITEMS[p.w]?`<br>武器：${esc(ITEMS[p.w].n)}${p.a&&ITEMS[p.a]?` · 衫：${esc(ITEMS[p.a].n)}`:''}`:''}</div>`+cardBtns(btns)); bindCard(btns); return; }
-  const items=[g.w,g.a,g.j], tats=[g.t,g.t2];
+  const items=[g.w,g.a,g.j,g.h,g.p,g.f], tats=[g.t,g.t2];
   /* one summary of everything worn (2026-11-30: the user wants totals here; each piece's detail is a tap away) */
   const tot={}; for(const o of items) if(o) for(const [k,v] of iFx(o)) if(FXN[k]) tot[k]=(tot[k]||0)+v;
   for(const t of tats) if(t){ const m=TQM[t.q]*(1+.15*t.e); for(const [k,v] of Object.entries(TATS[t.k].fx)) if(FXN[k]) tot[k]=(tot[k]||0)+v*m; }
   const sum=Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="fxc">${fxStr(k,Math.round(v*10)/10)}</span>`).join('');
   openOv(cardHead(peerURL(p),okColor(p.c),nm,`${p.gid&&!isSolo(p.gid)?`${esc(roleName(p.gid,uid))} · ${esc(p.g||'')} · `:''}Lv ${p.lv||1}`)+
-    `<div class="doll peerdoll"><div class="dcol">${slot(g.w,'武器',0)}${slot(g.a,'衫',1)}${tat(g.t2,'紋身二',1)}</div><div class="hero"><img src="${peerURL(p)}" alt=""><div class="hstat"><span>攻 <b>${p.a!=null?Math.round(p.a):'?'}</b></span><span>守 <b>${Math.round(p.d||0)}</b></span></div></div><div class="dcol">${slot(g.j,'飾物',2)}${tat(g.t,'紋身一',0)}<div class="dslot">${keyTile(g.r,{c:'#4aa8ff',e:g.re||0,tag:g.re?'+'+g.re:''})}<small>${esc(ITEMS[g.r].n)}</small></div></div></div>
+    `<div class="doll peerdoll"><div class="dcol">${slot(g.h,'頭',3)}${slot(g.a,'衫',1)}${slot(g.p,'褲',4)}${slot(g.f,'鞋',5)}</div><div class="hero"><img src="${peerURL(p)}" alt=""><div class="hstat"><span>攻 <b>${p.a!=null?Math.round(p.a):'?'}</b></span><span>守 <b>${Math.round(p.d||0)}</b></span></div><div class="dslot">${keyTile(g.r,{c:'#4aa8ff',e:g.re||0,tag:g.re?'+'+g.re:''})}<small>${esc(ITEMS[g.r].n)}</small></div></div><div class="dcol">${slot(g.w,'武器',0)}${slot(g.j,'飾物',2)}${tat(g.t,'紋身一',0)}${tat(g.t2,'紋身二',1)}</div></div>
     <div class="sec">全身加成</div><div class="fxsum">${sum||'<span class="fxc">冇特效</span>'}</div><div class="note" style="font-size:12px;margin-top:8px">撳每件裝備睇詳細。</div>`+cardBtns(btns)); bindCard(btns);
   ov.querySelectorAll('[data-pg]').forEach(el=>el.onclick=()=>peerItemCard(items[+el.dataset.pg],uid,back));
   ov.querySelectorAll('[data-pt]').forEach(el=>el.onclick=()=>peerTatCard(tats[+el.dataset.pt],uid,back)); }
@@ -3534,7 +3610,7 @@ const ticketPrice=()=>Math.round(1200*(1+.06*(S.lv-1)));
    and closes the deal. 10 trades a day; whoever receives cash gets 95% of it. */
 const TRD=()=>WEB&&window.__web&&window.__web.trade;
 const BINDQ=3;
-const tradable=o=>!!o&&['w','a','j'].includes(ITEMS[o.b].s)&&!Object.values(S.eq).includes(o.id)&&!o.bd&&!o.eqd;
+const tradable=o=>!!o&&isGear(ITEMS[o.b].s)&&!Object.values(S.eq).includes(o.id)&&!o.bd&&!o.eqd;
 const TRERR={not_friends:'要係朋友或者同字頭先交易得',daily_me:'你今日已經交易咗 10 次，聽日再嚟',daily_them:'佢今日已經交易夠 10 次',too_many_open:'你同時開咗太多單交易，完成或者取消啲先',gone:'呢單交易已經冇咗',cash:'身上錢唔夠',banned:'你畀人禁咗言，唔可以交易',no_save:'存檔未上到雲端，等一陣再試',not_in_bag:'有件裝備已經唔喺背包',worn:'著緊嘅裝備唔交易得',bound:'綁定咗嘅裝備要先解綁',odd_item:'有件裝備有問題',too_many:'每次最多 6 件',cash_cap:'超過今日轉錢上限',empty:'兩邊都未放嘢'};
 const trErr=e=>{ const m=String(e&&e.message||e), k=Object.keys(TRERR).find(k=>m.includes(k)); return k?TRERR[k]:'連唔到伺服器，遲啲再試'; };
 async function syncNow(){ for(let i=0;i<25&&syncBusy;i++) await sleep(200); await cloudSave(true); }
@@ -3555,7 +3631,7 @@ function trSide(r){ const a=r.a===MYID; return {mine:a?r.ia:r.ib, theirs:a?r.ib:
    it again (or the piece in "你畀佢") to take it back; every change goes to the server at once */
 function renderTrade(){ const w=TW, r=w&&w.row; if(!r) return; const d=trSide(r), mine=new Set(d.mine.map(o=>o.id));
   const grid=(its,attr,n)=>`<div class="inv">${its.map(o=>`<div class="whtile" ${attr?`${attr}="${o.id}"`:''}>${tileHTML(o,{noCmp:1})}</div>`).join('')}${Array.from({length:Math.max(0,n-its.length)}).map(()=>emptyTile()).join('')}</div>`;
-  const eqIds=new Set(Object.values(S.eq)), bag=S.inv.filter(o=>!eqIds.has(o.id)&&['w','a','j'].includes(ITEMS[o.b].s)).sort((a,b)=>tradable(b)-tradable(a)||b.q-a.q);
+  const eqIds=new Set(Object.values(S.eq)), bag=S.inv.filter(o=>!eqIds.has(o.id)&&isGear(ITEMS[o.b].s)).sort((a,b)=>tradable(b)-tradable(a)||b.q-a.q);
   const btot=Math.max(10,Math.ceil((bag.length||1)/5)*5);
   const bagHTML=`<div class="inv">${bag.map(o=>`<div class="whtile ${tradable(o)?'':'dim'} ${mine.has(o.id)?'picked':''}" data-tb="${o.id}">${tileHTML(o,{noCmp:1})}${!tradable(o)?'<i class="lk">綁定</i>':mine.has(o.id)?'<i>放咗</i>':''}</div>`).join('')}${Array.from({length:btot-bag.length}).map(()=>emptyTile()).join('')}</div>`;
   const maxC=Math.max(0,Math.min(Math.floor(S.cash),Math.max(0,txCap()-txToday())));
