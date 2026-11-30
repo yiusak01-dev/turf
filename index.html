@@ -551,7 +551,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="a9244386a0";</script>
+<script>window.__BUILD="afd1188b56";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=b5d6c9b8"></script>
@@ -3215,7 +3215,7 @@ function addFriendByCode(code){ code=String(code||'').trim().toUpperCase(); cons
   S.fr=(S.fr||[]).slice(-99); S.fr.push(id); dirtyPlayer(); flushPlayer(true); save(); toast(`加咗 ${PL[id].nm} 做朋友`); log(`加咗朋友 ${PL[id].nm}`); return true; }
 function shareLink(){ return WEB?location.origin+location.pathname+'?f='+fcode(me()):''; }
 function friendsTab(){ const rows=friendRows();
-  return `<div class="ban" style="--bc:#3bf0ff;--bg:#3bf0ff44"><div class="emb">友</div><div class="bt"><b>你嘅朋友碼 ${fcode(me())}</b><small>俾朋友打呢個碼，或者撳分享${WEB?` · 朋友用你條 link 入嚟玩到 Lv 5，你哋各得一張機票同 $${fmt(INVCASH)}（${(S.invGot||[]).length}/${INVMAX}）`:''}</small></div>${WEB?'<button class="mini gold" id="frShare">分享</button>':''}</div>
+  return `<div class="ban" style="--bc:#3bf0ff;--bg:#3bf0ff44"><div class="emb">友</div><div class="bt"><b>你嘅朋友碼 ${fcode(me())}</b><small>俾朋友打呢個碼，或者撳分享${WEB?` · 朋友用你條 link 入嚟玩到 Lv 5，你哋各得${INVTXT}（${(S.invGot||[]).length}/${INVMAX}）`:''}</small></div>${WEB?'<button class="mini gold" id="frShare">分享</button>':''}</div>
     <div class="say"><input id="frIn" maxlength="8" placeholder="打朋友碼，例如 T8K3QZ" aria-label="朋友碼" style="text-transform:uppercase"><button class="mini gold" id="frAdd">加</button></div>
     <div class="list">${rows.map(r=>`<div class="mcard" data-fr="${r.id}"><span class="av"><img src="${peerURL(r)}" alt="">${now()-(r.t||0)<600000?'<i class="on"></i>':''}</span><span class="t"><b>${esc(r.nm)} ${r.mine&&r.theirs?'<em style="--rc:#3ccf91">老友</em>':r.mine?'<em style="--rc:#8f98a3">等佢加返</em>':'<em style="--rc:#ffd23f">加咗你</em>'}</b><small>${esc(r.g||'')} · Lv ${r.lv} · ${ago(r.t||0)}</small></span>${(S.dmi||[]).some(m=>m[0]===r.id&&m[1]>((S.dmSeen||{})[r.id]||0))?'<i class="dot" style="position:static"></i>':''}</div>`).join('')||'<div class="note">未有朋友。將你嘅朋友碼或者分享連結俾朋友，佢加咗你就會喺度出現。</div>'}</div>`; }
 function bindFriends(re){ if($('frShare')) $('frShare').onclick=async()=>{ const u=shareLink(), txt=`嚟爭地盤同我做兄弟！我嘅朋友碼係 ${fcode(me())}`; try{ if(navigator.share){ await navigator.share({title:'爭地盤',text:txt,url:u}); return; } }catch(e){ return; } try{ await navigator.clipboard.writeText(txt+' '+u); toast('複製咗連結，貼去 WhatsApp 就得'); }catch(e){ toast(u); } };
@@ -3301,13 +3301,15 @@ let shT=0;
 function shareTick(){ if(!S||!started||now()-shT<20000) return; shT=now();
   if(!S.gang.solo){ const ds=myDistricts(), had=S.myDs||null; if(had){ const nw=ds.filter(d=>!had.includes(d)); if(nw.length){ const n=gangMembers(S.gang.id).length; feed(`${S.gang.n} 做咗${nw[0]}區霸！`); shareNudge(`${nw[0]}區霸`,shDistrict(nw[0],n)); } } S.myDs=ds; } else S.myDs=[];
   inviteTick(); }
-/* invites: a friend who joined from your link (?f=code) and reached Lv 5 gives you both a 1-day ticket and $2,000 (10 at most) */
-const INVMAX=10, INVCASH=2000;
+/* invites: a friend who joined from your link (?f=code) and reached Lv 5 gives you both a 1-day ticket, 2 跌打酒 and $1,000
+   (10 at most) — 2026-11-30 user's choice */
+const INVMAX=10, INVCASH=1000, INVMED=2, INVTXT=`一張 1 日機票、${INVMED} 樽跌打酒同 $${fmt(INVCASH)}`;
+const invGive=()=>{ S.tix=(S.tix||0)+1; S.cash+=INVCASH; S.bag=S.bag||{}; S.bag.c1=(S.bag.c1||0)+INVMED; };
 function inviteTick(){ if(!S) return;
-  if(S.invBy&&S.lv>=5&&!S.invPaid){ S.invPaid=1; S.tix=(S.tix||0)+1; S.cash+=INVCASH; const nm=(PL[S.invBy]||{}).nm||'朋友'; const m=`你係 ${nm} 邀請嚟嘅，玩到 Lv 5！送你一張 1 日機票同 $${fmt(INVCASH)}`; toast(m); feed(m); log(m); SFX.win(); save(); }
+  if(S.invBy&&S.lv>=5&&!S.invPaid){ S.invPaid=1; invGive(); const nm=(PL[S.invBy]||{}).nm||'朋友'; const m=`你係 ${nm} 邀請嚟嘅，玩到 Lv 5！送你${INVTXT}`; toast(m); feed(m); log(m); SFX.win(); save(); }
   S.invGot=S.invGot||[]; if(S.invGot.length>=INVMAX) return;
-  for(const [id,p] of Object.entries(PL)) if(id!==me()&&p.iv===me()&&p.lv>=5&&!S.invGot.includes(id)&&S.invGot.length<INVMAX){ S.invGot.push(id); S.tix=(S.tix||0)+1; S.cash+=INVCASH;
-    const m=`${p.nm} 用你條 link 入嚟，玩到 Lv 5！送你一張 1 日機票同 $${fmt(INVCASH)}（${S.invGot.length}/${INVMAX}）`; toast(m); feed(m); log(m); SFX.win(); save(); } }
+  for(const [id,p] of Object.entries(PL)) if(id!==me()&&p.iv===me()&&p.lv>=5&&!S.invGot.includes(id)&&S.invGot.length<INVMAX){ S.invGot.push(id); invGive();
+    const m=`${p.nm} 用你條 link 入嚟，玩到 Lv 5！送你${INVTXT}（${S.invGot.length}/${INVMAX}）`; toast(m); feed(m); log(m); SFX.win(); save(); } }
 async function openShareWith(build,hasPlace){ let hide=false;
   const draw=async()=>{ const c=await shareCard(build(hide)); const u=c.toDataURL('image/jpeg',.9);
     const btns=[{t:'分享出去',s:'WhatsApp、IG 限時動態、Threads…',c:'gold',f:async()=>{ c.toBlob(async b=>{ const f=new File([b],'turf.jpg',{type:'image/jpeg'}); try{ if(navigator.canShare&&navigator.canShare({files:[f]})) await navigator.share({files:[f],text:`你都嚟爭地盤？ https://${SHARE_URL}/?f=${MYID?fcode(MYID):''}`}); else { const a=document.createElement('a'); a.href=u; a.download='turf.jpg'; a.click(); toast('儲咗張圖，貼去你想分享嘅地方'); } }catch(e){} },'image/jpeg',.9); }},
