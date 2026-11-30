@@ -571,6 +571,18 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 .trow .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.trow .t b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trow .t small{font-size:11.5px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trow .t em.dg{font-style:normal;color:#ff3b6b;font-weight:900}
 .trow .m{display:flex;flex-direction:column;align-items:flex-end;flex:none;text-align:right}.trow .m b{font-family:var(--num);color:#3ccf91;font-size:16px}.trow .m small{font-size:10.5px;color:var(--tx2)}
+
+/* 2026-11-30 字頭 page */
+.ghd{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
+.ghd .em{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-weight:900;font-size:22px;color:#fff;flex:none}
+.ghd .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ghd .t b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ghd .t small{font-size:12px;color:var(--tx2)}
+.ghd .gb{border:1px solid #3a3145;background:#1d1a22;color:#cfc5db;font-weight:900;font-size:12.5px;border-radius:11px;padding:8px 10px;font-family:inherit;white-space:nowrap;flex:none}
+.gtabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:10px}
+.gtabs button{border:1px solid #3a3145;background:#1d1a22;color:#cfc5db;font-weight:900;font-size:13px;border-radius:11px;padding:9px 0;font-family:inherit}
+.gtabs button[aria-pressed="true"]{background:var(--c);color:#140f19;border-color:transparent}
+.gnote{border:1px solid rgba(255,210,63,.5);background:linear-gradient(90deg,#2a2210,#16111c);border-radius:14px;padding:10px 12px;font-size:13.5px;margin-bottom:8px;display:flex;gap:8px;align-items:center}
+.gnote b{color:#ffd23f;flex:none}.gnote span{flex:1;min-width:0}.gnote button{border:0;background:#3a3145;color:#fff;border-radius:9px;padding:5px 10px;font-weight:900;font-family:inherit;font-size:12px;flex:none}
+.gline{font-size:13px;color:#cfc5db;margin:0 2px 8px}.gline b{color:#fff}.gline .on{color:#3ccf91}
 </style>
 </head>
 <body>
@@ -619,7 +631,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="159f5d4c9b";</script>
+<script>window.__BUILD="2bcabdfb45";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=69b3b061"></script>
@@ -2012,7 +2024,7 @@ $('gpsBtn').onclick=()=>{
 /* ================= sheets ================= */
 const sheet=$('sheet'); let sheetKind='', sheetKey='';
 function openSheet(kind,head,body,key){ const keep=key&&sheetKey===key&&!sheet.hidden; const st=keep&&sheet.querySelector('.bd')?sheet.querySelector('.bd').scrollTop:0;
-  sheetKind=kind; sheetKey=key||''; sheet.classList.toggle('tall',kind==='bag'); sheet.innerHTML=`<div class="grab"></div><div class="hd">${head}<button class="x" id="shX" aria-label="關閉">✕</button></div><div class="bd">${body}</div>`; sheet.hidden=false; $('shX').onclick=closeSheet;
+  sheetKind=kind; sheetKey=key||''; sheet.classList.toggle('tall',kind==='bag'||kind==='gang'); sheet.innerHTML=`<div class="grab"></div><div class="hd">${head}<button class="x" id="shX" aria-label="關閉">✕</button></div><div class="bd">${body}</div>`; sheet.hidden=false; $('shX').onclick=closeSheet;
   if(keep) sheet.querySelector('.bd').scrollTop=st; }
 const H=(title,sub,icon)=>`${icon||''}<h2>${title}${sub?`<small>${sub}</small>`:''}</h2>`;
 const icoBox=(g,col)=>`<span class="ic" style="background:${col}">${esc(g)}</span>`;
@@ -3007,7 +3019,7 @@ function confirmOv(title,msg,yes,fn){ openOv(`<h2>${title}</h2><p style="margin:
 async function writeGangDis(){ if(!DB||!MYID) return; try{ await DB.doc('gangs/'+MYID).set({n:S.gang.n,c:S.gang.c,t:now(),ep:S.gang.ep||0,dis:1}); }catch(e){ dbFail(); } }
 
 let gangTab='mem';
-function openGang(tab){ if(tab) gangTab=tab; $('gangDot').hidden=true; S.chatSeen=now(); cnt('gangopen');
+function openGang(tab){ if(tab) gangTab=tab; if(gangTab==='chat'&&!S.gang.solo){ gangTab='mem'; openChat('gang'); return; } if(gangTab==='set') gangTab='mem'; $('gangDot').hidden=true; S.chatSeen=now(); cnt('gangopen');
   if(S.gang.solo) return openSoloGang();
   const gid=S.gang.id, myRole=roleOf(gid,me()), boss=myRole==='boss', g=gdoc(gid)||{note:''}, L=gangLv(), cap=gangCap(gid), d=today(); if(S.giftOut.d!==d) S.giftOut={d,l:[]};
   let members=gangMembers(gid).filter(p=>p.id!==me()); members.unshift({id:me(),nm:S.nm,lv:S.lv,k:myKings().length,rep:S.rep,t:now(),don:S.don||0,ar:S.gear.a,me:1});
@@ -3015,11 +3027,14 @@ function openGang(tab){ if(tab) gangTab=tab; $('gangDot').hidden=true; S.chatSee
   const canManage=(uid)=>{ const r=roleOf(gid,uid); return uid!==me()&&boss; };
   const officer=boss;
   const kings=members.reduce((a,m)=>a+(m.k||0),0);
-  const tabs=`<div class="btabs b4">${[['mem','兄弟','#ff3b6b'],['perf','表現','#3ccf91'],['glog','記錄','#ff7a3b'],['store','倉庫','#3b93f0'],['chat','傾偈','#3bf0ff'],['fund','公數','#ffd23f'],['set','設定','#c77dff']].map(([k,n,c])=>`<button data-gt="${k}" aria-pressed="${gangTab===k}" style="--c:${c}">${n}</button>`).join('')}</div>`;
+  /* 2026-11-30: one row of five; 傾偈 and ⋯ (公告, 退出 / 解散) sit next to the name, 位置私隱 lives in ⚙ 設定 */
+  const tabs=`<div class="gtabs">${[['mem','兄弟','#ff3b6b'],['perf','表現','#3ccf91'],['glog','記錄','#ff7a3b'],['store','倉庫','#3b93f0'],['fund','公數','#ffd23f']].map(([k,n,c])=>`<button data-gt="${k}" aria-pressed="${gangTab===k}" style="--c:${c}">${n}</button>`).join('')}</div>`;
+  const head=`<div class="ghd"><span class="em" style="background:${okColor(S.gang.c)}">${esc(S.gang.n.slice(0,1))}</span><span class="t"><b>${esc(S.gang.n)}</b><small>坐館 ${esc(gid===me()?S.nm:(PL[gid]||{}).nm||'?')} · ${L} 級 · ${members.length}/${cap} 人 · ${kings} 龍頭</small></span>${DB?'<button class="gb" id="gChat">傾偈</button>':''}<button class="gb" id="gMore" aria-label="更多">⋯</button></div>`;
   let body='';
   if(gangTab==='mem'){
     const t0=now(), dStart=(Math.floor((t0+8*3600000)/86400000))*86400000-8*3600000, onl=members.filter(m=>m.me||t0-(m.t||0)<600000).length, tdy=members.filter(m=>m.me||(m.t||0)>=dStart).length, gone3=members.filter(m=>!m.me&&t0-(m.t||0)>3*864e5).length;
-    body=`<div class="perks" style="grid-template-columns:repeat(4,1fr)"><div><b>${members.length}</b><small>兄弟</small></div><div><b style="color:#3ccf91">${onl}</b><small>喺線</small></div><div><b>${tdy}</b><small>今日有上</small></div><div><b style="color:${gone3?'#ff3b6b':'inherit'}">${gone3}</b><small>3 日冇上</small></div></div>
+    body=`${g.note||boss?`<div class="gnote"><b>公告</b><span>${g.note?esc(g.note):'<i style="color:var(--tx2);font-style:normal">未有公告，撳「改」寫低畀兄弟睇嘅嘢</i>'}</span>${boss?'<button id="noteEdit">改</button>':''}</div>`:''}
+    <div class="gline"><b>${members.length}</b> 個兄弟 · <span class="on">${onl} 個喺線</span> · 今日 ${tdy} 個上過${gone3?` · <span style="color:#ff3b6b">${gone3} 個三日冇上</span>`:''}</div>
     <div class="sec">兄弟 · 今日送咗精力 ${S.giftOut.l.length}/10${boss?' · 撳兄弟管理':' · 撳兄弟睇資料'}</div><div class="list">${members.map(m=>{ const r=ROLE[roleOf(gid,m.id)], on=now()-(m.t||0)<600000;
       return `<div class="mcard ${m.me?'me':''}" ${m.me?'':`data-mm="${m.id}"`}><span class="av"><img src="${peerURL({nm:m.nm,c:S.gang.c,ar:m.ar})}" alt="">${on?'<i class="on"></i>':''}</span>
         <span class="t"><b>${esc(m.nm||'無名')}${m.me?'（你）':''} <em style="--rc:${r[1]}">${r[0]}</em></b><small>Lv ${m.lv} · ${m.k||0} 龍頭 · ${m.me?'喺線':ago(m.t||0)}</small></span>
@@ -3046,8 +3061,17 @@ function openGang(tab){ if(tab) gangTab=tab; $('gangDot').hidden=true; S.chatSee
       ${boss?`<div class="note">坐館唔可以轉字頭。解散之後全部兄弟變返散仔，字頭公數清零。</div><button class="btn ghost" id="disband">解散字頭</button>`
         :`<button class="btn ghost" id="leave">退出 ${esc(S.gang.n)}<small>變返散仔，你捐嘅錢唔會退</small></button>`}`;
   }
-  openSheet('gang',H('字頭',`${members.length}/${cap} 人 · 你係${ROLE[myRole][0]}`),
-    ban(esc(S.gang.n.slice(0,1)),S.gang.c,esc(S.gang.n),g.note?`公告：${esc(g.note)}`:`坐館：${esc(gid===me()?S.nm:(PL[gid]||{}).nm||'?')}`,[['等級',L],['人數',`${members.length}/${cap}`],['龍頭',kings]])+tabs+body,'gang:'+gangTab);
+  openSheet('gang',H('字頭',`你係${ROLE[myRole][0]}`),head+tabs+body,'gang:'+gangTab);
+  if($('gChat')) $('gChat').onclick=()=>openChat('gang');
+  const editNote=()=>{ openOv(`<h2 style="font-size:19px">字頭公告</h2><div class="say"><input id="noteIn" maxlength="60" value="${esc(S.gnote||g.note||'')}" placeholder="寫低畀兄弟睇嘅嘢" aria-label="公告"><button class="mini gold" id="noteBtn">貼</button></div><button class="btn ghost" id="noteX">返去</button>`);
+    $('noteX').onclick=closeOv; $('noteBtn').onclick=()=>{ S.gnote=str($('noteIn').value.replace(/[<>]/g,''),60); glog('改咗字頭公告'); writeGang(); save(); toast('貼咗公告'); closeOv(); openGang('mem'); }; };
+  if($('noteEdit')) $('noteEdit').onclick=editNote;
+  $('gMore').onclick=()=>{ const b2=[];
+    if(boss) b2.push({t:'改公告',s:'兄弟一開字頭就見到',c:'alt',f:editNote});
+    if(boss) b2.push({t:'解散字頭',s:'全部兄弟變返散仔，字頭公數清零，冇得返轉頭',c:'ghost',f:()=>{ closeOv(); confirmOv('解散字頭',`真係解散 ${esc(S.gang.n)}？全部兄弟會變返散仔，字頭公數清零，冇得返轉頭。`,'解散',async()=>{ await writeGangDis(); goSolo(`${S.gang.n} 解散咗`); openGang('mem'); }); }});
+    else b2.push({t:`退出 ${S.gang.n}`,s:'變返散仔，你捐嘅錢唔會退',c:'ghost',f:()=>{ closeOv(); confirmOv('退出字頭',`退出 ${esc(S.gang.n)}？你會變返散仔，你捐嘅錢唔會退。`,'退出',()=>{ goSolo(`你退出咗 ${S.gang.n}`); openGang('mem'); }); }});
+    b2.push({t:'位置私隱',s:'喺 ⚙ 設定改',c:'ghost',f:()=>{ closeOv(); openSettings(); }}, {t:'返去',c:'ghost',f:closeOv});
+    openOv(`<h2 style="font-size:19px">${esc(S.gang.n)}</h2>`+cardBtns(b2)); bindCard(b2); };
   on('[data-gt]',d=>openGang(d.gt));
   if(gangTab==='chat'){ renderChat(); if($('sayBtn')){ const send=()=>{ const m=$('sayIn').value.trim().replace(/[<>]/g,''); if(!m) return; if(now()-(S.lastSay||0)<2000){ toast('慢慢講'); return; } S.lastSay=now(); $('sayIn').value=''; sendChat(m.slice(0,80)); chats.push({by:MYID,nm:S.nm,t:now(),m:m.slice(0,80)}); renderChat(); }; $('sayBtn').onclick=send; $('sayIn').onkeydown=e=>{ if(e.key==='Enter') send(); }; } }
   if(gangTab==='set') bindPriv(()=>openGang());
