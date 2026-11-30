@@ -109,8 +109,8 @@ input{user-select:text;-webkit-user-select:text}
 .sharechip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:60;border:0;border-radius:999px;padding:11px 18px;font:900 15px inherit;font-family:inherit;color:#140f19;background:linear-gradient(135deg,#fff3a0,#ffd23f);box-shadow:0 6px 24px rgba(0,0,0,.55),0 0 18px rgba(255,210,63,.5);max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:shpop .35s ease-out}
 @keyframes shpop{from{transform:translateX(-50%) scale(.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
 .peerdoll{margin-top:6px}
-.gearlist>div{line-height:1.45}
-.gearlist small{color:var(--tx2);font-size:12px}
+.fxsum{display:flex;flex-wrap:wrap;gap:6px}
+[data-pg],[data-pt]{cursor:pointer}
 .slot .bdl{position:absolute;bottom:4px;right:3px;font-style:normal;font-size:10px;line-height:1;filter:drop-shadow(0 1px 1px #000)}
 .slot .eqd{position:absolute;top:2px;left:3px;font-style:normal;font-size:10px;font-weight:900;background:#ffd23f;color:#140f19;border-radius:5px;padding:0 3px}
 .slot .cnt{position:absolute;right:4px;bottom:2px;font:400 12px var(--num);color:#fff;text-shadow:0 1px 2px #000;font-style:normal}
@@ -559,7 +559,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="1be7bae49c";</script>
+<script>window.__BUILD="eb25485d11";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=c53c8e4e"></script>
@@ -3274,15 +3274,25 @@ function bindFriends(re){ if($('frShare')) $('frShare').onclick=async()=>{ const
   on('[data-fr]',d=>friendCard(d.fr)); }
 function gearCard(uid,back){ const p=PL[uid]||{}, g=p.ge, nm=p.nm||'玩家';
   const slot=(o,lbl,ix)=>`<div class="dslot">${o?`<div data-pg="${ix}">${tileHTML(o,{noCmp:1})}</div>`:emptyTile()}<small>${lbl}</small></div>`;
-  const tat=(t,lbl)=>`<div class="dslot">${t?keyTile(t.k,{c:QN[t.q].c,tag:t.e?'+'+t.e:''}):emptyTile()}<small>${lbl}</small></div>`;
+  const tat=(t,lbl,ix)=>`<div class="dslot">${t?`<div data-pt="${ix}">${keyTile(t.k,{c:QN[t.q].c,tag:t.e?'+'+t.e:''})}</div>`:emptyTile()}<small>${lbl}</small></div>`;
   const btns=[{t:'返去',c:'ghost',f:()=>{ closeOv(); if(back) back(); }}];
   if(!g){ openOv(cardHead(peerURL(p),okColor(p.c),nm,`Lv ${p.lv||1}`)+`<div class="note">佢仲用緊舊版本，未顯示到身上裝備。佢開過新版本就睇到。${p.w&&ITEMS[p.w]?`<br>武器：${esc(ITEMS[p.w].n)}${p.a&&ITEMS[p.a]?` · 衫：${esc(ITEMS[p.a].n)}`:''}`:''}</div>`+cardBtns(btns)); bindCard(btns); return; }
-  const items=[g.w,g.a,g.j];
-  const lines=items.map((o,i)=>o?`<div><b style="color:${QN[o.q].c}">${esc(iName(o))}</b>${ITEMS[o.b].s!=='j'?` · ${ITEMS[o.b].s==='w'?'攻':'守'} ${iStat(o)}`:''}${iFx(o).length?`<br><small>${iFx(o).map(f=>FXN[f[0]]?fxStr(f[0],f[1]):'').filter(Boolean).join('、')}</small>`:''}</div>`:'').join('');
-  const tl=[g.t,g.t2].filter(Boolean).map(t=>`<div><b style="color:${QN[t.q].c}">${QN[t.q].n}紋身「${TATS[t.k].n}」${t.e?` +${t.e}`:''}</b></div>`).join('');
+  const items=[g.w,g.a,g.j], tats=[g.t,g.t2];
+  /* one summary of everything worn (2026-11-30: the user wants totals here; each piece's detail is a tap away) */
+  const tot={}; for(const o of items) if(o) for(const [k,v] of iFx(o)) if(FXN[k]) tot[k]=(tot[k]||0)+v;
+  for(const t of tats) if(t){ const m=TQM[t.q]*(1+.15*t.e); for(const [k,v] of Object.entries(TATS[t.k].fx)) if(FXN[k]) tot[k]=(tot[k]||0)+v*m; }
+  const sum=Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="fxc">${fxStr(k,Math.round(v*10)/10)}</span>`).join('');
   openOv(cardHead(peerURL(p),okColor(p.c),nm,`${p.gid&&!isSolo(p.gid)?`${esc(roleName(p.gid,uid))} · ${esc(p.g||'')} · `:''}Lv ${p.lv||1}`)+
-    `<div class="doll peerdoll"><div class="dcol">${slot(g.w,'武器',0)}${slot(g.a,'衫',1)}${tat(g.t2,'紋身二')}</div><div class="hero"><img src="${peerURL(p)}" alt=""><div class="hstat"><span>攻 <b>${p.a!=null?Math.round(p.a):'?'}</b></span><span>守 <b>${Math.round(p.d||0)}</b></span></div></div><div class="dcol">${slot(g.j,'飾物',2)}${tat(g.t,'紋身一')}<div class="dslot">${keyTile(g.r,{c:'#4aa8ff'})}<small>${esc(ITEMS[g.r].n)}</small></div></div></div>
-    <div class="istat gearlist">${lines}${tl}</div>`+cardBtns(btns)); bindCard(btns); }
+    `<div class="doll peerdoll"><div class="dcol">${slot(g.w,'武器',0)}${slot(g.a,'衫',1)}${tat(g.t2,'紋身二',1)}</div><div class="hero"><img src="${peerURL(p)}" alt=""><div class="hstat"><span>攻 <b>${p.a!=null?Math.round(p.a):'?'}</b></span><span>守 <b>${Math.round(p.d||0)}</b></span></div></div><div class="dcol">${slot(g.j,'飾物',2)}${tat(g.t,'紋身一',0)}<div class="dslot">${keyTile(g.r,{c:'#4aa8ff'})}<small>${esc(ITEMS[g.r].n)}</small></div></div></div>
+    <div class="sec">全身加成</div><div class="fxsum">${sum||'<span class="fxc">冇特效</span>'}</div><div class="note" style="font-size:12px;margin-top:8px">撳每件裝備睇詳細。</div>`+cardBtns(btns)); bindCard(btns);
+  ov.querySelectorAll('[data-pg]').forEach(el=>el.onclick=()=>peerItemCard(items[+el.dataset.pg],uid,back));
+  ov.querySelectorAll('[data-pt]').forEach(el=>el.onclick=()=>peerTatCard(tats[+el.dataset.pt],uid,back)); }
+function peerItemCard(o,uid,back){ if(!o) return; const it=ITEMS[o.b], Q=QN[o.q], fx=iFx(o).filter(f=>FXN[f[0]]);
+  const btns=[{t:'返去',c:'ghost',f:()=>gearCard(uid,back)}];
+  openOv(cardHead(artURL(o.b),Q.c,iName(o),`${Q.n} · ${SLOTN[it.s]} · 款式 Lv ${it.lv}${broken(o)?' · 爛咗':''}`)+descHTML(o.b)+
+    `<div class="istat">${it.s!=='j'?`<div>${it.s==='w'?'攻擊':'防守'} <b>${iStat(o)}</b></div>`:''}${fx.map(f=>`<div>${fxStr(f[0],f[1])}</div>`).join('')}</div>`+cardBtns(btns)); bindCard(btns); }
+function peerTatCard(t,uid,back){ if(!t) return; const m=TQM[t.q]*(1+.15*t.e), btns=[{t:'返去',c:'ghost',f:()=>gearCard(uid,back)}];
+  openOv(cardHead(artURL(t.k),QN[t.q].c,`${QN[t.q].n}紋身「${TATS[t.k].n}」${t.e?` +${t.e}`:''}`,'紋身')+`<div class="istat">${Object.entries(TATS[t.k].fx).map(([k,v])=>`<div>${fxStr(k,Math.round(v*m*10)/10)}</div>`).join('')}</div>`+cardBtns(btns)); bindCard(btns); }
 const gearBtn=(uid,back)=>({t:'睇佢身上裝備',s:'武器、衫、飾物、交通、紋身',c:'alt',f:()=>gearCard(uid,back)});
 function friendCard(uid){ const p=PL[uid]; if(!p) return; const ok=mutual(uid)||(!S.gang.solo&&p.gid===S.gang.id), left=Math.max(0,txCap()-txToday());
   const btns=[];
