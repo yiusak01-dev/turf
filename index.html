@@ -565,10 +565,10 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="461cf75aac";</script>
+<script>window.__BUILD="37cb65dff2";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
-<script src="claude-shim.js?v=c53c8e4e"></script>
+<script src="claude-shim.js?v=69b3b061"></script>
 <script>
 (()=>{
 'use strict';
@@ -1386,7 +1386,9 @@ function subscribeChat(){ if(subChat){ try{subChat()}catch(e){} subChat=null; } 
     out.sort((a,b)=>a.t-b.t); const newest=out.length?out[out.length-1]:null;
     if(newest&&newest.by!==MYID&&newest.t>(S.chatSeen||0)&&sheetKind!=='gang') $('gangDot').hidden=false; chatDots();
     chats=out.slice(-40); if(sheetKind==='gang') renderChat(); },()=>{}); }
-async function joinGangRoom(){ if(!ROOM||!S) return; const old=GROOM; GROOM=null; gangPeers=[]; PSENT.delete('gang'); try{ if(old) await old.leave(); }catch(e){}
+let gjBusy=false, lastGJ=0;
+async function joinGangRoom(){ if(!ROOM||!S||gjBusy) return; gjBusy=true; lastGJ=now(); try{ await joinGangRoom_(); }finally{ gjBusy=false; } }
+async function joinGangRoom_(){ const old=GROOM; GROOM=null; gangPeers=[]; PSENT.delete('gang'); try{ if(old) await old.leave(); }catch(e){}
   if(S.gang.solo){ lastPres=0; pushPresence(true); return; }
   try{ const g=await ROOM.join('g'+hash(S.gang.id).toString(36)); GROOM=g; g.onPeers(ch=>{ if(GROOM===g) gangPeers=ch.peers; },()=>{ if(GROOM===g){ GROOM=null; gangPeers=[]; } }); }catch(e){ GROOM=null; }
   lastPres=0; pushPresence(true); }
@@ -1405,16 +1407,18 @@ function fuzzXY(x,y){ const gx=Math.floor(x/FUZZ), gy=Math.floor(y/FUZZ), r=prng
   return [Math.round(gx*FUZZ+FUZZ/2+(r()-.5)*FUZZ*.5), Math.round(gy*FUZZ+FUZZ/2+(r()-.5)*FUZZ*.5)]; }
 const showStrangers=()=>S.priv==='public', showFriends=()=>S.priv==='public'||S.priv==='friends';
 async function joinRoom(name,store){ const r=await ROOM.join(name); const rec={r,peers:[]}; store.set(name,rec);
-  r.onPeers(ch=>{ rec.peers=ch.peers; },()=>{ if(store.get(name)===rec) store.delete(name); }); return rec; }
+  r.onPeers(ch=>{ rec.peers=ch.peers; },()=>{ if(store.get(name)===rec) store.delete(name); RDENY.set(name,now()); }); return rec; }
+/* a friend room the server refused (that player has not added me back, or the account is gone): don't knock again for 10 minutes */
+const RDENY=new Map(), denied=n=>now()-(RDENY.get(n)||0)<600000;
 async function leaveRoom(name,store){ const rec=store.get(name); store.delete(name); PSENT.delete(name); if(rec) try{ await rec.r.leave(); }catch(e){} }
 /* join and leave rooms so I am in exactly the ones I should be */
 async function syncRooms(){ if(!ROOM||!S||!mineSave()) return; if(roomsBusy){ roomsAgain=true; return; } roomsBusy=true;
   try{ const w=wantCells(); myCell=w.mine; const cells=new Set(w.all);
     for(const n of [...CROOMS.keys()]) if(!cells.has(n)) await leaveRoom(n,CROOMS);
     for(const n of cells) if(!CROOMS.has(n)) try{ await joinRoom(n,CROOMS); }catch(e){}
-    const frs=new Set(showFriends()?(S.fr||[]).slice(-40).map(id=>'f'+id):[]);
+    const plN=Object.keys(PL).length, frs=new Set(showFriends()?(S.fr||[]).slice(-40).filter(id=>!plN||PL[id]).map(id=>'f'+id):[]);
     for(const n of [...FROOMS.keys()]) if(!frs.has(n)) await leaveRoom(n,FROOMS);
-    for(const n of frs) if(!FROOMS.has(n)) try{ await joinRoom(n,FROOMS); }catch(e){}
+    for(const n of frs) if(!FROOMS.has(n)&&!denied(n)) try{ await joinRoom(n,FROOMS); }catch(e){}
     const mineN=MYID?'f'+MYID:''; if(MYFR&&(MYFR.name!==mineN||!showFriends())){ try{ await MYFR.r.leave(); }catch(e){} PSENT.delete(MYFR.name); MYFR=null; }
     if(!MYFR&&mineN&&showFriends()) try{ MYFR={name:mineN,r:await ROOM.join(mineN)}; }catch(e){}
   }finally{ roomsBusy=false; if(roomsAgain){ roomsAgain=false; setTimeout(syncRooms,0); } } }
@@ -3891,7 +3895,7 @@ function loop(t){
     regenTo(now());
     slow+=dt; if(slow>1){ slow=0; tickEnc(); raidTick(); refreshDots(); hud(); kingWatch(); gpsWatchdog(); bossTick(); tatTick(); upgradeTick(); tradeTick(); whTick(); hqTick(); shareTick(); tickBox(); sfWatch(); frWatch(); if(now()-lastPres>30000) pushPresence(true); if(S.trip&&now()>S.trip.until) endTrip(S.trip.fly?'夠鐘返屋企喇，下次再飛嚟玩':`夠鐘喇，返咗去自己位置`);
       flushPlayer();
-      if(now()-lastPres>15000) pushPresence(true); if(now()-lastRS>20000){ lastRS=now(); syncRooms(); bindNudge(); } cloudSave(); }
+      if(now()-lastPres>15000) pushPresence(true); if(now()-lastRS>20000){ lastRS=now(); syncRooms(); bindNudge(); } if(ROOM&&!GROOM&&!S.gang.solo&&now()-lastGJ>30000) joinGangRoom(); cloudSave(); }
     if(P.moving) pushPresence();
   }
   if(cam.follow&&S&&started){ cam.x+=(P.x-cam.x)*Math.min(1,dt*6); cam.y+=(P.y-cam.y)*Math.min(1,dt*6); }

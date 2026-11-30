@@ -69,16 +69,27 @@ function makeRoom(name){ let uid=null, peersCb=null, errCb=null, last={}, ok=fal
     for(const [k,metas] of Object.entries(st)){ const m=metas[metas.length-1]||{}; peers.push({peer:k,isMe:k===MYKEY,kind:'user',presence:m.p||{},by:m.by||null}); }
     try{ peersCb({peers}); }catch(e){ console.error(e); } };
   ch.on('presence',{event:'sync'},emitPeers).on('broadcast',{event:'*'},m=>{ const h=handlers[m.event]; if(h) h.forEach(f=>{ try{ f(m.payload,{}); }catch(e){} }); });
-  const ready=new Promise(res=>ch.subscribe(st=>{ if(st==='SUBSCRIBED'){ ok=true; res(true); if(Object.keys(last).length) ch.track({p:last,by:uid}); } else if((st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')&&errCb){ errCb(new Error(st)); } }));
+  /* A dropped connection (phone asleep, weak signal, token refresh) is NOT the end of a room: the Supabase client
+     rejoins on its own and we re-send our presence when it does. Only a real "you may not read this room"
+     (someone not on the owner's friend list) closes the room for good and tells the game, so it stops asking. */
+  let gone=false;
+  const ready=new Promise(res=>ch.subscribe((st,err)=>{ if(gone) return;
+    if(st==='SUBSCRIBED'){ ok=true; res(true); if(Object.keys(last).length){ if(typeof last.at==='number') last={...last,at:Date.now()}; ch.track({p:last,by:uid}).catch(()=>{}); } return; }
+    if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){ ok=false; const msg=String(err&&err.message||err||st);
+      if(/permission|unauthori/i.test(msg)&&!/jwt|token|expired/i.test(msg)){ gone=true; ROOMS.delete(room); sb.removeChannel(ch).catch(()=>{}); if(errCb) errCb(new Error('denied')); } } }));
   ensureUser().then(u=>uid=u,()=>{});
   const room={
     onPeers(cb,err){ peersCb=cb; errCb=err||null; setTimeout(emitPeers,0); return ()=>{ peersCb=null; }; },
-    async presence(p){ last=p||{}; await ready; await ch.track({p:last,by:uid}); },
+    async presence(p){ last=p||{}; if(gone) return; await ready; if(ok) await ch.track({p:last,by:uid}); },
     emit(topic,data){ return ready.then(()=>ch.send({type:'broadcast',event:topic,payload:data})); },
     on(topic,fn){ (handlers[topic]=handlers[topic]||new Set()).add(fn); return ()=>handlers[topic].delete(fn); },
-    async leave(){ try{ await ch.untrack(); }catch(e){} await sb.removeChannel(ch); },
+    async leave(){ gone=true; ROOMS.delete(room); try{ await ch.untrack(); }catch(e){} await sb.removeChannel(ch); },
+    get live(){ return ok&&!gone; },
     join:n=>Promise.resolve(makeRoom(n)) };
-  return room; }
+  ROOMS.add(room); return room; }
+const ROOMS=new Set();
+/* back from the background: wake the socket at once instead of waiting for its heartbeat to notice it died */
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) return; try{ if(!sb.realtime.isConnected()) sb.realtime.connect(); }catch(e){} });
 let lobby=null;
 
 const user={ id:()=>ensureUser(), can:async()=>true, signedIn:async()=>{ try{ await ensureUser(); return true; }catch(e){ return false; } } };
