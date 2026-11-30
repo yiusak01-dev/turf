@@ -10,6 +10,15 @@ function ensureUser(){ if(!uidP) uidP=(async()=>{ let {data:{session}}=await sb.
     if(!session){ const r=await sb.auth.signInAnonymously(); if(r.error) throw r.error; session=r.data.session; }
     return session.user.id; })().catch(e=>{ uidP=null; throw e; });
   return uidP; }
+/* an expired login (phone asleep, app in the background) shows up as 401 / "JWT expired": refresh the session once and
+   try again, instead of failing until the page is reloaded (2026-11-30: 臭貨 lost all players, roles and rankings this way) */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const isAuthErr=e=>!!e&&(e.status===401||e.code==='PGRST301'||e.code==='PGRST303'||/jwt|401|not authenticated|expired/i.test(String(e.message||'')));
+let refreshing=null;
+async function refreshAuth(){ if(!refreshing) refreshing=(async()=>{ try{ const r=await sb.auth.refreshSession(); if(r.error) throw r.error; }
+    catch(e){ console.warn('refresh failed',e); /* never sign in as someone new here: the save belongs to the old account */ } })().finally(()=>{ setTimeout(()=>{ refreshing=null; },3000); });
+  return refreshing; }
+async function withAuth(fn){ let r=await fn(); if(r&&r.error&&isAuthErr(r.error)){ await refreshAuth(); r=await fn(); } return r; }
 /* 'data/users/<uid>/save' -> save/<uid>; '<coll>/<id>' -> coll/id */
 function key(path){ const p=String(path).split('/'); if(p[0]==='data'&&p[1]==='users'&&p[3]==='save') return ['save',p[2]]; return [p[0],p[1]]; }
 
@@ -22,12 +31,21 @@ function startLive(){ if(live) return; /* only the shared collections: private s
     if(ev.eventType==='DELETE') c.rows.delete(row.id); else c.rows.set(row.id,row.data); notify(c); }).subscribe(); }
 function notify(c){ if(c.t) return; c.t=setTimeout(()=>{ c.t=null; for(const s of c.subs) s.fire(); },80); }
 async function loadColl(coll){ const rows=new Map(); for(let from=0;;from+=1000){
-    const {data,error}=await sb.from('docs').select('id,data').eq('coll',coll).range(from,from+999); if(error) throw error;
+    const {data,error}=await withAuth(()=>sb.from('docs').select('id,data').eq('coll',coll).range(from,from+999)); if(error) throw error;
     for(const r of data) rows.set(r.id,r.data); if(data.length<1000) break; }
   return rows; }
 function coll(name){ let c=CACHE.get(name); if(!c){ c={rows:new Map(),subs:new Set(),t:null}; CACHE.set(name,c);
-    c.ready=(async()=>{ await ensureUser(); startLive(); const rows=await loadColl(name); for(const [k,v] of rows) if(!c.rows.has(k)) c.rows.set(k,v); })(); }
+    /* keeps trying (never gives up for good): a failed first load used to leave the game with no players at all */
+    c.ready=(async()=>{ for(let i=0;;i++){ try{ await ensureUser(); startLive(); const rows=await loadColl(name); for(const [k,v] of rows) if(!c.rows.has(k)) c.rows.set(k,v); c.loaded=Date.now(); return; }
+      catch(e){ console.warn('load '+name+' failed, retrying',e); if(isAuthErr(e)) await refreshAuth().catch(()=>{}); await sleep(Math.min(30000,2000*(i+1))); } } })(); }
   return c; }
+/* back from the background: the live feed may have missed changes while the phone slept, so refresh the login and reload
+   every shared collection that is open (merged in, then the game is told) */
+let hiddenAt=0;
+document.addEventListener('visibilitychange',async()=>{ if(document.hidden){ hiddenAt=Date.now(); return; } if(!hiddenAt||Date.now()-hiddenAt<45000) return; hiddenAt=0;
+  try{ await sb.auth.getSession(); }catch(e){}
+  if(live){ try{ await sb.removeChannel(live); }catch(e){} live=null; startLive(); }
+  for(const [name,c] of CACHE){ if(!c.loaded) continue; try{ const rows=await loadColl(name); for(const id of [...c.rows.keys()]) if(!rows.has(id)) c.rows.delete(id); for(const [k,v] of rows) c.rows.set(k,v); c.loaded=Date.now(); notify(c); }catch(e){ console.warn('reload '+name,e); } } });
 function query(name,wh){
   const q={ where:(f,op,v)=>query(name,[...wh,[f,op,v]]), orderBy:()=>q, limit:()=>q,
     onSnapshot(cb,err){ const c=coll(name); const match=d=>wh.every(([f,op,v])=>{ const x=d&&d[f]; return op==='=='?x===v:op==='array-contains'?Array.isArray(x)&&x.includes(v):true; });
@@ -37,9 +55,9 @@ function query(name,wh){
 const db={
   collection:name=>query(name,[]),
   doc(path){ const [c,id]=key(path); return {
-    async get(){ await ensureUser(); const {data,error}=await sb.from('docs').select('data').eq('coll',c).eq('id',id).maybeSingle(); if(error) throw error; return {exists:!!data,data:()=>data?clone(data.data):undefined}; },
-    async set(v){ await ensureUser(); const d=clone(v); const {error}=await sb.from('docs').upsert({coll:c,id,data:d}); if(error) throw error; const cc=CACHE.get(c); if(cc){ cc.rows.set(id,d); notify(cc); } },
-    async delete(){ await ensureUser(); const {error}=await sb.from('docs').delete().eq('coll',c).eq('id',id); if(error) throw error; const cc=CACHE.get(c); if(cc){ cc.rows.delete(id); notify(cc); } } }; } };
+    async get(){ await ensureUser(); const {data,error}=await withAuth(()=>sb.from('docs').select('data').eq('coll',c).eq('id',id).maybeSingle()); if(error) throw error; return {exists:!!data,data:()=>data?clone(data.data):undefined}; },
+    async set(v){ await ensureUser(); const d=clone(v); const {error}=await withAuth(()=>sb.from('docs').upsert({coll:c,id,data:d})); if(error) throw error; const cc=CACHE.get(c); if(cc){ cc.rows.set(id,d); notify(cc); } },
+    async delete(){ await ensureUser(); const {error}=await withAuth(()=>sb.from('docs').delete().eq('coll',c).eq('id',id)); if(error) throw error; const cc=CACHE.get(c); if(cc){ cc.rows.delete(id); notify(cc); } } }; } };
 
 /* ---------- rooms: Realtime presence ---------- */
 const MYKEY=Math.random().toString(36).slice(2,12);
@@ -80,18 +98,18 @@ const acct={
   async reset(email){ const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:HOME}); return r.error?r.error.message:null; },
   get recovery(){ return recovery; }, doneRecovery(){ recovery=false; } };
 /* friend trades: every step goes through the server (see sql/trades.sql) */
-const rpc=async(fn,args)=>{ await ensureUser(); const {data,error}=await sb.rpc(fn,args); if(error) throw new Error(error.message); return data; };
+const rpc=async(fn,args)=>{ await ensureUser(); const {data,error}=await withAuth(()=>sb.rpc(fn,args)); if(error) throw new Error(error.message); return data; };
 const trade={
   open:other=>rpc('trade_open',{p_other:other}),
   set:(id,ids,cash)=>rpc('trade_set',{p_id:id,p_items:ids,p_cash:Math.max(0,Math.round(cash||0))}),
   ok:id=>rpc('trade_ok',{p_id:id}), cancel:id=>rpc('trade_cancel',{p_id:id}), got:id=>rpc('trade_got',{p_id:id}),
-  async get(id){ await ensureUser(); const {data,error}=await sb.from('trades').select('*').eq('id',id).maybeSingle(); if(error) throw new Error(error.message); return data; },
-  async mine(){ const uid=await ensureUser(); const {data,error}=await sb.from('trades').select('*').or(`a.eq.${uid},b.eq.${uid}`).in('st',['open','done']).gte('updated',new Date(Date.now()-7*86400000).toISOString()).order('id',{ascending:false}).limit(20); if(error) throw new Error(error.message); return data||[]; } };
+  async get(id){ await ensureUser(); const {data,error}=await withAuth(()=>sb.from('trades').select('*').eq('id',id).maybeSingle()); if(error) throw new Error(error.message); return data; },
+  async mine(){ const uid=await ensureUser(); const {data,error}=await withAuth(()=>sb.from('trades').select('*').or(`a.eq.${uid},b.eq.${uid}`).in('st',['open','done']).gte('updated',new Date(Date.now()-7*86400000).toISOString()).order('id',{ascending:false}).limit(20)); if(error) throw new Error(error.message); return data||[]; } };
 /* 字頭倉庫: the server holds the pieces (see sql/gstore.sql) */
 const gstore={
   info:()=>rpc('gs_info',{}), put:iid=>rpc('gs_put',{p_iid:iid}), vault:item=>rpc('gs_vault',{p_item:item}),
   req:id=>rpc('gs_req',{p_id:id}), unreq:id=>rpc('gs_unreq',{p_id:id}), give:(id,to)=>rpc('gs_give',{p_id:id,p_to:to}), got:ids=>rpc('gs_got',{p_ids:ids}),
-  async list(gid,ep){ await ensureUser(); const {data,error}=await sb.from('gstore').select('*').eq('gid',gid).eq('ep',ep).or(`st.in.(in,req),out_at.gte.${new Date(Date.now()-7*86400000).toISOString()}`).order('id',{ascending:false}).limit(250); if(error) throw new Error(error.message); return data||[]; },
-  async mine(){ const uid=await ensureUser(); const {data,error}=await sb.from('gstore').select('*').eq('to_uid',uid).eq('st','out').eq('got',false).limit(20); if(error) throw new Error(error.message); return data||[]; } };
+  async list(gid,ep){ await ensureUser(); const {data,error}=await withAuth(()=>sb.from('gstore').select('*').eq('gid',gid).eq('ep',ep).or(`st.in.(in,req),out_at.gte.${new Date(Date.now()-7*86400000).toISOString()}`).order('id',{ascending:false}).limit(250)); if(error) throw new Error(error.message); return data||[]; },
+  async mine(){ const uid=await ensureUser(); const {data,error}=await withAuth(()=>sb.from('gstore').select('*').eq('to_uid',uid).eq('st','out').eq('got',false).limit(20)); if(error) throw new Error(error.message); return data||[]; } };
 window.__web={sb,acct,trade,gstore};
 })();

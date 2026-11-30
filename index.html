@@ -106,6 +106,7 @@ input{user-select:text;-webkit-user-select:text}
 .dmk.leg{border-color:#f0a020;box-shadow:0 0 22px rgba(240,160,32,.65);background:linear-gradient(90deg,rgba(90,50,5,.95),rgba(40,22,5,.95))}.dmk.leg i{background:#f0a020}
 .slot .nw{position:absolute;top:3px;left:3px;font-style:normal;font-size:11px;font-weight:900;color:#fff;background:#ff3b6b;border-radius:8px;padding:1px 5px;line-height:14px;box-shadow:0 0 0 2px #130f18;z-index:2}
 .slot .enh{position:absolute;top:2px;right:4px;font:400 12px var(--num);color:#ffd23f;text-shadow:0 1px 2px #000;font-style:normal}
+.slot .bdl{position:absolute;bottom:4px;right:3px;font-style:normal;font-size:10px;line-height:1;filter:drop-shadow(0 1px 1px #000)}
 .slot .eqd{position:absolute;top:2px;left:3px;font-style:normal;font-size:10px;font-weight:900;background:#ffd23f;color:#140f19;border-radius:5px;padding:0 3px}
 .slot .cnt{position:absolute;right:4px;bottom:2px;font:400 12px var(--num);color:#fff;text-shadow:0 1px 2px #000;font-style:normal}
 .slot .tag2{position:absolute;left:0;right:0;bottom:0;font-style:normal;font-size:10px;font-weight:900;background:rgba(0,0,0,.7);color:#ffd23f;padding:1px 0}
@@ -548,9 +549,9 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="d8c0f1b0e0";</script>
+<script>window.__BUILD="0a04c61fd7";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
-<script src="claude-shim.js?v=f70e7681"></script>
+<script src="claude-shim.js?v=b5d6c9b8"></script>
 <script>
 (()=>{
 'use strict';
@@ -752,7 +753,7 @@ function migrateGear(){ if(!S) return; if(!S.inv){ S.inv=[]; S.eq={}; const own=
   for(const s of ['w','a']) if(!eqItem(s)&&!(S.eqOff||{})[s]){ let o=S.inv.find(x=>ITEMS[x.b].s===s); if(!o){ o=mkItem(s+'1',0,true); S.inv.push(o); } S.eq[s]=o.id; S.gear[s]=o.b; }
   const MAPFX={vamp:['pierce',15],thorn:['st',5],hpr:['safe',null]};
   for(const o of S.inv){ if((o.e||0)>ENHMAX) o.e=ENHMAX; o.fx=(o.fx||[]).map(([k,v])=>MAPFX[k]?[MAPFX[k][0],MAPFX[k][1]==null?Math.min(15,v):MAPFX[k][1]]:[k,v]); } S.tatU=S.tatU||[]; S.pity=S.pity||0; fxDirty(); }
-function equip(o){ const s=ITEMS[o.b].s; S.eq[s]=o.id; o.eqd=1; /* worn once = bound (can be unbound for a fee) */ if(S.eqOff) delete S.eqOff[s]; if(s==='w'||s==='a') S.gear[s]=o.b; fxDirty(); dirtyPlayer(); pushPresence(true); }
+function equip(o){ const s=ITEMS[o.b].s; S.eq[s]=o.id; if(o.q>=BINDQ) o.eqd=1; /* 2026-11-30: only 史詩 / 傳說 bind when worn (unbind for a fee) */ if(S.eqOff) delete S.eqOff[s]; if(s==='w'||s==='a') S.gear[s]=o.b; fxDirty(); dirtyPlayer(); pushPresence(true); }
 /* ---- drops ---- */
 const QW=[[80,17,2.7,.3,0],[70,23,5.5,1.3,.2],[58,28,10.5,3,.5],[40,35,18,6,1]];
 function rollQ(w){ w=w.slice(); const lk=1+fx('luck')/100; for(let i=2;i<5;i++) w[i]*=lk;
@@ -1217,7 +1218,7 @@ function syncFlags(all){
   for(const v of V.slice()) if(v.k==='flag'&&!want.has(v.id)) removeVenue(v.id);
 }
 function cleanPlayer(d){ const p={}; if(d.p&&typeof d.p==='object'){ let n=0; for(const [k,v] of Object.entries(d.p)){ if(n++>500) break; const x=num(v,0,1e7); if(x>0) p[k]=x; } }
-  return {nm:str(d.nm,16)||'無名',gid:str(d.gid,64),g:str(d.g,16),c:okColor(d.c),lv:Math.round(num(d.lv,1,40)),rep:Math.round(num(d.rep,0,1e6)),ar:str(d.ar,4),w:str(d.w,4),wq:Math.round(num(d.wq,0,4)),aq:Math.round(num(d.aq,0,4)),d:num(d.d,0,1e5),a:d.a!=null?num(d.a,0,1e5):null,hp:d.hp!=null?num(d.hp,0,1e4):null,hm:d.hm!=null?num(d.hm,1,1e4):null,hs:num(d.hs,0,1e15),cn:Math.round(num(d.cn,0,200)),k:Math.round(num(d.k,0,1e4)),don:num(d.don,0,1e12),gep:num(d.gep,0,1e15),bx:(Array.isArray(d.bx)?d.bx.slice(-30):[]).map(x=>str(x,40)),sp:(()=>{ const o={}; if(d.sp&&typeof d.sp==='object') for(const [k,v] of Object.entries(d.sp).slice(0,50)){ const x=num(v,0,1e7); if(x>0) o[str(k,80)]=x; } return o; })(),sfd:(Array.isArray(d.sfd)?d.sfd.slice(-10):[]).filter(Array.isArray).map(e=>[str(e[0],80),num(e[1],0,1e15)]),sfw:(Array.isArray(d.sfw)?d.sfw.slice(-60):[]).filter(Array.isArray).map(e=>{ const sh={}; if(e[5]&&typeof e[5]==='object') for(const [k,v] of Object.entries(e[5]).slice(0,60)) sh[str(k,64)]=num(v,0,1); return [str(e[0],80),num(e[1],0,1e15),str(e[2],64),str(e[3],16),okColor(e[4]),sh]; }),fr:(Array.isArray(d.fr)?d.fr.slice(-100):[]).map(x=>str(x,64)),jt:num(d.jt,0,1e15),kk:(Array.isArray(d.kk)?d.kk.slice(-30):[]).filter(Array.isArray).map(k=>[str(k[0],64),num(k[1],0,1e15)]),gd:(()=>{ const o={}; if(d.gd&&typeof d.gd==='object') for(const [k,v] of Object.entries(d.gd).slice(0,60)){ const x=num(v,0,1e15); if(x>Date.now()) o[str(k,80)]=x; } return o; })(),gs:(()=>{ const g=d.gs; if(!g||typeof g!=='object') return null; const o={k:str(g.k,90),c:num(g.c,0,1e9),d:{}}; if(g.d&&typeof g.d==='object') for(const [k,v] of Object.entries(g.d).slice(0,10)) if(Array.isArray(v)) o.d[Math.round(num(k,0,1e7))]=v.slice(0,7).map(x=>num(x,0,1e9)); return o; })(),gl:(Array.isArray(d.gl)?d.gl.slice(-15):[]).filter(Array.isArray).map(e=>[num(e[0],0,1e15),str(e[1],60)]),p,t:num(d.t,0,1e15)}; }
+  return {nm:str(d.nm,16)||'無名',gid:str(d.gid,64),g:str(d.g,16),c:okColor(d.c),lv:Math.round(num(d.lv,1,40)),rep:Math.round(num(d.rep,0,1e6)),ar:str(d.ar,4),w:str(d.w,4),wq:Math.round(num(d.wq,0,4)),aq:Math.round(num(d.aq,0,4)),d:num(d.d,0,1e5),a:d.a!=null?num(d.a,0,1e5):null,hp:d.hp!=null?num(d.hp,0,1e4):null,hm:d.hm!=null?num(d.hm,1,1e4):null,hs:num(d.hs,0,1e15),cn:Math.round(num(d.cn,0,200)),k:Math.round(num(d.k,0,1e4)),don:num(d.don,0,1e12),gep:num(d.gep,0,1e15),bx:(Array.isArray(d.bx)?d.bx.slice(-30):[]).map(x=>str(x,40)),sp:(()=>{ const o={}; if(d.sp&&typeof d.sp==='object') for(const [k,v] of Object.entries(d.sp).slice(0,50)){ const x=num(v,0,1e7); if(x>0) o[str(k,80)]=x; } return o; })(),sfd:(Array.isArray(d.sfd)?d.sfd.slice(-10):[]).filter(Array.isArray).map(e=>[str(e[0],80),num(e[1],0,1e15)]),sfw:(Array.isArray(d.sfw)?d.sfw.slice(-60):[]).filter(Array.isArray).map(e=>{ const sh={}; if(e[5]&&typeof e[5]==='object') for(const [k,v] of Object.entries(e[5]).slice(0,60)) sh[str(k,64)]=num(v,0,1); return [str(e[0],80),num(e[1],0,1e15),str(e[2],64),str(e[3],16),okColor(e[4]),sh]; }),fr:(Array.isArray(d.fr)?d.fr.slice(-100):[]).map(x=>str(x,64)),jt:num(d.jt,0,1e15),kk:(Array.isArray(d.kk)?d.kk.slice(-30):[]).filter(Array.isArray).map(k=>[str(k[0],64),num(k[1],0,1e15)]),gd:(()=>{ const o={}; if(d.gd&&typeof d.gd==='object') for(const [k,v] of Object.entries(d.gd).slice(0,60)){ const x=num(v,0,1e15); if(x>Date.now()) o[str(k,80)]=x; } return o; })(),gs:(()=>{ const g=d.gs; if(!g||typeof g!=='object') return null; const o={k:str(g.k,90),c:num(g.c,0,1e9),d:{}}; if(g.d&&typeof g.d==='object') for(const [k,v] of Object.entries(g.d).slice(0,10)) if(Array.isArray(v)) o.d[Math.round(num(k,0,1e7))]=v.slice(0,7).map(x=>num(x,0,1e9)); return o; })(),gl:(Array.isArray(d.gl)?d.gl.slice(-15):[]).filter(Array.isArray).map(e=>[num(e[0],0,1e15),str(e[1],60),str(e[2],8),num(e[3],0,1e4)]),p,t:num(d.t,0,1e15)}; }
 const today=()=>Math.floor((now()+8*3600000)/86400000);
 let subChat=null;
 /* ================= cloud save: progress follows the player's account ================= */
@@ -2443,7 +2444,7 @@ function compareHTML(o){ const s=ITEMS[o.b].s, cur=eqItem(s); if(Object.values(S
 function tileHTML(o,opts){ opts=opts||{}; const c=QN[o.q].c, it=ITEMS[o.b], dp=o.dur!=null?Math.round(100*o.dur/o.dm):null;
   const ec=(o.e||0)>=9?'e9':(o.e||0)>=6?'e6':(o.e||0)>=3?'e3':'';
   return `<button class="slot ${o.q>=3?'glow':''} ${ec} ${o.jp?'jp':''} ${opts.on?'on':''}" style="--qc:${c};--qb:${c}44" ${opts.attr||''} aria-label="${esc(iName(o))}">
-    <img src="${artURL(o.b)}" alt="">${o.e?`<i class="enh">+${o.e}</i>`:''}${o.nw&&!opts.on?'<i class="nw">新</i>':''}${o.jp?'<i class="jpt">極</i>':''}${opts.on?'<i class="eqd">裝</i>':''}${!opts.on&&!opts.noCmp&&S?(u=>u>0?'<i class="upg">▲</i>':u<0?'<i class="upg dn">▼</i>':'')(upgradeOf(o)):''}
+    <img src="${artURL(o.b)}" alt="">${o.e?`<i class="enh">+${o.e}</i>`:''}${o.nw&&!opts.on?'<i class="nw">新</i>':''}${o.jp?'<i class="jpt">極</i>':''}${opts.on?'<i class="eqd">裝</i>':''}${o.eqd&&!o.bd?'<i class="bdl">🔒</i>':''}${!opts.on&&!opts.noCmp&&S?(u=>u>0?'<i class="upg">▲</i>':u<0?'<i class="upg dn">▼</i>':'')(upgradeOf(o)):''}
     ${dp!=null?`<b class="dur"><i style="width:${dp}%;background:${dp<25?'#ff3b6b':dp<50?'#ffd23f':'#3ccf91'}"></i></b>`:''}</button>`; }
 function keyTile(k,opts){ opts=opts||{}; const it=ITEMS[k], c=opts.c||'#8f98a3';
   return `<button class="slot" style="--qc:${c};--qb:${c}33" ${opts.attr||''} aria-label="${esc(it?it.n:k)}"><img src="${artURL(k)}" alt="">${opts.n?`<i class="cnt">×${opts.n}</i>`:''}${opts.tag?`<i class="tag2">${opts.tag}</i>`:''}</button>`; }
@@ -2515,7 +2516,7 @@ function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; s
   const main=s==='w'||s==='a'?`${s==='w'?'攻擊':'防守'} <b>+${iStat(o)}</b>${o.jp?' <span class="fxc" style="background:linear-gradient(135deg,#fff3a0,#ffd23f);color:#140f19">極品</span>':''}<br><small style="color:var(--tx2);font-size:12px">${QN[o.q].n}${ITEMS[o.b].n}（+0）一般 ${rg[0]}–${rg[1]}，極品會再高啲${o.e?`；強化 +${o.e} 再加 ${o.e*12}%`:''}</small>`:'';
   const fxs=iFx(o).map(([k,v])=>`<span class="fxc">${fxStr(k,v)}</span>`).join('');
   const e=o.e||0, c=enhCostI(o);
-  let h=cardHead(artURL(o.b),Q.c,iName(o),`${Q.n} · ${it.odd?'奇兵':SLOTN[s]} · 款式 Lv ${it.lv}${on?' · 用緊':''}`)+descHTML(o.b)+(it.excl||o.bd||o.eqd?`<div style="display:flex;gap:6px;flex-wrap:wrap">${o.eqd&&!o.bd?'<span class="fxc" style="border:1px solid #8f98a3;color:#c4cad1">著過・綁定咗</span>':''}${it.excl?`<span class="fxc" style="background:linear-gradient(135deg,#fff3a0,#ffd23f);color:#140f19">${esc(it.excl)}</span>`:''}${o.bd?'<span class="fxc" style="border:1px solid #ff3b6b;color:#ff9db4">綁定・唔可以交易</span>':''}</div>`:'');
+  let h=cardHead(artURL(o.b),Q.c,iName(o),`${Q.n} · ${it.odd?'奇兵':SLOTN[s]} · 款式 Lv ${it.lv}${on?' · 用緊':''}`)+descHTML(o.b)+(it.excl||o.bd||o.eqd?`<div style="display:flex;gap:6px;flex-wrap:wrap">${o.eqd&&!o.bd?'<span class="fxc" style="border:1px solid #8f98a3;color:#c4cad1">🔒 著過・綁定咗（史詩、傳說先會綁）</span>':''}${it.excl?`<span class="fxc" style="background:linear-gradient(135deg,#fff3a0,#ffd23f);color:#140f19">${esc(it.excl)}</span>`:''}${o.bd?'<span class="fxc" style="border:1px solid #ff3b6b;color:#ff9db4">綁定・唔可以交易</span>':''}</div>`:'');
   h+=`<div class="istat">${main?`<div>${main}${broken(o)?' <span style="color:#ff3b6b">（爛咗，減半）</span>':''}</div>`:''}${fxs?`<div style="display:grid;gap:6px">${iFx(o).map(([k,v])=>`<div style="display:flex;align-items:baseline;gap:8px"><span class="fxc" style="flex:none">${fxStr(k,v)}</span><span style="color:var(--tx2);font-size:12.5px">${FXD[k]||''}</span></div>`).join('')}</div>`:''}
     ${o.dur!=null?`<div class="durl"><span>耐久${qm('耐久')} ${o.dur}/${o.dm}</span><b class="dur big"><i style="width:${Math.round(100*o.dur/o.dm)}%"></i></b></div>`:''}
     <div style="color:var(--tx2);font-size:12px">價值 $${fmt(iVal(o))}${e?` · 強化 +${e}`:''}</div></div>`+compareHTML(o);
@@ -2673,7 +2674,12 @@ function gstat(o){ if(!S||S.gang.solo) return; gstReset(); const d=today(), r=S.
   for(const [k,n] of Object.entries(o)){ const i=GSTK.indexOf(k); if(i<0||!(n>0)) continue; r[i]=k==='on'?1:Math.round((r[i]+n)*10)/10; }
   if(o.c>0) S.gst.c=Math.round((S.gst.c+o.c)*10)/10; if(!r[0]) r[0]=1;
   for(const k of Object.keys(S.gst.d)) if(+k<d-7) delete S.gst.d[k]; dirtyPlayer(); }
-function glog(m){ if(!S||S.gang.solo) return; gstReset(); S.gl=(S.gl||[]).slice(-14); S.gl.push([now(),String(m).slice(0,60)]); dirtyPlayer(); }
+/* flags come in bursts (15 in a few minutes), so one line per day counts them instead of pushing everything else out */
+function glog(m,kind,nm){ if(!S||S.gang.solo) return; gstReset(); S.gl=S.gl||[];
+  if(kind==='flag'){ const d=today(), last=S.gl.find(e=>e[2]==='flag'&&Math.floor((e[0]+8*3600000)/86400000)===d);
+    if(last){ last[3]=(last[3]||1)+1; last[0]=now(); last[1]=`今日幫字頭插咗 ${last[3]} 支校旗（最近：${String(nm||'').slice(0,20)}）`; S.gl=S.gl.filter(e=>e!==last); S.gl.push(last); dirtyPlayer(); return; }
+    S.gl=S.gl.slice(-14); S.gl.push([now(),`幫字頭插咗 ${String(nm||'').slice(0,24)} 嘅校旗`,'flag',1]); dirtyPlayer(); return; }
+  S.gl=S.gl.slice(-14); S.gl.push([now(),String(m).slice(0,60)]); dirtyPlayer(); }
 function mstat(gid,m){ const ep=(gdoc(gid)||{}).ep||0, key=gid+'|'+ep, mine=m.id===me(); if(mine) gstReset(); const g=mine?S.gst:(PL[m.id]||{}).gs;
   const w={on:0,tk:0,bs:0,fl:0,dn:0,lm:0,c:0,ct:0,k:m.k||0,t:mine?now():(m.t||0),has:!!(g&&g.k===key)};
   if(w.has){ w.ct=g.c||0; const d0=today()-6; for(const [d,r] of Object.entries(g.d||{})) if(+d>=d0) GSTK.forEach((k,i)=>{ w[k]+=+r[i]||0; }); }
@@ -2731,7 +2737,9 @@ function openGang(tab){ if(tab) gangTab=tab; $('gangDot').hidden=true; S.chatSee
   const tabs=`<div class="btabs b4">${[['mem','兄弟','#ff3b6b'],['perf','表現','#3ccf91'],['glog','記錄','#ff7a3b'],['store','倉庫','#3b93f0'],['chat','傾偈','#3bf0ff'],['fund','公數','#ffd23f'],['set','設定','#c77dff']].map(([k,n,c])=>`<button data-gt="${k}" aria-pressed="${gangTab===k}" style="--c:${c}">${n}</button>`).join('')}</div>`;
   let body='';
   if(gangTab==='mem'){
-    body=`<div class="sec">兄弟 · 今日送咗精力 ${S.giftOut.l.length}/10${boss?' · 撳兄弟管理':''}</div><div class="list">${members.map(m=>{ const r=ROLE[roleOf(gid,m.id)], on=now()-(m.t||0)<600000;
+    const t0=now(), dStart=(Math.floor((t0+8*3600000)/86400000))*86400000-8*3600000, onl=members.filter(m=>m.me||t0-(m.t||0)<600000).length, tdy=members.filter(m=>m.me||(m.t||0)>=dStart).length, gone3=members.filter(m=>!m.me&&t0-(m.t||0)>3*864e5).length;
+    body=`<div class="perks" style="grid-template-columns:repeat(4,1fr)"><div><b>${members.length}</b><small>兄弟</small></div><div><b style="color:#3ccf91">${onl}</b><small>喺線</small></div><div><b>${tdy}</b><small>今日有上</small></div><div><b style="color:${gone3?'#ff3b6b':'inherit'}">${gone3}</b><small>3 日冇上</small></div></div>
+    <div class="sec">兄弟 · 今日送咗精力 ${S.giftOut.l.length}/10${boss?' · 撳兄弟管理':''}</div><div class="list">${members.map(m=>{ const r=ROLE[roleOf(gid,m.id)], on=now()-(m.t||0)<600000;
       return `<div class="mcard ${m.me?'me':''}" ${canManage(m.id)?`data-mm="${m.id}"`:''}><span class="av"><img src="${peerURL({nm:m.nm,c:S.gang.c,ar:m.ar})}" alt="">${on?'<i class="on"></i>':''}</span>
         <span class="t"><b>${esc(m.nm||'無名')}${m.me?'（你）':''} <em style="--rc:${r[1]}">${r[0]}</em></b><small>Lv ${m.lv} · ${m.k||0} 龍頭 · ${m.me?'喺線':ago(m.t||0)}</small></span>
         ${m.me?'':`<button class="mini gold" data-gift="${m.id}" ${S.giftOut.l.includes(m.id)||S.giftOut.l.length>=10||!DB?'disabled':''}>${S.giftOut.l.includes(m.id)?'送咗':'送精力'}</button>`}</div>`; }).join('')}</div>
@@ -2747,7 +2755,9 @@ function openGang(tab){ if(tab) gangTab=tab; $('gangDot').hidden=true; S.chatSee
       <div class="perks"><div><b>+${3*L}%</b><small>全員攻擊、防守</small></div><div><b>+${3*L}%</b><small>全員收入</small></div><div><b>${cap}</b><small>人數上限（最多 ${GCAPMAX}）</small></div></div>
       <div class="note">每升一級：攻防 +3%、收入 +3%、多 2 個位。退出字頭會清零你嘅捐款。</div>
       <div class="row2"><button class="btn alt" data-don="1000" ${S.cash>=1000?'':'disabled'}>捐 $1,000</button><button class="btn alt" data-don="10000" ${S.cash>=10000?'':'disabled'}>捐 $10,000</button></div>
-      <button class="btn gold" data-don="all" ${S.cash>=1?'':'disabled'}>捐晒身上 $${fmt(S.cash)}</button>`;
+      <button class="btn gold" data-don="all" ${S.cash>=1?'':'disabled'}>捐晒身上 $${fmt(S.cash)}</button>
+      <div class="sec">邊個捐咗幾多</div><div class="glog">${members.slice().sort((a,b)=>(b.don||0)-(a.don||0)).map(m=>`<div><time>$${fmt(Math.round(m.don||0))}</time><b>${esc(m.nm||'無名')}${m.me?'（你）':''}</b> <small style="color:var(--tx2)">${ROLE[roleOf(gid,m.id)][0]}</small></div>`).join('')}</div>
+      <div class="note" style="font-size:12px">捐款數以伺服器收到為準；斷咗線嗰陣捐嘅，連返線會自動補上。</div>`;
   } else {
     body=`${boss?`<div class="sec">字頭公告</div><div class="say"><input id="noteIn" maxlength="60" value="${esc(S.gnote||'')}" placeholder="寫低畀兄弟睇嘅嘢" aria-label="公告"><button class="mini gold" id="noteBtn">貼</button></div>`:''}
       <div class="sec">位置私隱</div>${privOptions()}
@@ -2765,7 +2775,7 @@ function openGang(tab){ if(tab) gangTab=tab; $('gangDot').hidden=true; S.chatSee
   on('[data-gso]',d=>{ gsSort=d.gso; openGang(); });
   if(gangTab==='store') bindStore('gang');
   if((gangTab==='store'||gangTab==='glog')&&GST()){ const tab0=gangTab; whLoad().then(ch=>{ if(ch&&gangTab===tab0&&!sheet.hidden&&sheetKey==='gang:'+tab0) openGang(); }); }
-  on('[data-don]',d=>{ const amt=d.don==='all'?Math.floor(S.cash):+d.don; if(amt<1||S.cash<amt) return; const before=gangLv(); S.cash-=amt; S.don=(S.don||0)+amt; gstat({dn:amt,c:amt/100}); if(amt>=1000) glog(`捐咗 $${fmt(amt)} 公數`); GLC.t=0; dirtyPlayer(); flushPlayer(true); SFX.coin(); const after=gangLv(); toast(after>before?`字頭升到 ${after} 級！`:`捐咗 $${fmt(amt)}`); if(after>before){ log(`字頭升到 ${after} 級`); glog(`捐到字頭升咗 ${after} 級`); } save(); openGang(); });
+  on('[data-don]',d=>{ const amt=d.don==='all'?Math.floor(S.cash):+d.don; if(amt<1||S.cash<amt) return; const before=gangLv(); S.cash-=amt; S.don=(S.don||0)+amt; gstat({dn:amt,c:amt/100}); glog(`捐咗 $${fmt(amt)} 公數`); GLC.t=0; dirtyPlayer(); flushPlayer(true); SFX.coin(); const after=gangLv(); toast(after>before?`字頭升到 ${after} 級！`:`捐咗 $${fmt(amt)}`); if(after>before){ log(`字頭升到 ${after} 級`); glog(`捐到字頭升咗 ${after} 級`); } save(); openGang(); });
   if($('noteBtn')) $('noteBtn').onclick=()=>{ S.gnote=str($('noteIn').value.replace(/[<>]/g,''),60); glog('改咗字頭公告'); writeGang(); save(); toast('貼咗公告'); openGang(); };
   if($('leave')) $('leave').onclick=()=>confirmOv('退出字頭',`退出 ${esc(S.gang.n)}？你會變返散仔，你捐嘅錢唔會退。`,'退出',()=>{ goSolo(`你退出咗 ${S.gang.n}`); openGang('mem'); });
   if($('disband')) $('disband').onclick=()=>confirmOv('解散字頭',`真係解散 ${esc(S.gang.n)}？全部兄弟會變返散仔，字頭公數清零，冇得返轉頭。`,'解散',async()=>{ await writeGangDis(); goSolo(`${S.gang.n} 解散咗`); openGang('mem'); });
@@ -2853,12 +2863,12 @@ function gangStoreHTML(gid){ if(!GST()) return '<div class="note">字頭倉庫�
   const btot=Math.max(10,Math.ceil((bcells.length||1)/5)*5);
   const bgrid=`<div class="chips" style="margin-top:14px"><b style="color:#fff">你嘅背包</b><span class="cap">撳件嘢存入倉</span></div>
     <div class="inv">${bcells.join('')}${Array.from({length:btot-bcells.length}).map(()=>emptyTile()).join('')}</div>
-    <div class="note" style="font-size:12px;margin-top:6px">著緊嘅唔會出喺度；著過（綁定）嘅要先喺背包解綁。存入有字頭貢獻，存咗就係字頭嘅。自己用嘅倉庫喺背包 →「私竇」。</div>`;
+    <div class="note" style="font-size:12px;margin-top:6px">著緊嘅唔會出喺度；史詩、傳說著過會綁定（🔒），要先喺背包解綁。存入有字頭貢獻，存咗就係字頭嘅。自己用嘅倉庫喺背包 →「私竇」。</div>`;
   const outHTML=outs.length?`<div class="sec">最近派出</div><div class="glog">${outs.map(r=>`<div><time>${agoT(new Date(r.out_at).getTime())}</time><b>${esc(whNm(r.to_uid))}</b> 收咗 <span style="color:${QN[r.item.q].c}">${esc(iName(r.item))}</span>（${esc(whNm(r.out_by))} 派）</div>`).join('')}</div>`:'';
   return reqHTML+wgrid+bgrid+outHTML; }
 function bindStore(from){ whFrom=from||'gang';
   on('[data-wh]',d=>whCard(+d.wh)); on('[data-whok]',async d=>{ const r=WH.rows.find(x=>x.id===+d.whok); if(r) await whGive(r,r.req_uid); });
-  on('[data-wb]',d=>{ const o=inst(d.wb); if(!o) return; if(!tradable(o)){ toast('著過（綁定咗）嘅裝備要先喺背包解綁'); return; } whPutCard(o); }); }
+  on('[data-wb]',d=>{ const o=inst(d.wb); if(!o) return; if(!tradable(o)){ toast('呢件史詩／傳說著過、綁定咗，要先喺背包撳件裝備解綁'); return; } whPutCard(o); }); }
 async function whAct(fn,okMsg){ try{ await fn(); if(okMsg) toast(okMsg); }catch(e){ toast(whErr(e)); } await whLoad(true); closeOv(); whReopen(); }
 const whGive=(r,to)=>whAct(()=>GST().give(r.id,to),to===me()?`攞咗 ${iName(r.item)}，一陣入背包`:`派咗 ${iName(r.item)} 畀 ${whNm(to)}`);
 function whCard(id){ const r=WH.rows.find(x=>x.id===id); if(!r) return; const o=r.item, I=WH.info||{}, mgr=I.mgr, it=ITEMS[o.b], btns=[];
@@ -3026,7 +3036,7 @@ function schoolBoard(sid){ const h=flagHolder(sid), out=[];
 function myFlags(){ const out=[]; for(const sid of Object.keys(S.spts||{})){ const v=VM[sid], h=flagHolder(sid); if(!v||!h) continue; const r=schoolBoard(sid).findIndex(e=>e.me); if(r>=0&&r<20) out.push({v,h,r}); } return out; }
 const schRate=f=>INC[3]*f.v.dm*RANKMUL(f.r)*holdMul(f.h);
 function scholarship(f){ const since=Math.max(f.h[1],(S.scol||{})[f.v.id]||0); return schRate(f)*Math.min(24,Math.max(0,now()-since)/3600000); }
-function winFlag(v,share){ const info=holderInfo(myGid()); gstat({fl:1,c:15}); glog(`幫字頭插咗 ${v.n} 嘅校旗`); S.sfw=(S.sfw||[]).slice(-59); S.sfw.push([v.id,now(),myGid(),info.n,info.c,share]); SFC.t=0; dirtyPlayer(); flushPlayer(true); save();
+function winFlag(v,share){ const info=holderInfo(myGid()); gstat({fl:1,c:15}); glog('','flag',v.n); S.sfw=(S.sfw||[]).slice(-59); S.sfw.push([v.id,now(),myGid(),info.n,info.c,share]); SFC.t=0; dirtyPlayer(); flushPlayer(true); save();
   const m=`${info.n} 插咗 ${v.n} 嘅校旗！`; feed(m); log(m); toast(m); SFX.level(); cnt('flagwin'); }
 function plantSchool(v){ if(flagHolder(v.id)) return; if(!near(v)){ toast('要喺學校附近先插到，可以搭車過去'); return; } if(S.en<10){ toast('精力唔夠（要 10）'); return; }
   S.en-=10; addSP(v.id,30); winFlag(v,{[me()]:1}); openSchool(v); }
@@ -3275,6 +3285,7 @@ const ticketPrice=()=>Math.round(1200*(1+.06*(S.lv-1)));
    each side puts up to 6 pieces (never worn or bound) and some cash, both 確認, the server checks both cloud saves
    and closes the deal. 10 trades a day; whoever receives cash gets 95% of it. */
 const TRD=()=>WEB&&window.__web&&window.__web.trade;
+const BINDQ=3;
 const tradable=o=>!!o&&['w','a','j'].includes(ITEMS[o.b].s)&&!Object.values(S.eq).includes(o.id)&&!o.bd&&!o.eqd;
 const TRERR={not_friends:'要係朋友或者同字頭先交易得',daily_me:'你今日已經交易咗 10 次，聽日再嚟',daily_them:'佢今日已經交易夠 10 次',too_many_open:'你同時開咗太多單交易，完成或者取消啲先',gone:'呢單交易已經冇咗',cash:'身上錢唔夠',banned:'你畀人禁咗言，唔可以交易',no_save:'存檔未上到雲端，等一陣再試',not_in_bag:'有件裝備已經唔喺背包',worn:'著緊嘅裝備唔交易得',bound:'綁定咗嘅裝備要先解綁',odd_item:'有件裝備有問題',too_many:'每次最多 6 件',cash_cap:'超過今日轉錢上限',empty:'兩邊都未放嘢'};
 const trErr=e=>{ const m=String(e&&e.message||e), k=Object.keys(TRERR).find(k=>m.includes(k)); return k?TRERR[k]:'連唔到伺服器，遲啲再試'; };
@@ -3688,6 +3699,7 @@ function migrateVenues(){ if((S.vmig||0)>=3) return; const M=VND.mig||{}; let n=
   S.vmig=3; if(n){ dirtyPlayer(); feed(`地圖換咗真實地方，你喺舊舖頭嘅分數搬咗去附近 ${n} 個真實地方`); log(`地圖更新：${n} 個地方嘅分數搬咗去附近真實地方`); } save(); }
 function start(){
   if(S&&!S.bindMig){ S.bindMig=1; for(const id of Object.values(S.eq||{})){ const o=inst(id); if(o) o.eqd=1; } }
+  if(S&&!S.bindMig2){ S.bindMig2=1; for(const o of (S.inv||[]).concat(S.stash||[])) if(o&&o.eqd&&o.q<BINDQ) delete o.eqd; }
   if(started) return; started=true; setTimeout(pendingFriend,4000); setTimeout(recoveryCheck,2500); if(WEB){ startGps(); gpsUI(); $('gpsBtn').classList.add('on'); } migrateGear(); if(!S.pcol) S.pcol=S.gang.c; migrateVenues();
   P.x=S.pos.x; P.y=S.pos.y; cam.x=P.x; cam.y=P.y;
   if(!DB) NL=S.npcl||{};
