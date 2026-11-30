@@ -551,7 +551,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="afd1188b56";</script>
+<script>window.__BUILD="606e2bf8b7";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=b5d6c9b8"></script>
@@ -2282,7 +2282,7 @@ function kingWatch(force){ if(!force&&now()-kwT<4000) return; kwT=now(); if(!for
   LASTK=cur; }
 function kingCheck(v,before){ const nowK=isKing(v);
   S.kSince=S.kSince||{}; if(!nowK) delete S.kSince[v.id];
-  if(!before&&nowK){ S.kSince[v.id]=now(); S.rep+=2; S.stats.taken++; gstat({tk:1,c:2}); if(v.lm||v.t>=3) shareNudge(`${v.n} 龍頭`,shKing(v,S.pts[v.id]||0),true); toast(`你做咗 ${v.n} 嘅 龍頭！`); log(`做咗 ${v.dz} ${v.n} 嘅 龍頭`); SFX.level(); }
+  if(!before&&nowK){ S.kSince[v.id]=now(); S.rep+=2; S.stats.taken++; gstat({tk:1,c:2}); if(v.k!=='flag') shareNudge(`${v.n} 龍頭`,shKing(v,S.pts[v.id]||0),true); toast(`你做咗 ${v.n} 嘅 龍頭！`); log(`做咗 ${v.dz} ${v.n} 嘅 龍頭`); SFX.level(); }
   else if(before&&!nowK){ const rl=renoLv(v); if(rl&&S.reno) delete S.reno[v.id]; feed(`你失咗 ${v.n} 嘅 龍頭${rl?'，間舖嘅裝修冇咗':''}`); log(`失咗 ${v.n} 嘅 龍頭${rl?`（${rl} 級裝修冇咗）`:''}`,{v:v.id}); }
   holdersDirty=true; dirtyPlayer(); kingWatch(true); }
 /* 睇場費: a cut of what your turf earns goes to the crew who guard it. More 龍頭 = a bigger cut, but never more than 35%,
@@ -3288,9 +3288,14 @@ const openShare=kind=>openShareWith(h=>shareDemoData(kind,h),true);
    The place name shows by default (people who see it want to go and look); "只顯示區" hides it. */
 const SHAREOK=()=>WEB&&!!navigator.share;
 const placeOf=(v,hide)=>hide?`${v.dz}某處`:v.n;
-function shareNudge(label,build,hasPlace){ if(!SHAREOK()||!S) return; let el=$('shareChip'); if(!el){ el=document.createElement('button'); el.id='shareChip'; el.className='sharechip'; document.body.appendChild(el); }
-  el.textContent=`📸 分享：${label}`; el.hidden=false; el.onclick=()=>{ el.hidden=true; openShareWith(build,!!hasPlace); }; cnt('sharenudge');
-  clearTimeout(shareNudge.t); shareNudge.t=setTimeout(()=>{ el.hidden=true; },15000); }
+/* the moment usually happens under a fight result or a dialog, so the chip waits until those are closed, then stays 20 s */
+let shareQ=null;
+function shareNudge(label,build,hasPlace){ if(!SHAREOK()||!S) return; shareQ={label,build,hasPlace:!!hasPlace,t:now()}; shareShow(); }
+function shareShow(){ if(!shareQ) return; if(now()-shareQ.t>180000){ shareQ=null; return; } if(brawling||talking||!ov.hidden) return;
+  const q=shareQ; shareQ=null; let el=$('shareChip'); if(!el){ el=document.createElement('button'); el.id='shareChip'; el.className='sharechip'; document.body.appendChild(el); }
+  el.textContent=`📸 分享：${q.label}`; el.hidden=false; el.onclick=()=>{ el.hidden=true; openShareWith(q.build,q.hasPlace); }; cnt('sharenudge');
+  clearTimeout(shareShow.t); shareShow.t=setTimeout(()=>{ el.hidden=true; },20000); }
+setInterval(()=>{ if(shareQ) shareShow(); },500);
 const myCode=()=>MYID?fcode(MYID):'';
 const shKing=(v,pts)=>h=>({tag:v.lm?'地標龍頭':'龍頭',img:meURL(),badge:'王',h1:`${S.nm} 喺`,big:placeOf(v,h),h2:'做咗龍頭！',sub:`${v.dz} · ${v.ty.n}${v.t>=3?` · ${v.t} 星`:''}${v.lm?' · 地標':''}`,chips:[`Lv ${S.lv}`,S.gang.solo?'散仔':S.gang.n,`${fmt(Math.round(pts))} 分`],seed:3,code:myCode()});
 const shDistrict=(dn,n)=>h=>({tag:'區霸',img:meURL(),badge:'霸',color:'#ff3b6b',h1:`${S.gang.n} 而家係`,big:`${dn}區霸`,h2:'全區兄弟收入 +15%',sub:`${S.nm} 有份搶落嚟`,chips:[S.gang.n,`${n} 個兄弟`,`Lv ${S.lv}`],seed:7,code:myCode()});
