@@ -551,7 +551,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="f21f5b3d45";</script>
+<script>window.__BUILD="cc646ed918";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=c53c8e4e"></script>
@@ -630,8 +630,8 @@ const ITEMS={
   r0:{n:'行路',s:'r',sp:1,fd:0,p:0,lv:1}, r1:{n:'波鞋',s:'r',sp:1.3,fd:0,p:300,lv:2}, r2:{n:'單車',s:'r',sp:1.6,fd:.1,p:1500,lv:5},
   r3:{n:'電單車',s:'r',sp:2.1,fd:.3,p:6000,lv:10}, r4:{n:'私家車',s:'r',sp:2.7,fd:.6,p:18000,lv:16}, r5:{n:'跑車',s:'r',sp:3.4,fd:.8,p:42000,lv:24},
   r6:{n:'直升機',s:'r',sp:5,fd:1,p:120000,lv:32,fly:1},
-  c1:{n:'跌打酒',s:'c',hp:50,p:90,lv:1}, c2:{n:'凍檸茶',s:'c',en:15,p:80,lv:1}, c3:{n:'凍鴛鴦',s:'c',en:35,p:160,lv:3},
-  c4:{n:'菠蘿油',s:'c',st:4,p:120,lv:2}, c5:{n:'燉雞湯',s:'c',hp:150,st:3,p:360,lv:8}, c6:{n:'人參燉湯',s:'c',hp:300,st:5,p:700,lv:20},
+  c1:{n:'跌打酒',s:'c',hp:50,p:150,lv:1}, c2:{n:'凍檸茶',s:'c',en:15,p:150,lv:1}, c3:{n:'凍鴛鴦',s:'c',en:35,p:350,lv:1},
+  c4:{n:'菠蘿油',s:'c',st:4,p:200,lv:1}, c5:{n:'燉雞湯',s:'c',hp:150,st:3,p:600,lv:1}, c6:{n:'人參燉湯',s:'c',hp:300,st:5,p:1200,lv:1},
   x1:{n:'香蕉',s:'c',buff:'banana',p:0,lv:1},
   /* 奇兵: odd weapons, only from drops (about 1 in 15 weapon drops) */
   w20:{n:'牙刷',s:'w',a:4,p:120,lv:2,odd:1,fx:{crit:4}}, w21:{n:'鼻毛',s:'w',a:9,p:700,lv:5,odd:1,fx:{crit:8}},
@@ -640,14 +640,15 @@ const ITEMS={
   w26:{n:'霰彈槍',s:'w',a:91,p:72000,lv:38,odd:1,fx:{dmg:15}}
 };
 const SLOTN={w:'武器',a:'衫',r:'交通',c:'補給'};
-/* refills get dearer as you level, and the black market only sells a few a day, so cash can't buy unlimited levels */
+/* the black market only sells a few refills a day, so cash cannot buy unlimited fighting */
 const DLIM={c1:10,c2:5,c3:5,c4:5,c5:3,c6:2};
 /* 2026-11-30: blood refills come in three sizes for early, mid and late game (max blood is 100 at Lv 1, 290 at Lv 20, 490 at Lv 40) */
 const HSIZE={c1:'細',c5:'中',c6:'大'};
 const hpSize=k=>HSIZE[k]?`（${HSIZE[k]}）`:'';
 /* the refill a fight screen offers: the smallest you own that fills you up, else the biggest you own */
 function bestHeal(){ const own=['c1','c5','c6'].filter(k=>S.bag[k]>0); if(!own.length) return undefined; const miss=hpMax()-S.hp; return own.find(k=>ITEMS[k].hp>=miss)||own.at(-1); }
-const itemPrice=k=>{ const it=ITEMS[k]; return it.s==='c'&&S?Math.round(it.p*(1+.12*(S.lv-1))):it.p; };
+/* 2026-11-30: refills cost the same at every level and every level can buy every size (the user: the same soup should not cost more because you levelled) */
+const itemPrice=k=>ITEMS[k].p;
 function buyLeft(k){ if(!(k in DLIM)) return null; const d=today(); if(!S.buyDay||S.buyDay.d!==d) S.buyDay={d,n:{}}; return Math.max(0,DLIM[k]-(S.buyDay.n[k]||0)); }
 function noteBuy(k){ if(!(k in DLIM)) return; buyLeft(k); S.buyDay.n[k]=(S.buyDay.n[k]||0)+1; }
 /* weapon art (vector, 96x72) */
