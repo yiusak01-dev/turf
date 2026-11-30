@@ -551,7 +551,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="d2e6bafb7d";</script>
+<script>window.__BUILD="67ea12531d";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=c53c8e4e"></script>
@@ -829,7 +829,8 @@ function craftGroups(){ const g={}; for(const o of S.inv){ if(Object.values(S.eq
   return Object.values(g).filter(x=>x.l.length>=3).map(x=>{ x.l.sort((a,b)=>(a.bm?0:1)-(b.bm?0:1)); return x; }); }
 const craftUse=g=>g.l.slice(0,3);
 function craftOut(b){ const it=ITEMS[b]; if(it.s!=='w'&&it.s!=='a') return b; return topBase(it.s,Math.min(it.lv,S.lv+2)); }
-const CRAFTP=[1,1,.8,.55,.3], CRAFTFEE=[.1,.1,.15,.2,.3];
+/* 2026-11-30: crafting always succeeds (the user: only 強化 should fail; the result is a new random piece anyway) */
+const CRAFTP=[1,1,1,1,1], CRAFTFEE=[.1,.1,.15,.2,.3];
 function craft(key){ const grp=craftGroups().find(x=>x.k===key); if(!grp) return; const q=grp.q, use=craftUse(grp), bm=use.some(o=>o.bm);
   const fee=craftFee(use,q); if(S.cash<fee){ toast('錢唔夠俾手工'); return; } S.cash-=fee; cnt('craft');
   if(Math.random()>=CRAFTP[q+1]){ const lost=use[rnd(3)]; S.inv=S.inv.filter(o=>o!==lost); SFX.lose(); const m=`合成失手！燒咗 ${iName(lost)}，其餘兩件仲喺度`; toast(m); log(m); save(); return; }
@@ -2486,10 +2487,10 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop','stash'].i
   } else if(bagTab==='stash'){ body=stashHTML();
   } else if(bagTab==='craft'){
     const gs=craftGroups();
-    body=`<div class="note"><b>3 件一模一樣</b>（同款同品質）合成 <b>1 件高一級</b>。出嚟係<b>材料嗰個等級</b>最好嘅款，特效隨機。用緊嘅唔計。<br>成功率：精良 100%、稀有 ${Math.round(CRAFTP[2]*100)}%、史詩 ${Math.round(CRAFTP[3]*100)}%、傳說 ${Math.round(CRAFTP[4]*100)}%。<b>失手會燒咗其中一件</b>，手工錢唔退。</div>`;
+    body=`<div class="note"><b>3 件一模一樣</b>（同款同品質）合成 <b>1 件高一級</b>。出嚟係<b>材料嗰個等級</b>最好嘅款，特效隨機。用緊嘅唔計。<br><b>一定成功</b>，只收手工錢。</div>`;
     body+=gs.length?gs.map(g=>{ const use=craftUse(g), fee=craftFee(use,g.q), nq=QN[g.q+1], out=ITEMS[craftOut(g.b)];
       return `<div class="craft">${use.map(o=>tileHTML(o)).join('<i class="plus">＋</i>')}<i class="arr">➜</i><div class="slot glow mystery" style="--qc:${nq.c};--qb:${nq.c}55"><span>?</span></div>
-        <button class="mini gold" data-craft="${esc(g.k)}" ${S.cash<fee?'disabled':''}>合成 ${Math.round(CRAFTP[g.q+1]*100)}%<br>$${fmt(fee)}</button><small>${g.l.length} 件${QN[g.q].n}${esc(ITEMS[g.b].n)} → <b style="color:${nq.c}">${nq.n}${esc(out.n)}</b></small></div>`; }).join('')
+        <button class="mini gold" data-craft="${esc(g.k)}" ${S.cash<fee?'disabled':''}>合成<br>$${fmt(fee)}</button><small>${g.l.length} 件${QN[g.q].n}${esc(ITEMS[g.b].n)} → <b style="color:${nq.c}">${nq.n}${esc(out.n)}</b></small></div>`; }).join('')
       :`<div class="note">未有 3 件一模一樣（同款同品質）嘅裝備。黑市買 3 件同款都合得。</div>`;
   } else {
     const ks=Object.keys(ITEMS).filter(k=>ITEMS[k].p>0&&!ITEMS[k].odd&&(['w','a','j','c'].includes(ITEMS[k].s)||(ITEMS[k].s==='r'&&!S.bag[k]))).sort((a,b)=>'wajrc'.indexOf(ITEMS[a].s)-'wajrc'.indexOf(ITEMS[b].s)||ITEMS[a].lv-ITEMS[b].lv);
@@ -3712,7 +3713,7 @@ function showHelp(){
    ['gear','裝備',`
     <div class="note"><b>背包</b>：下面「背包」。撳件裝備會同你用緊嗰件比較，▲ 即係好啲。</div>
     <div class="note"><b>黑市</b>：背包 →「黑市」，買普通裝備同補給（跌打酒、凍檸茶、菠蘿油）。</div>
-    <div class="note"><b>合成</b>：背包 →「合成」，3 件一模一樣（同款同品質），夾成 1 件高一級，出嚟係材料嗰個等級最好嘅款。越高級越易失手（史詩 55%、傳說 30%），失手會燒咗其中一件。</div>
+    <div class="note"><b>合成</b>：背包 →「合成」，3 件一模一樣（同款同品質），夾成 1 件高一級，出嚟係材料嗰個等級最好嘅款。一定成功，只收手工錢。</div>
     <div class="note"><b>強化</b>：撳件裝備 →「強化」，+1 至 +9。<b>耐久要 100% 先強化得</b>，有損耗就先維修。每級攻擊或防守多 12%。+0 至 +3 搏失手冇損失；+4、+5 失手跌一級；<b>+6 以上失手會跌一級，或者有機會爆，永久冇咗</b>。+1、+2 一定成功，之後越高級越難。+4 起可以加錢用<b>防爆符</b>，失手唔跌級、唔爆。+3 起裝備框會發光（品質色），+6 轉紅色，+9 七彩。</div>
     <div class="note"><b>極品</b>：每件裝備嘅數值都喺品質範圍入面隨機。每件新裝備（搞事、搜查、大茶飯、打交、黑貨箱、懸紅、小弟帶返嚟、合成，連黑市買嘅都計）都有大約 2% 機會係<b>極品</b>（金色「極」字），數值會超過高一級品質嘅最低值，例如極品稀有可以強過普通史詩。攞到會全港彈幕。</div>
     <div class="note"><b>維修</b>：每次用都會蝕耐久，用完能力減半。喺車房、大押、金行整係正價，喺其他地方叫師傅上門要雙倍。<br>${gBtn(['gar','pawn','gold'])}</div>
