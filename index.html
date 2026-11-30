@@ -109,6 +109,7 @@ input{user-select:text;-webkit-user-select:text}
 .sharechip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:60;border:0;border-radius:999px;padding:11px 18px;font:900 15px inherit;font-family:inherit;color:#140f19;background:linear-gradient(135deg,#fff3a0,#ffd23f);box-shadow:0 6px 24px rgba(0,0,0,.55),0 0 18px rgba(255,210,63,.5);max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:shpop .35s ease-out}
 @keyframes shpop{from{transform:translateX(-50%) scale(.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
 .peerdoll{margin-top:6px}
+.lead[data-pu]{cursor:pointer}
 .fxsum{display:flex;flex-wrap:wrap;gap:6px}
 [data-pg],[data-pt]{cursor:pointer}
 .slot .bdl{position:absolute;bottom:4px;right:3px;font-style:normal;font-size:10px;line-height:1;filter:drop-shadow(0 1px 1px #000)}
@@ -559,7 +560,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="eb25485d11";</script>
+<script>window.__BUILD="db38443ef4";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=c53c8e4e"></script>
@@ -2793,8 +2794,8 @@ function openGang(tab){ if(tab) gangTab=tab; $('gangDot').hidden=true; S.chatSee
   if(gangTab==='mem'){
     const t0=now(), dStart=(Math.floor((t0+8*3600000)/86400000))*86400000-8*3600000, onl=members.filter(m=>m.me||t0-(m.t||0)<600000).length, tdy=members.filter(m=>m.me||(m.t||0)>=dStart).length, gone3=members.filter(m=>!m.me&&t0-(m.t||0)>3*864e5).length;
     body=`<div class="perks" style="grid-template-columns:repeat(4,1fr)"><div><b>${members.length}</b><small>兄弟</small></div><div><b style="color:#3ccf91">${onl}</b><small>喺線</small></div><div><b>${tdy}</b><small>今日有上</small></div><div><b style="color:${gone3?'#ff3b6b':'inherit'}">${gone3}</b><small>3 日冇上</small></div></div>
-    <div class="sec">兄弟 · 今日送咗精力 ${S.giftOut.l.length}/10${boss?' · 撳兄弟管理':''}</div><div class="list">${members.map(m=>{ const r=ROLE[roleOf(gid,m.id)], on=now()-(m.t||0)<600000;
-      return `<div class="mcard ${m.me?'me':''}" ${canManage(m.id)?`data-mm="${m.id}"`:''}><span class="av"><img src="${peerURL({nm:m.nm,c:S.gang.c,ar:m.ar})}" alt="">${on?'<i class="on"></i>':''}</span>
+    <div class="sec">兄弟 · 今日送咗精力 ${S.giftOut.l.length}/10${boss?' · 撳兄弟管理':' · 撳兄弟睇資料'}</div><div class="list">${members.map(m=>{ const r=ROLE[roleOf(gid,m.id)], on=now()-(m.t||0)<600000;
+      return `<div class="mcard ${m.me?'me':''}" ${m.me?'':`data-mm="${m.id}"`}><span class="av"><img src="${peerURL({nm:m.nm,c:S.gang.c,ar:m.ar})}" alt="">${on?'<i class="on"></i>':''}</span>
         <span class="t"><b>${esc(m.nm||'無名')}${m.me?'（你）':''} <em style="--rc:${r[1]}">${r[0]}</em></b><small>Lv ${m.lv} · ${m.k||0} 龍頭 · ${m.me?'喺線':ago(m.t||0)}</small></span>
         ${m.me?'':`<button class="mini gold" data-gift="${m.id}" ${S.giftOut.l.includes(m.id)||S.giftOut.l.length>=10||!DB?'disabled':''}>${S.giftOut.l.includes(m.id)?'送咗':'送精力'}</button>`}</div>`; }).join('')}</div>
       ${DB?'':'<div class="note">單機模式得你一個。連唔到伺服器，暫時單機。</div>'}`;
@@ -2825,7 +2826,7 @@ function openGang(tab){ if(tab) gangTab=tab; $('gangDot').hidden=true; S.chatSee
   if(gangTab==='chat'){ renderChat(); if($('sayBtn')){ const send=()=>{ const m=$('sayIn').value.trim().replace(/[<>]/g,''); if(!m) return; if(now()-(S.lastSay||0)<2000){ toast('慢慢講'); return; } S.lastSay=now(); $('sayIn').value=''; sendChat(m.slice(0,80)); chats.push({by:MYID,nm:S.nm,t:now(),m:m.slice(0,80)}); renderChat(); }; $('sayBtn').onclick=send; $('sayIn').onkeydown=e=>{ if(e.key==='Enter') send(); }; } }
   if(gangTab==='set') bindPriv(()=>openGang());
   on('[data-gift]',async d=>{ await sendGift(d.gift); toast('送咗 5 精力'); openGang(); });
-  on('[data-mm]',d=>memberCard(d.mm));
+  sheet.querySelectorAll('[data-mm]').forEach(el=>el.onclick=e=>{ if(e.target.closest('button')) return; memberCard(el.dataset.mm); });
   on('[data-gso]',d=>{ gsSort=d.gso; openGang(); });
   if(gangTab==='store') bindStore('gang');
   if((gangTab==='store'||gangTab==='glog')&&GST()){ const tab0=gangTab; whLoad().then(ch=>{ if(ch&&gangTab===tab0&&!sheet.hidden&&sheetKey==='gang:'+tab0) openGang(); }); }
@@ -2997,7 +2998,7 @@ function openJh(tab){ if(tab) jhTab=tab; computeHolders();
     else if(rankTab==='solo'){ const kc={}; for(const v of V){ if(v.ty.safe) continue; const k=king(v); if(k.k!=='npc'&&k.uid) kc[k.uid]=(kc[k.uid]||0)+1; }
       const rows=Object.entries(PL).filter(([id])=>id!==me()).map(([id,p])=>({id,nm:p.nm,g:p.g,c:p.c,lv:p.lv,rep:p.rep,k:kc[id]||0,ar:p.ar}));
       rows.push({id:me(),nm:S.nm,g:S.gang.n,c:S.gang.c,lv:S.lv,rep:S.rep,k:kc[me()]||0,ar:S.gear.a,me:1});
-      body+=`<div class="list">${rows.sort((a,b)=>b.k-a.k||b.rep-a.rep).slice(0,40).map((r,i)=>`<div class="lead ${r.me?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><img class="lav" src="${peerURL(r)}" alt=""><b>${esc(r.nm||'無名')}${r.me?'（你）':''} <small style="color:var(--tx2)">${esc(r.g||'')} · Lv ${r.lv} · 聲望 ${r.rep}</small></b><span>${r.k} 個</span></div>`).join('')}</div>`; }
+      body+=`<div class="list">${rows.sort((a,b)=>b.k-a.k||b.rep-a.rep).slice(0,40).map((r,i)=>`<div class="lead ${r.me?'me':''}" ${r.me?'':`data-pu="${r.id}"`}><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><img class="lav" src="${peerURL(r)}" alt=""><b>${esc(r.nm||'無名')}${r.me?'（你）':''} <small style="color:var(--tx2)">${esc(r.g||'')} · Lv ${r.lv} · 聲望 ${r.rep}</small></b><span>${r.k} 個</span></div>`).join('')}</div>`; }
     else if(rankTab==='school'){ const cnt={}; for(const h of Object.values(sfCache().holder)){ if(!VM[h[0]]) continue; const g=cnt[h[2]]||(cnt[h[2]]={n:0,nm:h[3],c:h[4],l:[]}); g.n++; g.l.push(VM[h[0]].n); }
       body+=`<div class="note">邊個字頭插最多學校嘅校旗。冇人插嘅學校用精力插旗；有旗主嘅要用體力鬥低佢嘅護旗手。</div><div class="list">${Object.entries(cnt).sort((a,b)=>b[1].n-a[1].n).slice(0,30).map(([g,x],i)=>`<div class="lead ${g===myGid()?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="gemb sm" style="--bc:${okColor(x.c)}">${esc((x.nm||'?').slice(0,1))}</span><b>${esc(x.nm)} <small style="color:var(--tx2)">${esc(x.l.slice(0,3).join('、'))}${x.l.length>3?'…':''}</small></b><span>${x.n} 間</span></div>`).join('')||'<div class="note">未有人插校旗。</div>'}</div>`; }
     else { body+=`<div class="note">每區有一個<b>地標</b>。全字頭兄弟喺地標嘅分數加埋，最高分嘅字頭做嗰區<b>區霸</b>，成區收入 +15%。散仔爭唔到區霸。</div><div class="list">${DIST.slice().sort((a,b)=>(DMUL[b.n]||1)-(DMUL[a.n]||1)).map(d=>{ const h=HOLD[d.n], info=holderInfo(h.gid), lv=VM[h.lm]; return `<div class="lead ${h.gid===myGid()?'me':''}"><span class="gemb sm" style="--bc:${okColor(info.c)}">${esc((info.n||'?').slice(0,1))}</span><b>${esc(d.n)} · ${lv?esc(lv.n):''} <small style="color:var(--tx2)">${esc(info.n)} ${h.n} 分</small></b>${S.gang.solo?'':`<span style="font-size:13px">你哋 ${h.mine||0}</span>`}${lv?`<button class="mini" data-lm="${lv.id}">睇</button>`:''}</div>`; }).join('')}</div>`; }
@@ -3018,6 +3019,7 @@ function openJh(tab){ if(tab) jhTab=tab; computeHolders();
   openSheet('rank',H('江湖',DB?'全港玩家同電腦字頭':'單機模式：你同四個電腦字頭'),tabs+body,'jh:'+jhTab+':'+rankTab);
   on('[data-jt]',d=>openJh(d.jt)); on('[data-rt]',d=>{ rankTab=d.rt; openJh(); }); if(jhTab==='friends') bindFriends(()=>openJh('friends'));
   on('[data-lm]',d=>gotoV(VM[d.lm]));
+  on('[data-pu]',d=>playerCard(d.pu,()=>openJh()));
   on('[data-mt]',d=>{ S.mTab=d.mt; openJh(); }); on('[data-qc]',d=>{ const [k,i]=d.qc.split(':'); qClaim(k,+i); openJh(); }); if($('qAll')) $('qAll').onclick=()=>{ qClaimAll(S.mTab==='w'?'w':'d'); openJh(); };
   on('[data-claim]',d=>{ const i=+d.claim, m=MISSIONS[i]; if(S.mdone.includes(i)||mprog(m)<m[1]) return; S.mdone.push(i); S.bank+=m[3]; gainXP(20+Math.round(m[3]/50)); SFX.level(); toast(`任務完成！$${fmt(m[3])} 入咗銀行`); log(`完成任務：${m[2]}`); save(); refreshDots(); openJh(); });
 }
@@ -3294,6 +3296,14 @@ function peerItemCard(o,uid,back){ if(!o) return; const it=ITEMS[o.b], Q=QN[o.q]
 function peerTatCard(t,uid,back){ if(!t) return; const m=TQM[t.q]*(1+.15*t.e), btns=[{t:'返去',c:'ghost',f:()=>gearCard(uid,back)}];
   openOv(cardHead(artURL(t.k),QN[t.q].c,`${QN[t.q].n}紋身「${TATS[t.k].n}」${t.e?` +${t.e}`:''}`,'紋身')+`<div class="istat">${Object.entries(TATS[t.k].fx).map(([k,v])=>`<div>${fxStr(k,Math.round(v*m*10)/10)}</div>`).join('')}</div>`+cardBtns(btns)); bindCard(btns); }
 const gearBtn=(uid,back)=>({t:'睇佢身上裝備',s:'武器、衫、飾物、交通、紋身',c:'alt',f:()=>gearCard(uid,back)});
+/* any player: brothers get the 字頭 card, friends the friend card, everyone else a short card (level, turf, gear, add friend) */
+function playerCard(uid,back){ const p=PL[uid]; if(!p||uid===me()) return;
+  if(!S.gang.solo&&p.gid===S.gang.id&&gangMembers(S.gang.id).some(m=>m.id===uid)) return memberCard(uid);
+  if(isFriend(uid)) return friendCard(uid);
+  const kc=V.reduce((a,v)=>a+(!v.ty.safe&&king(v).uid===uid?1:0),0);
+  const btns=[gearBtn(uid,()=>playerCard(uid,back)),{t:'加佢做朋友',s:'加咗可以私訊、轉錢、交易',c:'gold',f:()=>{ S.fr=(S.fr||[]).slice(-99); S.fr.push(uid); dirtyPlayer(); flushPlayer(true); save(); toast(`加咗 ${p.nm} 做朋友`); friendCard(uid); }},{t:'返去',c:'ghost',f:()=>{ closeOv(); if(back) back(); }}];
+  openOv(cardHead(peerURL(p),okColor(p.c),p.nm||'玩家',`${p.gid&&!isSolo(p.gid)?`${esc(roleName(p.gid,uid))} · ${esc(p.g||'')} · `:'散仔 · '}Lv ${p.lv||1} · ${ago(p.t||0)}`)+
+    `<div class="istat"><div>龍頭 <b>${kc}</b></div><div>聲望 <b>${p.rep||0}</b></div><div>攻 <b>${p.a!=null?Math.round(p.a):'?'}</b> · 守 <b>${Math.round(p.d||0)}</b></div></div>`+cardBtns(btns)); bindCard(btns); }
 function friendCard(uid){ const p=PL[uid]; if(!p) return; const ok=mutual(uid)||(!S.gang.solo&&p.gid===S.gang.id), left=Math.max(0,txCap()-txToday());
   const btns=[];
   if(!isFriend(uid)) btns.push({t:'加返佢做朋友',c:'gold',f:()=>{ S.fr=(S.fr||[]).slice(-99); S.fr.push(uid); dirtyPlayer(); flushPlayer(true); save(); toast(`加咗 ${p.nm}`); friendCard(uid); if(sheetKind==='rank') openJh('friends'); }});
