@@ -463,6 +463,11 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 .whtile.dim{opacity:.45}
 .whtile i.lk{background:#8f98a3}
 .slot.locked span{font-size:14px;opacity:.5}
+.slot.locked{cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.slot.locked.buy{border-color:#ffd23f}
+.slot.locked.buy span{opacity:1}
+.slot.locked small{font:400 11px var(--num);color:#ffd23f}
+.bagpg{margin-top:8px}
 .mcard em,.vcard em.r{font-style:normal;font-size:10.5px;font-weight:900;color:#140f19;background:var(--rc);border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:2px}
 .gemb{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:19px;color:#fff;background:radial-gradient(circle at 50% 30%,var(--bc),#140f19 90%);border:2px solid var(--bc);text-shadow:0 1px 2px #000}
 .gemb.sm{width:28px;height:28px;font-size:14px;border-radius:9px}
@@ -551,7 +556,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="cc646ed918";</script>
+<script>window.__BUILD="ede6a243fb";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=c53c8e4e"></script>
@@ -727,7 +732,11 @@ const tatEnhCost=k=>{ const g=tatS(k); return 300*(g.q+1)*(g.e+1); }, tatUpCost=
 /* one funny line per item, shown on its card */
 const IDESC={"w1": "人字拖一拍落去，對方未痛你自己先笑。", "w2": "阿媽留低嘅傳家寶，見過嘅人都驚。", "w3": "大排檔隨手攞，打完仲可以坐低飲杯嘢。", "w4": "工地執返嚟，簡單直接。", "w5": "香港冇人打棒球，但人人屋企都有支。", "w6": "學人揮兩下，小心打中自己後尾枕。", "w7": "街市師傅借嚟嘅，記得還。", "w8": "夏天切西瓜用，其他時間唔好問。", "w9": "關二哥同款，拎出嚟啲人自動企好。", "w10": "飲完唔好掉，仲有用。", "w11": "落雨遮雨，唔落雨遮仇家。", "w12": "車房師傅嘅心頭好，扭螺絲扭乜都得。", "w13": "甩甩下，連打兩下好順手。", "w14": "一甩就長，好有型。", "w15": "阿媽廚房順手借，煮完飯先還。", "w16": "行山開路專用，真係開山都得。", "w17": "睇得太多日本片嘅後果。", "w18": "一出場，全場靜晒。", "w20": "柄磨尖咗，刷完牙順手自衛。", "w21": "細細條，但插中好痛。", "w22": "炒完小炒皇順手拍落去，有鑊氣。", "w23": "射濕對方，佢分心嗰陣你出手。", "w24": "細個玩到大，終於派上用場。", "w25": "唔知邊度嚟，最好唔好問。", "w26": "一槍散開，邊個近邊個中。", "a1": "茶記標準裝束，出汗都要有型。", "a2": "球隊借嚟，號碼係老大揀嘅。", "a3": "九十年代古惑仔指定動作。", "a4": "夏天著都要扮唔熱。", "a5": "越花越大隻，一睇就知係江湖人。", "a6": "唔靚，但係會救命。", "a7": "條金鏈係重點，件恤衫係附送。", "a8": "著白色就唔可以污糟，所以一定要贏。", "a9": "老大出場服，坐低飲茶都有威。", "a10": "晨運伯伯同款，舒服至上。", "a11": "黑色耐髒，你明㗎啦。", "a12": "喺石屎森林迷彩冇乜用，但係型。", "a13": "冇袖，方便展示紋身。", "a14": "飲宴同講數兩用。", "a15": "有啲重，但值得。", "a16": "一行起嚟後面擺動，電影感十足。", "a17": "唔怕人見，最怕人見唔到。", "a18": "傳說中坐館先夠格著。", "j1": "阿嫲求返嚟，保佑執到好嘢。", "j2": "細細條，戴住出手特別準。", "j3": "泰國帶返嚟，差佬見到都繞路。", "j4": "撞爛咗就係幫你擋咗一劫。", "j5": "粗過手指先叫金頸鏈。", "j6": "打落去有印。", "j7": "收數嗰陣望下錶，對方即刻識做。", "j8": "一伸手，大家就知你係邊個。", "r0": "免費，仲可以減肥。", "r1": "走佬必備。", "r2": "新界行村一流。", "r3": "窄巷穿插，差佬追唔到。", "r4": "終於唔使逼地鐵。", "r5": "引擎聲一響，成條街望住你。", "r6": "塞車？咩係塞車？", "c1": "擦完成身藥油味，但好返。", "c2": "少甜，飲完即刻有精神。", "c3": "咖啡加奶茶，雙重提神。", "c4": "牛油要夠厚，食完有力打多兩場。", "c5": "阿媽煲，飲完乜都好返。", "c6": "人參加老雞燉足四個鐘，打到殘都飲返轉頭。", "x1": "唔知點解搜到，食咗防守好咗。"};
 const descHTML=k=>IDESC[k]?`<div style="color:var(--tx2);font-size:13px;font-style:italic;padding:0 2px">「${IDESC[k]}」</div>`:'';
-const INVCAP=30;
+/* bag: 背包一 is 30 slots; 背包二 and 背包三 (up to 90) open one slot at a time for cash — later also for 金條 / points */
+const INVCAP=30, BAGMAX=90, BAGPG=30;
+const invCap=()=>Math.min(BAGMAX,INVCAP+((S&&S.bagX)||0));
+const slotPrice=k=>Math.round(800*Math.pow(1.03,k-1)/10)*10; // k = the k-th extra slot (31st slot = 1)
+let bagPage=0;
 let IID=0;
 function mkItem(b,q,plain){ const it=ITEMS[b], Q=QN[q]; const o={id:'i'+now().toString(36)+(IID++).toString(36)+rnd(1296).toString(36),b,q,e:0,fx:[]};
   if(it.s!=='j'){ o.dm=Q.dm; o.dur=Q.dm; } if(it.a||it.d){ const R=rollQ2(q); o.r=R.r; if(R.jp) o.jp=1; }
@@ -800,7 +809,7 @@ function upgradeTick(){ if(!S||!started||!S.upq||!S.upq.length||!ov.hidden||braw
   openOv(cardHead(artURL(o.b),QN[o.q].c,'有新貨！',`${esc(iName(o))}`)+`<div class="note">呢件${esc(SLOTN[sl])}好過你而家用緊嘅${cur?` <b>${esc(iName(cur))}</b>`:''}${gain}。</div>`+cardBtns(btns)); bindCard(btns); }
 /* bag full: never throw away something good — sell whichever is worth less, the new piece or the cheapest spare in the bag */
 function giveItem(o){ S.newIt=(S.newIt||0)+1;
-  if(S.inv.length>=INVCAP){ const eq=new Set(Object.values(S.eq)); const spare=S.inv.filter(x=>!eq.has(x.id)).sort((a,b)=>iVal(a)-iVal(b))[0];
+  if(S.inv.length>=invCap()){ const eq=new Set(Object.values(S.eq)); const spare=S.inv.filter(x=>!eq.has(x.id)).sort((a,b)=>iVal(a)-iVal(b))[0];
     if(!spare||iVal(spare)>=iVal(o)){ const cash=Math.round(iVal(o)*.3); S.cash+=cash; return `${iName(o)}（背包滿咗，自動賣咗 $${fmt(cash)}）`; }
     const cash=Math.round(iVal(spare)*.3); S.cash+=cash; S.inv=S.inv.filter(x=>x!==spare); const m=`背包滿咗：賣咗最唔值錢嘅 ${iName(spare)}（$${fmt(cash)}），留低 ${iName(o)}`; feed(m); log(m);
     o.nw=now(); S.inv.push(o); shoutLoot(o); noteUpgrade(o); return iName(o); }
@@ -2461,6 +2470,13 @@ function tileHTML(o,opts){ opts=opts||{}; const c=QN[o.q].c, it=ITEMS[o.b], dp=o
 function keyTile(k,opts){ opts=opts||{}; const it=ITEMS[k], c=opts.c||'#8f98a3';
   return `<button class="slot" style="--qc:${c};--qb:${c}33" ${opts.attr||''} aria-label="${esc(it?it.n:k)}"><img src="${artURL(k)}" alt="">${opts.n?`<i class="cnt">×${opts.n}</i>`:''}${opts.tag?`<i class="tag2">${opts.tag}</i>`:''}</button>`; }
 function emptyTile(lbl){ return `<div class="slot empty">${lbl?`<span>${lbl}</span>`:''}</div>`; }
+function bagUnlockCard(){ if(invCap()>=BAGMAX){ toast(`背包已經開到最多 ${BAGMAX} 格`); return; }
+  const k=(S.bagX||0)+1, p1=slotPrice(k), n5=Math.min(5,BAGMAX-invCap()), p5=Array.from({length:n5},(_,i)=>slotPrice(k+i)).reduce((a,b)=>a+b,0);
+  const buy=(n,c)=>{ if(S.cash<c){ toast('身上錢唔夠，先去銀行攞'); return; } S.cash-=c; S.bagX=(S.bagX||0)+n; SFX.coin(); toast(`背包開多咗 ${n} 格，而家 ${invCap()} 格`); log(`背包開到 ${invCap()} 格（$${fmt(c)}）`); save(); closeOv(); openBag('gear'); };
+  const btns=[{t:`開第 ${INVCAP+k} 格 · $${fmt(p1)}`,s:S.cash>=p1?'用身上嘅錢':'身上錢唔夠，先去銀行攞',c:'gold',dis:S.cash<p1,f:()=>buy(1,p1)}];
+  if(n5>1) btns.push({t:`一次開 ${n5} 格 · $${fmt(p5)}`,c:'alt',dis:S.cash<p5,f:()=>buy(n5,p5)});
+  btns.push({t:'返去',c:'ghost',f:closeOv});
+  openOv(`<h2>開多啲背包格</h2><div class="note">而家 ${invCap()} 格，最多 ${BAGMAX} 格（背包一、二、三）。每格越開越貴少少，開咗就永久有。</div>`+cardBtns(btns)); bindCard(btns); }
 function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop','stash'].includes(bagTab)) bagTab='gear'; migrateGear(); S.newIt=0; refreshDots();
   const tabs=`<div class="btabs b4">${[['gear','背包','#c77dff'],['stash','私竇','#3b93f0'],['craft','合成','#3bf0ff'],['shop','黑市','#ffd23f']].map(([k,n,c])=>`<button data-tab="${k}" aria-pressed="${bagTab===k}" style="--c:${c}">${n}</button>`).join('')}</div>`;
   const eqIds=new Set(Object.values(S.eq)); let body='';
@@ -2475,12 +2491,20 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop','stash'].i
     { const worn=['w','a'].map(eqItem).filter(o=>o&&o.dur!=null&&o.dur<o.dm), rc=worn.reduce((a,o)=>a+repairCost(o),0), here=svcHere(FIXK);
       if(rc) body+=`<button class="btn jade" id="bagFix" ${S.cash<(here?rc:rc*2)?'disabled':''}>${here?'維修身上裝備':'叫師傅上門維修'} · $${fmt(here?rc:rc*2)}<small>${worn.map(o=>`${ITEMS[o.b].n} ${o.dur}/${o.dm}`).join(' · ')}${here?'':' · 去車房、大押、金行整半價'}</small></button>`; }
     const F=[['all','全部'],['w','武器'],['a','衫'],['j','飾物'],['c','補給']];
-    body+=`<div class="chips">${F.map(([k,n])=>`<button data-flt="${k}" aria-pressed="${bagFilter===k}">${n}</button>`).join('')}<span class="cap">${S.inv.length}/${INVCAP}</span></div>`;
+    body+=`<div class="chips">${F.map(([k,n])=>`<button data-flt="${k}" aria-pressed="${bagFilter===k}">${n}</button>`).join('')}<span class="cap">${S.inv.length}/${invCap()}</span></div>`;
     const gear=S.inv.filter(o=>!eqIds.has(o.id)&&(bagFilter==='all'||ITEMS[o.b].s===bagFilter)).sort((a,b)=>(b.nw||0)-(a.nw||0)||b.q-a.q||ITEMS[b.b].lv-ITEMS[a.b].lv);
     const cons=(bagFilter==='all'||bagFilter==='c')?Object.keys(ITEMS).filter(k=>ITEMS[k].s==='c'&&S.bag[k]>0):[];
     const tiles=gear.map(o=>tileHTML(o,{attr:`data-it="${o.id}"`})).concat(cons.map(k=>keyTile(k,{n:S.bag[k],c:'#3ccf91',attr:`data-use-open="${k}"`})));
-    const cells=Math.max(15,Math.ceil((tiles.length+1)/5)*5);
-    body+=`<div class="inv">${tiles.join('')}${Array.from({length:cells-tiles.length}).map(()=>emptyTile()).join('')}</div>`;
+    if(bagFilter==='all'){ /* pages of 30: your pieces, then free slots, then locked slots you can buy one by one */
+      const free=Math.max(0,invCap()-S.inv.length), locked=Math.max(invCap()<BAGMAX?1:0,Math.min(BAGMAX-invCap(),BAGMAX-tiles.length-free)), nxt=(S.bagX||0)+1;
+      const L=tiles.concat(Array.from({length:free},()=>emptyTile()),Array.from({length:locked},(_,i)=>i===0?`<button class="slot empty locked buy" data-unlock="1"><span>🔒</span><small>$${fmt(slotPrice(nxt))}</small></button>`:'<button class="slot empty locked" data-unlock="1"><span>🔒</span></button>'));
+      const pages=Math.max(3,Math.ceil(L.length/BAGPG)); bagPage=Math.min(bagPage,pages-1);
+      const pgOpen=p=>invCap()>p*BAGPG;
+      body+=`<div class="chips bagpg">${Array.from({length:pages},(_,p)=>`<button data-bpg="${p}" aria-pressed="${bagPage===p}">背包${'一二三四五'.charAt(p)}${pgOpen(p)?'':' 🔒'}</button>`).join('')}</div>`;
+      body+=`<div class="inv">${L.slice(bagPage*BAGPG,(bagPage+1)*BAGPG).join('')}</div>`;
+      if(!pgOpen(bagPage)||invCap()<(bagPage+1)*BAGPG) body+=`<div class="note" style="font-size:12px">撳 🔒 開多一格：下一格 $${fmt(slotPrice(nxt))}，越開越貴少少。背包最多 ${BAGMAX} 格。</div>`; }
+    else { const cells=Math.max(15,Math.ceil((tiles.length+1)/5)*5);
+      body+=`<div class="inv">${tiles.join('')}${Array.from({length:cells-tiles.length}).map(()=>emptyTile()).join('')}</div>`; }
     if(!tiles.length) body+=`<div class="note">呢度未有嘢。黑市有普通貨，靚貨要靠執。</div>`;
     { const js=junkList(), pr=js.reduce((a,o)=>a+Math.round(iVal(o)*(svcHere(SELLK)?.3:.2)),0);
       if(js.length) body+=`<button class="btn ghost" id="sellJunk">賣晒普通貨 · ${js.length} 件 · $${fmt(pr)}<small>唔包用緊嘅，同埋夠 3 件一樣、留嚟合成嘅</small></button>`; }
@@ -2503,6 +2527,8 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop','stash'].i
   on('[data-tab]',d=>openBag(d.tab));
   if(bagTab==='stash') bindStash();
   on('[data-flt]',d=>{ bagFilter=d.flt; openBag(); });
+  on('[data-bpg]',d=>{ bagPage=+d.bpg; openBag(); });
+  on('[data-unlock]',()=>bagUnlockCard());
   on('[data-it]',d=>itemCard(d.it));
   on('[data-flt-slot]',d=>{ bagFilter=d.fltSlot; openBag(); toast(`揀一件${SLOTN[d.fltSlot]}換上`); });
   if($('sellJunk')) $('sellJunk').onclick=()=>{ const js=junkList(); const b2=[{t:`賣晒 ${js.length} 件`,c:'gold',f:()=>{ closeOv(); sellJunk(); }},{t:'唔賣住',c:'ghost',f:closeOv}];
@@ -2588,7 +2614,7 @@ function shopCard(k){ const it=ITEMS[k], pr=itemPrice(k), lock=it.lv>S.lv, lim=b
   const st=it.s==='w'?`攻擊 +${it.a}`:it.s==='a'?`防守 +${it.d}`:it.s==='j'?Object.entries(it.fx).map(([a,b])=>fxStr(a,b)).join('、'):it.s==='r'?`${it.ra?`攻 +${it.ra} 守 +${it.rd} · `:''}速度 ×${it.sp}${it.fd?` · 車費 -${Math.round(it.fd*100)}%`:''}`:[it.hp?`血 +${it.hp}`:'',it.en?`精力 +${it.en}`:'',it.st?`體力 +${it.st}`:''].filter(Boolean).join(' · ');
   const btns=[{t:lock?`Lv ${it.lv} 先買得`:lim===0?'今日買晒':`買 $${fmt(pr)}`,s:lim!=null&&lim>0?`今日仲可以買 ${lim} 件`:'',c:'gold',dis:lock||S.cash<pr||lim===0,f:()=>{
       if(S.cash<pr||lock||buyLeft(k)===0) return;
-      if(['w','a','j'].includes(it.s)){ if(S.inv.length>=INVCAP){ toast('背包滿咗'); return; } S.cash-=pr; const o=mkItem(k,0,true); o.nw=now(); o.bm=1; S.inv.push(o); const cur=eqItem(it.s); if(!cur||(cur.q===0&&iStat(cur)<iStat(o))) equip(o); }
+      if(['w','a','j'].includes(it.s)){ if(S.inv.length>=invCap()){ toast('背包滿咗，可以喺背包開多啲格'); return; } S.cash-=pr; const o=mkItem(k,0,true); o.nw=now(); o.bm=1; S.inv.push(o); const cur=eqItem(it.s); if(!cur||(cur.q===0&&iStat(cur)<iStat(o))) equip(o); }
       else { S.cash-=pr; S.bag[k]=(S.bag[k]||0)+1; noteBuy(k); if(it.s==='r'&&(ITEMS[S.gear.r]||{p:0}).p<it.p) S.gear.r=k; }
       SFX.coin(); toast(`買咗 ${it.n}`); save(); pushPresence(true); shopCard(k); }},{t:'返去',c:'ghost',f:()=>{ closeOv(); openBag('shop'); }}];
   openOv(cardHead(artURL(k),'#c9c4bd',it.s==='c'?`${it.n}${hpSize(k)}`:`普通${it.n}`,`${SLOTN[it.s]||''} · Lv ${it.lv} · 你有 $${fmt(S.cash)}`)+descHTML(k)+`<div class="istat"><div>${st}</div></div>`+cardBtns(btns)); bindCard(btns); }
@@ -2848,13 +2874,13 @@ function stashHTML(){ S.stash=S.stash||[]; const cap=stashCap(), eqIds=new Set(O
   const bt=mine.map(o=>`<div class="whtile" data-sb="${o.id}">${tileHTML(o,{noCmp:1})}</div>`), btot=Math.max(10,Math.ceil((bt.length||1)/5)*5);
   return `<div class="chips" style="margin-top:4px"><b style="color:#fff">私竇倉庫</b><span class="cap">${S.stash.length}/${cap} 格 · 撳件嘢攞返背包</span></div>
     <div class="inv">${st.join('')}${Array.from({length:stot-st.length}).map((_,i)=>st.length+i<cap?emptyTile():'<div class="slot empty locked"><span>🔒</span></div>').join('')}</div>
-    <div class="chips" style="margin-top:14px"><b style="color:#fff">你嘅背包</b><span class="cap">${S.inv.length}/${INVCAP} · 撳件嘢放入私竇</span></div>
+    <div class="chips" style="margin-top:14px"><b style="color:#fff">你嘅背包</b><span class="cap">${S.inv.length}/${invCap()} · 撳件嘢放入私竇</span></div>
     <div class="inv">${bt.join('')}${Array.from({length:btot-bt.length}).map(()=>emptyTile()).join('')}</div>
     <div class="note" style="font-size:12px;margin-top:6px">私竇倉庫只係你自己用。放喺度嘅裝備唔計背包格數，背包滿咗都唔會俾自動賣走；要用、要合成、要交易就攞返出嚟。著緊嘅唔會出喺度。裝修私竇（撳左上角頭像）每級多 5 格，最多 60 格。字頭倉庫喺「字頭」頁。</div>`; }
 function bindStash(){
   on('[data-sb]',d=>{ const o=S.inv.find(x=>x.id===d.sb); if(!o||Object.values(S.eq).includes(o.id)) return; S.stash=S.stash||[]; if(S.stash.length>=stashCap()){ toast('私竇倉庫滿咗，裝修私竇加格'); return; }
     S.inv=S.inv.filter(x=>x!==o); delete o.nw; S.stash.push(o); save(); SFX.coin(); openBag('stash'); });
-  on('[data-st]',d=>{ S.stash=S.stash||[]; const o=S.stash.find(x=>x.id===d.st); if(!o) return; if(S.inv.length>=INVCAP){ toast(`背包滿咗（${INVCAP} 格）`); return; }
+  on('[data-st]',d=>{ S.stash=S.stash||[]; const o=S.stash.find(x=>x.id===d.st); if(!o) return; if(S.inv.length>=invCap()){ toast(`背包滿咗（${invCap()} 格）`); return; }
     S.stash=S.stash.filter(x=>x!==o); S.inv.push(o); save(); SFX.coin(); openBag('stash'); }); }
 /* the warehouse is laid out like the bag: the 字頭's slots (filled and empty) on top, your own bag underneath;
    tap a piece in your bag to put it in, tap a piece in the warehouse to ask for it (or hand it out). Opens from 背包 or 字頭. */
