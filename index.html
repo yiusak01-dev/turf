@@ -46,7 +46,7 @@ input{user-select:text;-webkit-user-select:text}
 .pill b{font-size:11px;font-weight:900;flex:none}
 .pill .m{flex:1;height:7px;border-radius:4px;background:#3a3542;overflow:hidden;min-width:16px}
 .pill .m i{display:block;height:100%;width:0;transition:width .3s}
-.pill span{font-family:var(--num);font-size:12px;flex:none}
+.pill span{font-family:var(--num);font-size:11.5px;flex:none;letter-spacing:-.2px}
 .feed{align-self:center;max-width:100%;background:rgba(29,26,34,.88);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .3s}
 .side{position:fixed;z-index:5;right:max(10px, env(safe-area-inset-right, 0px));bottom:calc(env(safe-area-inset-bottom, 0px) + 92px);display:flex;flex-direction:column;gap:7px}
 .side.left{right:auto;left:max(10px, env(safe-area-inset-left, 0px))}.side .fab{position:relative}
@@ -588,6 +588,11 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 .btabs .soon{opacity:.55;border-style:dashed;display:flex;flex-direction:column;align-items:center;line-height:1.1}.btabs .soon small{font-size:10px;font-weight:700}
 .mine{position:sticky;bottom:-1px;margin-top:10px;border:2px solid #ffd23f;border-radius:14px;background:#2a2210;padding:10px 12px;display:flex;gap:10px;align-items:center;font-weight:900;color:#fff;font-size:14px;z-index:2}
 .mine i{font-style:normal;font-family:var(--num);font-size:20px;color:#ffd23f}.mine span{color:var(--tx2);font-weight:700;margin-left:auto;font-size:12.5px}
+
+/* 2026-11-30 小弟 */
+.csum{display:flex;align-items:center;gap:12px;margin:4px 2px 10px;font-size:13px;color:#cfc5db;flex-wrap:wrap}.csum b{font-family:var(--num);font-size:22px;color:#3bf0ff;margin-right:4px}
+.cbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cbtn .btn{margin:0}
+.csec{display:flex;align-items:baseline;gap:8px;margin:14px 2px 6px;font-weight:900;color:#fff;font-size:14px}.csec small{color:var(--tx2);font-weight:700;font-size:11.5px}
 </style>
 </head>
 <body>
@@ -636,7 +641,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="8db4c77024";</script>
+<script>window.__BUILD="1a1608fbb3";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=69b3b061"></script>
@@ -813,7 +818,7 @@ const FXN={crit:'爆擊率',dmg:'出拳傷害',inc:'收數',rob:'大茶飯成功
 const FXFLAT={en:1,st:1,walk:1};
 const fxStr=(k,v)=>k==='walk'?`散步圈 ${v<0?'−'+(-v):'+'+v} 米`:`${FXN[k]} ${k==='safe'?'−':v<0?'−':'+'}${Math.abs(v)}${FXFLAT[k]?'':'%'}`;
 /* one plain line per bonus, shown on the item card so nobody has to guess */
-const FXD={walk:'可以喺 GPS 位置附近行遠啲',crit:'有機會打出重擊，傷害大好多',dmg:'打中人扣佢多啲血',inc:'地盤收入多啲',rob:'做大茶飯易成功啲',luck:'易啲執到裝備',xp:'升級快啲',
+const FXD={walk:'可以喺 GPS 位置附近行遠啲',crit:'有機會打出重擊，傷害大好多',dmg:'打中人扣佢多啲血',inc:'地盤收入多啲',rob:'做大茶飯易成功啲',luck:'易啲執到稀有或以上（全身加埋最多計 +50%，越靚嘅品質幫得越少）',xp:'升級快啲',
   atkp:'攻擊力再高啲',defp:'防守力再高啲',combo:'有機會一次打兩下',safe:'少啲俾差佬拉',en:'精力可以儲多幾點',st:'體力可以儲多幾點',cargo:'送貨賺多啲',pierce:'打人無視對方部分防守'};
 const FXR={combo:[3,8],crit:[2,6],dmg:[4,10],inc:[2,6],rob:[3,8],luck:[4,10],xp:[2,5],atkp:[3,7],defp:[3,7],safe:[5,15],en:[3,8],st:[1,3],cargo:[5,15]};
 const TATS={t1:{n:'青龍',fx:{atkp:5},req:'升到 Lv 5',ok:()=>S.lv>=5},t2:{n:'白虎',fx:{defp:5},req:'做第一個龍頭',ok:()=>(S.stats.taken||0)>=1},
@@ -885,7 +890,9 @@ function migrateGear(){ if(!S) return; if(!S.inv){ S.inv=[]; S.eq={}; const own=
 function equip(o){ const s=ITEMS[o.b].s; S.eq[s]=o.id; if(o.q>=BINDQ) o.eqd=1; /* 2026-11-30: only 史詩 / 傳說 bind when worn (unbind for a fee) */ if(S.eqOff) delete S.eqOff[s]; if(s==='w'||s==='a') S.gear[s]=o.b; fxDirty(); dirtyPlayer(); pushPresence(true); }
 /* ---- drops ---- */
 const QW=[[80,17,2.7,.3,0],[70,23,5.5,1.3,.2],[58,28,10.5,3,.5],[40,35,18,6,1]];
-function rollQ(w){ w=w.slice(); const lk=1+fx('luck')/100; for(let i=2;i<5;i++) w[i]*=lk;
+/* 執寶運 (2026-11-30): counts up to +50% in total, and helps less the rarer the grade: 稀有 full, 史詩 half, 傳說 a quarter */
+const LUCKCAP=50, LUCKMUL=[0,0,1,.5,.25];
+function rollQ(w){ w=w.slice(); const L=Math.min(LUCKCAP,Math.max(0,fx('luck')))/100; for(let i=2;i<5;i++) w[i]*=1+L*LUCKMUL[i];
   if(S.pity>=30){ for(let i=0;i<2;i++) w[i]=0; }
   let t=Math.random()*w.reduce((a,b)=>a+b,0); for(let i=0;i<5;i++){ if((t-=w[i])<=0) return i; } return 0; }
 /* the strongest ordinary base up to a level (crafting uses it with the materials' level) */
@@ -990,7 +997,7 @@ const bossSlot=()=>Math.floor(now()/BOSSMS);
 function bossState(key){ let f=0, by=null, at=0, ko=false; const dmg={};
   for(const e of BIDX.get(key)||[]){ if(ko) break; f+=e.ko?1:e.d; dmg[e.uid]=(dmg[e.uid]||0)+e.d; if(f>=.999){ ko=true; by=e.uid; at=e.t; } }
   return {f:Math.min(1,f),ko,by,at,dmg}; }
-function bossFoe(B){ const st=bossState(B.key), hm=5000; return {k:'boss',n:B.n,g:'懸紅',c:'#ff3b6b',lv:30,atk:285,def:250,hm,hp:Math.round(hm*(1-st.f)),w:'w18',a:'a18',cn:5,pts:0,king:false,
+function bossFoe(B){ const st=bossState(B.key), hm=5000; return {k:'boss',n:B.n,g:'懸紅',c:'#ff3b6b',lv:30,atk:Math.round(285*NPCW),def:Math.round(250*NPCW),hm,hp:Math.round(hm*(1-st.f)),w:'w18',a:'a18',cn:5,pts:0,king:false,
   img:avatarURL('boss'+B.s,'#7a1424','#1a1420',true,{shades:1,scar:1,suit:1,tie:'#b3122e'}),ko:st.ko,st}; }
 let BC={slot:-1,list:[]};
 function curBosses(){ const sl=bossSlot(); if(BC.slot!==sl) BC={slot:sl,list:DIST.map((d,i)=>bossAt(sl,i)).filter(Boolean)}; return BC.list.filter(B=>now()<B.t1); }
@@ -1171,8 +1178,12 @@ function hqTick(){ if(!S||!S.hqT) return; if(now()>=S.hqT.end){ const to=S.hqT.t
 const gLvFor=t=>Math.max(0,Math.floor(Math.log(t*.8/20000+1)/Math.log(1.8)));
 const gLvNeed=L=>Math.round(20000*(Math.pow(1.8,L)-1)/.8);
 const gMul=()=>1+.03*gangLv();
-const atkPow=()=>Math.round((6+3*S.lv+wStat()+rStat(S.gear.r,'ra')+squad().reduce((a,c)=>a+cAtk(c),0))*gMul()*(1+(fx('atkp')+roleFx('atk'))/100));
-const defPow=()=>Math.round((5+3*S.lv+aStat()+rStat(S.gear.r,'rd')+available().sort((a,b)=>cDef(b)-cDef(a)).slice(0,5).reduce((a,c)=>a+cDef(c),0))*((S.buff&&S.buff.banana>now())?1.25:1)*gMul()*(1+fx('defp')/100));
+/* 2026-11-30: fighting 小弟 count at half (they were more than half of a player's attack) */
+const CREWW=.5;
+/* …so everything you fight is eased by about the same amount, and the difficulty stays where it was */
+const NPCW=.75;
+const atkPow=()=>Math.round((6+3*S.lv+wStat()+rStat(S.gear.r,'ra')+CREWW*squad().reduce((a,c)=>a+cAtk(c),0))*gMul()*(1+(fx('atkp')+roleFx('atk'))/100));
+const defPow=()=>Math.round((5+3*S.lv+aStat()+rStat(S.gear.r,'rd')+CREWW*available().sort((a,b)=>cDef(b)-cDef(a)).slice(0,5).reduce((a,c)=>a+cDef(c),0))*((S.buff&&S.buff.banana>now())?1.25:1)*gMul()*(1+fx('defp')/100));
 const crewCap=()=>8+2*S.lv+(hqHas(8)?5:0);
 const enMax=()=>40+4*(S.lv-1)+5*hqLv()+fx('en'), stMax=()=>10+S.lv+hqLv()+fx('st'), hpMax=()=>100+10*(S.lv-1);
 /* XP to go from lv to lv+1. Built so a regular player (5 sessions a day, uses all energy and stamina) reaches
@@ -1298,7 +1309,7 @@ document.querySelectorAll('[data-rg]').forEach(el=>el.addEventListener('click',(
 const hmOf=lv=>100+10*(Math.max(1,lv)-1);
 /* full stat sheet for anyone on a leaderboard: what you see before you fight them */
 function foeOf(v,e,isK){
-  if(e.k==='npc'){ const pow=Math.round(entryPow(v,e)*(isK?1.15:1)), lv=clamp(Math.round(pow/9),1,40), R=prng(hash(v.id+':'+e.i+'f'));
+  if(e.k==='npc'){ const raw=entryPow(v,e)*(isK?1.15:1), pow=Math.round(raw*NPCW), lv=clamp(Math.round(raw/9),1,40), R=prng(hash(v.id+':'+e.i+'f'));
     const hm=Math.round(hmOf(lv)*(isK?1.3:1)), hp=Math.round(hm*(1-npcFrac(v,e.i)));
     return {k:'npc',i:e.i,n:e.n,g:e.g,c:e.c,lv,atk:Math.round(pow*1.1*(1+.12*R())),def:pow,hm,hp,w:gearFor(lv,'w'),a:gearFor(lv,'a'),cn:Math.min(5,v.t+Math.floor(R()*3)),pts:e.pts,king:!!isK,img:entryImg(v,e),ko:npcHosp(v,e.i)}; }
   const p=PL[e.uid]||{}, lv=e.lv||1, ps=pState(e.uid), hm=ps.hm, hp=Math.max(0,Math.round(hm*(1-ps.f)));
@@ -2029,7 +2040,7 @@ $('gpsBtn').onclick=()=>{
 /* ================= sheets ================= */
 const sheet=$('sheet'); let sheetKind='', sheetKey='';
 function openSheet(kind,head,body,key){ const keep=key&&sheetKey===key&&!sheet.hidden; const st=keep&&sheet.querySelector('.bd')?sheet.querySelector('.bd').scrollTop:0;
-  sheetKind=kind; sheetKey=key||''; sheet.classList.toggle('tall',['bag','gang','rank','miss'].includes(kind)); sheet.innerHTML=`<div class="grab"></div><div class="hd">${head}<button class="x" id="shX" aria-label="關閉">✕</button></div><div class="bd">${body}</div>`; sheet.hidden=false; $('shX').onclick=closeSheet;
+  sheetKind=kind; sheetKey=key||''; sheet.classList.toggle('tall',['bag','gang','rank','miss','crew'].includes(kind)); sheet.innerHTML=`<div class="grab"></div><div class="hd">${head}<button class="x" id="shX" aria-label="關閉">✕</button></div><div class="bd">${body}</div>`; sheet.hidden=false; $('shX').onclick=closeSheet;
   if(keep) sheet.querySelector('.bd').scrollTop=st; }
 const H=(title,sub,icon)=>`${icon||''}<h2>${title}${sub?`<small>${sub}</small>`:''}</h2>`;
 const icoBox=(g,col)=>`<span class="ic" style="background:${col}">${esc(g)}</span>`;
@@ -2192,7 +2203,7 @@ function dropItem(pool){ const ok=Object.entries(ITEMS).filter(([k,it])=>pool.in
   ok.sort((a,b)=>a[1].p-b[1].p); const k=ok[Math.min(ok.length-1,Math.floor(Math.pow(Math.random(),2.2)*ok.length))][0]; S.bag[k]=(S.bag[k]||0)+1; return k; }
 const cnt=k=>{ S.cnt[k]=(S.cnt[k]||0)+1; };
 function doTask(v,id){ const t=TASKS[id]; if(taskWhy(v,t)) return; S.en-=t.en; S.stats.jobs++; cnt(id);
-  if(t.risk&&Math.random()>robCh(atkPow(),vD(v)*t.risk*.7)){ const dmg=Math.round(rr(8,18)); S.hp=Math.max(0,S.hp-dmg); SFX.lose(); toast(`${t.n}失手！-${dmg} 血`); feed(`喺 ${v.n} ${t.n}失手，-${dmg} 血`); checkHosp(); maybeArrest(.25); gainXP(1); save(); openVenue(v); return; }
+  if(t.risk&&Math.random()>robCh(atkPow(),vD(v)*t.risk*.7*NPCW)){ const dmg=Math.round(rr(8,18)); S.hp=Math.max(0,S.hp-dmg); SFX.lose(); toast(`${t.n}失手！-${dmg} 血`); feed(`喺 ${v.n} ${t.n}失手，-${dmg} 血`); checkHosp(); maybeArrest(.25); gainXP(1); save(); openVenue(v); return; }
   const before=isKing(v), c=jobCash(v,t), cash=Math.round(rr(c[0],c[1])); S.cash+=cash; addPts(v,t.pts); gainXP(t.xp);
   let it=null; if(id==='harass'&&Math.random()<.03*oil(v)*(1+fx('luck')/100)) it=dropGear(oilSrc(v)); useOil(v,.02*t.en);
   const msg=`${t.n} +${t.pts} 分 +$${cash}${it?'，執到 '+it.lab:''}`; toast(msg); feed(`${v.n}：${msg}`); SFX.coin(); kingCheck(v,before); save(); openVenue(v); }
@@ -2206,7 +2217,7 @@ function doSearch(v){ if(jailed()||!near(v)||S.en<2||(S.cd['s:'+v.id]||0)>now())
   gainXP(1); SFX.card(); toast(msg); feed(`搜查 ${v.n}：${msg}`); save(); openVenue(v); }
 function doSpecial(v){ const s=SPECIAL[v.ty.sp]; if(!s||jailed()||!near(v)||S.lv<s.lv||S.en<s.en||(S.cd['x:'+v.id]||0)>now()||(s.risk&&S.hosp>now())) return;
   S.en-=s.en; S.cd['x:'+v.id]=now()+30*60000; S.stats.jobs++;
-  if(s.risk&&Math.random()>robCh(atkPow(),vD(v)*s.risk*.8)){ const dmg=Math.round(rr(12,26)); S.hp=Math.max(0,S.hp-dmg); SFX.lose(); toast(`${s.n}失手！-${dmg} 血`); feed(`${s.n}失手，畀保安打傷 -${dmg} 血`); checkHosp(); maybeArrest(.45); gainXP(Math.round(s.xp/3)); save(); openVenue(v); return; }
+  if(s.risk&&Math.random()>robCh(atkPow(),vD(v)*s.risk*.8*NPCW)){ const dmg=Math.round(rr(12,26)); S.hp=Math.max(0,S.hp-dmg); SFX.lose(); toast(`${s.n}失手！-${dmg} 血`); feed(`${s.n}失手，畀保安打傷 -${dmg} 血`); checkHosp(); maybeArrest(.45); gainXP(Math.round(s.xp/3)); save(); openVenue(v); return; }
   const c=jobCash(v,s), cash=Math.round(rr(c[0],c[1])); S.cash+=cash; addPts(v,Math.round(s.en*1.5)); gainXP(s.xp); if(s.bank) cnt('bank'); cnt('special');
   let it=null, lab=''; if(s.ride&&Math.random()<.22){ it=dropItem(['r']); if(it) lab=ITEMS[it].n; } else if(Math.random()<(s.top?.3:.08)*(1+fx('luck')/100)){ lab=dropGear(s.top?3:1).lab; }
   const msg=`${s.n} +$${cash}${lab?'，執到 '+lab:''}`; toast(msg); feed(`${v.n}：${msg}`); log(`${v.n} ${msg}`); SFX.win(); save(); openVenue(v); }
@@ -2251,7 +2262,7 @@ function brawlEnd(cls,txt,sum,btns){ const r=$('fRes'); if(!r) return; r.textCon
 /* short street fights (encounters, PvP): best of up to 5 exchanges */
 const QF={ex:5,kL:.16,kR:.16,flee:.12};
 function winP(L,R){ let w=0; for(let i=0;i<200;i++){ const r=simFight(L,R,QF); if(r.end==='ko'||(r.end==='time'&&r.dealt/R.hm>r.taken/L.hm)) w++; } return w/200; }
-const encFoe=c=>{ const ep=Math.round(cAtk(c)*2.4), hm=hmOf(c.lv); return {n:c.n,img:crewURL(c),w:gearFor(c.lv+c.r*3,'w'),atk:ep,def:Math.round(ep*.9),hp:hm,hm}; };
+const encFoe=c=>{ const ep=Math.round(cAtk(c)*2.4*NPCW), hm=hmOf(c.lv); return {n:c.n,img:crewURL(c),w:gearFor(c.lv+c.r*3,'w'),atk:ep,def:Math.round(ep*.9),hp:hm,hm}; };
 const peerFoe=pr=>{ const dp=Math.round(num(pr.d,1,1e5)), hm=hmOf(Math.round(num(pr.lv,1,40))); return {n:str(pr.nm,16)||'玩家',img:peerURL(pr),w:ITEMS[pr.w]&&ITEMS[pr.w].s==='w'?pr.w:'w1',atk:dp,def:dp,hp:hm,hm}; };
 async function quickFight(R){ const L=meFighter(); const res=simFight(L,R,QF);
   await showBrawl(L,R,res); S.hp=Math.max(0,res.lh); wear('w',1); if(res.taken>0) wear('a',1);
@@ -2484,7 +2495,7 @@ function refreshDots(){ if(!S) return;
 let raidT=now()+rr(150,280)*1000;
 function npcAttack(v){ const b=board(v), mi=b.findIndex(e=>e.k==='me'); if(mi<0) return 0; const r=b.find((e,i)=>e.k==='npc'&&i>mi)||b.find(e=>e.k==='npc'); if(!r) return 0;
   if(((S.guard||{})[v.id]||0)>now()) return {held:1,who:r.n,g:r.g,i:r.i,guard:1};
-  const pow=Math.round(vD(v)*rr(.6,1.3)); if(pow<=defPow()) return {held:1,who:r.n,g:r.g,i:r.i};
+  const pow=Math.round(vD(v)*rr(.6,1.3)*NPCW); if(pow<=defPow()) return {held:1,who:r.n,g:r.g,i:r.i};
   wear('a',1); const lose=Math.max(2,Math.round((S.pts[v.id]||0)*rr(.05,.1))); const before=isKing(v); addPts(v,-lose); hitNpc(v,r.i,-lose); kingCheck(v,before); return {lose,who:r.n,g:r.g,i:r.i}; }
 function raidTick(){ if(now()<raidT) return; raidT=now()+rr(150,300)*1000;
   const tops=myBoardVenues().filter(v=>{ const r=myRank(v); return r>=0&&r<3; }); if(!tops.length) return;
@@ -2865,13 +2876,19 @@ const tcost=c=>Math.round(30*Math.pow(c.lv,1.7)*(1+c.r));
 function openCrew(){
   const sq=new Set(squad().map(c=>c.id)), list=S.crew.slice().sort((a,b)=>sq.has(b.id)-sq.has(a.id)||cAtk(b)-cAtk(a)), pack=200+40*S.lv, full=S.crew.length>=crewCap();
   const tile=c=>{ const inj=c.inj>now(), q=RAR[c.r].c, jb=c.job?(c.job.until<=now()?'<i class="st" style="background:rgba(60,207,145,.92)">返嚟喇</i>':`<i class="st" style="background:rgba(59,147,240,.9)">做緊嘢 ${mmss(c.job.until-now()).replace(/^(\d+):.*/,(m,a)=>a>=60?Math.floor(a/60)+'h':a+'m')}</i>`):''; return `<button class="ctile ${inj||c.job?'inj':''} ${sq.has(c.id)?'sq':''}" style="--qc:${q};--qb:${q}55" data-cw="${c.id}"><img src="${crewURL(c)}" alt=""><i class="lv">Lv${c.lv}</i>${sq.has(c.id)?'<i class="sqb">出戰</i>':''}${jb||(inj?`<i class="st">受傷</i>`:'')}<span class="nm">${esc(c.n)}</span><span class="pw">攻 ${cAtk(c)}</span></button>`; };
+  /* 2026-11-30: one summary line, 招兵 + 派晒後備 side by side, then 出戰 / 做緊嘢 / 後備 */
+  const jobs=S.crew.filter(c=>c.job).sort((a,b)=>a.job.until-b.job.until), rest=S.crew.filter(c=>!sq.has(c.id)&&!c.job).sort((a,b)=>cAtk(b)-cAtk(a));
+  const spare=rest.filter(c=>!c.g&&!(c.inj>now())), injN=S.crew.filter(c=>c.inj>now()).length, sqL=list.filter(c=>sq.has(c.id));
+  const sec=(t,sub,l)=>l.length?`<div class="csec">${t} ${l.length}<small>${sub}</small></div><div class="cgrid">${l.map(tile).join('')}</div>`:'';
   openSheet('crew',H('小弟',`${S.crew.length}/${crewCap()} 個 · 最勁 5 個得閒嘅會出戰`),
-    ban('<b style="font-size:26px">兵</b>','#3bf0ff',`戰力 ${atkPow()}`,`你 ${6+3*S.lv} + ${esc(W().n)} ${wStat()} + 出戰小弟`,[['小弟',`${S.crew.length}/${crewCap()}`],['出戰',sq.size],['受傷',S.crew.filter(c=>c.inj>now()).length]])+
-    `<button class="btn gold" id="pack" ${S.cash<pack||full?'disabled':''}>招兵 · $${fmt(pack)}<small>${full?'人數滿咗，升級先加位':'即刻招一個：精英 28%、猛人 7%、傳說 1%'}</small></button>
-     ${jobsReady().length?`<button class="btn jade" id="jobAll">收晒做完嘢嘅小弟 · ${jobsReady().length} 個</button>`:''}
-     <div class="note" style="font-size:12px">撳小弟可以派佢出去做嘢 1、4 或 8 個鐘，返嚟帶錢同經驗，有機會帶裝備。人喺外地都照收。做緊嘢嘅小弟唔會出戰。</div>
-     <div class="chips">${RAR.map(r=>`<span class="rr" style="--qc:${r.c}">${r.n}</span>`).join('')}<span class="cap">撳一個睇詳情</span></div>
-     ${list.length?`<div class="cgrid">${list.map(tile).join('')}</div>`:'<div class="note">未有小弟。喺地圖上撳街頭人物，打贏佢就可以收佢。</div>'}`,'crew');
+    `<div class="csum"><span><b>${atkPow()}</b>攻</span><span><b>${defPow()}</b>守</span><span>小弟 ${S.crew.length}/${crewCap()}</span><span>出戰 ${sq.size}</span>${injN?`<span style="color:#ff3b6b">受傷 ${injN}</span>`:''}</div>
+     <div class="cbtn"><button class="btn gold" id="pack" ${S.cash<pack||full?'disabled':''}>招兵 · $${fmt(pack)}<small>${full?'人數滿咗，升級先加位':'精英28% 猛人7% 傳說1%'}</small></button>
+       <button class="btn jade" id="sendAll" ${spare.length?'':'disabled'}>派晒後備出去<small>${spare.length?`${spare.length} 個得閒 · 出戰嗰啲留低`:'冇得閒嘅後備'}</small></button></div>
+     ${jobsReady().length?`<button class="btn jade" id="jobAll" style="margin-top:8px">收晒做完嘢嘅小弟 · ${jobsReady().length} 個</button>`:''}
+     ${S.crew.length?sec('出戰','最勁 5 個得閒嘅自動跟你打，佢哋攻同守計一半加落你度',sqL)+sec('做緊嘢','返嚟就撳收數',jobs)+sec('後備','撳一個派出去、訓練或者遣散',rest)
+       :'<div class="note">未有小弟。喺地圖上撳街頭人物，打贏佢就可以收佢；或者撳「招兵」即刻招一個。</div>'}`,'crew');
+  if($('sendAll')) $('sendAll').onclick=()=>{ const b2=[...JOBH.map(h=>{ const cash=spare.reduce((a,c)=>a+jobReward(c,h).cash,0); return {t:`派 ${spare.length} 個出去 ${h} 個鐘`,s:`約共 $${fmt(cash)}`,c:'jade',f:()=>{ const ms=h*3600000*(hqHas(8)?.8:1); for(const c of spare){ if(c.job||c.inj>now()) continue; c.job={h,until:now()+ms}; cnt('crewjob'); } save(); SFX.coin(); toast(`派咗 ${spare.length} 個小弟出去，${hqHas(8)?`${Math.round(ms/60000)} 分鐘`:`${h} 個鐘`}後返嚟`); closeOv(); openCrew(); }}; }),{t:'返去',c:'ghost',f:closeOv}];
+    openOv(`<h2 style="font-size:19px">派晒後備出去做嘢</h2><div class="note">出戰嗰 ${sq.size} 個會留低幫你打交。做緊嘢嘅小弟唔會出戰。</div>`+cardBtns(b2)); bindCard(b2); };
   $('pack').onclick=()=>{ if(S.cash<pack||S.crew.length>=crewCap()) return; S.cash-=pack; const c=makeCrew(rollRarity(),Math.max(1,S.lv-1),rnd(1e9)); S.crew.push(c); SFX.win(); toast(`招到 ${RAR[c.r].n} ${c.n}！`); save(); openCrew(); };
   on('[data-cw]',d=>crewCard(d.cw));
   if($('jobAll')) $('jobAll').onclick=()=>{ let n=0; for(const c of jobsReady()){ claimJob(c); n++; } SFX.coin(); toast(`${n} 個小弟返嚟交數`); save(); refreshDots(); openCrew(); };
@@ -4159,7 +4176,7 @@ function hud(){
   $('meName').textContent=S.nm; $('meBtn').classList.toggle('gold10',hqHas(10)); $('meRank').innerHTML=`${S.gang.solo?'':`${esc(roleName(S.gang.id,me()))} · ${esc(S.gang.n)} · `}<span>Lv ${S.lv}${S.lv>=MAXLV?` ★${S.ren||0}`:''}</span>`;
   $('xpBar').style.width=(S.lv>=MAXLV?Math.min(100,(S.rx||0)/RENXP*100):Math.min(100,S.xp/xpNeed(S.lv)*100))+'%';
   $('cashTxt').textContent='$'+fmt(S.cash);
-  const bar=(id,v,m)=>{ $(id+'Bar').style.width=Math.min(100,v/m*100)+'%'; $(id+'Txt').textContent=Math.floor(v); };
+  const bar=(id,v,m)=>{ $(id+'Bar').style.width=Math.min(100,v/m*100)+'%'; $(id+'Txt').textContent=`${Math.floor(v)}/${Math.round(m)}`; };
   bar('en',S.en,enMax()); bar('st',S.st,stMax()); bar('hp',S.hp,hpMax());
   { const ft=sec=>sec<60?`${Math.ceil(sec)}秒`:sec<3600?`${Math.ceil(sec/60)}分鐘`:`${Math.floor(sec/3600)}個鐘${Math.ceil(sec%3600/60)}分`;
     const pt=(v,m,per)=>v>=m?'已滿':`${ft((m-v)*per)}後回滿`;
