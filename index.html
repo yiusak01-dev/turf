@@ -744,7 +744,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="d0b075609d";</script>
+<script>window.__BUILD="2476584a54";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=11d5a571"></script>
@@ -4636,8 +4636,8 @@ function openSign(){ const n=(S.sign&&S.sign.n)||0, done=signed(), cur=done?(n+6
   const b2=[{t:done?'今日已經簽咗，聽日再嚟':`簽到 · 開${BOXN[SIGNB[n]]}`,c:'gold',dis:done,f:()=>{ closeOv(); doSign(); }},{t:'遲啲先',c:'ghost',f:closeOv}];
   openOv(`<h2 style="margin:0">📅 每日簽到</h2><div class="note" style="margin:6px 0 0;font-size:13px">每日上線簽一次，即刻開一個簽到箱。漏咗唔會由頭計，7 日一輪。</div>
     <div class="sg7">${cells}</div><div class="sgbase">每日都有：<b>$${fmt(SIGNC)}</b> ＋ <b>精力 +20</b></div>
-    <div style="font-size:12px;color:var(--tx2);text-align:center;margin-top:6px">總共簽咗 ${(S.sign&&S.sign.tot)||0} 日 · <u id="sgOdds" style="cursor:pointer">簽到箱有咩抽</u></div>`+cardBtns(b2));
-  bindCard(b2); $('sgOdds').onclick=signOdds; ov.querySelector('.card').classList.add('tall'); }
+    <div style="font-size:12px;color:var(--tx2);text-align:center;margin-top:6px">總共簽咗 ${(S.sign&&S.sign.tot)||0} 日 · 箱入面可能有錢、強化石、防爆符、補品或者裝備</div>`+cardBtns(b2));
+  bindCard(b2); /* 2026-12-01 user: odds table hidden (free box). Must come back before any paid extra box (月卡) goes on sale */ ov.querySelector('.card').classList.add('tall'); }
 function intro(after){ const P_=[
     ['harbour','凌晨三點，維多利亞港。','霓虹燈下面，每一條街、每一間舖頭，都有人睇。'],
     ['alley','你身上得三百蚊。','冇人識你，冇人罩你。'],
