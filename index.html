@@ -703,7 +703,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="5e949db9df";</script>
+<script>window.__BUILD="fdc3ea24a8";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=11d5a571"></script>
@@ -987,13 +987,18 @@ const baseOf=(o,f)=>{ const it=ITEMS[o.b]; if(o.ba) return o.ba; if(it.god&&it.s
    Everything starts at Lv 0; each level adds 4% to the piece's own base (so a better model stays better), always
    succeeds and only costs money. How high it can go depends on the quality — 普通 10, 精良 15, 稀有 20, 史詩 25,
    傳說 30, 極品 5 more, 神品 40 — and never past your own level. 神品專屬款 level themselves with you for free. */
-const WLP=.04, WLCAP=[10,15,20,25,30], WLC=60, WLS=['w','a','h','p','f'];
+/* v150 (用戶): 神裝 (神品 and 專屬款) are levelled by hand like everything else, up to Lv 40 whatever your own level;
+   price per level grows with the square of the level, so the first levels are cheap and the last ones are the long goal:
+   from Lv 0 to full 普通 ~$7.7K, 精良 ~$32K, 稀有 ~$98K, 史詩 ~$254K, 傳說 ~$586K, 極品傳說 ~$1.1M, 神裝 ~$2.7M
+   (about a day / a week / a month of a busy player's income, measured 2026-12-01) */
+const WLP=.04, WLCAP=[10,15,20,25,30], WLC=20, WLS=['w','a','h','p','f'];
+const isGodGear=o=>!!(o.gp||ITEMS[o.b].god);
 const wlOK=o=>!!o&&!!ITEMS[o.b]&&WLS.includes(ITEMS[o.b].s)&&!!(ITEMS[o.b].a||ITEMS[o.b].d);
-const wlAuto=o=>wlOK(o)&&!!ITEMS[o.b].god;
-const wlMax=o=>o.gp||ITEMS[o.b].god?40:WLCAP[o.q]+(o.jp?5:0);
+const wlAuto=o=>false;
+const wlMax=o=>isGodGear(o)?40:WLCAP[o.q]+(o.jp?5:0);
 const wlOf=o=>!wlOK(o)?0:wlAuto(o)&&o.wl==null?Math.min(S?S.lv:1,40):(o.wl||0);
-const wlTop=o=>Math.min(wlMax(o),S?S.lv:1);
-const wlStep=(o,l)=>Math.round(WLC*(l+1)*QN[o.q].m*(o.gp?1.5:o.jp?1.2:1));
+const wlTop=o=>isGodGear(o)?wlMax(o):Math.min(wlMax(o),S?S.lv:1);
+const wlStep=(o,l)=>Math.round(WLC*(l+1)*(l+1)*QN[o.q].m*(isGodGear(o)?2:o.jp?1.2:1));
 const wlCost=(o,a,b)=>{ let c=0; for(let l=a;l<b;l++) c+=wlStep(o,l); return c; };
 const wlSpent=o=>wlAuto(o)?0:wlCost(o,0,o.wl||0);
 const statAt=(o,l,e)=>Math.round(baseOf(o)*mulOf(o)*(1+WLP*l)*(1+.12*(e==null?(o.e||0):e)));
@@ -3109,7 +3114,7 @@ function wlBox(o){ if(!wlOK(o)) return ''; const l=wlOf(o), mx=wlMax(o), top=wlT
   else if(l>=mx) t=`已經升到滿級。`;
   else if(l>=top) t=`已經升到你嘅等級（Lv ${S.lv}）。你升級之後可以再升佢，最高 Lv ${mx}。`;
   else t=`升 1 級 → Lv ${l+1}：${lab} <b>${iStat(o)} → ${Math.round(iStat(o)*(1+WLP*(l+1))/(1+WLP*l))}</b> · <b style="color:#3ccf91">一定成功</b>${top>l+1?`<br>升到 Lv ${top}：${lab} <b>${iStat(o)} → ${Math.round(iStat(o)*(1+WLP*top)/(1+WLP*l))}</b>`:''}`;
-  return `<div class="wlb"><div class="wlh"><b>裝備等級 <span>Lv ${l}</span></b><small>最高 Lv ${mx}${!wlAuto(o)&&top<mx?` · 而家去到 Lv ${top}（你嘅等級）`:''}</small></div><div class="hpb"><i style="width:${Math.round(100*l/mx)}%"></i></div><div class="wlt">${t}<br><span>每級個底 +4%，同強化分開計。</span></div></div>`; }
+  return `<div class="wlb"><div class="wlh"><b>裝備等級 <span>Lv ${l}</span></b><small>最高 Lv ${mx}${isGodGear(o)?' · 神裝唔受你等級限制':top<mx?` · 而家去到 Lv ${top}（你嘅等級）`:''}</small></div><div class="hpb"><i style="width:${Math.round(100*l/mx)}%"></i></div><div class="wlt">${t}<br><span>每級個底 +4%，同強化分開計。</span></div></div>`; }
 function wlBtns(o){ if(!wlOK(o)||wlAuto(o)) return []; const l=wlOf(o), top=wlTop(o); if(l>=top) return [];
   const one=wlCost(o,l,l+1); let reach=l; while(reach<top&&wlCost(o,l,reach+1)<=S.cash) reach++;
   const out=[{t:`升 1 級 → Lv ${l+1}`,s:`$${fmt(one)} · 一定成功`,c:'jade',dis:S.cash<one,f:()=>wlUp(o,l+1)}];
@@ -4504,7 +4509,7 @@ function showHelp(){
     <div class="note"><b>背包</b>：下面「背包」。撳件裝備會同你用緊嗰件比較，▲ 即係好啲。</div>
     <div class="note"><b>黑市</b>：背包 →「黑市」，買普通裝備同補給（跌打酒、凍檸茶、菠蘿油）。</div>
     <div class="note"><b>合成</b>：背包 →「合成」，3 件一模一樣（同款同品質），夾成 1 件高一級，出嚟係材料嗰個等級最好嘅款。一定成功，只收手工錢。</div>
-    <div class="note"><b>裝備等級</b>：武器、衫、頭、褲、鞋每件都有自己嘅等級，由 Lv 0 開始，撳件裝備就升得。每級個底 +4%，一定成功，只收錢。最高升到：普通 10、精良 15、稀有 20、史詩 25、傳說 30，極品多 5 級，神品 40；但唔可以高過你自己嘅等級。同強化 +0 至 +9 分開計。神品專屬款自動跟你等級升。</div>
+    <div class="note"><b>裝備等級</b>：武器、衫、頭、褲、鞋每件都有自己嘅等級，由 Lv 0 開始，撳件裝備就升得。每級個底 +4%，一定成功，只收錢。最高升到：普通 10、精良 15、稀有 20、史詩 25、傳說 30，極品多 5 級；唔可以高過你自己嘅等級。神裝（神品、專屬款）最高 Lv 40，唔受你等級限制。頭幾級好平，越後越貴。同強化 +0 至 +9 分開計。</div>
     <div class="note"><b>強化</b>：撳件裝備 →「強化」，+1 至 +9。<b>耐久要 100% 先強化得</b>，有損耗就先維修。每級攻擊或防守多 12%。+0 至 +3 搏失手冇損失；+4、+5 失手跌一級；<b>+6 以上失手會跌一級，或者有機會爆，永久冇咗</b>。+1、+2 一定成功，之後越高級越難。+4 起可以加錢用<b>防爆符</b>，失手唔跌級、唔爆。+3 起裝備框會發光（品質色），+6 轉紅色，+9 七彩。</div>
     <div class="note"><b>極品</b>：每件裝備嘅數值都喺品質範圍入面隨機。每件新裝備（搞事、搜查、大茶飯、打交、黑貨箱、懸紅、小弟帶返嚟、合成，連黑市買嘅都計）都有大約 2% 機會係<b>極品</b>（金色「極」字），數值會超過高一級品質嘅最低值，例如極品稀有可以強過普通史詩。攞到會全港彈幕。</div>
     <div class="note"><b>維修</b>：每次用都會蝕耐久，用完能力減半。喺車房、大押、金行整係正價，喺其他地方叫師傅上門要雙倍。<br>${gBtn(['gar','pawn','gold'])}</div>
@@ -4591,7 +4596,7 @@ setInterval(()=>{ if(S&&started) hud(); },400);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ save(); cloudSave(true); } else if(S&&started){ pushPresence(true); setTimeout(()=>pushPresence(true),2500); } });
 
 cam.x=1800; cam.y=4600; cam.z=.06;
-window.__turf={me:()=>me(),runEnh:(o,p)=>runEnh(o,p),curCar:()=>curCar(),carCard:x=>carCard(x),giveItem:o=>giveItem(o),superItem:()=>superItem(),itemPrice:k=>itemPrice(k),dropBox:(...a)=>dropBox(...a),openBox2:(t,p)=>openBox2(t,p),shopCard:k=>shopCard(k),openMtr:()=>openMtr(),titleTick:()=>titleTick(),openTitles:b=>openTitles(b),myTtl:()=>myTtl(),_gp:()=>gearPub(),_cg:g=>cleanGear(g),_gc:u=>gearCard(u),_sh:{kingCheck:(v,b)=>kingCheck(v,b),shareTick:()=>{ shT=0; shareTick(); },giveItem:o=>giveItem(o)},hqTick:()=>hqTick(),openMe:()=>openMe(),gainXP:x=>gainXP(x),gstat,glog,mstat,whTick:()=>{ whT=0; return whTick(); },whLoad,roleFx,rateOf:(v,r)=>rateOf(v,r),get QUESTS(){return QUESTS},questTick,talk,sceneURL,get RDS(){return RDS},get S(){return S},get ENC(){return ENC},get PL(){return PL},get NL(){return NL},V,VM,ST,SM,atkPow,defPow,P,cam,openVenue,doTask,doSearch,doSpecial,dropPk,board,king,isKing,myRank,addPts,collectAll,walkTo,ride,venuesNear,openBag,openRank,openJh,openGang,openTurf,openCrew,openMe,openWallet,computeHolders,joinGang,goSolo,gangMembers,gangCap,roleOf,get gangs(){return gangs},get HOLD(){return HOLD},visiblePeers,openPeer,myKings,simFight,enMax,stMax,box:()=>BOX.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),openBoxAt:i=>openBox(BOX[i]),dropGear,mkItem,equip,fx,fxDirty,wear,repairAll,ride,curBosses,bossState,bossTick,injectBlows(o){ Object.assign(BLOWS,o); rebuildBlows(); bump(); refreshBoss(); },claimKOs,openFoe,brawl,foeOf,simFight,get brawling(){return brawling},raidNow(){raidT=0;}};
+window.__turf={me:()=>me(),_x:()=>({ITEMS,artURL,openOv,cardHead,descHTML,QN,QR,ov}),runEnh:(o,p)=>runEnh(o,p),curCar:()=>curCar(),carCard:x=>carCard(x),giveItem:o=>giveItem(o),superItem:()=>superItem(),itemPrice:k=>itemPrice(k),dropBox:(...a)=>dropBox(...a),openBox2:(t,p)=>openBox2(t,p),shopCard:k=>shopCard(k),openMtr:()=>openMtr(),titleTick:()=>titleTick(),openTitles:b=>openTitles(b),myTtl:()=>myTtl(),_gp:()=>gearPub(),_cg:g=>cleanGear(g),_gc:u=>gearCard(u),_sh:{kingCheck:(v,b)=>kingCheck(v,b),shareTick:()=>{ shT=0; shareTick(); },giveItem:o=>giveItem(o)},hqTick:()=>hqTick(),openMe:()=>openMe(),gainXP:x=>gainXP(x),gstat,glog,mstat,whTick:()=>{ whT=0; return whTick(); },whLoad,roleFx,rateOf:(v,r)=>rateOf(v,r),get QUESTS(){return QUESTS},questTick,talk,sceneURL,get RDS(){return RDS},get S(){return S},get ENC(){return ENC},get PL(){return PL},get NL(){return NL},V,VM,ST,SM,atkPow,defPow,P,cam,openVenue,doTask,doSearch,doSpecial,dropPk,board,king,isKing,myRank,addPts,collectAll,walkTo,ride,venuesNear,openBag,openRank,openJh,openGang,openTurf,openCrew,openMe,openWallet,computeHolders,joinGang,goSolo,gangMembers,gangCap,roleOf,get gangs(){return gangs},get HOLD(){return HOLD},visiblePeers,openPeer,myKings,simFight,enMax,stMax,box:()=>BOX.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),openBoxAt:i=>openBox(BOX[i]),dropGear,mkItem,equip,fx,fxDirty,wear,repairAll,ride,curBosses,bossState,bossTick,injectBlows(o){ Object.assign(BLOWS,o); rebuildBlows(); bump(); refreshBoss(); },claimKOs,openFoe,brawl,foeOf,simFight,get brawling(){return brawling},raidNow(){raidT=0;}};
 Object.assign(window.__turf,{cloudSave:(f,t)=>cloudSave(f,t),codex:()=>{ const items={}; for(const [k,it] of Object.entries(ITEMS)) items[k]={...it,art:artURL(k),ds:IDESC[k]||''};
   const tats={}; for(const [k,t] of Object.entries(TATS)) tats[k]={n:t.n,fx:t.fx,req:t.req,art:artURL(k)};
   const types={}; for(const [k,t] of Object.entries(TYPES)) types[k]={n:t.n,g:t.g,t:t.t,sp:t.sp||'',pk:t.pk||0,heal:t.heal||0,safe:t.safe||0,pawn:t.pawn||0};
