@@ -695,6 +695,80 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 .mysum summary{cursor:pointer;font-weight:900;color:#fff;font-size:14px;list-style:none;display:flex;align-items:center;gap:8px}
 .mysum summary::-webkit-details-marker{display:none}.mysum summary::after{content:'▾';margin-left:auto;color:var(--tx2)}.mysum:not([open]) summary::after{content:'▸'}
 .mysum summary small{font-size:11.5px;color:var(--tx2);font-weight:700}.mysum .fxsum{margin-top:8px}
+
+/* ===== 2026-12-02 TURF Design System v1.0 (黑金, ChatGPT + user) ===== */
+:root{--bg-main:#0B0D10;--bg-panel:#15191E;--bg-2:#20262E;--g:#D4AF68;--g2:#FFD36A;--gb:#806A46;--t1:#F2E8D5;--t2:#9299A3;
+ --gg:linear-gradient(180deg,#FFE6A0 0%,#F5BF49 45%,#C78B23 100%);--gp:linear-gradient(180deg,#252A30 0%,#0D1014 100%);
+ --sheet:#12161b;--card:#1a1f25;--card2:#232a32;--bd:#3a3226;--tx:#F2E8D5;--tx2:#9299A3;--gold:#FFD36A;--line:#806A46;--ink:#15191E}
+.me,.cash,.setb,.fab,.dock nav{background:var(--gp)!important;border:1px solid var(--gb)!important;box-shadow:0 2px 8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,230,160,.08)!important;border-radius:10px!important}
+.pill{background:rgba(13,16,20,.94)!important;border:1px solid var(--gb)!important;border-radius:8px!important}
+.fab{width:50px!important;height:54px!important;color:var(--t1)!important;gap:1px!important;font-size:10.5px!important}
+.fab img.gi{width:28px;height:28px;object-fit:contain;filter:drop-shadow(0 1px 1px #000)}
+.fab.shopf{border-color:var(--g2)!important;box-shadow:0 0 12px rgba(255,211,106,.35),0 2px 8px rgba(0,0,0,.6)!important}
+.fab.shopf .nd{top:-6px;right:-6px}
+.dock nav{border-radius:12px!important;padding:4px!important}
+.dock button{color:var(--t1)!important;font-size:12px!important}
+.dock button .ic{width:34px!important;height:32px!important;background:none!important}
+.dock button img.gi{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 1px 1px #000)}
+.dock button.mid .ring{background:var(--gp)!important;border:1.5px solid var(--g2)!important;box-shadow:0 0 16px rgba(255,211,106,.45)!important}
+.dock button.mid .ring img.gi{width:42px;height:42px}
+.setb img{filter:drop-shadow(0 1px 1px #000)}
+.sheet{background:linear-gradient(180deg,#171b21,#0e1115 60%)!important;border-top:1px solid var(--gb)!important;box-shadow:0 -6px 30px rgba(0,0,0,.7)!important;border-radius:12px 12px 0 0!important}
+.card{background:linear-gradient(180deg,#191d23,#0e1115)!important;border:1px solid var(--gb)!important;box-shadow:0 10px 40px rgba(0,0,0,.7)!important;border-radius:12px!important}
+.card.scene{background:linear-gradient(180deg,rgba(8,10,13,.35),rgba(8,10,13,.92)),var(--scene) center/cover!important}
+.btn{background:var(--gg)!important;color:#2a1a04!important;box-shadow:0 3px 0 #7a5416,inset 0 1px 0 rgba(255,255,255,.5)!important;border-radius:8px!important;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.btn small{color:#5a3d0c!important}
+.btn.alt,.btn.ghost,.btn.jade,.btn.red,.btn.blue{background:var(--bg-2)!important;color:var(--t1)!important;border:1px solid var(--gb)!important;box-shadow:none!important;text-shadow:none}
+.btn.alt small,.btn.ghost small,.btn.jade small,.btn.red small,.btn.blue small{color:var(--t2)!important}
+.btn.gold{background:var(--gg)!important;color:#2a1a04!important}
+.btn:disabled{background:#1c2026!important;color:#5f6670!important;box-shadow:none!important;text-shadow:none}
+.mini{background:var(--bg-2)!important;border:1px solid var(--gb)!important;color:var(--t1)!important;border-radius:6px!important}
+.mini.gold{background:var(--gg)!important;color:#2a1a04!important;border:0!important}
+.note,.kv div{background:#161b20!important;border:1px solid #2a2f36;border-radius:8px!important;color:#cfc8bb!important}
+.btabs button{background:var(--gp)!important;border:1px solid var(--gb)!important;color:var(--t1)!important;border-radius:8px!important}
+.btabs button[aria-pressed="true"],.shsub button.on{background:var(--gg)!important;color:#2a1a04!important;border-color:#C78B23!important;box-shadow:0 0 12px rgba(255,211,106,.3)!important}
+.shsub button,.bf button,.seg button{border-radius:6px!important}
+.bf button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--gg)!important;color:#2a1a04!important}
+.shtop button{border-radius:10px!important;background:var(--gp)!important;border:1px solid var(--gb)!important}
+.shtop .on1{border:1.5px solid var(--g2)!important;box-shadow:0 0 12px rgba(255,211,106,.25)}
+.shgi{background:linear-gradient(180deg,#1c2128,#11151a)!important;border:1px solid #3a3226!important;border-radius:10px!important}
+.shgi img{width:56px!important;height:56px!important}
+.shgi .p{background:#2a2112!important;color:var(--g2)!important}
+.slot{border-radius:10px!important}
+.slot img{object-fit:contain}
+#ov{background:rgba(3,4,6,.88)!important}
+.mysum{background:#161b20!important;border:1px solid #2a2f36!important;border-radius:10px!important}
+.age18{background:#161b20!important;border-color:var(--gb)!important}
+.card .logo{display:block;width:86%;max-width:360px;margin:0 auto 2px;filter:drop-shadow(0 4px 10px #000)}
+.sexpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 4px}
+.sexpick>*{position:relative;height:190px;border-radius:12px;border:1px solid var(--gb);background:radial-gradient(ellipse at 50% 70%,rgba(212,175,104,.14),transparent 70%),#0d1014;color:var(--t1);overflow:hidden;padding:0}
+.sexpick img{position:absolute;left:50%;bottom:26px;height:150px;transform:translateX(-50%);filter:drop-shadow(0 6px 10px #000)}
+.sexpick b{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:15px}
+.sexpick button[aria-pressed="true"]{border:1.5px solid var(--g2);box-shadow:0 0 14px rgba(255,211,106,.35)}
+.sexpick button[aria-pressed="true"] b{color:var(--g2)}
+.sexpick button[aria-pressed="false"] img{opacity:.8}
+.sexpick.need{outline:2px solid #ff3b6b;border-radius:12px}
+/* full-body 背包 */
+.doll2{position:relative;height:460px;border:1px solid var(--gb);border-radius:12px;background:radial-gradient(ellipse at 50% 45%,rgba(212,175,104,.15),transparent 65%),linear-gradient(180deg,#1a1f25,#0e1115);overflow:hidden}
+.doll2 .body{position:absolute;left:50%;bottom:30px;height:84%;max-width:46%;object-fit:contain;object-position:bottom;transform:translateX(-50%);filter:drop-shadow(0 8px 14px #000);pointer-events:none}
+.doll2 .floor{position:absolute;left:50%;bottom:22px;width:44%;height:24px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(rgba(255,211,106,.32),transparent 70%)}
+.doll2 .dlines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.doll2 .dlines line{stroke:rgba(212,175,104,.7);stroke-width:.35;vector-effect:non-scaling-stroke;stroke-width:1.2}
+.doll2 .dlines circle{fill:#FFD36A}
+.doll2 .dp{position:absolute;width:62px}
+.doll2 .dp.l{left:8px}.doll2 .dp.r{right:8px}
+.doll2 .dslot small{display:block;text-align:center;font-size:11px;color:var(--t2);margin-top:2px}
+.dstat{display:flex;justify-content:center;align-items:baseline;gap:14px;flex-wrap:wrap;margin:10px 0 8px;font-weight:700}
+.dstat b{font-size:20px;color:var(--g2);margin-left:4px;font-family:var(--num)}
+.dstat small{flex-basis:100%;text-align:center;color:var(--g);font-size:12px}
+
+.quest{background:linear-gradient(90deg,rgba(42,33,18,.96),rgba(13,16,20,.96))!important;border:1px solid var(--gb)!important;border-radius:10px!important}
+.quest b{color:var(--g2)!important}
+.mseg{background:rgba(13,16,20,.94)!important;border:1px solid var(--gb)!important;border-radius:10px!important}
+.mseg button[aria-pressed="true"]{background:var(--gg)!important;color:#2a1a04!important}
+.feed{background:rgba(13,16,20,.92)!important;border-color:var(--gb)!important}
+#toast{background:#15191E!important;border-color:var(--g2)!important}
+.me img,.me .av{border-radius:8px!important}
 </style>
 </head>
 <body>
@@ -703,7 +777,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
   <div class="bar">
     <button class="me" id="meBtn" aria-label="我嘅資料"><img id="meImg" alt=""><span class="t"><b id="meName">未入會</b><small id="meRank"><span>Lv 1</span></small><span class="xp"><i id="xpBar"></i></span></span><span class="dot" id="meDot" hidden style="top:2px;right:2px"></span></button>
     <button class="cash" id="cashBtn" aria-label="銀行"><i></i><span id="cashTxt">$0</span></button>
-    <button class="setb" id="setBtn" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
+    <button class="setb" id="setBtn" aria-label="設定"><img data-art="icons/n_set" alt="" style="width:26px;height:26px"></button>
   </div>
   <div class="pills">
     <div class="pill" data-rg="en" title="精力：做嘢用"><b style="color:var(--en)">精力</b><span class="m"><i id="enBar" style="background:var(--en)"></i></span><span id="enTxt">0</span></div>
@@ -718,33 +792,33 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
   <button class="quest upd" id="updPill" hidden><b>新</b><span>有新版本，撳一下更新</span><i>更新</i></button>
 </div>
 <div class="side left">
-  <button class="fab" id="chatBtn" aria-label="傾偈"><b>傾</b>傾偈<span class="dot" id="chatDot" hidden style="top:-3px;right:-3px"></span></button>
-  <button class="fab" id="frBtn" aria-label="朋友"><b>友</b>朋友<span class="dot" id="frDot" hidden style="top:-3px;right:-3px"></span></button>
-  <button class="fab" id="missBtn" aria-label="任務"><b>任</b>任務<span class="dot" id="missDot" hidden style="top:-3px;right:-3px"></span></button>
-  <button class="fab" id="logBtn" aria-label="記錄"><b>記</b>記錄<span class="dot" id="logDot" hidden style="top:-3px;right:-3px"></span></button>
+  <button class="fab" id="chatBtn" aria-label="傾偈"><img class="gi" data-art="icons/n_chat" alt="">傾偈<span class="dot" id="chatDot" hidden style="top:-3px;right:-3px"></span></button>
+  <button class="fab" id="frBtn" aria-label="朋友"><img class="gi" data-art="icons/n_fr" alt="">朋友<span class="dot" id="frDot" hidden style="top:-3px;right:-3px"></span></button>
+  <button class="fab" id="missBtn" aria-label="任務"><img class="gi" data-art="icons/n_miss" alt="">任務<span class="dot" id="missDot" hidden style="top:-3px;right:-3px"></span></button>
+  <button class="fab" id="logBtn" aria-label="記錄"><img class="gi" data-art="icons/n_log" alt="">記錄<span class="dot" id="logDot" hidden style="top:-3px;right:-3px"></span></button>
 </div>
 <div class="side">
-  <button class="fab shopf" id="shopBtn" aria-label="商店"><b>舖</b>商店<span class="nd" id="shopNew" hidden>新</span></button>
-  <button class="fab" id="findBtn" aria-label="搵地方"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg><span>搵地方</span></button>
-  <button class="fab" id="mtrBtn" aria-label="搭車出去"><b>車</b>搭車</button>
+  <button class="fab shopf" id="shopBtn" aria-label="商店"><img class="gi" data-art="icons/n_shop" alt="">商店<span class="nd" id="shopNew" hidden>新</span></button>
+  <button class="fab" id="findBtn" aria-label="搵地方"><img class="gi" data-art="icons/n_find" alt=""><span>搵地方</span></button>
+  <button class="fab" id="mtrBtn" aria-label="搭車出去"><img class="gi" data-art="icons/n_taxi" alt="">搭車</button>
   <button class="fab" id="privBtn" aria-label="位置私隱"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path id="privIco" d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="privTxt">公開</span></button>
-  <button class="fab" id="flagBtn" aria-label="插旗開新地盤"><b>旗</b>插旗</button>
-  <button class="fab" id="gpsBtn" aria-label="真實定位"><b style="font-size:13px">GPS</b></button>
+  <button class="fab" id="flagBtn" aria-label="插旗開新地盤"><img class="gi" data-art="icons/n_flag" alt="">插旗</button>
+  <button class="fab" id="gpsBtn" aria-label="真實定位"><img class="gi" data-art="icons/n_gps" alt="">GPS</button>
   <button class="fab" id="centerBtn" aria-label="返去自己位置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
 </div>
 <div class="mseg" id="mapSeg" hidden><button data-mm="key">重點</button><button data-mm="all">全部地方</button><button data-mm="ppl">只睇人</button></div>
 <div class="dock"><nav>
-  <button id="tCrew" style="--c:#3bf0ff"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2.5 20c.6-4 2.8-6 5.5-6s4.9 2 5.5 6M13.5 15.2c.9-.8 1.9-1.2 3-1.2 2.3 0 4 1.7 4.6 5.5"/></svg></span>小弟<span class="bdg" id="crewBdg" hidden></span></button>
-  <button id="tBag" style="--c:#c77dff"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/><path d="M9.5 12.5h5"/></svg></span>背包<span class="bdg" id="bagBdg" hidden></span></button>
-  <button id="tTurf" class="mid" style="--c:#ffd23f"><span class="ring"><svg viewBox="0 0 24 24"><path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/><path d="M8 4.5 12 2l4 2.5" opacity=".6"/></svg></span>地盤<span class="amt" id="turfAmt" hidden></span><span class="dot" id="turfDot" hidden></span></button>
-  <button id="tGang" style="--c:#ff3b6b"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 21V3"/><path d="M5 4h13l-3 4 3 4H5"/></svg></span>字頭<span class="dot" id="gangDot" hidden></span></button>
-  <button id="tRank" style="--c:#7dff6a"><span class="ic"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8 21h8M9.5 17h5"/></svg></span>江湖<span class="dot" id="jhDot" hidden></span></button>
+  <button id="tCrew" style="--c:#3bf0ff"><span class="ic"><img class="gi" data-art="icons/n_crew" alt=""></span>小弟<span class="bdg" id="crewBdg" hidden></span></button>
+  <button id="tBag" style="--c:#c77dff"><span class="ic"><img class="gi" data-art="icons/n_bag" alt=""></span>背包<span class="bdg" id="bagBdg" hidden></span></button>
+  <button id="tTurf" class="mid" style="--c:#ffd23f"><span class="ring"><img class="gi" data-art="icons/n_turf" alt=""></span>地盤<span class="amt" id="turfAmt" hidden></span><span class="dot" id="turfDot" hidden></span></button>
+  <button id="tGang" style="--c:#ff3b6b"><span class="ic"><img class="gi" data-art="icons/n_gang" alt=""></span>字頭<span class="dot" id="gangDot" hidden></span></button>
+  <button id="tRank" style="--c:#7dff6a"><span class="ic"><img class="gi" data-art="icons/n_jh" alt=""></span>江湖<span class="dot" id="jhDot" hidden></span></button>
 </nav></div>
 <div id="sheet" class="sheet" hidden></div>
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="a2e2988180";</script>
+<script>window.__BUILD="504affadc0";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=11d5a571"></script>
@@ -912,11 +986,14 @@ Object.assign(ITEMS,{
   a90:{n:'金龍唐裝',s:'a',d:45,fx:{defp:4,safe:7},p:60000,lv:1,god:1,col:'#b3121a'}, h90:{n:'金剛頭盔',s:'h',d:14,fx:{defp:4,en:4},p:60000,lv:1,god:1},
   p90:{n:'鐵布衫褲',s:'p',d:9,fx:{st:3,defp:2},p:60000,lv:1,god:1}, f90:{n:'風火輪',s:'f',d:5,fx:{walk:65},p:60000,lv:1,god:1},
   j90:{n:'夜明珠',s:'j',fx:{luck:4,inc:3,xp:3},p:60000,lv:1,god:1},
-  r90:{n:'筋斗雲',s:'r',sp:6,fd:1,fly:1,p:60000,lv:1,god:1}, r91:{n:'黃金勞斯萊斯',s:'r',sp:3.4,fd:.5,p:60000,lv:1,god:1}
+  r90:{n:'筋斗雲',s:'r',sp:6,fd:1,fly:1,p:60000,lv:1,god:1}, r91:{n:'黃金豪華房車',s:'r',sp:3.4,fd:.5,p:60000,lv:1,god:1}
 });
 const GODK=['w90','w91','a90','h90','p90','f90','j90','r90','r91'];
 /* 2026-11-30 balance: 小弟 were ~73% of a strong player's attack. Instead of shrinking them, gear counts ×3 (weapon, clothes, hat, pants, shoes)
    and your own level counts 8 a level, so 小弟 drop to about half; everything you fight is raised 45% to match (NPCW). */
+/* 2026-12-02 黑金美術 (ChatGPT, user picked the style): images live in art/ next to the page on the web build;
+   the Claude build inlines them as data URIs (window.__ART, filled in by build.py) */
+const ARTKS=new Set(["av/av0", "av/av1", "av/av10", "av/av11", "av/av12", "av/av13", "av/av14", "av/av15", "av/av2", "av/av3", "av/av4", "av/av5", "av/av6", "av/av7", "av/av8", "av/av9", "body/f0", "body/f1", "body/m0", "body/m1", "icons/a1", "icons/a10", "icons/a10f", "icons/a11", "icons/a11f", "icons/a12", "icons/a12f", "icons/a13", "icons/a13f", "icons/a14", "icons/a14f", "icons/a15", "icons/a15f", "icons/a16", "icons/a16f", "icons/a17", "icons/a17f", "icons/a18", "icons/a18f", "icons/a1f", "icons/a2", "icons/a2f", "icons/a3", "icons/a3f", "icons/a4", "icons/a4f", "icons/a5", "icons/a5f", "icons/a6", "icons/a6f", "icons/a7", "icons/a7f", "icons/a8", "icons/a8f", "icons/a9", "icons/a90", "icons/a90f", "icons/a9f", "icons/bagx", "icons/box0", "icons/box1", "icons/box2", "icons/box3", "icons/box4", "icons/bx1", "icons/bx2", "icons/c1", "icons/c2", "icons/c3", "icons/c4", "icons/c5", "icons/c6", "icons/c7", "icons/c8", "icons/cash", "icons/dust", "icons/ess", "icons/f1", "icons/f1f", "icons/f2", "icons/f20", "icons/f20f", "icons/f21", "icons/f21f", "icons/f22", "icons/f22f", "icons/f23", "icons/f23f", "icons/f2f", "icons/f3", "icons/f3f", "icons/f4", "icons/f4f", "icons/f5", "icons/f5f", "icons/f6", "icons/f6f", "icons/f7", "icons/f7f", "icons/f8", "icons/f8f", "icons/f9", "icons/f90", "icons/f90f", "icons/f9f", "icons/gold", "icons/h1", "icons/h1f", "icons/h2", "icons/h20", "icons/h20f", "icons/h21", "icons/h21f", "icons/h22", "icons/h22f", "icons/h23", "icons/h23f", "icons/h2f", "icons/h3", "icons/h3f", "icons/h4", "icons/h4f", "icons/h5", "icons/h5f", "icons/h6", "icons/h6f", "icons/h7", "icons/h7f", "icons/h8", "icons/h8f", "icons/h9", "icons/h90", "icons/h90f", "icons/h9f", "icons/j1", "icons/j2", "icons/j3", "icons/j4", "icons/j5", "icons/j6", "icons/j7", "icons/j8", "icons/j90", "icons/n_bag", "icons/n_chat", "icons/n_crew", "icons/n_find", "icons/n_flag", "icons/n_fr", "icons/n_gang", "icons/n_gps", "icons/n_jh", "icons/n_log", "icons/n_miss", "icons/n_set", "icons/n_shop", "icons/n_sign", "icons/n_taxi", "icons/n_turf", "icons/p1", "icons/p1f", "icons/p2", "icons/p20", "icons/p20f", "icons/p21", "icons/p21f", "icons/p22", "icons/p22f", "icons/p23", "icons/p23f", "icons/p2f", "icons/p3", "icons/p3f", "icons/p4", "icons/p4f", "icons/p5", "icons/p5f", "icons/p6", "icons/p6f", "icons/p7", "icons/p7f", "icons/p8", "icons/p8f", "icons/p9", "icons/p90", "icons/p90f", "icons/p9f", "icons/pf", "icons/r1", "icons/r2", "icons/r3", "icons/r4", "icons/r5", "icons/r6", "icons/r90", "icons/r91", "icons/recruit", "icons/rename", "icons/signcard", "icons/st1", "icons/st2", "icons/st3", "icons/t1", "icons/t2", "icons/t3", "icons/t4", "icons/t5", "icons/t6", "icons/tix", "icons/tk1", "icons/tk2", "icons/token", "icons/unbind", "icons/w1", "icons/w10", "icons/w11", "icons/w12", "icons/w13", "icons/w14", "icons/w15", "icons/w16", "icons/w17", "icons/w18", "icons/w2", "icons/w20", "icons/w21", "icons/w22", "icons/w23", "icons/w24", "icons/w25", "icons/w26", "icons/w3", "icons/w4", "icons/w5", "icons/w6", "icons/w7", "icons/w8", "icons/w9", "icons/w90", "icons/w91", "logo"]), artSrc=p=>(window.__ART&&window.__ART[p])||('art/'+p+'.webp');
 const GEARK=3, SELFK=8; for(const it of Object.values(ITEMS)) if(['w','a','h','p','f'].includes(it.s)){ if(it.a) it.a*=GEARK; if(it.d) it.d*=GEARK; }
 Object.assign(ITEMS.r90,{ra:40,rd:40}); Object.assign(ITEMS.r91,{ra:60,rd:60});
 Object.assign(ITEMS.r1,{ra:2,rd:2}); Object.assign(ITEMS.r2,{ra:4,rd:4}); Object.assign(ITEMS.r3,{ra:10,rd:8}); Object.assign(ITEMS.r4,{ra:18,rd:18}); Object.assign(ITEMS.r5,{ra:30,rd:25}); Object.assign(ITEMS.r6,{ra:45,rd:45});
@@ -974,6 +1051,13 @@ const tatS=k=>{ S.tatQ=S.tatQ||{}; return S.tatQ[k]||(S.tatQ[k]={q:0,e:0}); };
 function tatFx(k){ const t=TATS[k], g=tatS(k), m=TQM[g.q]*(1+.15*g.e), out={}; for(const [a,b] of Object.entries(t.fx)) out[a]=Math.round(b*m*10)/10; return out; }
 const tatEnhCost=k=>{ const g=tatS(k); return 300*(g.q+1)*(g.e+1); }, tatUpCost=k=>{ const g=tatS(k); return 2000*(g.q+1)*(g.q+1); };
 /* one funny line per item, shown on its card */
+/* 2026-12-02 (用戶) 男女角: 衫、頭、褲、鞋 each have a 女裝 twin (key + 'f'), same numbers, own art, worn only by that sex.
+   The twins are non-enumerable, so every list of ITEMS (drops, 黑市, 圖鑑, 跟款) still sees one catalogue;
+   sexKey() swaps in the twin when an item is made for, or shown to, a female character */
+const SEXSL=['a','h','p','f'], FNAME={h9:'龍頭鳳冠',p20:'阿嬤花底褲',p23:'紅色安全褲',f22:'拖鞋仔'};
+for(const [k,it] of Object.entries(ITEMS)) if(SEXSL.includes(it.s)){ it.sx='m'; Object.defineProperty(ITEMS,k+'f',{value:{...it,sx:'f',n:FNAME[k]||it.n},enumerable:false,configurable:true}); }
+const mySex=()=>(S&&S.sex)||'m', sexKey=k=>S&&S.sex==='f'&&ITEMS[k]&&ITEMS[k].sx==='m'&&ITEMS[k+'f']?k+'f':k;
+const sexOK=o=>{ const x=ITEMS[o.b]; return !x||!x.sx||x.sx===mySex(); };
 const IDESC={"w1": "人字拖一拍落去，對方未痛你自己先笑。", "w2": "阿媽留低嘅傳家寶，見過嘅人都驚。", "w3": "大排檔隨手攞，打完仲可以坐低飲杯嘢。", "w4": "工地執返嚟，簡單直接。", "w5": "香港冇人打棒球，但人人屋企都有支。", "w6": "學人揮兩下，小心打中自己後尾枕。", "w7": "街市師傅借嚟嘅，記得還。", "w8": "夏天切西瓜用，其他時間唔好問。", "w9": "關二哥同款，拎出嚟啲人自動企好。", "w10": "飲完唔好掉，仲有用。", "w11": "落雨遮雨，唔落雨遮仇家。", "w12": "車房師傅嘅心頭好，扭螺絲扭乜都得。", "w13": "甩甩下，連打兩下好順手。", "w14": "一甩就長，好有型。", "w15": "阿媽廚房順手借，煮完飯先還。", "w16": "行山開路專用，真係開山都得。", "w17": "睇得太多日本片嘅後果。", "w18": "一出場，全場靜晒。", "w20": "柄磨尖咗，刷完牙順手自衛。", "w21": "細細條，但插中好痛。", "w22": "炒完小炒皇順手拍落去，有鑊氣。", "w23": "射濕對方，佢分心嗰陣你出手。", "w24": "細個玩到大，終於派上用場。", "w25": "唔知邊度嚟，最好唔好問。", "w26": "一槍散開，邊個近邊個中。", "a1": "茶記標準裝束，出汗都要有型。", "a2": "球隊借嚟，號碼係老大揀嘅。", "a3": "九十年代古惑仔指定動作。", "a4": "夏天著都要扮唔熱。", "a5": "越花越大隻，一睇就知係江湖人。", "a6": "唔靚，但係會救命。", "a7": "條金鏈係重點，件恤衫係附送。", "a8": "著白色就唔可以污糟，所以一定要贏。", "a9": "老大出場服，坐低飲茶都有威。", "a10": "晨運伯伯同款，舒服至上。", "a11": "黑色耐髒，你明㗎啦。", "a12": "喺石屎森林迷彩冇乜用，但係型。", "a13": "冇袖，方便展示紋身。", "a14": "飲宴同講數兩用。", "a15": "有啲重，但值得。", "a16": "一行起嚟後面擺動，電影感十足。", "a17": "唔怕人見，最怕人見唔到。", "a18": "傳說中坐館先夠格著。", "j1": "阿嫲求返嚟，保佑執到好嘢。", "j2": "細細條，戴住出手特別準。", "j3": "泰國帶返嚟，差佬見到都繞路。", "j4": "撞爛咗就係幫你擋咗一劫。", "j5": "粗過手指先叫金頸鏈。", "j6": "打落去有印。", "j7": "收數嗰陣望下錶，對方即刻識做。", "j8": "一伸手，大家就知你係邊個。", "r0": "免費，仲可以減肥。", "r1": "走佬必備。", "r2": "新界行村一流。", "r3": "窄巷穿插，差佬追唔到。", "r4": "終於唔使逼地鐵。", "r5": "引擎聲一響，成條街望住你。", "r6": "塞車？咩係塞車？", "c1": "擦完成身藥油味，但好返。", "c2": "少甜，飲完即刻有精神。", "c3": "咖啡加奶茶，雙重提神。", "c4": "牛油要夠厚，食完有力打多兩場。", "c5": "阿媽煲，飲完乜都好返。", "c6": "人參加老雞燉足四個鐘，打到殘都飲返轉頭。", "c7": "茶餐廳豬扒包，一啖落去成個人醒晒。", "c8": "火腿通粉、煎蛋、牛油多士加杯熱飲，食飽可以打通宵。", "x1": "唔知點解搜到，食咗防守好咗。", "r1": "唔識滑都要攬住，型先。",
  "h1": "反轉戴先夠型。", "h2": "行山釣魚收數都用得。", "h3": "冬天戴，夏天都唔除。", "h4": "一綁上頭就知今晚有嘢做。", "h5": "電單車唔喺度，頭盔照戴。", "h6": "工地借返嚟，掟樽都唔怕。", "h7": "金絲眼鏡加紳士帽，講數先有氣勢。", "h8": "戰場級保護，扑頭都唔痛。", "h9": "坐館先戴得起，金光閃閃。",
  "h20": "沖完涼即刻出嚟打，精神爽利。", "h21": "電掣都未熄，防守一流但睇唔到前面。", "h22": "紅白藍膠袋改，差佬認唔到你。", "h23": "頂住個菠蘿包，肚餓咬一啖。",
@@ -981,6 +1065,7 @@ const IDESC={"w1": "人字拖一拍落去，對方未痛你自己先笑。", "w2
  "p20": "阿爺嘅孖煙通，出手特別快。", "p21": "著住秋褲打交，穩陣。", "p22": "瞓醒就出嚟，精神好好。", "p23": "本命年必備，運氣爆燈。",
  "f1": "白飯魚，香港人嘅集體回憶。", "f2": "走佬必備。", "f3": "飲宴講數都得體。", "f4": "郊野公園行到深水埗。", "f5": "踩落去好大聲，嚇人一流。", "f6": "地盤指定，踢門唔痛。", "f7": "尖到可以當武器。", "f8": "布鞋輕身，行得遠。", "f9": "金光閃閃，邊個都知你到咗。",
  "f20": "啲噠啲噠，未到先聽到，一踢好痛。", "f21": "滑過去收數，快過搭車。", "f22": "行唔快，但一踩落腳背好準。", "f23": "落雨送貨唔怕濕。"};
+for(const k of Object.keys(ITEMS)) if(ITEMS[k+"f"]&&IDESC[k]&&!IDESC[k+"f"]) IDESC[k+"f"]=IDESC[k];
 const descHTML=k=>IDESC[k]?`<div style="color:var(--tx2);font-size:13px;font-style:italic;padding:0 2px">「${IDESC[k]}」</div>`:'';
 /* bag: 背包一 is 30 slots; 背包二 and 背包三 (up to 90) open one slot at a time for cash — later also for 金條 / points */
 const INVCAP=30, BAGMAX=90, BAGPG=30;
@@ -988,7 +1073,7 @@ const invCap=()=>Math.min(BAGMAX,INVCAP+((S&&S.bagX)||0));
 const slotPrice=k=>Math.round(800*Math.pow(1.03,k-1)/10)*10; // k = the k-th extra slot (31st slot = 1)
 let bagPage=0;
 let IID=0;
-function mkItem(b,q,plain,force){ const it=ITEMS[b], Q=QN[q]; const o={id:'i'+now().toString(36)+(IID++).toString(36)+rnd(1296).toString(36),b,q,e:0,fx:[]};
+function mkItem(b,q,plain,force){ b=sexKey(b); const it=ITEMS[b], Q=QN[q]; const o={id:'i'+now().toString(36)+(IID++).toString(36)+rnd(1296).toString(36),b,q,e:0,fx:[]};
   if(it.s!=='j'&&it.s!=='r'){ o.dm=Q.dm; o.dur=Q.dm; } if(it.a||it.d||it.ra){ const R=rollQ2(q,plain?{}:force); o.r=R.r; if(R.jp) o.jp=1; if(R.gp) o.gp=1; }
   if(it.god&&!plain){ o.jp=1; o.gp=1; o.r=Math.round(GPR()*1000)/1000;
   }
@@ -1068,10 +1153,10 @@ function fxText(o){ return iFx(o).map(([k,v])=>fxStr(k,v)).join(' · '); }
 function migrateGear(){ if(!S) return; if(!S.inv){ S.inv=[]; S.eq={}; const own=new Set(['w1','a1']);
     for(const k of Object.keys(S.bag||{})) if(ITEMS[k]&&(ITEMS[k].s==='w'||ITEMS[k].s==='a')&&S.bag[k]>0) own.add(k);
     for(const k of own){ const o=mkItem(k,0,true); o.e=(S.enh&&S.enh[k])||0; S.inv.push(o); if(S.gear[ITEMS[k].s]===k) S.eq[ITEMS[k].s]=o.id; if(ITEMS[k].p>0) delete S.bag[k]; } }
-  for(const s of ['w','a']) if(!eqItem(s)&&!(S.eqOff||{})[s]){ let o=S.inv.find(x=>ITEMS[x.b].s===s); if(!o){ o=mkItem(s+'1',0,true); S.inv.push(o); } S.eq[s]=o.id; S.gear[s]=o.b; }
+  for(const s of ['w','a']) if(!eqItem(s)&&!(S.eqOff||{})[s]){ let o=S.inv.find(x=>ITEMS[x.b].s===s&&sexOK(x)); if(!o){ o=mkItem(s+'1',0,true); S.inv.push(o); } S.eq[s]=o.id; S.gear[s]=o.b; }
   const MAPFX={vamp:['pierce',15],thorn:['st',5],hpr:['safe',null]};
   for(const o of S.inv){ if((o.e||0)>ENHMAX) o.e=ENHMAX; if(o.wl!=null){ if(!wlOK(o)||wlAuto(o)) delete o.wl; else o.wl=clamp(Math.round(+o.wl||0),0,wlMax(o)); } o.fx=(o.fx||[]).map(([k,v])=>MAPFX[k]?[MAPFX[k][0],MAPFX[k][1]==null?Math.min(15,v):MAPFX[k][1]]:[k,v]); } S.tatU=S.tatU||[]; S.pity=S.pity||0; fxDirty(); }
-function equip(o){ const s=ITEMS[o.b].s; S.eq[s]=o.id; if(o.q>=BINDQ) o.eqd=1; /* 2026-11-30: only 史詩 / 傳說 bind when worn (unbind for a fee) */ if(S.eqOff) delete S.eqOff[s]; if(s==='w'||s==='a') S.gear[s]=o.b; fxDirty(); dirtyPlayer(); pushPresence(true); }
+function equip(o){ const s=ITEMS[o.b].s; if(!sexOK(o)){ toast(`${iName(o)}係${ITEMS[o.b].sx==='f'?'女':'男'}裝，你著唔到`); return; } S.eq[s]=o.id; if(o.q>=BINDQ) o.eqd=1; /* 2026-11-30: only 史詩 / 傳說 bind when worn (unbind for a fee) */ if(S.eqOff) delete S.eqOff[s]; if(s==='w'||s==='a') S.gear[s]=o.b; fxDirty(); dirtyPlayer(); pushPresence(true); }
 /* ---- drops ---- */
 const QW=[[80,17,2.7,.3,0],[70,23,5.5,1.3,.2],[58,28,10.5,3,.5],[40,35,18,6,1]];
 /* 執寶運 (2026-11-30): counts up to +50% in total, and helps less the rarer the grade: 稀有 full, 史詩 half, 傳說 a quarter */
@@ -1135,7 +1220,7 @@ function superItem(){ const g=Math.random(), gp=GODOFF?0:SUPERGP; let o; if(g<gp
   S.pity=0; const lab=giveItem(o); const m=`開咗超級爆箱：${iName(o)}！`; feed(m); log(m); return {o,lab,q:4}; }
 const boxSVG=(t,open)=>{ const [c,c2]=BOXC[t]; return `<rect x="18" y="52" width="114" height="66" rx="10" fill="${c}" stroke="#1a1420" stroke-width="4"/>`+(open?`<path d="M22 44 q53-60 112-24 l-4 10 q-52-30 -104 20z" fill="${c2}" stroke="#1a1420" stroke-width="4"/>`:`<path d="M14 56 q61-40 122 0z" fill="${c2}" stroke="#1a1420" stroke-width="4"/>`)
   +`<rect x="18" y="52" width="114" height="12" fill="#00000033"/><rect x="66" y="${open?58:46}" width="18" height="24" rx="4" fill="#ffd23f" stroke="#1a1420" stroke-width="3"/><rect x="38" y="52" width="10" height="66" fill="#00000022"/><rect x="102" y="52" width="10" height="66" fill="#00000022"/>`; };
-const BOXURLC={}; const boxURL=t=>BOXURLC[t]||(BOXURLC[t]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 128">${boxSVG(t)}</svg>`));
+const BOXURLC={}; const boxURL=t=>BOXURLC[t]||(ARTKS.has('icons/box'+t)?(BOXURLC[t]=artSrc('icons/box'+t)):0)||(BOXURLC[t]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 128">${boxSVG(t)}</svg>`));
 const boxBig=(t,open,cls)=>`<svg class="bx ${cls||''}" width="150" height="128" viewBox="0 0 150 128">${boxSVG(t,open)}</svg>`;
 let boxAsk=false;
 function dropBox(src,qw,slot,tier,why){ const b=qw?(tier==null?3:clamp(tier,0,3)):clamp(src,0,3); let t=b; const L=1+Math.min(LUCKCAP,Math.max(0,fx('luck')))/100, r=Math.random();
@@ -1147,6 +1232,18 @@ function dropBox(src,qw,slot,tier,why){ const b=qw?(tier==null?3:clamp(tier,0,3)
 setInterval(()=>{ if(!S||!started||S.matMig||brawling||talking||!ov.hidden||!S.adult) return; S.matMig=1; S.bag=S.bag||{}; S.bag.st1=(S.bag.st1||0)+20; S.bag.st2=(S.bag.st2||0)+3; save();
   const b2=[{t:'去睇分解',c:'gold',f:()=>{ closeOv(); openBag('salv'); }},{t:'知道',c:'ghost',f:closeOv}];
   openOv(`<h2 style="font-size:20px">裝備玩法更新</h2><div class="note"><b>取消合成</b>：好裝備靠跌（打交、做嘢、懸紅、開箱）。<br><b>分解</b>：唔要嘅裝備拆做錢同強化粉，史詩、傳說仲有強化精華，儲夠就合成強化石。<br><b>強化要用石</b>：每次 1 粒，+1 至 +3 用強化石、+4 至 +6 用高級強化石；+1 至 +3 失手唔跌級，+4 起失手會跌級（最多跌返 +3）或者爆；暫時最高 +6；每級加成提高咗（新 +3 等於舊 +5）。<br>你已有嘅裝備、強化同等級全部冇變。送你<b>強化石 ×20</b>、<b>高級強化石 ×3</b>。</div>`+cardBtns(b2)); bindCard(b2); },2500);
+/* 2026-12-02 (用戶): everyone has a sex, picked once. Players from before choose now; if 女, their 衫頭褲鞋 turn into the 女裝 twins,
+   keeping grade, 強化, 等級 and effects — nobody loses anything */
+function sexConvert(sx){ S.sex=sx; if(sx!=='f') return; const cv=o=>{ if(o&&ITEMS[o.b]&&ITEMS[o.b].sx==='m'&&ITEMS[o.b+'f']) o.b=o.b+'f'; };
+  (S.inv||[]).forEach(cv); (S.stash||[]).forEach(cv); for(const s of SEXSL) if(S.gear[s]&&ITEMS[S.gear[s]+'f']) S.gear[s]=S.gear[s]+'f';
+  if(S.seen) for(const k of Object.keys(S.seen)) if(ITEMS[k+'f']&&ITEMS[k].sx==='m') S.seen[k+'f']=(S.seen[k+'f']||0)|S.seen[k];
+  fxDirty(); dirtyPlayer(); }
+setInterval(()=>{ if(!S||!started||S.sex||!S.adult||brawling||talking||!ov.hidden) return;
+  const pick=sx=>{ const b3=[{t:`確定揀${sx==='f'?'女':'男'}角（唔改得）`,c:'gold',f:()=>{ sexConvert(sx); save(); pushPresence(true); closeOv(); toast(sx==='f'?'你而家係女角，身上嘅衫褲鞋頭已經換成女裝':'你而家係男角'); }},{t:'返去揀過',c:'ghost',f:ask}];
+    openOv(`<h2 style="font-size:20px">確定揀${sx==='f'?'女':'男'}角？</h2><div class="note">揀咗之後<b>唔可以再改</b>。${sx==='f'?'你現有嘅衫、頭、褲、鞋會即刻換成對應嘅女裝款，品質、強化、等級、特效全部保留。':'你現有嘅裝備唔會變。'}</div>`+cardBtns(b3)); bindCard(b3); };
+  const ask=()=>{ const b2=[{t:'男角',c:'gold',f:()=>pick('m')},{t:'女角',c:'gold',f:()=>pick('f')}];
+    openOv(`<h2 style="font-size:20px">揀你嘅角色</h2><div class="sexpick">${[['m','男'],['f','女']].map(([k,n])=>`<div><img src="${artSrc('body/'+k+'0')}" alt=""><b>${n}</b></div>`).join('')}</div><div class="note">而家分男角女角：男女各有自己嘅衫、頭、褲、鞋，唔可以互相著。武器、飾物、載具、紋身通用。<b>揀咗唔改得。</b></div>`+cardBtns(b2)); bindCard(b2); };
+  ask(); },3000);
 /* 2026-12-01 (用戶): 18+ only. New characters tick it when they start; players from before are asked once */
 setInterval(()=>{ if(!S||!started||S.adult||brawling||talking||!ov.hidden) return;
   const b2=[{t:'我已滿 18 歲',c:'gold',f:()=>{ S.adult=now(); save(); closeOv(); }},{t:'我未滿 18 歲',c:'ghost',f:()=>{ openOv(`<h2>唔好意思</h2><div class="note">爭地盤有黑社會、打鬥題材，只供 18 歲或以上人士玩。多謝你嘅支持，等你夠 18 歲再嚟玩！</div>`); }}];
@@ -1398,11 +1495,14 @@ function avatarSVG(seed,bg,jacket,chainOn,opt){
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${h}</svg>`;
 }
 const AVC=new Map();
-function avatarURL(seed,bg,jacket,chain,opt){ const k=seed+'|'+bg+'|'+(jacket||'')+'|'+chain+(opt?JSON.stringify(opt):''); let u=AVC.get(k); if(!u){ u='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(avatarSVG(seed,bg,jacket,chain,opt)); AVC.set(k,u); if(AVC.size>600) AVC.delete(AVC.keys().next().value); } return u; }
+/* 2026-12-02 寫實頭像 (16, ChatGPT): picked from the seed; players get one of their own sex */
+const AVF=[1,5,8,10,13], AVM=[0,2,3,4,6,7,9,11,12,14,15], hashS=x=>{ let h=0; for(const ch of String(x)) h=(h*31+ch.charCodeAt(0))>>>0; return h; };
+const portrait=(seed,sex)=>{ const L=sex==='f'?AVF:sex==='m'?AVM:null, i=L?L[hashS(seed)%L.length]:hashS(seed)%16; return ARTKS.has('av/av'+i)?artSrc('av/av'+i):null; };
+function avatarURL(seed,bg,jacket,chain,opt){ { const pu=portrait(seed,opt&&opt.sex); if(pu) return pu; } const k=seed+'|'+bg+'|'+(jacket||'')+'|'+chain+(opt?JSON.stringify(opt):''); let u=AVC.get(k); if(!u){ u='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(avatarSVG(seed,bg,jacket,chain,opt)); AVC.set(k,u); if(AVC.size>600) AVC.delete(AVC.keys().next().value); } return u; }
 const IMGC=new Map();
 function imgOf(u){ let im=IMGC.get(u); if(!im){ im=new Image(); im.src=u; IMGC.set(u,im); if(IMGC.size>400) IMGC.delete(IMGC.keys().next().value); } return im; }
-const meURL=()=>{ const a=ITEMS[S.gear.a]||ITEMS.a1; return avatarURL('boss'+S.nm,S.gang.c,a.col,!!a.chain); };
-function peerURL(pr){ const a=ITEMS[pr.ar]||ITEMS.a1; return avatarURL('boss'+str(pr.nm,16),okColor(pr.c),a.col,!!a.chain); }
+const meURL=()=>{ const a=ITEMS[S.gear.a]||ITEMS.a1; return portrait('boss'+S.nm,mySex())||avatarURL('boss'+S.nm,S.gang.c,a.col,!!a.chain); };
+function peerURL(pr){ const a=ITEMS[pr.ar]||ITEMS.a1; return portrait('boss'+str(pr.nm,16),pr.sx==='f'||/f$/.test(pr.ar||'')?'f':'m')||avatarURL('boss'+str(pr.nm,16),okColor(pr.c),a.col,!!a.chain); }
 
 /* ================= crew ================= */
 function makeCrew(r,lv,seed){ const R=prng(hash(seed)); const base=RAR[r].lo+R()*(RAR[r].hi-RAR[r].lo);
@@ -1692,7 +1792,7 @@ const mineSave=()=>!S||!S.uid||S.uid===MYID;
 let lastSig='';
 async function flushPlayer(force){ if(!DB||!MYID||!S||!mineSave()) return; if(!force&&((!pDirty&&now()-lastPW<300000)||now()-lastPW<10000)) return; pDirty=false;
   const p={}; for(const [k,n] of Object.entries(S.pts)) if(n>0) p[k]=Math.round(n);
-  const doc={tt:myTtlId(),nm:S.nm,gid:S.gang.id,g:S.gang.n,c:S.gang.c,lv:S.lv,rep:S.rep,ar:S.gear.a,w:S.gear.w,wq:(eqItem('w')||{q:0}).q,aq:(eqItem('a')||{q:0}).q,d:defPow(),a:atkPow(),hp:Math.round(S.hp),hm:hpMax(),hs:S.hosp>now()?S.hosp:0,cn:S.crew.length,k:myKings().length,don:Math.round(S.don||0),gep:S.gang.solo?0:(S.gang.ep||0),bx:(S.bxo||[]).slice(-30),sfd:(S.sfd||[]).filter(e=>e[1]>now()).slice(-10),sp:Object.fromEntries(Object.entries(S.spts||{}).sort((a,b)=>b[1]-a[1]).slice(0,50)),sfw:(S.sfw||[]).slice(-60),fr:(S.fr||[]).slice(-100),jt:S.jt||0,kk:(S.kk||[]).slice(-30),gd:Object.fromEntries(Object.entries(S.guard||{}).filter(([,u])=>u>now()).slice(0,60)),gs:S.gang.solo||!S.gst?null:{k:S.gst.k,c:S.gst.c,d:S.gst.d},iv:S.invBy||'',ge:gearPub(),gl:S.gang.solo?[]:(S.gl||[]).slice(-15),p,t:now()};
+  const doc={tt:myTtlId(),nm:S.nm,gid:S.gang.id,g:S.gang.n,c:S.gang.c,lv:S.lv,rep:S.rep,sx:mySex(),ar:S.gear.a,w:S.gear.w,wq:(eqItem('w')||{q:0}).q,aq:(eqItem('a')||{q:0}).q,d:defPow(),a:atkPow(),hp:Math.round(S.hp),hm:hpMax(),hs:S.hosp>now()?S.hosp:0,cn:S.crew.length,k:myKings().length,don:Math.round(S.don||0),gep:S.gang.solo?0:(S.gang.ep||0),bx:(S.bxo||[]).slice(-30),sfd:(S.sfd||[]).filter(e=>e[1]>now()).slice(-10),sp:Object.fromEntries(Object.entries(S.spts||{}).sort((a,b)=>b[1]-a[1]).slice(0,50)),sfw:(S.sfw||[]).slice(-60),fr:(S.fr||[]).slice(-100),jt:S.jt||0,kk:(S.kk||[]).slice(-30),gd:Object.fromEntries(Object.entries(S.guard||{}).filter(([,u])=>u>now()).slice(0,60)),gs:S.gang.solo||!S.gst?null:{k:S.gst.k,c:S.gst.c,d:S.gst.d},iv:S.invBy||'',ge:gearPub(),gl:S.gang.solo?[]:(S.gl||[]).slice(-15),p,t:now()};
   const sig=JSON.stringify({...doc,t:0,hp:Math.round(10*doc.hp/Math.max(1,doc.hm))});
   if(!force&&sig===lastSig&&now()-lastPW<300000) return; lastSig=sig; lastPW=now();
   try{ await DB.doc('players/'+MYID).set(doc); }catch(e){ dbFail(); } }
@@ -1706,7 +1806,7 @@ function syncFlags(all){
   for(const v of V.slice()) if(v.k==='flag'&&!want.has(v.id)) removeVenue(v.id);
 }
 function cleanPlayer(d){ const p={}; if(d.p&&typeof d.p==='object'){ let n=0; for(const [k,v] of Object.entries(d.p)){ if(n++>500) break; const x=num(v,0,1e7); if(x>0) p[k]=x; } }
-  return {tt:str(d.tt,40),nm:str(d.nm,16)||'無名',gid:str(d.gid,64),g:str(d.g,16),c:okColor(d.c),lv:Math.round(num(d.lv,1,40)),rep:Math.round(num(d.rep,0,1e6)),ar:str(d.ar,4),w:str(d.w,4),wq:Math.round(num(d.wq,0,4)),aq:Math.round(num(d.aq,0,4)),d:num(d.d,0,1e5),a:d.a!=null?num(d.a,0,1e5):null,hp:d.hp!=null?num(d.hp,0,1e4):null,hm:d.hm!=null?num(d.hm,1,1e4):null,hs:num(d.hs,0,1e15),cn:Math.round(num(d.cn,0,200)),k:Math.round(num(d.k,0,1e4)),don:num(d.don,0,1e12),gep:num(d.gep,0,1e15),bx:(Array.isArray(d.bx)?d.bx.slice(-30):[]).map(x=>str(x,40)),sp:(()=>{ const o={}; if(d.sp&&typeof d.sp==='object') for(const [k,v] of Object.entries(d.sp).slice(0,50)){ const x=num(v,0,1e7); if(x>0) o[str(k,80)]=x; } return o; })(),sfd:(Array.isArray(d.sfd)?d.sfd.slice(-10):[]).filter(Array.isArray).map(e=>[str(e[0],80),num(e[1],0,1e15)]),sfw:(Array.isArray(d.sfw)?d.sfw.slice(-60):[]).filter(Array.isArray).map(e=>{ const sh={}; if(e[5]&&typeof e[5]==='object') for(const [k,v] of Object.entries(e[5]).slice(0,60)) sh[str(k,64)]=num(v,0,1); return [str(e[0],80),num(e[1],0,1e15),str(e[2],64),str(e[3],16),okColor(e[4]),sh]; }),fr:(Array.isArray(d.fr)?d.fr.slice(-100):[]).map(x=>str(x,64)),jt:num(d.jt,0,1e15),kk:(Array.isArray(d.kk)?d.kk.slice(-30):[]).filter(Array.isArray).map(k=>[str(k[0],64),num(k[1],0,1e15)]),gd:(()=>{ const o={}; if(d.gd&&typeof d.gd==='object') for(const [k,v] of Object.entries(d.gd).slice(0,60)){ const x=num(v,0,1e15); if(x>Date.now()) o[str(k,80)]=x; } return o; })(),gs:(()=>{ const g=d.gs; if(!g||typeof g!=='object') return null; const o={k:str(g.k,90),c:num(g.c,0,1e9),d:{}}; if(g.d&&typeof g.d==='object') for(const [k,v] of Object.entries(g.d).slice(0,10)) if(Array.isArray(v)) o.d[Math.round(num(k,0,1e7))]=v.slice(0,7).map(x=>num(x,0,1e9)); return o; })(),iv:str(d.iv,64),ge:cleanGear(d.ge),gl:(Array.isArray(d.gl)?d.gl.slice(-15):[]).filter(Array.isArray).map(e=>[num(e[0],0,1e15),str(e[1],60),str(e[2],8),num(e[3],0,1e4)]),p,t:num(d.t,0,1e15)}; }
+  return {tt:str(d.tt,40),nm:str(d.nm,16)||'無名',gid:str(d.gid,64),g:str(d.g,16),c:okColor(d.c),lv:Math.round(num(d.lv,1,40)),rep:Math.round(num(d.rep,0,1e6)),sx:d.sx==='f'?'f':'m',ar:str(d.ar,4),w:str(d.w,4),wq:Math.round(num(d.wq,0,4)),aq:Math.round(num(d.aq,0,4)),d:num(d.d,0,1e5),a:d.a!=null?num(d.a,0,1e5):null,hp:d.hp!=null?num(d.hp,0,1e4):null,hm:d.hm!=null?num(d.hm,1,1e4):null,hs:num(d.hs,0,1e15),cn:Math.round(num(d.cn,0,200)),k:Math.round(num(d.k,0,1e4)),don:num(d.don,0,1e12),gep:num(d.gep,0,1e15),bx:(Array.isArray(d.bx)?d.bx.slice(-30):[]).map(x=>str(x,40)),sp:(()=>{ const o={}; if(d.sp&&typeof d.sp==='object') for(const [k,v] of Object.entries(d.sp).slice(0,50)){ const x=num(v,0,1e7); if(x>0) o[str(k,80)]=x; } return o; })(),sfd:(Array.isArray(d.sfd)?d.sfd.slice(-10):[]).filter(Array.isArray).map(e=>[str(e[0],80),num(e[1],0,1e15)]),sfw:(Array.isArray(d.sfw)?d.sfw.slice(-60):[]).filter(Array.isArray).map(e=>{ const sh={}; if(e[5]&&typeof e[5]==='object') for(const [k,v] of Object.entries(e[5]).slice(0,60)) sh[str(k,64)]=num(v,0,1); return [str(e[0],80),num(e[1],0,1e15),str(e[2],64),str(e[3],16),okColor(e[4]),sh]; }),fr:(Array.isArray(d.fr)?d.fr.slice(-100):[]).map(x=>str(x,64)),jt:num(d.jt,0,1e15),kk:(Array.isArray(d.kk)?d.kk.slice(-30):[]).filter(Array.isArray).map(k=>[str(k[0],64),num(k[1],0,1e15)]),gd:(()=>{ const o={}; if(d.gd&&typeof d.gd==='object') for(const [k,v] of Object.entries(d.gd).slice(0,60)){ const x=num(v,0,1e15); if(x>Date.now()) o[str(k,80)]=x; } return o; })(),gs:(()=>{ const g=d.gs; if(!g||typeof g!=='object') return null; const o={k:str(g.k,90),c:num(g.c,0,1e9),d:{}}; if(g.d&&typeof g.d==='object') for(const [k,v] of Object.entries(g.d).slice(0,10)) if(Array.isArray(v)) o.d[Math.round(num(k,0,1e7))]=v.slice(0,7).map(x=>num(x,0,1e9)); return o; })(),iv:str(d.iv,64),ge:cleanGear(d.ge),gl:(Array.isArray(d.gl)?d.gl.slice(-15):[]).filter(Array.isArray).map(e=>[num(e[0],0,1e15),str(e[1],60),str(e[2],8),num(e[3],0,1e4)]),p,t:num(d.t,0,1e15)}; }
 const today=()=>Math.floor((now()+8*3600000)/86400000);
 let subChat=null;
 /* ================= cloud save: progress follows the player's account ================= */
@@ -1872,7 +1972,7 @@ function sendPres(name,r,body,minGap,force){ const k=JSON.stringify(body), o=PSE
 function pushPresence(force){ if(!S||!mineSave()||(!force&&now()-lastPres<500)) return; lastPres=now();
   if(ROOM&&wantCells().mine!==myCell) syncRooms();
   let x=P.x,y=P.y; if(GPS.on){ x=Math.round(x/100)*100; y=Math.round(y/100)*100; }
-  const base={u:SID,uid:MYID,tt:myTtlId(),nm:S.nm,gid:S.gang.id,g:S.gang.n,c:S.gang.c,lv:S.lv,d:defPow(),ar:S.gear.a,w:S.gear.w,r:S.gear.r||'r0',gl:hqHas(10)?1:0};
+  const base={u:SID,uid:MYID,tt:myTtlId(),nm:S.nm,gid:S.gang.id,g:S.gang.n,c:S.gang.c,lv:S.lv,d:defPow(),sx:mySex(),ar:S.gear.a,w:S.gear.w,r:S.gear.r||'r0',gl:hqHas(10)?1:0};
   const full={...base,x:Math.round(x),y:Math.round(y)}, [fx_,fy_]=fuzzXY(P.x,P.y), rough={...base,x:fx_,y:fy_,fz:1};
   const none={u:SID,uid:null,x:null,y:null,nm:null,gid:null,g:null,c:null,lv:null,d:null,ar:null,w:null};
   for(const [n,rec] of CROOMS) sendPres(n,rec.r,n===myCell&&showStrangers()?rough:none,3000,force);
@@ -2204,8 +2304,8 @@ function drawEnc(t){
   for(const e of ENC){ const x=sx(e.x), y=sy(e.y); if(x<-40||x>Wd+40||y<-40||y>Ht+40) continue;
     const b=Math.sin(t/250+e.ph)*3, s=32;
     ctx.fillStyle='rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x,y+s*.55,s*.4,s*.13,0,0,7); ctx.fill();
-    const im=imgOf(crewURL(e.c)); if(im.complete&&im.naturalWidth) ctx.drawImage(im,x-s/2,y-s/2-6+b,s,s);
-    if(e.c.r>=2){ ctx.strokeStyle=RAR[e.c.r].c; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(x,y-6+b,s*.66,0,7); ctx.stroke(); } }
+    const im=imgOf(crewURL(e.c)); roundAvatar(im,x,y-6+b,s*.5,e.c.r>=2?RAR[e.c.r].c:'#806A46');
+    if(e.c.r>=2){ ctx.strokeStyle=RAR[e.c.r].c; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(x,y-6+b,s*.72,0,7); ctx.stroke(); } }
 }
 /* players standing on the same spot fan out in a small ring so each can be tapped */
 function peerSpots(){ const L=visiblePeers(true).map(pr=>({pr,x:sx(pr.x),y:sy(pr.y)})), used=new Set();
@@ -2244,6 +2344,14 @@ function drawMarker(x,y,o){ const {im,ride,ang,moving,t,size,ring,alpha,glow}=o,
   if(!ride||ride==='r0'||ride==='r1'){ // on foot: heading beam + round avatar
     if(ang!=null){ const g=ctx.createRadialGradient(x,y,r*.8,x,y,r*3); g.addColorStop(0,'rgba(66,165,255,.75)'); g.addColorStop(1,'rgba(66,165,255,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(x,y); ctx.arc(x,y,r*3,ang-.55,ang+.55); ctx.closePath(); ctx.fill(); }
     roundAvatar(im,x,y-(moving?Math.abs(Math.sin(t/140))*3:0),r,ring,alpha); return {top:y-r-4}; }
+  if(ARTKS.has('icons/'+ride)){ /* 2026-12-02 (用戶): 載具 on the map use the new art; turns left / right only, like most 3/4-view map games */
+    const im2=imgOf(artURL(ride)), air=ride==='r6'||ride==='r90', W2=size*(air?2.3:ride==='r1'||ride==='r2'||ride==='r3'?1.75:2.05),
+      flip=ang!=null&&Math.cos(ang)<0, bob=moving?Math.abs(Math.sin(t/120))*2:0, fly=air?10+Math.sin(t/300)*3:0;
+    ctx.save(); ctx.globalAlpha=(alpha==null?1:alpha)*.45; ctx.fillStyle='#000'; ctx.beginPath(); ctx.ellipse(x,y+W2*.2,W2*.34,W2*.09,0,0,7); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.globalAlpha=alpha==null?1:alpha; ctx.translate(x,y-bob-fly); if(flip) ctx.scale(-1,1); ctx.shadowColor='rgba(0,0,0,.5)'; ctx.shadowBlur=6;
+    if(im2.complete&&im2.naturalWidth) ctx.drawImage(im2,-W2/2,-W2*.62,W2,W2); ctx.restore();
+    if(moving&&!air){ const d=flip?1:-1; for(let i=0;i<3;i++){ const ph=((t/300)+i/3)%1; ctx.globalAlpha=.35*(1-ph); ctx.fillStyle='#d9d4cc'; ctx.beginPath(); ctx.arc(x+d*(W2*.36+ph*14),y+W2*.12-ph*4,3+ph*5,0,7); ctx.fill(); } ctx.globalAlpha=1; }
+    const br=r*.62, bx=x, by=y-W2*.5-bob-fly; roundAvatar(im,bx,by,br,ring,alpha); return {top:by-br-4,badge:[bx,by,br]}; }
   const L=size*(ride==='r6'?1.9:ride==='r4'||ride==='r5'?1.55:1.75);
   ctx.save(); ctx.globalAlpha=alpha==null?1:alpha; ctx.translate(x,y); ctx.rotate((ang==null?-Math.PI/2:ang)+Math.PI/2);
   ctx.shadowColor='rgba(0,0,0,.5)'; ctx.shadowBlur=8; ctx.shadowOffsetY=3; ctx.scale(L,L); vehTop(ride,t,moving); ctx.restore();
@@ -3035,7 +3143,7 @@ MISC_ART.pf=`<rect x="14" y="6" width="36" height="52" rx="4" fill="#f4e4b0" str
 MISC_ART.st3=`<path d="M32 4l22 16-8 32H18L10 20z" fill="#ffd23f" stroke="#1a1420" stroke-width="3"/><path d="M32 4l-8 16h16z" fill="#fff6c2"/><path d="M10 20h44" stroke="#1a1420" stroke-width="2"/><path d="M24 20l8 32 8-32" fill="none" stroke="#1a1420" stroke-width="2"/><path d="M52 6l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ff3b6b"/><path d="M12 46l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" fill="#3bf0ff"/>`;
 MISC_ART.tk1=`<rect x="8" y="16" width="48" height="32" rx="6" fill="#3bf0ff" stroke="#1a1420" stroke-width="3"/><path d="M42 16v32" stroke="#1a1420" stroke-width="2.5" stroke-dasharray="3 3"/><rect x="14" y="23" width="22" height="5" rx="2" fill="#1a1420"/><rect x="14" y="32" width="15" height="4" rx="2" fill="#1a142099"/><circle cx="49" cy="32" r="4" fill="#1a1420"/>`;
 MISC_ART.tk2=`<rect x="10" y="30" width="44" height="16" rx="5" fill="#e0393e" stroke="#1a1420" stroke-width="3"/><path d="M18 30l5-10h18l5 10z" fill="#e0393e" stroke="#1a1420" stroke-width="3"/><rect x="25" y="13" width="14" height="6" rx="2" fill="#ffd23f" stroke="#1a1420" stroke-width="2"/><path d="M24 22h16l3 7H21z" fill="#bfe6ff"/><circle cx="20" cy="47" r="5" fill="#2a2333" stroke="#1a1420" stroke-width="2.5"/><circle cx="44" cy="47" r="5" fill="#2a2333" stroke="#1a1420" stroke-width="2.5"/>`;
-function artURL(k){ if(ARTC[k]) return ARTC[k]; const it=ITEMS[k];
+function artURL(k){ if(ARTC[k]) return ARTC[k]; if(ARTKS.has('icons/'+k)) return ARTC[k]=artSrc('icons/'+k); const it=ITEMS[k];
   if(it&&it.s==='w'&&!it.god) return ARTC[k]=wpnURL(k);
   let inner=''; if(it&&it.god&&MISC_ART[k]) inner=MISC_ART[k]; else if(TAT_ART[k]) inner=tatSVG(k); else if(A_ART[k]) inner=clothSVG(A_ART[k][0],A_ART[k][1],A_ART[k][2]); else if(MISC_ART[k]) inner=MISC_ART[k];
   else inner=`<circle cx="32" cy="32" r="22" fill="#3a3145"/><text x="32" y="40" font-size="22" font-weight="900" text-anchor="middle" fill="#fff">${(it&&it.n||'?')[0]}</text>`;
@@ -3047,7 +3155,7 @@ const enhCostI=o=>Math.round(Math.max(100,Math.max(60,ITEMS[o.b].p)*(1+.5*o.q)*.
 let bagFilter='all';
 /* compare with what is worn in the same slot */
 function fxMap(o){ const m={}; if(o) for(const [k,v] of iFx(o)) m[k]=(m[k]||0)+v; return m; }
-function upgradeOf(o){ const s=ITEMS[o.b].s; if(!isGear(s)||Object.values(S.eq).includes(o.id)) return 0; const cur=eqItem(s); if(!cur) return 1;
+function upgradeOf(o){ const s=ITEMS[o.b].s; if(!sexOK(o)) return 0; if(!isGear(s)||Object.values(S.eq).includes(o.id)) return 0; const cur=eqItem(s); if(!cur) return 1;
   if(s==='j'){ const a=fxMap(o), b=fxMap(cur); const sc=m=>Object.values(m).reduce((x,y)=>x+y,0); return sc(a)>sc(b)?1:sc(a)<sc(b)?-1:0; }
   const d=iStat(o)-iStat(cur); return d>0?1:d<0?-1:0; }
 function compareHTML(o){ const s=ITEMS[o.b].s, cur=eqItem(s); if(Object.values(S.eq).includes(o.id)) return '';
@@ -3107,13 +3215,17 @@ function openBag(tab){ if(tab) bagTab=tab; if(bagTab==='craft') bagTab='salv'; i
     const sl=s=>{ const o=eqItem(s); return `<div class="dslot ${bagFilter===s?'pick':''}">${o?tileHTML(o,{attr:`data-slotf="${s}"`}):`<button class="slot empty" data-slotf="${s}"><span>＋</span></button>`}<small>${SLOTN[s]}</small></div>`; };
     const car=S.gear.r||'r0', tslot=(sl,lbl)=>{ const k=S.eq[sl]&&TATS[S.eq[sl]]?S.eq[sl]:null, g=k?tatS(k):null; return `<div class="dslot">${k?keyTile(k,{c:QN[g.q].c,e:g.e,attr:`data-tat-open="${sl}"`,tag:g.e?'+'+g.e:''}):`<button class="slot empty" data-tat-open="${sl}"><span>＋</span></button>`}<small>${lbl}</small></div>`; };
     const bs=bestSet();
-    body=`<div class="doll">
-      <div class="dcol">${sl('h')}${sl('a')}${sl('p')}${sl('f')}</div>
-      <div class="hero"><img src="${meURL()}" alt=""><div class="hstat"><span>攻 <b>${atkPow()}</b></span><span>守 <b>${defPow()}</b></span></div><div class="pow">戰力 <b>${power()}</b></div><small>${(t=>t?esc(ttlTxt(t))+' · ':'')(myTtl())}Lv ${S.lv}</small>
-        <button class="mini ${bs.length?'gold':''}" id="bestOn" ${bs.length?'':'disabled'}>${bs.length?`著最好嘅（${bs.length} 件）`:'已經著緊最好'}</button>
-        <div class="dslot">${(c=>c?tileHTML(c,{attr:'data-car-open="1"',noCmp:1}):keyTile(car,{c:'#4aa8ff',attr:'data-car-open="1"'}))(curCar())}<small>載具</small></div></div>
-      <div class="dcol">${sl('w')}${sl('j')}${tslot('t','紋身一')}${tslot('t2','紋身二')}</div>
-    </div>`;
+    /* 2026-12-02 (用戶): full-body character in the middle, every slot next to where it sits on the body (gold line to the spot) */
+    const top=eqItem('a'), boss=top&&top.q>=3, bodyU=artSrc('body/'+mySex()+(boss?'1':'0'));
+    const P_=[['h',0,3,47,11],['a',0,26,46,30],['p',0,49,47,55],['f',0,72,45,92],['j',1,3,52,22],['t',1,22,58,30],['w',1,41,61,51],['t2',1,60,40,34],['r',1,79,55,96]];
+    const slotOf=k=>k==='t'?tslot('t','紋身一'):k==='t2'?tslot('t2','紋身二'):k==='r'?`<div class="dslot">${(c=>c?tileHTML(c,{attr:'data-car-open="1"',noCmp:1}):keyTile(car,{c:'#4aa8ff',attr:'data-car-open="1"'}))(curCar())}<small>載具</small></div>`:sl(k);
+    const filled=k=>k==='t'||k==='t2'?!!(S.eq[k]&&TATS[S.eq[k]]):k==='r'?!!curCar():!!eqItem(k);
+    body=`<div class="doll2"><div class="floor"></div><img class="body" src="${bodyU}" alt="">
+      <svg class="dlines" viewBox="0 0 100 100" preserveAspectRatio="none">${P_.filter(([k])=>filled(k)).map(([k,side,y,bx,by])=>`<line x1="${side?80:20}" y1="${y+8}" x2="${bx}" y2="${by}"/><circle cx="${bx}" cy="${by}" r=".9"/>`).join('')}</svg>
+      ${P_.map(([k,side,y])=>`<div class="dp ${side?'r':'l'}" style="top:${y}%">${slotOf(k)}</div>`).join('')}
+    </div>
+    <div class="dstat"><span>攻<b>${atkPow()}</b></span><span>守<b>${defPow()}</b></span><span>戰力<b>${power()}</b></span><small>${(t=>t?esc(ttlTxt(t))+' · ':'')(myTtl())}Lv ${S.lv}</small></div>
+    <button class="btn ${bs.length?'':'ghost'}" id="bestOn" ${bs.length?'':'disabled'} style="min-height:42px;margin-bottom:4px">${bs.length?`著最好嘅（${bs.length} 件）`:'已經著緊最好'}</button>`;
     /* 全身加成 (2026-11-30, asked for after seeing it on other players): every effect from what you wear and your tattoos, added up */
     { fx('crit'); const tot=Object.entries(FXC||{}).filter(([k,v])=>FXN[k]&&v); const lk=(FXC||{}).luck||0;
       body+=`<details class="mysum" ${SET.sumOff?'':'open'}><summary>全身加成<small>${tot.length?`${tot.length} 樣`:'未有特效'}</small></summary><div class="fxsum">${tot.sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="fxc">${fxStr(k,Math.round(v*10)/10)}${k==='luck'&&lk>LUCKCAP?`（最多計 +${LUCKCAP}%）`:''}</span>`).join('')||'<span class="fxc">著咗有特效嘅裝備或者紋身就會喺度加埋</span>'}</div></details>`; }
@@ -3200,8 +3312,9 @@ function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; s
     ${o.dur!=null?`<div class="durl"><span>耐久${qm('耐久')} ${o.dur}/${o.dm}</span><b class="dur big"><i style="width:${Math.round(100*o.dur/o.dm)}%"></i></b></div>`:''}
     <div style="color:var(--tx2);font-size:12px">價值 $${fmt(iVal(o))}</div></div>`+'<!--TRK-->'+compareHTML(o);
   const btns=[];
-  if(!on) btns.push({t:'換上',c:'gold',f:()=>{ equip(o); SFX.card(); save(); closeOv(); openBag(); }});
-  else btns.push({t:'除低',s:s==='w'?'除低就係空手打交':ARMS.includes(s)?`除低就冇${SLOTN[s]}嘅防守`:'',c:'ghost',f:()=>{ delete S.eq[s]; if(s==='w'||s==='a'){ S.eqOff=S.eqOff||{}; S.eqOff[s]=1; S.gear[s]=s+'1'; } fxDirty(); dirtyPlayer(); pushPresence(true); SFX.card&&SFX.card(); toast(`除低咗 ${iName(o)}`); save(); closeOv(); openBag(); }});
+  if(!on&&!sexOK(o)) btns.push({t:`${ITEMS[o.b].sx==='f'?'女':'男'}裝，你著唔到`,s:'可以交易畀朋友、存入字頭倉庫或者賣',c:'ghost',dis:true,f:()=>{}});
+  else if(!on) btns.push({t:'換上',c:'gold',f:()=>{ equip(o); SFX.card(); save(); closeOv(); openBag(); }});
+  else btns.push({t:'除低',s:s==='w'?'除低就係空手打交':ARMS.includes(s)?`除低就冇${SLOTN[s]}嘅防守`:'',c:'ghost',f:()=>{ delete S.eq[s]; if(s==='w'||s==='a'){ S.eqOff=S.eqOff||{}; S.eqOff[s]=1; S.gear[s]=sexKey(s+'1'); } fxDirty(); dirtyPlayer(); pushPresence(true); SFX.card&&SFX.card(); toast(`除低咗 ${iName(o)}`); save(); closeOv(); openBag(); }});
   const worn=o.dur!=null&&o.dur<o.dm;
   const lvB=wlBtns(o); let enB=null;
   if(o.eqd&&!on&&!o.bd&&TRD()){ const uf=Math.max(200,Math.round(iVal(o)*.2)); btns.push({t:'解綁',s:`$${fmt(uf)} · 解綁之後先可以同朋友交易（再著就會再綁）`,c:'ghost',dis:S.cash<uf,f:()=>{ if(S.cash<uf) return; S.cash-=uf; delete o.eqd; SFX.coin(); toast(`解綁咗 ${iName(o)}`); save(); itemCard(o.id); }}); }
@@ -3303,7 +3416,7 @@ const shopSubOf=k=>{ const s=ITEMS[k].s; return s==='c'?'sup':s==='r'?'car':s===
 const emoURL=e=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><text x="32" y="47" font-size="42" text-anchor="middle">${e}</text></svg>`);
 function bmGrid(types){ const ks=Object.keys(ITEMS).filter(k=>ITEMS[k].p>0&&!ITEMS[k].odd&&!ITEMS[k].god&&types.includes(ITEMS[k].s)&&!(ITEMS[k].s==='r'&&carHas(k))).sort((a,b)=>'wahpfjrc'.indexOf(ITEMS[a].s)-'wahpfjrc'.indexOf(ITEMS[b].s)||ITEMS[a].lv-ITEMS[b].lv||CORD.indexOf(a)-CORD.indexOf(b));
   let h=''; for(const [s,n] of [['c','補給'],['w','武器'],['a','衫'],['h','頭'],['p','褲'],['f','鞋'],['j','飾物'],['r','載具']]){ const list=ks.filter(k=>ITEMS[k].s===s); if(!list.length) continue;
-    h+=`<div class="sec">${n}</div><div class="inv">${list.map(k=>{ const it=ITEMS[k], lock=it.lv>S.lv, lim=buyLeft(k); return `<div class="shopt ${lock?'lock':''}">${keyTile(k,{c:'#8f98a3',attr:`data-shop="${k}"`,tag:lock?`Lv${it.lv}`:lim===0?'買晒':(HSIZE[k]||'')})}<small>${lock?`Lv ${it.lv} 先買到`:'$'+fmt(itemPrice(k))}</small></div>`; }).join('')}</div>`; }
+    h+=`<div class="sec">${n}</div><div class="inv">${list.map(k0=>{ const k=sexKey(k0), it=ITEMS[k], lock=it.lv>S.lv, lim=buyLeft(k); return `<div class="shopt ${lock?'lock':''}">${keyTile(k,{c:'#8f98a3',attr:`data-shop="${k}"`,tag:lock?`Lv${it.lv}`:lim===0?'買晒':(HSIZE[k]||'')})}<small>${lock?`Lv ${it.lv} 先買到`:'$'+fmt(itemPrice(k))}</small></div>`; }).join('')}</div>`; }
   return h||'<div class="note">而家冇嘢賣。</div>'; }
 function openShop(tab,sub){ if(tab) shopTab=tab; shopTab='bm'; /* 2026-12-01 user: 金條商店 not openable yet */ if(sub) shopSub=sub; if(!['tool','sup','gear','car'].includes(shopSub)) shopSub='tool';
   if(!S.shopSeen){ S.shopSeen=1; save(); refreshDots(); }
@@ -3869,7 +3982,7 @@ setInterval(()=>{ if(!S||!started||S.tkMig) return; S.tkMig=1; S.bag.tk1=(S.bag.
    you have never had keeps its name hidden. Details show the base number, the range for each quality, fixed effects and
    where it comes from — no prices, no odds, no percentages. S.seen = {base key: bit mask of qualities held} */
 const CXT=[['w','武器'],['a','衫'],['h','頭'],['p','褲'],['f','鞋'],['j','飾物'],['r','載具']];
-const cxList=t=>Object.keys(ITEMS).filter(k=>{ const it=ITEMS[k]; if(k==='r0'||!['w','a','h','p','f','j','r'].includes(it.s)) return false; /* 2026-12-01 (用戶): 神裝 stay secret — one only shows up in your own 圖鑑 after you have had it */ return it.s===t&&(!it.god||!!(S&&S.seen&&S.seen[k])); })
+const cxList=t=>Object.keys(ITEMS).filter(k=>{ const it=ITEMS[k]; if(k==='r0'||!['w','a','h','p','f','j','r'].includes(it.s)) return false; /* 2026-12-01 (用戶): 神裝 stay secret — one only shows up in your own 圖鑑 after you have had it */ return it.s===t&&(!it.god||!!(S&&S.seen&&S.seen[sexKey(k)])); }).map(sexKey)
   .sort((a,b)=>(ITEMS[a].odd?1:0)-(ITEMS[b].odd?1:0)||(ITEMS[a].lv||1)-(ITEMS[b].lv||1));
 const CXALL=()=>CXT.reduce((n,[t])=>n+cxList(t).length,0);
 function seenTick(){ if(!S) return; S.seen=S.seen||{}; const add=o=>{ if(o&&ITEMS[o.b]) S.seen[o.b]=(S.seen[o.b]||0)|(1<<(o.q||0)); };
@@ -4475,6 +4588,7 @@ function openMtr(){
 }
 const ready=fn=>()=>{ if(S&&started) fn(); };
 $('mtrBtn').onclick=ready(()=>{ if(WEB&&GPS.out&&!(S.trip)) openFly(); else openMtr(); });
+document.querySelectorAll('[data-art]').forEach(im=>{ im.src=artSrc(im.dataset.art); });
 $('findBtn').onclick=ready(openFind);
 $('shopBtn').onclick=ready(()=>openShop());
 $('tripPill').onclick=ready(()=>{ if(S.trip&&S.trip.fly) openFly(); else endTrip('提早返咗去自己位置'); });
@@ -4652,11 +4766,11 @@ const COLORS=['#ff5a46','#3b93f0','#3ccf91','#f0a020','#a45ff0','#ff6fae','#1d1a
 const HOMES=['mongkok','wanchai','causewayba','tsimshatsu','shamshuipo','kwuntong','shatin','tsuenwan','yuenlong'].filter(id=>SM[id]);
 const openOvS=h=>openOv(h,sceneURL('gang',3));
 function showSetup(){
-  let col=COLORS[rnd(COLORS.length)], joinG=null, busy=false, chose=!WEB;
+  let col=COLORS[rnd(COLORS.length)], joinG=null, busy=false, chose=!WEB, sex='';
   const nick=NICK[rnd(NICK.length)];
   let nmKeep=nick; const keep=()=>{ if($('nm')) nmKeep=$('nm').value; };
   const open=()=>gangs.filter(g=>!g.dis&&!isSolo(g.id));
-  const go=async()=>{ keep(); if(busy) return; if(!$('age18')||!$('age18').checked){ const l=$('age18L'); if(l){ l.classList.add('need'); l.scrollIntoView({block:'center'}); } toast('要剔「我已滿 18 歲」先玩得'); return; }
+  const go=async()=>{ keep(); if(busy) return; if(!sex){ const l=$('sexPick'); if(l){ l.classList.add('need'); l.scrollIntoView({block:'center'}); } toast('揀男角定女角先'); return; } if(!$('age18')||!$('age18').checked){ const l=$('age18L'); if(l){ l.classList.add('need'); l.scrollIntoView({block:'center'}); } toast('要剔「我已滿 18 歲」先玩得'); return; }
     /* web build starts where you really are; the Claude version (no GPS) starts in Mong Kok */
     let h={x:SM[HOMES[0]].x+120,y:SM[HOMES[0]].y+80};
     if(WEB){ busy=true; const b=$('go'); b.disabled=true; b.textContent='搵緊你嘅位置…'; startGps();
@@ -4668,18 +4782,20 @@ function showSetup(){
     const nm=(nmKeep||'').trim().replace(/[<>]/g,'').slice(0,8)||nick;
     const jg=joinG&&open().find(g=>g.id===joinG);
     S={v:3,uid:MYID||undefined,born:now(),nm,gang:jg?{id:jg.id,n:jg.n,c:jg.c,ep:jg.ep||0}:{id:'solo.'+(MYID||'me'),n:'散仔',c:col,solo:1},pcol:col,jt:jg?now():0,lv:1,xp:0,cash:300,en:40,st:11,hp:100,
-      crew:[makeCrew(0,1,rnd(1e9)),makeCrew(0,1,rnd(1e9)),makeCrew(1,1,rnd(1e9))],gear:{w:'w1',a:'a1',r:'r0'},bag:{c1:2,c2:1,st1:5},matMig:1,
+      crew:[makeCrew(0,1,rnd(1e9)),makeCrew(0,1,rnd(1e9)),makeCrew(1,1,rnd(1e9))],sex,gear:{w:'w1',a:sex==='f'?'a1f':'a1',r:'r0'},bag:{c1:2,c2:1,st1:5},matMig:1,
       pos:{x:h.x,y:h.y},adult:now(),pts:{},col:{},bank:0,pk:[],rep:0,cnt:{},mdone:[],npcl:{},npcHp:{},npcHosp:{},hosp:0,buff:{},giftIn:{d:0,n:0},giftOut:{d:0,l:[]},lastGift:now(),cd:{},flags:[],priv:'public',lastHit:now(),chatSeen:now(),q:0,qs:0,qt:null,day:today(),log:[],stats:{fights:0,taken:0,recruits:0,jobs:0,pvp:0},saved:now()};
     P.x=S.pos.x; P.y=S.pos.y; cam.x=P.x; cam.y=P.y; cam.z=ZOOM; cam.follow=true;
     save(); closeOv(); talk([['hung',`${S.nm}？好名。跟住我，教你點樣喺呢度搵食。`]]); start(); };
   const render=()=>{ const gl=open();
     if(!chose){ let lost=null; try{ lost=sessionStorage.getItem('turf_lost'); }catch(e){}
-      openOvS(`<h1>爭<span>地盤</span></h1><p>喺真實香港地圖上面行，喺舖頭、大廈、商場同港鐵站做嘢搶分，做每個地方嘅 龍頭，同字頭兄弟爭霸全港。</p>${inAppHTML()}
+      openOvS(`<img class="logo" src="${artSrc('logo')}" alt="爭地盤"><p>喺真實香港地圖上面行，喺舖頭、大廈、商場同港鐵站做嘢搶分，做每個地方嘅 龍頭，同字頭兄弟爭霸全港。</p>${inAppHTML()}
         ${lost?`<p style="font-size:13px;margin:0;color:#ffd23f"><b>你個登入過咗期。</b>撳「玩過・登入」攞返${lost.length>1?`「${esc(lost)}」`:'你'}嘅進度，唔好開新角色。</p>`:''}
         <button class="btn" id="chNew">新玩家・即刻玩<small>唔使註冊，入個花名就玩得</small></button>
         <button class="btn alt" id="chOld">玩過・用電郵登入<small>綁定咗電郵就攞返進度</small></button>`);
       bindCopy(ov); $('chNew').onclick=()=>{ chose=true; render(); }; $('chOld').onclick=()=>openAccount(); return; }
-    openOvS(`<h1>爭<span>地盤</span></h1><p>喺真實香港地圖上面行，喺舖頭、大廈、商場同港鐵站做嘢搶分，做每個地方嘅 龍頭，同字頭兄弟爭霸全港。</p>
+    openOvS(`<img class="logo" src="${artSrc('logo')}" alt="爭地盤"><p>喺真實香港地圖上面行，喺舖頭、大廈、商場同港鐵站做嘢搶分，做每個地方嘅 龍頭，同字頭兄弟爭霸全港。</p>
+    <label>揀角色<small style="font-weight:700;color:var(--tx2)"> · 揀咗唔改得，男女各有自己嘅衫褲鞋頭</small></label>
+    <div class="sexpick" id="sexPick">${[['m','男'],['f','女']].map(([k,n])=>`<button data-sex="${k}" aria-pressed="${sex===k}"><img src="${artSrc('body/'+k+'0')}" alt=""><b>${n}</b></button>`).join('')}</div>
     <label for="nm">你個花名</label><input class="field" id="nm" maxlength="8" value="${esc(nmKeep)}">
     <label>你嘅顏色</label><div class="colors" id="cols">${COLORS.map(c=>`<button style="background:${c}" data-c="${c}" aria-pressed="${c===col}" aria-label="顏色 ${c}"></button>`).join('')}</div>
     ${gl.length?`<div class="seg"><button data-mode="solo" aria-pressed="${!joinG}">做散仔先</button><button data-mode="join" aria-pressed="${!!joinG}">入朋友字頭</button></div>`:''}
@@ -4690,6 +4806,7 @@ function showSetup(){
     ov.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{ keep(); joinG=b.dataset.mode==='join'?(gl[0]||{}).id||null:null; render(); });
     ov.querySelectorAll('[data-jg]').forEach(b=>b.onclick=()=>{ keep(); joinG=b.dataset.jg; render(); });
     ov.querySelectorAll('#cols button').forEach(b=>b.onclick=()=>{ col=b.dataset.c; ov.querySelectorAll('#cols button').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
+    ov.querySelectorAll('[data-sex]').forEach(b=>b.onclick=()=>{ keep(); sex=b.dataset.sex; ov.querySelectorAll('[data-sex]').forEach(x=>x.setAttribute('aria-pressed',x===b)); $('sexPick').classList.remove('need'); });
     bindCopy(ov); $('go').onclick=go; if($('setLogin')) $('setLogin').onclick=e=>{ e.preventDefault(); keep(); openAccount(); }; };
   render();
 }
