@@ -719,7 +719,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="d87353ff36";</script>
+<script>window.__BUILD="4732d30dd5";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=11d5a571"></script>
@@ -3712,8 +3712,8 @@ setInterval(()=>{ if(!S||!started||S.tkMig) return; S.tkMig=1; S.bag.tk1=(S.bag.
 /* 2026-12-01 圖鑑 (用戶): every piece in the game by slot. Pieces you have held light up; the rest are shadows, and a 神裝
    you have never had keeps its name hidden. Details show the base number, the range for each quality, fixed effects and
    where it comes from — no prices, no odds, no percentages. S.seen = {base key: bit mask of qualities held} */
-const CXT=[['w','武器'],['a','衫'],['h','頭'],['p','褲'],['f','鞋'],['j','飾物'],['r','載具'],['g','神裝']];
-const cxList=t=>Object.keys(ITEMS).filter(k=>{ const it=ITEMS[k]; if(k==='r0'||!['w','a','h','p','f','j','r'].includes(it.s)) return false; return t==='g'?!!it.god:it.s===t&&!it.god; })
+const CXT=[['w','武器'],['a','衫'],['h','頭'],['p','褲'],['f','鞋'],['j','飾物'],['r','載具']];
+const cxList=t=>Object.keys(ITEMS).filter(k=>{ const it=ITEMS[k]; if(k==='r0'||!['w','a','h','p','f','j','r'].includes(it.s)) return false; /* 2026-12-01 (用戶): 神裝 stay secret — one only shows up in your own 圖鑑 after you have had it */ return it.s===t&&(!it.god||!!(S&&S.seen&&S.seen[k])); })
   .sort((a,b)=>(ITEMS[a].odd?1:0)-(ITEMS[b].odd?1:0)||(ITEMS[a].lv||1)-(ITEMS[b].lv||1));
 const CXALL=()=>CXT.reduce((n,[t])=>n+cxList(t).length,0);
 function seenTick(){ if(!S) return; S.seen=S.seen||{}; const add=o=>{ if(o&&ITEMS[o.b]) S.seen[o.b]=(S.seen[o.b]||0)|(1<<(o.q||0)); };
@@ -3729,7 +3729,7 @@ function openCodex(t){ seenTick(); if(t) cxTab=t; const L=cxList(cxTab), n=seenN
   ov.hidden=false; ov.querySelector('.ovx').onclick=closeOv;
   ov.querySelectorAll('[data-cxt]').forEach(b=>b.onclick=()=>openCodex(b.dataset.cxt)); ov.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>codexItem(b.dataset.cx)); }
 function codexItem(k){ const it=ITEMS[k], m=(S.seen||{})[k]||0, s=it.s, back=[{t:'返去圖鑑',c:'ghost',f:()=>openCodex()}];
-  if(it.god&&!m){ openOv(cardHead(artURL(k),'#8f98a3','？？？',`神裝 · ${SLOTN[s]||''}`)+`<div class="note">未攞過。神裝只會喺<b>超級爆箱</b>開到。</div>`+cardBtns(back)); ov.querySelector('.ibig img').style.filter='brightness(0) opacity(.6)'; bindCard(back); return; }
+  if(it.god&&!m){ openOv(cardHead(artURL(k),'#8f98a3','？？？',`神裝 · ${SLOTN[s]||''}`)+`<div class="note">未攞過。神裝只會喺<b>超級爆箱</b>開到。</div>`+cardBtns(back)); bindCard(back); return; }
   const v=it.a||it.d||0, lab=s==='w'?'攻擊':'防守';
   const src=it.god?'只會喺超級爆箱開到':it.odd?'只會打返嚟或者開箱，黑市冇得賣':!it.p?'開角色送，亦會打返嚟':`黑市有得賣（Lv ${it.lv} 先買得，只賣普通）；${s==='r'?'大茶飯搬車、開箱':'打交、搞事、搜查、開箱、合成'}都有機會攞到`;
   let st='';
