@@ -468,6 +468,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 .rays{position:absolute;left:50%;top:40px;width:300px;height:300px;margin-left:-150px;background:repeating-conic-gradient(from 0deg,var(--bc) 0 6deg,transparent 6deg 20deg);-webkit-mask:radial-gradient(circle,#000 10%,transparent 62%);mask:radial-gradient(circle,#000 10%,transparent 62%);opacity:.45;pointer-events:none;animation:bxr 6s linear infinite}
 @keyframes bxr{to{transform:rotate(360deg)}}
 .shake{display:flex;justify-content:center;gap:6px;font-weight:900;color:var(--tx2);font-size:13px}
+.bxskip{text-align:center;font-size:11.5px;color:var(--tx2);opacity:.7;margin-top:4px}
 .bxitem{display:flex;gap:12px;align-items:center;border:2px solid;border-radius:16px;padding:10px;margin-top:8px;position:relative;text-align:left}.bxitem img{width:58px;height:58px;border-radius:14px;background:#1d1724;flex:none}.bxitem b{font-size:16px}.bxitem small{display:block;font-size:12.5px;color:var(--tx2);margin-top:2px}
 .bonus{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}.bonus span{background:#ffffff10;border:1px solid #ffffff22;border-radius:12px;padding:6px 10px;font-weight:800;font-size:13px}
 .taxi{color:#fff;border-radius:6px;padding:0 6px;margin:0 3px;font-weight:900}
@@ -693,7 +694,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="2680b497a0";</script>
+<script>window.__BUILD="bf82d11542";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=69b3b061"></script>
@@ -1029,8 +1030,10 @@ setInterval(()=>{ if(!boxAsk||!S||!started||brawling||talking||!ov.hidden||!(S.b
 function openBox2(t,pick){ const L=S.boxes||[]; const i=pick?L.indexOf(pick):L.findIndex(x=>x.t===t); if(i<0){ closeOv(); return; } const bx=L[i]; const tok={};
   OPENING=tok; ov.classList.remove('bare'); ov.hidden=false;
   const show=h=>{ if(OPENING!==tok) return false; ov.innerHTML=`<div class="card bxcard">${h}</div>`; return true; };
-  show(`<div class="shake">震…</div><div style="text-align:center">${boxBig(bx.b,false,'bxshake')}</div><div class="bxname" style="color:${BOXC[bx.b][1]}">${BOXI[bx.b]} ${BOXN[bx.b]}</div>`); SFX.coin&&SFX.coin();
-  const reveal=()=>{ L.splice(L.indexOf(bx),1); const d=dropGear(bx.t,bx.qw,bx.sl), Q=QN[d.q], o=d.o;
+  /* 2026-12-01: tap to skip, or turn the animation off in ⚙ 設定 (SET.boxAnim) */
+  let tm1=0, tm2=0, done=false; const skip=()=>{ if(done) return; clearTimeout(tm1); clearTimeout(tm2); reveal(); };
+  const tapSkip=()=>{ const c=ov.querySelector('.bxcard'); if(c) c.onclick=skip; };
+  const reveal=()=>{ if(done||OPENING!==tok) return; done=true; L.splice(L.indexOf(bx),1); const d=dropGear(bx.t,bx.qw,bx.sl), Q=QN[d.q], o=d.o;
     const food=[]; const F=BOXFOOD[bx.t]; if(F){ const n=F.n[0]+(Math.random()<.5?F.n[1]-F.n[0]:0); for(let k=0;k<n;k++){ const c=F.k[rnd(F.k.length)]; S.bag[c]=(S.bag[c]||0)+1; food.push(c); } }
     save(); if(d.q>=3) SFX.level(); else SFX.win&&SFX.win();
     const left=(S.boxes||[]).length, nx=(S.boxes||[])[0];
@@ -1043,8 +1046,10 @@ function openBox2(t,pick){ const L=S.boxes||[]; const i=pick?L.indexOf(pick):L.f
     $('bxOk').onclick=()=>{ OPENING=null; closeOv(); if(sheetKind==='bag') openBag(); };
     if($('bxNext')) $('bxNext').onclick=()=>openBox2(nx.t,nx);
     $('bxDet').onclick=()=>{ OPENING=null; itemCard(o.id); }; };
-  setTimeout(()=>{ if(OPENING!==tok) return;
-    if(bx.t>bx.b){ show(`<div class="shake"><b style="color:#fff">震！</b></div><div style="position:relative;text-align:center"><div class="rays" style="--bc:${BOXC[bx.t][1]}"></div>${boxBig(bx.t,false,'bxpop')}</div><div class="bxname" style="color:${BOXC[bx.t][1]};text-shadow:0 0 14px ${BOXC[bx.t][1]}">✨ 變色！${BOXI[bx.t]} ${BOXN[bx.t]}</div>${bx.t>=2?`<div class="note" style="text-align:center">${BOXN[bx.t]}裝備機會好啲，仲有補給</div>`:''}`); SFX.level(); setTimeout(()=>{ if(OPENING===tok) reveal(); },1100); }
+  if(SET.boxAnim===false){ reveal(); return; }
+  show(`<div class="shake">震…</div><div style="text-align:center">${boxBig(bx.b,false,'bxshake')}</div><div class="bxname" style="color:${BOXC[bx.b][1]}">${BOXI[bx.b]} ${BOXN[bx.b]}</div><div class="bxskip">撳一下跳過</div>`); tapSkip(); SFX.coin&&SFX.coin();
+  tm1=setTimeout(()=>{ if(OPENING!==tok||done) return;
+    if(bx.t>bx.b){ show(`<div class="shake"><b style="color:#fff">震！</b></div><div style="position:relative;text-align:center"><div class="rays" style="--bc:${BOXC[bx.t][1]}"></div>${boxBig(bx.t,false,'bxpop')}</div><div class="bxname" style="color:${BOXC[bx.t][1]};text-shadow:0 0 14px ${BOXC[bx.t][1]}">✨ 變色！${BOXI[bx.t]} ${BOXN[bx.t]}</div>${bx.t>=2?`<div class="note" style="text-align:center">${BOXN[bx.t]}裝備機會好啲，仲有補給</div>`:''}<div class="bxskip">撳一下跳過</div>`); tapSkip(); SFX.level(); tm2=setTimeout(()=>{ if(OPENING===tok) reveal(); },1100); }
     else reveal(); },1300); }
 let OPENING=null;
 /* gear drops are plain fixed chances (no hot/cold places); oil() stays as a constant 1 so the call sites read simply */
@@ -3558,13 +3563,14 @@ function openSettings(){ if(!S) return;
     `${WEB?'<div class="sec">帳號</div><div id="accNote"></div><button class="btn alt" id="accBtn">綁定電郵 / 登入</button>':''}
      <div class="sec">朋友碼</div><div class="note">你嘅朋友碼係 <b style="font-size:17px;letter-spacing:1px;color:#ffd23f">${fcode(me())}</b>。畀朋友喺「朋友」度輸入，或者喺嗰度撳「分享」send 邀請連結。</div>
      <div class="sec">位置私隱</div>${privOptions()}
-     <div class="sec">遊戲</div><button class="btn ghost" id="sfxT">音效：${SET.sfx?'開':'關'}</button>
+     <div class="sec">遊戲</div><button class="btn ghost" id="sfxT">音效：${SET.sfx?'開':'關'}</button><button class="btn ghost" id="bxT" style="margin-top:8px">開箱動畫：${SET.boxAnim===false?'關（直接出貨）':'開'}<small>開住都可以撳一下跳過</small></button>
      <div class="sec">幫助</div><button class="btn alt" id="helpT">玩法同字眼解釋</button>
      <div class="sec">意見箱</div><div class="say"><input id="fbMe" maxlength="140" placeholder="有 bug、想加咩玩法，寫喺度…" aria-label="意見"><button class="mini gold" id="fbMeGo">送出</button></div>
      <div class="sec">其他</div><div class="note"><b>私隱</b>：其他玩家只會見到你嘅花名、字頭、等級、裝備同你喺各地方嘅分數。你嘅位置跟上面「位置私隱」設定，可以隨時收埋。</div>
      <div class="note" style="font-size:11.5px">地方資料：© OpenStreetMap contributors（ODbL）。地圖資料：運輸署道路網絡（DATA.GOV.HK）、Paulkit/hkmap 分區界線、fungyip/MTR 車站位置。${DISCLAIMER}</div>`,'set');
   bindPriv(openSettings);
   $('sfxT').onclick=()=>{ SET.sfx=!SET.sfx; store.set('turf_set',SET); openSettings(); };
+  $('bxT').onclick=()=>{ SET.boxAnim=SET.boxAnim===false; store.set('turf_set',SET); openSettings(); };
   if($('accBtn')){ $('accBtn').onclick=openAccount; accountNote().then(h=>{ if($('accNote')) $('accNote').innerHTML=h; }); }
   $('fbMeGo').onclick=()=>sendFeedback('general','',$('fbMe').value).then(ok=>{ if(ok) $('fbMe').value=''; });
   $('helpT').onclick=()=>{ closeSheet(); showHelp(); };
