@@ -122,6 +122,12 @@ input{user-select:text;-webkit-user-select:text}
 .tk button{border:0;border-radius:12px;padding:10px 6px;font-family:inherit;font-weight:900;font-size:15px;line-height:1.2;margin-top:auto;cursor:pointer}.tk button+button{margin-top:0}.tk.lv button{background:#3bf0ff;color:#0d1a1e}.tk.en button{background:#ff5a4e;color:#fff}
 .tk button.sm{background:transparent!important;color:#3bf0ff!important;border:1.5px solid #3bf0ff;font-size:13px;padding:7px 4px}.tk button:disabled{opacity:.45;cursor:default}
 .tk button span{display:block;font-size:11.5px;font-weight:700;opacity:.85}
+.cxtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 10px}.cxtabs button{border:1px solid #3a3145;background:#241d2c;color:#cfc5db;border-radius:999px;padding:7px 4px;font:700 13.5px inherit;font-family:inherit}.cxtabs button.on{background:#c77dff;border-color:#c77dff;color:#140f19}
+.cxprog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--tx2);margin-bottom:10px}.cxprog .hpb{flex:1}.cxprog .hpb i{background:#ffd23f}.cxprog b{color:#ffd23f}
+.cxgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.cx{position:relative;border-radius:14px;background:#1d1724;border:2px solid #3a3145;aspect-ratio:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.cx img{width:62%;height:62%;object-fit:contain;margin-bottom:12%}.cx.no img{filter:brightness(0) opacity(.55)}.cx small{position:absolute;bottom:3px;left:2px;right:2px;text-align:center;font-size:10.5px;color:#cfc5db;white-space:nowrap;overflow:hidden}.cx.no small{color:#6d6477}
+.cx i{position:absolute;top:3px;left:4px;font-style:normal;font-size:10px;font-weight:900;border-radius:5px;padding:0 4px;background:#ff3b6b;color:#fff}.cx.god{border-color:transparent;background:linear-gradient(#1d1724,#1d1724) padding-box,conic-gradient(#ff3b6b,#ffd23f,#3ccf91,#3bf0ff,#c77dff,#ff3b6b) border-box}
+.cxq{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:4px;font-size:12px;text-align:center}.cxq.one{grid-template-columns:1fr}.cxq div{background:#241d2c;border-radius:8px;padding:5px 2px}.cxq b{display:block;font:400 14px var(--num);color:var(--tx);white-space:nowrap}
 .slot .wlv{position:absolute;top:16px;right:3px;font:400 10px var(--num);color:#3bf0ff;text-shadow:0 1px 2px #000;font-style:normal}
 .wlb{background:rgba(0,0,0,.28);border:1px solid #3a3145;border-radius:14px;padding:10px 12px;font-size:13px}.wlb .wlh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.wlb .wlh b{font-size:15px}.wlb .wlh span{color:#3bf0ff;font:400 20px var(--num)}.wlb .wlh small{color:var(--tx2);font-size:12px}.wlb .hpb{margin:7px 0}.wlb .hpb i{background:#3bf0ff}.wlb .wlt{color:#cfc5db;line-height:1.6}.wlb .wlt span{color:var(--tx2);font-size:12px}
 .slot .bdl{position:absolute;bottom:4px;right:3px;font-style:normal;font-size:10px;line-height:1;filter:drop-shadow(0 1px 1px #000)}
@@ -713,7 +719,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="437dbf46fb";</script>
+<script>window.__BUILD="d87353ff36";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=11d5a571"></script>
@@ -3121,6 +3127,7 @@ function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; s
   /* 2026-12-01: gear has its own level now (裝備等級, wlBox / wlBtns) instead of following yours */
   if(!on){ const pr=Math.round(iVal(o)*(atPawn?.3:.2)), ps=svcNearest(SELLK);
     btns.push({t:`${atPawn?'賣':'網上放售'} $${fmt(pr)}`,s:atPawn?'':ps?`喺 ${ps.n}（${kmTxt(dist(ps,P))}）賣有 $${fmt(Math.round(iVal(o)*.3))}`:'大押、金行、找換店賣價高啲',c:'ghost',f:()=>{ S.inv=S.inv.filter(x=>x!==o); S.cash+=pr; SFX.coin(); save(); closeOv(); openBag(); }}); }
+  btns.push({t:'📖 喺圖鑑睇',c:'ghost',f:()=>codexItem(o.b)});
   btns.push({t:'返去',c:'ghost',f:()=>{ closeOv(); openBag(); }});
   const tl=[...lvB,...(enB?[enB]:[])];
   openOv(h.replace('<!--TRK-->',growHTML(o,lvB,enB,tl))+cardBtns(btns)); bindCard(btns); ov.querySelectorAll('[data-tk]').forEach(el=>el.onclick=()=>{ const b=tl[+el.dataset.tk]; if(b&&!b.dis) b.f(); }); }
@@ -3702,7 +3709,38 @@ const ttlTxt=t=>t?`${t.ic} ${t.n}`:'';
 setInterval(()=>{ if(!S||!started||S.godMig) return; S.godMig=1; for(const o of [...(S.inv||[]),...(S.stash||[]),...(S.cars||[])]) if(ITEMS[o.b]&&ITEMS[o.b].god) delete o.ba; fxDirty(); },3000);
 /* 車飛 start-up gift (2026-12-01): everyone gets 5 港鐵渡輪飛 and 2 的士飛 once, to try the new rule */
 setInterval(()=>{ if(!S||!started||S.tkMig) return; S.tkMig=1; S.bag.tk1=(S.bag.tk1||0)+5; S.bag.tk2=(S.bag.tk2||0)+2; const m='搭車改用車飛：送你 5 張港鐵渡輪飛、2 張的士飛。之後喺黑市買，每日限量'; toast(m); feed(m); log(m); save(); },3000);
-function titleTick(){ if(!S||!started) return; S.ttlGot=S.ttlGot||[]; const fresh=[];
+/* 2026-12-01 圖鑑 (用戶): every piece in the game by slot. Pieces you have held light up; the rest are shadows, and a 神裝
+   you have never had keeps its name hidden. Details show the base number, the range for each quality, fixed effects and
+   where it comes from — no prices, no odds, no percentages. S.seen = {base key: bit mask of qualities held} */
+const CXT=[['w','武器'],['a','衫'],['h','頭'],['p','褲'],['f','鞋'],['j','飾物'],['r','載具'],['g','神裝']];
+const cxList=t=>Object.keys(ITEMS).filter(k=>{ const it=ITEMS[k]; if(k==='r0'||!['w','a','h','p','f','j','r'].includes(it.s)) return false; return t==='g'?!!it.god:it.s===t&&!it.god; })
+  .sort((a,b)=>(ITEMS[a].odd?1:0)-(ITEMS[b].odd?1:0)||(ITEMS[a].lv||1)-(ITEMS[b].lv||1));
+const CXALL=()=>CXT.reduce((n,[t])=>n+cxList(t).length,0);
+function seenTick(){ if(!S) return; S.seen=S.seen||{}; const add=o=>{ if(o&&ITEMS[o.b]) S.seen[o.b]=(S.seen[o.b]||0)|(1<<(o.q||0)); };
+  (S.inv||[]).forEach(add); (S.stash||[]).forEach(add); (S.cars||[]).forEach(add); }
+const seenN=t=>cxList(t).filter(k=>S.seen&&S.seen[k]).length;
+let cxTab='w';
+function openCodex(t){ seenTick(); if(t) cxTab=t; const L=cxList(cxTab), n=seenN(cxTab), all=CXT.reduce((a,[x])=>a+seenN(x),0);
+  ov.classList.remove('bare'); ov.innerHTML=`<div class="card tall"><button class="ovx" aria-label="關閉">✕</button><h2 style="margin:0 0 4px">📖 圖鑑</h2>
+   <div class="cxtabs">${CXT.map(([k,nm])=>`<button data-cxt="${k}" class="${k===cxTab?'on':''}">${nm}</button>`).join('')}</div>
+   <div class="cxprog"><span>${CXT.find(x=>x[0]===cxTab)[1]} <b>${n}/${L.length}</b></span><div class="hpb"><i style="width:${Math.round(100*n/(L.length||1))}%"></i></div><span>全部 ${all}/${CXALL()}</span></div>
+   <div class="cxgrid">${L.map(k=>{ const it=ITEMS[k], sn=!!(S.seen||{})[k]; return `<button class="cx ${sn?'':'no'} ${it.god?'god':''}" data-cx="${k}">${it.odd?'<i>搞笑</i>':''}<img src="${artURL(k)}" alt=""><small>${sn||!it.god?esc(it.n):'？？？'}</small></button>`; }).join('')}</div>
+   <div class="note" style="margin-top:10px">攞過嘅會亮起，未攞過係黑影。撳一格睇詳細。</div></div>`;
+  ov.hidden=false; ov.querySelector('.ovx').onclick=closeOv;
+  ov.querySelectorAll('[data-cxt]').forEach(b=>b.onclick=()=>openCodex(b.dataset.cxt)); ov.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>codexItem(b.dataset.cx)); }
+function codexItem(k){ const it=ITEMS[k], m=(S.seen||{})[k]||0, s=it.s, back=[{t:'返去圖鑑',c:'ghost',f:()=>openCodex()}];
+  if(it.god&&!m){ openOv(cardHead(artURL(k),'#8f98a3','？？？',`神裝 · ${SLOTN[s]||''}`)+`<div class="note">未攞過。神裝只會喺<b>超級爆箱</b>開到。</div>`+cardBtns(back)); ov.querySelector('.ibig img').style.filter='brightness(0) opacity(.6)'; bindCard(back); return; }
+  const v=it.a||it.d||0, lab=s==='w'?'攻擊':'防守';
+  const src=it.god?'只會喺超級爆箱開到':it.odd?'只會打返嚟或者開箱，黑市冇得賣':!it.p?'開角色送，亦會打返嚟':`黑市有得賣（Lv ${it.lv} 先買得，只賣普通）；${s==='r'?'大茶飯搬車、開箱':'打交、搞事、搜查、開箱、合成'}都有機會攞到`;
+  let st='';
+  if(it.god&&s!=='j'&&s!=='r'){ const b=godBase({b:k}); st=`<div>基本${lab} <b>${b}</b> <small style="color:var(--tx2)">（跟你等級，而家 Lv ${S.lv}）</small></div><div class="cxq one"><div style="color:#ffd23f">神品<b>${Math.round(b*6.07)}–${Math.round(b*6.44)}</b></div></div>`; }
+  else if(s==='r'){ st=`<div>基本攻 <b>${it.ra||0}</b>　守 <b>${it.rd||0}</b> <small style="color:var(--tx2)">（普通、+0）</small></div>`; }
+  else if(v){ st=`<div>基本${lab} <b>${v}</b> <small style="color:var(--tx2)">（普通、Lv 0、+0）</small></div><div class="cxq">${QN.map((q,i)=>`<div style="color:${q.c}">${q.n}<b>${Math.round(v*QR[i][0])}–${Math.round(v*QR[i][1])}</b></div>`).join('')}</div>`; }
+  const fx=it.fx?Object.entries(it.fx).map(([kk,vv])=>`<span class="fxc">${fxStr(kk,vv)}</span>`).join(''):'';
+  const got=QN.map((q,i)=>m&(1<<i)?`<b style="color:${q.c}">${q.n}</b>`:'').filter(Boolean).join('、');
+  openOv(cardHead(artURL(k),got?'#ffd23f':'#8f98a3',it.n,`${it.god?'神裝 · ':it.odd?'搞笑款 · ':''}${SLOTN[s]||''}`)+descHTML(k)+`<div class="istat">${st}${fx?`<div style="display:flex;flex-wrap:wrap;gap:6px">${fx}</div>`:''}</div>
+    <div class="note"><b>點攞</b>：${src}<br>${got?`你攞過：${got} ✓`:'你未攞過'}</div>`+cardBtns(back)); bindCard(back); }
+function titleTick(){ if(!S||!started) return; seenTick(); S.ttlGot=S.ttlGot||[]; const fresh=[];
   for(const t of TTL){ if(t.soon||S.ttlGot.includes(t.id)) continue; if(ttlOk(t)){ S.ttlGot.push(t.id); fresh.push(t); } }
   for(const d of S.gang.solo?[]:myDistricts()){ const id='d.'+d; if(!S.ttlGot.includes(id)){ S.ttlGot.push(id); fresh.push(distTtl(d)); } }
   if(!fresh.length) return; const names=fresh.map(t=>`「${t.n}」`).join('、');
@@ -3747,6 +3785,7 @@ function openMe(){ const solo=S.gang.solo;
      <div class="mexp"><div><span>${top?`威望 ★${S.ren||0}`:'經驗'}</span><span>${top?`再 ${fmt(need-have)} 升 ★${(S.ren||0)+1}`:`再 ${fmt(Math.max(0,need-have))} 升 Lv ${S.lv+1}`}</span></div><span class="pbar"><i style="width:${pc}%"></i></span></div>
      <div class="mepow"><span><b>${atkPow()}</b>攻</span><span><b>${defPow()}</b>守</span><span class="rep"><b>${S.rep}</b>聲望${qm('聲望')}</span></div>
      <div class="note">做咗 <b>${fmt(S.stats.jobs)}</b> 單嘢、打贏 <b>${fmt(S.stats.fights+S.stats.pvp)}</b> 場，而家 <b>${myKings().length}</b> 個龍頭。</div>
+     <button class="btn alt" id="cxBtn" style="margin-top:10px">📖 圖鑑 · 收集咗 ${(seenTick(),CXT.reduce((a,[x])=>a+seenN(x),0))}/${CXALL()}<small>遊戲入面所有裝備</small></button>
      ${hqPanel()}
      ${WEB&&!S.bound?'<div class="sec">帳號</div><div id="accNote"></div><button class="btn alt" id="accBtn">綁定電郵，保住你嘅進度</button>':''}
      <button class="btn ghost" id="meSet" style="margin-top:14px">⚙ 設定<small>帳號、位置私隱、音效、玩法、意見箱</small></button>`,'me');
@@ -3754,7 +3793,7 @@ function openMe(){ const solo=S.gang.solo;
     SFX.coin(); if(!m){ S.hq=to; fxDirty(); SFX.level(); toast(`私竇裝修到 ${to} 級`); log(`私竇升到 ${to} 級`); dirtyPlayer(); save(); openMe(); return; }
     S.hqT={to,end:now()+m*60000}; toast(`開始裝修，${hqMinTxt(m)}後完成`); log(`私竇開始裝修到 ${to} 級（$${fmt(c)}）`); save(); openMe(); };
   if($('accBtn')){ $('accBtn').onclick=openAccount; accountNote().then(h=>{ if($('accNote')) $('accNote').innerHTML=h; }); }
-  $('meSet').onclick=openSettings; $('ttlBtn').onclick=()=>openTitles();
+  $('meSet').onclick=openSettings; $('cxBtn').onclick=()=>openCodex(); $('ttlBtn').onclick=()=>openTitles();
 }
 /* ⚙ 設定 (2026-11-30): everything that is not playing the game, in one place */
 function openSettings(){ if(!S) return;
