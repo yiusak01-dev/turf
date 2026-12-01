@@ -277,6 +277,7 @@ input{user-select:text;-webkit-user-select:text}
 .ringwrap canvas{position:absolute;inset:0;width:100%;height:100%}
 .throwq{text-align:center;font-weight:900;font-size:20px;min-height:28px}
 #gAl{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top, 0px) + 118px);z-index:45;background:linear-gradient(135deg,#3a1030,#1d1226);border:2px solid #a45ff0;border-radius:18px;padding:10px 12px;box-shadow:0 10px 30px #0008;display:flex;gap:10px;align-items:center}#gAl[hidden]{display:none}#gAl .gai{font-size:26px}#gAl .gat{flex:1;min-width:0}#gAl b{font-size:14.5px}#gAl small{display:block;color:var(--tx2);font-size:12px;margin-top:2px}#gAl .gago{background:#ffd23f;color:#1a1420;font-weight:900;border:0;border-radius:12px;padding:9px 12px;white-space:nowrap;font-size:14px}#gAl .gax{background:none;border:0;color:var(--tx2);font-size:16px;padding:4px}
+.age18{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.5;background:#1d1724;border:2px solid #3a3145;border-radius:14px;padding:10px 12px;margin:4px 0;cursor:pointer}.age18 input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#ffd23f}.age18.need{border-color:#ff3b6b;box-shadow:0 0 12px #ff3b6b88}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top, 0px) + 122px);transform:translateX(-50%);z-index:40;background:var(--ink);border:2px solid var(--gold);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:900;pointer-events:none;transition:opacity .25s;max-width:90vw;text-align:center}
 @media (prefers-reduced-motion: reduce){.sheet,.card{animation:none}}
 /* ===== noir / triad theme ===== */
@@ -703,7 +704,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="fdc3ea24a8";</script>
+<script>window.__BUILD="3b4fec3ca0";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=11d5a571"></script>
@@ -1096,6 +1097,10 @@ function dropBox(src,qw,slot,tier,why){ const b=qw?(tier==null?3:clamp(tier,0,3)
   if(t===3&&Math.random()<SUPERCH*L) t=4;
   S.boxes=S.boxes||[]; const bx={b,t}; if(qw) bx.qw=qw; if(slot) bx.sl=slot; if(why) bx.why=why; S.boxes.push(bx); boxAsk=true; S.newIt=(S.newIt||0)+1;
   return {lab:`${BOXI[t]} ${BOXN[t]}`,q:0,col:BOXC[t][0],box:1}; }
+/* 2026-12-01 (用戶): 18+ only. New characters tick it when they start; players from before are asked once */
+setInterval(()=>{ if(!S||!started||S.adult||brawling||talking||!ov.hidden) return;
+  const b2=[{t:'我已滿 18 歲',c:'gold',f:()=>{ S.adult=now(); save(); closeOv(); }},{t:'我未滿 18 歲',c:'ghost',f:()=>{ openOv(`<h2>唔好意思</h2><div class="note">爭地盤有黑社會、打鬥題材，只供 18 歲或以上人士玩。多謝你嘅支持，等你夠 18 歲再嚟玩！</div>`); }}];
+  openOv(`<h2 style="font-size:20px">確認年齡</h2><div class="note">爭地盤有黑社會、打鬥題材，<b>只供 18 歲或以上人士玩</b>。請確認你已滿 18 歲。</div>`+cardBtns(b2)); bindCard(b2); },3000);
 setInterval(()=>{ if(!boxAsk||!S||!started||brawling||talking||!ov.hidden||!(S.boxes||[]).length) return; boxAsk=false;
   const bx=S.boxes[S.boxes.length-1], n=S.boxes.length;
   const b2=[{t:'即刻開',c:'gold',f:()=>openBox2(bx.t,bx)},{t:'擺入背包，遲啲先開',s:`背包「補給」行${n>1?`（而家有 ${n} 個箱）`:''}`,c:'ghost',f:closeOv}];
@@ -4398,7 +4403,7 @@ function showSetup(){
   const nick=NICK[rnd(NICK.length)];
   let nmKeep=nick; const keep=()=>{ if($('nm')) nmKeep=$('nm').value; };
   const open=()=>gangs.filter(g=>!g.dis&&!isSolo(g.id));
-  const go=async()=>{ keep(); if(busy) return;
+  const go=async()=>{ keep(); if(busy) return; if(!$('age18')||!$('age18').checked){ const l=$('age18L'); if(l){ l.classList.add('need'); l.scrollIntoView({block:'center'}); } toast('要剔「我已滿 18 歲」先玩得'); return; }
     /* web build starts where you really are; the Claude version (no GPS) starts in Mong Kok */
     let h={x:SM[HOMES[0]].x+120,y:SM[HOMES[0]].y+80};
     if(WEB){ busy=true; const b=$('go'); b.disabled=true; b.textContent='搵緊你嘅位置…'; startGps();
@@ -4411,7 +4416,7 @@ function showSetup(){
     const jg=joinG&&open().find(g=>g.id===joinG);
     S={v:3,uid:MYID||undefined,born:now(),nm,gang:jg?{id:jg.id,n:jg.n,c:jg.c,ep:jg.ep||0}:{id:'solo.'+(MYID||'me'),n:'散仔',c:col,solo:1},pcol:col,jt:jg?now():0,lv:1,xp:0,cash:300,en:40,st:11,hp:100,
       crew:[makeCrew(0,1,rnd(1e9)),makeCrew(0,1,rnd(1e9)),makeCrew(1,1,rnd(1e9))],gear:{w:'w1',a:'a1',r:'r0'},bag:{c1:2,c2:1},
-      pos:{x:h.x,y:h.y},pts:{},col:{},bank:0,pk:[],rep:0,cnt:{},mdone:[],npcl:{},npcHp:{},npcHosp:{},hosp:0,buff:{},giftIn:{d:0,n:0},giftOut:{d:0,l:[]},lastGift:now(),cd:{},flags:[],priv:'public',lastHit:now(),chatSeen:now(),q:0,qs:0,qt:null,day:today(),log:[],stats:{fights:0,taken:0,recruits:0,jobs:0,pvp:0},saved:now()};
+      pos:{x:h.x,y:h.y},adult:now(),pts:{},col:{},bank:0,pk:[],rep:0,cnt:{},mdone:[],npcl:{},npcHp:{},npcHosp:{},hosp:0,buff:{},giftIn:{d:0,n:0},giftOut:{d:0,l:[]},lastGift:now(),cd:{},flags:[],priv:'public',lastHit:now(),chatSeen:now(),q:0,qs:0,qt:null,day:today(),log:[],stats:{fights:0,taken:0,recruits:0,jobs:0,pvp:0},saved:now()};
     P.x=S.pos.x; P.y=S.pos.y; cam.x=P.x; cam.y=P.y; cam.z=ZOOM; cam.follow=true;
     save(); closeOv(); talk([['hung',`${S.nm}？好名。跟住我，教你點樣喺呢度搵食。`]]); start(); };
   const render=()=>{ const gl=open();
@@ -4427,6 +4432,7 @@ function showSetup(){
     ${gl.length?`<div class="seg"><button data-mode="solo" aria-pressed="${!joinG}">做散仔先</button><button data-mode="join" aria-pressed="${!!joinG}">入朋友字頭</button></div>`:''}
     ${joinG?`<div class="list">${gl.map(g=>`<button class="lead" style="${joinG===g.id?'border-color:var(--gold)':''}" data-jg="${g.id}"><i style="background:${g.c}"></i><b>${esc(g.n)}</b>${joinG===g.id?'<span>✓</span>':''}</button>`).join('')}</div>`:'<p style="font-size:13px;margin:0;opacity:.8">新人係散仔。升到 Lv 5 可以自己開山做坐館，或者隨時入朋友字頭。</p>'}
     ${WEB?`<p style="font-size:13px;margin:0;opacity:.85">唔使註冊，入個花名就玩得。爭地盤用你手機嘅真實位置：你喺現實行到邊，就喺嗰度爭地盤。撳開始之後手機會問你，請揀「<b>允許</b>」。</p>${inAppHTML()}`:''}${(()=>{ let n=null; try{ n=sessionStorage.getItem('turf_lost'); }catch(e){} return WEB&&n?`<p style="font-size:13px;margin:0;color:#ffd23f"><b>你個登入過咗期。</b>${n.length>1?`「${esc(n)}」`:'你'}嘅進度仲喺度：撳下面「玩過？綁定咗電郵就喺度登入」攞返，唔好開新角色。</p>`:''; })()}<p id="gpsMsg" style="font-size:13px;margin:0;color:#ff9db4"></p>${WEB?'<a href="#" id="setLogin" style="font-size:13px;color:var(--cyan);text-align:center">玩過？綁定咗電郵就喺度登入攞返進度</a>':''}
+    <label class="age18" id="age18L"><input type="checkbox" id="age18"><span><b>我已滿 18 歲。</b>爭地盤有黑社會、打鬥題材，只供 18 歲或以上人士玩。</span></label>
     <button class="btn" id="go">開始爭地盤</button>`);
     ov.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{ keep(); joinG=b.dataset.mode==='join'?(gl[0]||{}).id||null:null; render(); });
     ov.querySelectorAll('[data-jg]').forEach(b=>b.onclick=()=>{ keep(); joinG=b.dataset.jg; render(); });
@@ -4596,7 +4602,7 @@ setInterval(()=>{ if(S&&started) hud(); },400);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ save(); cloudSave(true); } else if(S&&started){ pushPresence(true); setTimeout(()=>pushPresence(true),2500); } });
 
 cam.x=1800; cam.y=4600; cam.z=.06;
-window.__turf={me:()=>me(),_x:()=>({ITEMS,artURL,openOv,cardHead,descHTML,QN,QR,ov}),runEnh:(o,p)=>runEnh(o,p),curCar:()=>curCar(),carCard:x=>carCard(x),giveItem:o=>giveItem(o),superItem:()=>superItem(),itemPrice:k=>itemPrice(k),dropBox:(...a)=>dropBox(...a),openBox2:(t,p)=>openBox2(t,p),shopCard:k=>shopCard(k),openMtr:()=>openMtr(),titleTick:()=>titleTick(),openTitles:b=>openTitles(b),myTtl:()=>myTtl(),_gp:()=>gearPub(),_cg:g=>cleanGear(g),_gc:u=>gearCard(u),_sh:{kingCheck:(v,b)=>kingCheck(v,b),shareTick:()=>{ shT=0; shareTick(); },giveItem:o=>giveItem(o)},hqTick:()=>hqTick(),openMe:()=>openMe(),gainXP:x=>gainXP(x),gstat,glog,mstat,whTick:()=>{ whT=0; return whTick(); },whLoad,roleFx,rateOf:(v,r)=>rateOf(v,r),get QUESTS(){return QUESTS},questTick,talk,sceneURL,get RDS(){return RDS},get S(){return S},get ENC(){return ENC},get PL(){return PL},get NL(){return NL},V,VM,ST,SM,atkPow,defPow,P,cam,openVenue,doTask,doSearch,doSpecial,dropPk,board,king,isKing,myRank,addPts,collectAll,walkTo,ride,venuesNear,openBag,openRank,openJh,openGang,openTurf,openCrew,openMe,openWallet,computeHolders,joinGang,goSolo,gangMembers,gangCap,roleOf,get gangs(){return gangs},get HOLD(){return HOLD},visiblePeers,openPeer,myKings,simFight,enMax,stMax,box:()=>BOX.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),openBoxAt:i=>openBox(BOX[i]),dropGear,mkItem,equip,fx,fxDirty,wear,repairAll,ride,curBosses,bossState,bossTick,injectBlows(o){ Object.assign(BLOWS,o); rebuildBlows(); bump(); refreshBoss(); },claimKOs,openFoe,brawl,foeOf,simFight,get brawling(){return brawling},raidNow(){raidT=0;}};
+window.__turf={me:()=>me(),_x:()=>({ITEMS,artURL,openOv,cardHead,descHTML,QN,QR,ov,FXN,FXFLAT}),runEnh:(o,p)=>runEnh(o,p),curCar:()=>curCar(),carCard:x=>carCard(x),giveItem:o=>giveItem(o),superItem:()=>superItem(),itemPrice:k=>itemPrice(k),dropBox:(...a)=>dropBox(...a),openBox2:(t,p)=>openBox2(t,p),shopCard:k=>shopCard(k),openMtr:()=>openMtr(),titleTick:()=>titleTick(),openTitles:b=>openTitles(b),myTtl:()=>myTtl(),_gp:()=>gearPub(),_cg:g=>cleanGear(g),_gc:u=>gearCard(u),_sh:{kingCheck:(v,b)=>kingCheck(v,b),shareTick:()=>{ shT=0; shareTick(); },giveItem:o=>giveItem(o)},hqTick:()=>hqTick(),openMe:()=>openMe(),gainXP:x=>gainXP(x),gstat,glog,mstat,whTick:()=>{ whT=0; return whTick(); },whLoad,roleFx,rateOf:(v,r)=>rateOf(v,r),get QUESTS(){return QUESTS},questTick,talk,sceneURL,get RDS(){return RDS},get S(){return S},get ENC(){return ENC},get PL(){return PL},get NL(){return NL},V,VM,ST,SM,atkPow,defPow,P,cam,openVenue,doTask,doSearch,doSpecial,dropPk,board,king,isKing,myRank,addPts,collectAll,walkTo,ride,venuesNear,openBag,openRank,openJh,openGang,openTurf,openCrew,openMe,openWallet,computeHolders,joinGang,goSolo,gangMembers,gangCap,roleOf,get gangs(){return gangs},get HOLD(){return HOLD},visiblePeers,openPeer,myKings,simFight,enMax,stMax,box:()=>BOX.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),openBoxAt:i=>openBox(BOX[i]),dropGear,mkItem,equip,fx,fxDirty,wear,repairAll,ride,curBosses,bossState,bossTick,injectBlows(o){ Object.assign(BLOWS,o); rebuildBlows(); bump(); refreshBoss(); },claimKOs,openFoe,brawl,foeOf,simFight,get brawling(){return brawling},raidNow(){raidT=0;}};
 Object.assign(window.__turf,{cloudSave:(f,t)=>cloudSave(f,t),codex:()=>{ const items={}; for(const [k,it] of Object.entries(ITEMS)) items[k]={...it,art:artURL(k),ds:IDESC[k]||''};
   const tats={}; for(const [k,t] of Object.entries(TATS)) tats[k]={n:t.n,fx:t.fx,req:t.req,art:artURL(k)};
   const types={}; for(const [k,t] of Object.entries(TYPES)) types[k]={n:t.n,g:t.g,t:t.t,sp:t.sp||'',pk:t.pk||0,heal:t.heal||0,safe:t.safe||0,pawn:t.pawn||0};
