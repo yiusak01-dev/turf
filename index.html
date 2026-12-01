@@ -699,7 +699,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="29017537af";</script>
+<script>window.__BUILD="de7f5ad8b7";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=69b3b061"></script>
@@ -914,9 +914,9 @@ const TATS={t1:{n:'青龍',fx:{atkp:5},req:'升到 Lv 5',ok:()=>S.lv>=5},t2:{n:'
 const TQM=[1,1.2,1.45,1.75,2.1], TATSLOTS=['t','t2'], TENH=[1,1,.95,.9,.8,.7,.6,.5,.4];
 /* worn gear is public (2026-11-30: the user wants people to show off): weapon, clothes, accessory with quality,
    roll, +level, 極品 and effects; vehicle; both tattoos with quality and +level */
-function gearPub(){ if(!S) return null; const one=s=>{ const o=eqItem(s); return o?{b:o.b,q:o.q,e:o.e||0,jp:o.jp?1:0,gp:o.gp?1:0,ba:o.ba||undefined,r:o.r||0,fx:(o.fx||[]).slice(0,4),br:broken(o)?1:0}:null; };
+function gearPub(){ if(!S) return null; const one=s=>{ const o=eqItem(s); return o?{b:o.b,q:o.q,e:o.e||0,jp:o.jp?1:0,gp:o.gp?1:0,ba:ITEMS[o.b].god&&ITEMS[o.b].s!=='j'?godBase(o):undefined,r:o.r||0,fx:(o.fx||[]).slice(0,4),br:broken(o)?1:0}:null; };
   const tat=sl=>{ const k=S.eq&&S.eq[sl]; if(!k||!TATS[k]||!(S.tatU||[]).includes(k)) return null; const g=tatS(k); return {k,q:g.q,e:g.e}; };
-  return {w:one('w'),a:one('a'),h:one('h'),p:one('p'),f:one('f'),j:one('j'),r:S.gear.r||'r0',re:renh(S.gear.r||'r0'),rc:(c=>c?{b:c.b,q:c.q,e:c.e||0,jp:c.jp?1:0,gp:c.gp?1:0,r:c.r||0,fx:(c.fx||[]).slice(0,4)}:null)(curCar()),t:tat('t'),t2:tat('t2')}; }
+  return {w:one('w'),a:one('a'),h:one('h'),p:one('p'),f:one('f'),j:one('j'),r:S.gear.r||'r0',re:renh(S.gear.r||'r0'),rc:(c=>c?{b:c.b,q:c.q,e:c.e||0,jp:c.jp?1:0,gp:c.gp?1:0,ba:ITEMS[c.b].god?godBase(c):undefined,r:c.r||0,fx:(c.fx||[]).slice(0,4)}:null)(curCar()),t:tat('t'),t2:tat('t2')}; }
 function cleanGear(g){ if(!g||typeof g!=='object') return null; const one=o=>{ if(!o||typeof o!=='object'||!ITEMS[o.b]) return null;
     return {b:str(o.b,6),q:Math.round(num(o.q,0,4)),e:Math.round(num(o.e,0,9)),jp:o.jp?1:0,gp:o.gp?1:0,ba:o.ba?num(o.ba,0,300):undefined,r:num(o.r,0,7)||undefined,fx:(Array.isArray(o.fx)?o.fx.slice(0,4):[]).filter(f=>Array.isArray(f)&&FXN[f[0]]).map(f=>[str(f[0],8),num(f[1],0,200)]),dur:o.br?0:1,dm:1}; };
   const tat=t=>t&&typeof t==='object'&&TATS[t.k]?{k:str(t.k,6),q:Math.round(num(t.q,0,4)),e:Math.round(num(t.e,0,9))}:null;
@@ -942,9 +942,7 @@ let IID=0;
 function mkItem(b,q,plain,force){ const it=ITEMS[b], Q=QN[q]; const o={id:'i'+now().toString(36)+(IID++).toString(36)+rnd(1296).toString(36),b,q,e:0,fx:[]};
   if(it.s!=='j'&&it.s!=='r'){ o.dm=Q.dm; o.dur=Q.dm; } if(it.a||it.d||it.ra){ const R=rollQ2(q,plain?{}:force); o.r=R.r; if(R.jp) o.jp=1; if(R.gp) o.gp=1; }
   if(it.god&&!plain){ o.jp=1; o.gp=1; o.r=Math.round(GPR()*1000)/1000;
-    /* 神品專屬款 take their base from the best ordinary piece at your level (+2), so they stay top at every level */
-    if(it.s==='r'){ const best=Object.keys(ITEMS).filter(k=>ITEMS[k].s==='r'&&ITEMS[k].ra&&!ITEMS[k].god&&ITEMS[k].lv<=S.lv+2).sort((a,b)=>ITEMS[b].ra-ITEMS[a].ra)[0]; o.ba=best?ITEMS[best].ra:2; }
-    else if(it.s!=='j'){ const t=topBase(it.s,S.lv+2), tb=ITEMS[t]; o.ba=tb.a||tb.d||it.a||it.d; } }
+  }
   if(!plain){ const FR=it.s==='r'?VFXR:FXR, pool=Object.keys(FR).filter(k=>!(it.fx&&it.fx[k])); for(let i=0;i<Q.fx+(o.gp?1:0)&&pool.length;i++){ const k=pool.splice(rnd(pool.length),1)[0], [lo,hi]=FR[k]; o.fx.push([k,Math.round(rr(lo,hi)*(1+.15*q))]); }
     if(q===4) o.fx.push(it.s==='w'?['pierce',15]:it.s==='a'?['st',5]:it.s==='h'?['defp',6]:it.s==='p'?['st',3]:it.s==='f'?['walk',40]:it.s==='r'?['tkd',10]:['inc',10]); }
   return o; }
@@ -956,7 +954,7 @@ function carMig(){ if(!S||S.cars) return; S.cars=[]; const own=['r0',...Object.k
   for(const k of own){ const o=mkItem(k,0,true); delete o.r; delete o.jp; delete o.gp; o.e=(S.renh&&S.renh[k])||0; S.cars.push(o); if(k!=='r0') delete S.bag[k]; }
   const cur=S.cars.find(o=>o.b===S.gear.r)||S.cars[0]; S.eq.r=cur.id; S.gear.r=cur.b; }
 const curCar=()=>{ if(!S) return null; carMig(); return S.cars.find(o=>o.id===S.eq.r)||S.cars.find(o=>o.b==='r0')||S.cars[0]; };
-const carStat=f=>{ const c=curCar(); if(!c) return 0; const it=ITEMS[c.b]; return Math.round((c.ba||it[f]||0)*mulOf(c)*(1+.12*(c.e||0))); };
+const carStat=f=>{ const c=curCar(); if(!c) return 0; return Math.round(baseOf(c,f)*mulOf(c)*(1+.12*(c.e||0))); };
 const carHas=k=>(S.cars||[]).some(o=>o.b===k);
 function wearCar(o){ S.eq.r=o.id; S.gear.r=o.b; if(o.q>=BINDQ) o.eqd=1; fxDirty(); dirtyPlayer(); pushPresence(true); }
 function addCar(o){ carMig(); o.nw=now(); if(S.cars.length>=CARCAP){ const spare=S.cars.filter(x=>x.id!==S.eq.r&&x.b!=='r0').sort((a,b)=>iVal(a)-iVal(b))[0];
@@ -974,7 +972,13 @@ const GPCH=.20, GPR=()=>rr(3.3,3.5)*(1+.12*7); /* 神品 ≈ a 傳說 +7 */
 function rollQ2(q,force){ force=force||{}; if(force.gp||force.jp||Math.random()<JPCH){ let r=(q<4?QR[q+1][0]:QR[4][1])*rr(1.03,1.07); const gp=q===4&&(force.gp||(!force.jp&&Math.random()<GPCH)); if(gp) r=GPR(); return {r:Math.round(r*1000)/1000,jp:1,gp:gp?1:0}; } const [lo,hi]=QR[q]; const t=Math.random(); return {r:Math.round((lo+(hi-lo)*t*t)*1000)/1000}; }
 const mulOf=o=>o.r||QN[o.q].m;
 const statRange=(b,q)=>{ const v=ITEMS[b].a||ITEMS[b].d||0; return [Math.round(v*QR[q][0]),Math.round(v*QR[q][1])]; };
-const iStat=o=>{ const it=ITEMS[o.b]; return Math.round((o.ba||it.a||it.d||0)*mulOf(o)*(1+.12*(o.e||0))*(broken(o)?.5:1)); };
+/* 神品專屬款 grow with you (用戶 2026-12-01: 最頂級嗰啲跟 Level，其他唔使): their base is always the best ordinary piece
+   at your current level (+2). Other gear keeps the numbers it dropped with. o.ba only travels on other players' published gear. */
+const GBC={}; function godBase(o){ const it=ITEMS[o.b], lv=S?S.lv:1, k=it.s+lv; if(GBC[k]!=null) return GBC[k];
+  let v; if(it.s==='r'){ const best=Object.keys(ITEMS).filter(x=>ITEMS[x].s==='r'&&ITEMS[x].ra&&!ITEMS[x].god&&ITEMS[x].lv<=lv+2).sort((a,b)=>ITEMS[b].ra-ITEMS[a].ra)[0]; v=best?ITEMS[best].ra:2; }
+  else { const tb=ITEMS[topBase(it.s,lv+2)]; v=tb.a||tb.d||it.a||it.d||0; } return GBC[k]=v; }
+const baseOf=(o,f)=>{ const it=ITEMS[o.b]; if(o.ba) return o.ba; if(it.god&&it.s!=='j') return godBase(o); return f?(it[f]||0):(it.a||it.d||0); };
+const iStat=o=>{ return Math.round(baseOf(o)*mulOf(o)*(1+.12*(o.e||0))*(broken(o)?.5:1)); };
 const iName=o=>o.b==='r0'?'行路':`${o.gp?'神品':o.jp?'極品':''}${QN[o.q].n}${ITEMS[o.b].n}${o.e?` +${o.e}`:''}`;
 function iFx(o){ const out=[]; const it=ITEMS[o.b]; if(it.fx) for(const [k,v] of Object.entries(it.fx)) out.push([k,v<0?v:Math.round(v*QN[o.q].m*(1+.1*(o.e||0)))]); return out.concat(o.fx||[]); }
 let FXC=null, FXT=0;
@@ -1080,7 +1084,7 @@ function openBox2(t,pick){ const L=S.boxes||[]; const i=pick?L.indexOf(pick):L.f
     const food=[]; const F=BOXFOOD[bx.t]; if(F){ const n=F.n[0]+(Math.random()<.5?F.n[1]-F.n[0]:0); for(let k=0;k<n;k++){ const c=F.k[rnd(F.k.length)]; S.bag[c]=(S.bag[c]||0)+1; food.push(c); } }
     save(); if(d.q>=3) SFX.level(); else SFX.win&&SFX.win();
     const left=(S.boxes||[]).length, nx=(S.boxes||[])[0];
-    const IT=ITEMS[o.b], st=IT.a?`攻擊 +${iStat(o)}`:IT.d?`防守 +${iStat(o)}`:IT.ra?`攻守 +${Math.round((o.ba||IT.ra)*mulOf(o))} · 速度 ×${IT.sp}`:IT.s==='r'?`速度 ×${IT.sp}`:'', fxs=fxText(o);
+    const IT=ITEMS[o.b], st=IT.a?`攻擊 +${iStat(o)}`:IT.d?`防守 +${iStat(o)}`:IT.ra?`攻守 +${Math.round(baseOf(o,'ra')*mulOf(o))} · 速度 ×${IT.sp}`:IT.s==='r'?`速度 ×${IT.sp}`:'', fxs=fxText(o);
     if(!show(`<div style="position:relative;text-align:center"><div class="beam" style="--bc:${Q.c}"></div><div class="rays" style="--bc:${Q.c}"></div>${boxBig(bx.t,true)}</div>
       <div class="bxname ${o.gp?'gptxt':''}" style="${o.gp?'':`color:${Q.c};text-shadow:0 0 16px ${Q.c}`}">${o.gp?'七彩光！神品':`${['白光','綠光','藍光','紫光','金光'][d.q]}！${Q.n}${o.jp?' · 極品':''}`}</div>
       <div class="bxitem ${o.gp?'gpitem':''}" style="border-color:${Q.c};background:${Q.c}18"><img src="${artURL(o.b)}" alt=""><div><b style="color:${Q.c}">${esc(iName(o))}</b><small>${[st,fxs].filter(Boolean).join(' · ')}</small></div></div>
@@ -3055,7 +3059,7 @@ function tatOne(k,slot){ const t=TATS[k], g=tatS(k), Q=QN[g.q], ec=tatEnhCost(k)
   btns.push({t:'返去',c:'ghost',f:()=>tatCard(slot)}); openOv(h+cardBtns(btns)); bindCard(btns); }
 function carCard(pick){ carMig(); const cur=curCar(); const sel=(pick&&S.cars.find(o=>o.id===pick))||cur, it=ITEMS[sel.b], Q=QN[sel.q], on=sel.id===cur.id;
   const stay=({r4:20,r5:25,r6:30})[sel.b]||15, walkR=({r1:175,r2:200,r3:250,r4:300,r5:350,r6:400})[sel.b]||150;
-  const ra=Math.round((sel.ba||it.ra||0)*mulOf(sel)*(1+.12*(sel.e||0))), rd=Math.round((sel.ba||it.rd||0)*mulOf(sel)*(1+.12*(sel.e||0)));
+  const ra=Math.round(baseOf(sel,'ra')*mulOf(sel)*(1+.12*(sel.e||0))), rd=Math.round(baseOf(sel,'rd')*mulOf(sel)*(1+.12*(sel.e||0)));
   const fxs=iFx(sel).map(([k,v])=>fxStr(k,v)).join(' · ');
   const h=`<button class="ovx" aria-label="關閉">✕</button><div class="icard"><div class="ibig ${sel.gp?'gpbig':''}" style="--qc:${Q.c};--qb:${Q.c}55"><img src="${artURL(sel.b)}" alt=""></div><div class="ihd"><b style="color:${Q.c}">${esc(iName(sel))}</b><small>${Q.n} · 載具${it.god?' · 神品專屬':''}${on?' · 用緊':''}</small></div></div>
     <div class="istat"><div>${it.ra?`攻 +${ra} · 守 +${rd}`:'冇攻守'}</div><div>速度 ×${it.sp||1} · 散步圈 ${walkR} 米 · 搭車留 ${stay} 分鐘${it.fly?' · 去得離島':''}${it.fd?` · 買車飛平 ${Math.round(it.fd*100)}%`:''}</div></div>
@@ -3566,6 +3570,7 @@ function ttlOf(id,gid,uid){ id=str(id,40); if(!id) return null;
   const t=TTLM[id]; return t&&!t.soon?t:null; }
 const ttlTag=(t,sm)=>t?`<span class="ttl ${t.k}${sm?' sm':''}">${t.ic} ${esc(t.n)}</span>`:'';
 const ttlTxt=t=>t?`${t.ic} ${t.n}`:'';
+setInterval(()=>{ if(!S||!started||S.godMig) return; S.godMig=1; for(const o of [...(S.inv||[]),...(S.stash||[]),...(S.cars||[])]) if(ITEMS[o.b]&&ITEMS[o.b].god) delete o.ba; fxDirty(); },3000);
 /* 車飛 start-up gift (2026-12-01): everyone gets 5 港鐵渡輪飛 and 2 的士飛 once, to try the new rule */
 setInterval(()=>{ if(!S||!started||S.tkMig) return; S.tkMig=1; S.bag.tk1=(S.bag.tk1||0)+5; S.bag.tk2=(S.bag.tk2||0)+2; const m='搭車改用車飛：送你 5 張港鐵渡輪飛、2 張的士飛。之後喺黑市買，每日限量'; toast(m); feed(m); log(m); save(); },3000);
 function titleTick(){ if(!S||!started) return; S.ttlGot=S.ttlGot||[]; const fresh=[];
