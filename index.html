@@ -703,7 +703,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="59e1e957ea";</script>
+<script>window.__BUILD="5e949db9df";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=11d5a571"></script>
@@ -3035,7 +3035,7 @@ function openBag(tab){ if(tab) bagTab=tab; if(!['gear','craft','shop','stash'].i
     body=`<div class="note"><b>3 件一模一樣</b>（同款同品質）合成 <b>1 件高一級</b>。出嚟係同材料差唔多款式最好嗰款，特效隨機；裝備等級跟最高嗰件材料。用緊嘅唔計。<br><b>一定成功</b>，只收手工錢。</div>`;
     body+=gs.length?gs.map(g=>{ const use=craftUse(g), fee=craftFee(use,g.q), nq=QN[g.q+1], out=ITEMS[craftOut(g.b)];
       return `<div class="craft">${use.map(o=>tileHTML(o)).join('<i class="plus">＋</i>')}<i class="arr">➜</i><div class="slot glow mystery" style="--qc:${nq.c};--qb:${nq.c}55"><span>?</span></div>
-        <button class="mini gold" data-craft="${esc(g.k)}" ${S.cash<fee?'disabled':''}>合成<br>$${fmt(fee)}</button><small>${g.l.length} 件${QN[g.q].n}${esc(ITEMS[g.b].n)} → <b style="color:${nq.c}">${nq.n}${esc(out.n)}</b>（Lv${out.lv} 款）</small>${craftPrevHTML(g)}</div>`; }).join('')
+        <button class="mini gold" data-craft="${esc(g.k)}" ${S.cash<fee?'disabled':''}>合成<br>$${fmt(fee)}</button><small>${g.l.length} 件${QN[g.q].n}${esc(ITEMS[g.b].n)} → <b style="color:${nq.c}">${nq.n}${esc(out.n)}</b></small>${craftPrevHTML(g)}</div>`; }).join('')
       :`<div class="note">未有 3 件一模一樣（同款同品質）嘅裝備。黑市買 3 件同款都合得。</div>`;
   } else {
     const ks=Object.keys(ITEMS).filter(k=>ITEMS[k].p>0&&!ITEMS[k].odd&&!ITEMS[k].god&&([...GSL,'c','tk'].includes(ITEMS[k].s)||(ITEMS[k].s==='r'&&!carHas(k)))).sort((a,b)=>'wahpfjrctk'.indexOf(ITEMS[a].s)-'wahpfjrctk'.indexOf(ITEMS[b].s)||ITEMS[a].lv-ITEMS[b].lv||CORD.indexOf(a)-CORD.indexOf(b));
@@ -4079,7 +4079,7 @@ const myCode=()=>MYID?fcode(MYID):'';
 const shKing=(v,pts)=>h=>({tag:v.lm?'地標龍頭':'龍頭',img:meURL(),badge:'王',h1:'',big:`${v.dz}，我睇嘅！`,h2:h?`${S.nm} 喺${v.dz}做咗龍頭`:`${S.nm} 喺 ${v.n} 做咗龍頭`,sub:`${v.ty.n}${v.t>=3?` · ${v.t} 星`:''}${v.lm?' · 地標':''}`,chips:[`Lv ${S.lv}`,S.gang.solo?'散仔':S.gang.n,`${fmt(Math.round(pts))} 分`],seed:3,code:myCode()});
 const shDistrict=(dn,n)=>h=>({tag:'區霸',img:meURL(),badge:'霸',color:'#ff3b6b',h1:'',big:`${dn}，${S.gang.n}話事`,h2:`${S.nm} 有份搶落嚟`,sub:'全區兄弟收入 +15%',chips:[S.gang.n,`${n} 個兄弟`,`Lv ${S.lv}`],seed:7,code:myCode()});
 const shBoss=(b,img,rank,pct,cash,lab,last,n)=>h=>({tag:'懸紅',img,badge:last?'KO':'#1',color:'#ff3b6b',h1:'',big:`${b.n} 瞓低咗！`,h2:`${S.nm} ${last?'補咗最後一刀':'出力排第一'} · 分到 ${lab}`,sub:`${placeOf(b.v,h)} · ${b.v.dz}${n>1?` · ${n} 個人一齊打`:''}`,chips:[`出力排第 ${rank}`,`${pct}%`,`$${fmt(cash)}`],seed:11,code:myCode()});
-const shLoot=(o,how)=>h=>{ const it=ITEMS[o.b]; return {tag:o.jp?'極品':QN[o.q].n,img:artURL(o.b),badge:o.jp?'極':o.q>=4?'傳':'',color:QN[o.q].c,h1:`${S.nm} ${how||'執到'}`,big:iName(o),h2:it.s==='j'?(iFx(o)[0]&&FXN[iFx(o)[0][0]]?fxStr(...iFx(o)[0]):'飾物'):`${it.s==='w'?'攻擊':'防守'} ${iStat(o)}`,sub:`款式 Lv ${it.lv||1} · ${QN[o.q].n}`,chips:[`Lv ${S.lv}`,...iFx(o).filter(f=>FXN[f[0]]).slice(it.s==='j'?1:0,it.s==='j'?3:2).map(f=>fxStr(f[0],f[1]))],seed:5,code:myCode()}; };
+const shLoot=(o,how)=>h=>{ const it=ITEMS[o.b]; return {tag:o.jp?'極品':QN[o.q].n,img:artURL(o.b),badge:o.jp?'極':o.q>=4?'傳':'',color:QN[o.q].c,h1:`${S.nm} ${how||'執到'}`,big:iName(o),h2:it.s==='j'?(iFx(o)[0]&&FXN[iFx(o)[0][0]]?fxStr(...iFx(o)[0]):'飾物'):`${it.s==='w'?'攻擊':'防守'} ${iStat(o)}`,sub:`${wlOK(o)?`Lv ${wlOf(o)} · `:''}${QN[o.q].n}`,chips:[`Lv ${S.lv}`,...iFx(o).filter(f=>FXN[f[0]]).slice(it.s==='j'?1:0,it.s==='j'?3:2).map(f=>fxStr(f[0],f[1]))],seed:5,code:myCode()}; };
 const shEnh=(o,a0,a1)=>h=>({tag:'強化成功',img:artURL(o.b),badge:`+${o.e}`,color:'#ff3b6b',h1:`${S.nm} 搏到`,big:iName(o),h2:ITEMS[o.b].s==='j'?'飾物特效再升':`${ITEMS[o.b].s==='w'?'攻擊':'防守'} ${a0} → ${a1}`,sub:'+6 之後越嚟越難，佢搏到',chips:[`Lv ${S.lv}`,`+${o.e}`],seed:9,code:myCode()});
 let shT=0;
 function shareTick(){ if(!S||!started||now()-shT<20000) return; shT=now();
