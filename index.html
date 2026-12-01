@@ -699,7 +699,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="de7f5ad8b7";</script>
+<script>window.__BUILD="08148ad927";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=69b3b061"></script>
@@ -1374,15 +1374,18 @@ const me=()=>MYID||'me';
 const myGid=()=>S.gang.id;
 let PL={}, NL={};
 const DAY0=Date.UTC(2026,10,27);
-const growth=()=>1+.03*Math.min(20,Math.max(0,(now()-DAY0)/86400000));
+const growth=t=>1+.03*Math.min(20,Math.max(0,((t||now())-DAY0)/86400000));
 const NPCB=new Map();
 /* places players add have no street NPCs: whoever plants it starts as 龍頭, only real players can take it */
 function npcBase(v){ let b=NPCB.get(v.id); if(b) return b; if(v.k==='flag'){ NPCB.set(v.id,[]); return NPCB.get(v.id); } const R=prng(hash(v.id+'lb')); const n=6+v.t*3; let p=NPTS[v.t]*v.dm*(.8+.4*R()); const used=new Set(); b=[];
   for(let i=0;i<n;i++){ let nm, guard=0; do{ nm=NICK[Math.floor(R()*NICK.length)]; }while(used.has(nm)&&++guard<40); used.add(nm);
     const g=R()<.65?npcOf(v):NPCK[Math.floor(R()*4)]; b.push({n:nm+(i===0?'哥':''),g,p,s:Math.floor(R()*1e9)}); p*=.66+.12*R(); }
   NPCB.set(v.id,b); return b; }
-function npcLoss(v,i){ const d=NL[v.id]; const old=d&&Array.isArray(d.l)?(d.l[i]||0)*Math.exp(-Math.max(0,now()-d.t)/86400000):0; return old+ledgerLoss(v.id+'|'+i); }
-const npcPts=(v,i)=>Math.max(0,Math.round(npcBase(v)[i].p*growth()-npcLoss(v,i)));
+function npcLoss(v,i,t){ t=t||now(); const d=NL[v.id]; const old=d&&Array.isArray(d.l)?(d.l[i]||0)*Math.exp(-Math.max(0,t-d.t)/86400000):0; return old+ledgerLoss(v.id+'|'+i,t); }
+/* 2026-12-01 (用戶：請咗睇場，電腦都搶到): computer gangs also win places back by slowly recovering lost points and growing.
+   While your 睇場 is on, that clock stops for you at that place: they can't creep past you. Real players are unaffected. */
+const guardT=v=>{ if(!S||!S.guard||!((S.guard[v.id]||0)>now())) return 0; S.guardFrom=S.guardFrom||{}; if(!S.guardFrom[v.id]) S.guardFrom[v.id]=now(); return S.guardFrom[v.id]; };
+const npcPts=(v,i)=>{ const t=guardT(v)||now(); return Math.max(0,Math.round(npcBase(v)[i].p*growth(t)-npcLoss(v,i,t))); };
 /* turf fades if you stop showing up: after 3 days away, points drop 5% a day */
 const idleMul=t=>{ const d=(now()-(t||now()))/86400000; return d<=3?1:Math.pow(.95,d-3); };
 function board(v){ const out=[];
@@ -1445,7 +1448,7 @@ function claimKOs(){ if(!S) return; S.claimed=S.claimed||{}; const t0=now()-30*6
 function oldFrac(v,i){ const d=NL[v.id], a=d&&Array.isArray(d.d)?d.d[i]:null; if(!Array.isArray(a)) return 0; return clamp(a[0]-NPCREGEN*Math.max(0,now()-a[1])/60000,0,1); }
 const npcFrac=(v,i)=>Math.min(1,npcState(npcKey(v,i)).f+oldFrac(v,i));
 const npcHosp=(v,i)=>{ if(npcState(npcKey(v,i)).hosp>now()) return true; const d=NL[v.id]; return !!(d&&Array.isArray(d.k)&&(d.k[i]||0)>now()); };
-const ledgerLoss=k=>(BPTS.get(k)||[]).reduce((s,e)=>s+e[1]*Math.exp(-Math.max(0,now()-e[2])/DAYMS),0);
+const ledgerLoss=(k,t)=>(BPTS.get(k)||[]).reduce((s,e)=>s+e[1]*Math.exp(-Math.max(0,(t||now())-e[2])/DAYMS),0);
 /* record one fight result in my own ledger doc */
 function addBlow(key,share,ko,vid,tn,pts){ if(!S) return 0; const d=myBlowDoc(), t=now();
   if((share>0||ko)&&pState(me()).pe>t){ const m='你出手打人，被搶地盤後嘅 15 分鐘保護即刻冇咗'; feed(m); log(m); toast(m); }
@@ -2268,8 +2271,8 @@ function openVenue(v){ if(v.ty.safe) return openSchool(v);
   on('[data-fight]',d=>openFoe(v,d.fight));
   if(g('grab')) g('grab').onclick=()=>openFoe(v,fidOf(k));
   if(g('reno')) g('reno').onclick=()=>{ const c=renoCost(v); if(!c||S.cash<c||!isKing(v)) return; S.cash-=c; S.reno=S.reno||{}; S.reno[v.id]=renoLv(v)+1; SFX.level(); const m=`${v.n} 裝修到 ${S.reno[v.id]} 級，收數 +${Math.round(RENOUP*100*S.reno[v.id])}%`; toast(m); log(m,{v:v.id}); save(); openVenue(v); };
-  if(g('guard')) g('guard').onclick=()=>{ const c=guardCost(v); if(S.cash<c||guardLeft(v)>2*86400000) return; S.cash-=c; S.guard=S.guard||{}; S.guard[v.id]=Math.max(now(),(S.guard[v.id]||0))+86400000;
-    for(const [k2,u] of Object.entries(S.guard)) if(u<now()) delete S.guard[k2]; dirtyPlayer(); flushPlayer(true); SFX.coin(); const m=`喺 ${v.n} 請咗睇場，仲有 ${Math.round(guardLeft(v)/3600000)} 個鐘`; toast(m); log(m,{v:v.id}); save(); openVenue(v); };
+  if(g('guard')) g('guard').onclick=()=>{ const c=guardCost(v); if(S.cash<c||guardLeft(v)>2*86400000) return; S.cash-=c; S.guard=S.guard||{}; S.guardFrom=S.guardFrom||{}; if(!guardLeft(v)) S.guardFrom[v.id]=now(); S.guard[v.id]=Math.max(now(),(S.guard[v.id]||0))+86400000;
+    for(const [k2,u] of Object.entries(S.guard)) if(u<now()){ delete S.guard[k2]; if(S.guardFrom) delete S.guardFrom[k2]; } dirtyPlayer(); flushPlayer(true); SFX.coin(); const m=`喺 ${v.n} 請咗睇場，仲有 ${Math.round(guardLeft(v)/3600000)} 個鐘`; toast(m); log(m,{v:v.id}); save(); openVenue(v); };
   if(g('bail')) g('bail').onclick=()=>{ payBail(); openVenue(v); };
   on('[data-drop]',d=>dropPk(v,+d.drop));
   if(g('search')) g('search').onclick=()=>doSearch(v);
