@@ -699,7 +699,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="3df01f62c8";</script>
+<script>window.__BUILD="29017537af";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=69b3b061"></script>
@@ -914,11 +914,11 @@ const TATS={t1:{n:'青龍',fx:{atkp:5},req:'升到 Lv 5',ok:()=>S.lv>=5},t2:{n:'
 const TQM=[1,1.2,1.45,1.75,2.1], TATSLOTS=['t','t2'], TENH=[1,1,.95,.9,.8,.7,.6,.5,.4];
 /* worn gear is public (2026-11-30: the user wants people to show off): weapon, clothes, accessory with quality,
    roll, +level, 極品 and effects; vehicle; both tattoos with quality and +level */
-function gearPub(){ if(!S) return null; const one=s=>{ const o=eqItem(s); return o?{b:o.b,q:o.q,e:o.e||0,jp:o.jp?1:0,gp:o.gp?1:0,r:o.r||0,fx:(o.fx||[]).slice(0,4),br:broken(o)?1:0}:null; };
+function gearPub(){ if(!S) return null; const one=s=>{ const o=eqItem(s); return o?{b:o.b,q:o.q,e:o.e||0,jp:o.jp?1:0,gp:o.gp?1:0,ba:o.ba||undefined,r:o.r||0,fx:(o.fx||[]).slice(0,4),br:broken(o)?1:0}:null; };
   const tat=sl=>{ const k=S.eq&&S.eq[sl]; if(!k||!TATS[k]||!(S.tatU||[]).includes(k)) return null; const g=tatS(k); return {k,q:g.q,e:g.e}; };
   return {w:one('w'),a:one('a'),h:one('h'),p:one('p'),f:one('f'),j:one('j'),r:S.gear.r||'r0',re:renh(S.gear.r||'r0'),rc:(c=>c?{b:c.b,q:c.q,e:c.e||0,jp:c.jp?1:0,gp:c.gp?1:0,r:c.r||0,fx:(c.fx||[]).slice(0,4)}:null)(curCar()),t:tat('t'),t2:tat('t2')}; }
 function cleanGear(g){ if(!g||typeof g!=='object') return null; const one=o=>{ if(!o||typeof o!=='object'||!ITEMS[o.b]) return null;
-    return {b:str(o.b,6),q:Math.round(num(o.q,0,4)),e:Math.round(num(o.e,0,9)),jp:o.jp?1:0,gp:o.gp?1:0,r:num(o.r,0,4)||undefined,fx:(Array.isArray(o.fx)?o.fx.slice(0,4):[]).filter(f=>Array.isArray(f)&&FXN[f[0]]).map(f=>[str(f[0],8),num(f[1],0,200)]),dur:o.br?0:1,dm:1}; };
+    return {b:str(o.b,6),q:Math.round(num(o.q,0,4)),e:Math.round(num(o.e,0,9)),jp:o.jp?1:0,gp:o.gp?1:0,ba:o.ba?num(o.ba,0,300):undefined,r:num(o.r,0,7)||undefined,fx:(Array.isArray(o.fx)?o.fx.slice(0,4):[]).filter(f=>Array.isArray(f)&&FXN[f[0]]).map(f=>[str(f[0],8),num(f[1],0,200)]),dur:o.br?0:1,dm:1}; };
   const tat=t=>t&&typeof t==='object'&&TATS[t.k]?{k:str(t.k,6),q:Math.round(num(t.q,0,4)),e:Math.round(num(t.e,0,9))}:null;
   return {w:one(g.w),a:one(g.a),h:one(g.h),p:one(g.p),f:one(g.f),j:one(g.j),r:ITEMS[g.r]&&ITEMS[g.r].s==='r'?g.r:'r0',re:Math.round(num(g.re,0,9)),t:tat(g.t),t2:tat(g.t2)}; }
 const tatS=k=>{ S.tatQ=S.tatQ||{}; return S.tatQ[k]||(S.tatQ[k]={q:0,e:0}); };
@@ -941,7 +941,10 @@ let bagPage=0;
 let IID=0;
 function mkItem(b,q,plain,force){ const it=ITEMS[b], Q=QN[q]; const o={id:'i'+now().toString(36)+(IID++).toString(36)+rnd(1296).toString(36),b,q,e:0,fx:[]};
   if(it.s!=='j'&&it.s!=='r'){ o.dm=Q.dm; o.dur=Q.dm; } if(it.a||it.d||it.ra){ const R=rollQ2(q,plain?{}:force); o.r=R.r; if(R.jp) o.jp=1; if(R.gp) o.gp=1; }
-  if(it.god&&!plain){ o.jp=1; o.gp=1; o.r=Math.max(o.r||0,Math.round(QR[4][1]*rr(1.03,1.07)*1.08*1000)/1000); }
+  if(it.god&&!plain){ o.jp=1; o.gp=1; o.r=Math.round(GPR()*1000)/1000;
+    /* 神品專屬款 take their base from the best ordinary piece at your level (+2), so they stay top at every level */
+    if(it.s==='r'){ const best=Object.keys(ITEMS).filter(k=>ITEMS[k].s==='r'&&ITEMS[k].ra&&!ITEMS[k].god&&ITEMS[k].lv<=S.lv+2).sort((a,b)=>ITEMS[b].ra-ITEMS[a].ra)[0]; o.ba=best?ITEMS[best].ra:2; }
+    else if(it.s!=='j'){ const t=topBase(it.s,S.lv+2), tb=ITEMS[t]; o.ba=tb.a||tb.d||it.a||it.d; } }
   if(!plain){ const FR=it.s==='r'?VFXR:FXR, pool=Object.keys(FR).filter(k=>!(it.fx&&it.fx[k])); for(let i=0;i<Q.fx+(o.gp?1:0)&&pool.length;i++){ const k=pool.splice(rnd(pool.length),1)[0], [lo,hi]=FR[k]; o.fx.push([k,Math.round(rr(lo,hi)*(1+.15*q))]); }
     if(q===4) o.fx.push(it.s==='w'?['pierce',15]:it.s==='a'?['st',5]:it.s==='h'?['defp',6]:it.s==='p'?['st',3]:it.s==='f'?['walk',40]:it.s==='r'?['tkd',10]:['inc',10]); }
   return o; }
@@ -953,7 +956,7 @@ function carMig(){ if(!S||S.cars) return; S.cars=[]; const own=['r0',...Object.k
   for(const k of own){ const o=mkItem(k,0,true); delete o.r; delete o.jp; delete o.gp; o.e=(S.renh&&S.renh[k])||0; S.cars.push(o); if(k!=='r0') delete S.bag[k]; }
   const cur=S.cars.find(o=>o.b===S.gear.r)||S.cars[0]; S.eq.r=cur.id; S.gear.r=cur.b; }
 const curCar=()=>{ if(!S) return null; carMig(); return S.cars.find(o=>o.id===S.eq.r)||S.cars.find(o=>o.b==='r0')||S.cars[0]; };
-const carStat=f=>{ const c=curCar(); if(!c) return 0; const it=ITEMS[c.b]; return Math.round((it[f]||0)*mulOf(c)*(1+.12*(c.e||0))); };
+const carStat=f=>{ const c=curCar(); if(!c) return 0; const it=ITEMS[c.b]; return Math.round((c.ba||it[f]||0)*mulOf(c)*(1+.12*(c.e||0))); };
 const carHas=k=>(S.cars||[]).some(o=>o.b===k);
 function wearCar(o){ S.eq.r=o.id; S.gear.r=o.b; if(o.q>=BINDQ) o.eqd=1; fxDirty(); dirtyPlayer(); pushPresence(true); }
 function addCar(o){ carMig(); o.nw=now(); if(S.cars.length>=CARCAP){ const spare=S.cars.filter(x=>x.id!==S.eq.r&&x.b!=='r0').sort((a,b)=>iVal(a)-iVal(b))[0];
@@ -967,11 +970,11 @@ const iVal=o=>Math.round(Math.max(60,ITEMS[o.b].p)*QN[o.q].v*(o.gp?10:o.jp?3:1)*
 /* every piece rolls its power inside its grade's range; about 1 in 50 is 極品 and edges past the next grade's floor */
 const QR=[[1,1.15],[1.3,1.5],[1.7,1.95],[2.3,2.65],[3.1,3.6]], JPCH=.02;
 /* 神品 (2026-12-01): 1 in 20 極品 is 神品 — another ~8% on top and one extra effect, rainbow frame */
-const GPCH=.05;
-function rollQ2(q,force){ force=force||{}; if(force.gp||force.jp||Math.random()<JPCH){ let r=(q<4?QR[q+1][0]:QR[4][1])*rr(1.03,1.07); const gp=force.gp||(!force.jp&&Math.random()<GPCH); if(gp) r*=1.08; return {r:Math.round(r*1000)/1000,jp:1,gp:gp?1:0}; } const [lo,hi]=QR[q]; const t=Math.random(); return {r:Math.round((lo+(hi-lo)*t*t)*1000)/1000}; }
+const GPCH=.20, GPR=()=>rr(3.3,3.5)*(1+.12*7); /* 神品 ≈ a 傳說 +7 */
+function rollQ2(q,force){ force=force||{}; if(force.gp||force.jp||Math.random()<JPCH){ let r=(q<4?QR[q+1][0]:QR[4][1])*rr(1.03,1.07); const gp=q===4&&(force.gp||(!force.jp&&Math.random()<GPCH)); if(gp) r=GPR(); return {r:Math.round(r*1000)/1000,jp:1,gp:gp?1:0}; } const [lo,hi]=QR[q]; const t=Math.random(); return {r:Math.round((lo+(hi-lo)*t*t)*1000)/1000}; }
 const mulOf=o=>o.r||QN[o.q].m;
 const statRange=(b,q)=>{ const v=ITEMS[b].a||ITEMS[b].d||0; return [Math.round(v*QR[q][0]),Math.round(v*QR[q][1])]; };
-const iStat=o=>{ const it=ITEMS[o.b]; return Math.round((it.a||it.d||0)*mulOf(o)*(1+.12*(o.e||0))*(broken(o)?.5:1)); };
+const iStat=o=>{ const it=ITEMS[o.b]; return Math.round((o.ba||it.a||it.d||0)*mulOf(o)*(1+.12*(o.e||0))*(broken(o)?.5:1)); };
 const iName=o=>o.b==='r0'?'行路':`${o.gp?'神品':o.jp?'極品':''}${QN[o.q].n}${ITEMS[o.b].n}${o.e?` +${o.e}`:''}`;
 function iFx(o){ const out=[]; const it=ITEMS[o.b]; if(it.fx) for(const [k,v] of Object.entries(it.fx)) out.push([k,v<0?v:Math.round(v*QN[o.q].m*(1+.1*(o.e||0)))]); return out.concat(o.fx||[]); }
 let FXC=null, FXT=0;
@@ -1049,9 +1052,9 @@ const BOXN=['木箱','鐵箱','銀箱','金箱','超級爆箱'], BOXI=['🪵','�
 const BOXC=[['#9a6a3a','#b8854f'],['#7d8691','#9aa3ad'],['#cfd6de','#eef2f6'],['#f0b429','#ffd76a'],['#c0261b','#ff5a1f']];
 const BOXUP=[[[3,.003],[2,.02],[1,.10]],[[3,.01],[2,.08]],[[3,.05]],[],[]];
 /* 超級爆箱 (2026-12-01): any 金箱 (even one that coloured up) has 1% to blow up into one — always 傳說, 30% 極品, 5% a 神品專屬款 */
-const SUPERCH=.01, SUPERJP=.30, SUPERGP=.05;
+const SUPERCH=.01, SUPERJP=.30, SUPERGP=.15;
 const BOXFOOD=[null,null,{n:[1,1],k:['c1','c5','c4','c7']},{n:[1,2],k:['c5','c6','c7','c8']},{n:[1,2],k:['c5','c6','c7','c8']}];
-function superItem(){ const g=Math.random(); let o; if(g<SUPERGP) o=mkItem(GODK[rnd(GODK.length)],4); else o=mkItem(pickBase(rollSlot(),S.lv+2),4,false,g<SUPERJP?{jp:1}:{});
+function superItem(){ const g=Math.random(); let o; if(g<SUPERGP) o=mkItem(GODK[rnd(GODK.length)],4); else o=mkItem(pickBase(rollSlot(),S.lv+2),4,false,g<SUPERGP+SUPERJP?{jp:1}:{});
   S.pity=0; const lab=giveItem(o); const m=`開咗超級爆箱：${iName(o)}！`; feed(m); log(m); return {o,lab,q:4}; }
 const boxSVG=(t,open)=>{ const [c,c2]=BOXC[t]; return `<rect x="18" y="52" width="114" height="66" rx="10" fill="${c}" stroke="#1a1420" stroke-width="4"/>`+(open?`<path d="M22 44 q53-60 112-24 l-4 10 q-52-30 -104 20z" fill="${c2}" stroke="#1a1420" stroke-width="4"/>`:`<path d="M14 56 q61-40 122 0z" fill="${c2}" stroke="#1a1420" stroke-width="4"/>`)
   +`<rect x="18" y="52" width="114" height="12" fill="#00000033"/><rect x="66" y="${open?58:46}" width="18" height="24" rx="4" fill="#ffd23f" stroke="#1a1420" stroke-width="3"/><rect x="38" y="52" width="10" height="66" fill="#00000022"/><rect x="102" y="52" width="10" height="66" fill="#00000022"/>`; };
@@ -1077,7 +1080,7 @@ function openBox2(t,pick){ const L=S.boxes||[]; const i=pick?L.indexOf(pick):L.f
     const food=[]; const F=BOXFOOD[bx.t]; if(F){ const n=F.n[0]+(Math.random()<.5?F.n[1]-F.n[0]:0); for(let k=0;k<n;k++){ const c=F.k[rnd(F.k.length)]; S.bag[c]=(S.bag[c]||0)+1; food.push(c); } }
     save(); if(d.q>=3) SFX.level(); else SFX.win&&SFX.win();
     const left=(S.boxes||[]).length, nx=(S.boxes||[])[0];
-    const IT=ITEMS[o.b], st=IT.a?`攻擊 +${iStat(o)}`:IT.d?`防守 +${iStat(o)}`:IT.ra?`攻守 +${Math.round(IT.ra*mulOf(o))} · 速度 ×${IT.sp}`:IT.s==='r'?`速度 ×${IT.sp}`:'', fxs=fxText(o);
+    const IT=ITEMS[o.b], st=IT.a?`攻擊 +${iStat(o)}`:IT.d?`防守 +${iStat(o)}`:IT.ra?`攻守 +${Math.round((o.ba||IT.ra)*mulOf(o))} · 速度 ×${IT.sp}`:IT.s==='r'?`速度 ×${IT.sp}`:'', fxs=fxText(o);
     if(!show(`<div style="position:relative;text-align:center"><div class="beam" style="--bc:${Q.c}"></div><div class="rays" style="--bc:${Q.c}"></div>${boxBig(bx.t,true)}</div>
       <div class="bxname ${o.gp?'gptxt':''}" style="${o.gp?'':`color:${Q.c};text-shadow:0 0 16px ${Q.c}`}">${o.gp?'七彩光！神品':`${['白光','綠光','藍光','紫光','金光'][d.q]}！${Q.n}${o.jp?' · 極品':''}`}</div>
       <div class="bxitem ${o.gp?'gpitem':''}" style="border-color:${Q.c};background:${Q.c}18"><img src="${artURL(o.b)}" alt=""><div><b style="color:${Q.c}">${esc(iName(o))}</b><small>${[st,fxs].filter(Boolean).join(' · ')}</small></div></div>
@@ -1280,14 +1283,16 @@ const ENHMAX=9, ENHP=[1,1,.95,.75,.6,.5,.4,.3,.2], ENHB=[0,0,0,0,0,0,.3,.4,.5];
 const enhRisk=e=>e<=3?'失手冇損失':e<=5?'失手跌一級':'失手跌一級，或者會爆';
 /* 防爆符: from +4 up a failed 強化 can drop or break the piece; pay a little extra and a failure costs only the money */
 const PROTM=[0,0,0,0,.5,.8,1.2,1.6,2];
-const protFee=o=>{ const e=o.e||0; return e>=4&&e<ENHMAX?Math.round(enhCostI(o)*PROTM[e]):0; };
+/* 2026-12-01 (用戶): 防爆符 only stops the piece breaking; a miss still drops a level. Offered from +6 (where breaking starts). 神品 never break.
+   Later: a 防跌級券 that only sometimes stops the drop (課金清單). */
+const protFee=o=>{ const e=o.e||0; return e>=6&&e<ENHMAX&&!o.gp?Math.round(enhCostI(o)*PROTM[e]):0; };
 function runEnh(o,prot){ const e=o.e||0, c=enhCostI(o)+(prot?protFee(o):0); if(S.cash<c||(o.dur!=null&&o.dur<o.dm)){ itemCard(o.id); return; }
   delete o._ok; S.cash-=c; S.stats.enhSpent=(S.stats.enhSpent||0)+c; cnt('enh');
   /* the outcome is decided and saved first, so closing the app mid-animation cannot re-roll it */
-  const nm0=iName(o), win=Math.random()<ENHP[e], boom=!win&&!prot&&e>=6&&Math.random()<ENHB[e];
+  const nm0=iName(o), win=Math.random()<ENHP[e], boom=!win&&!prot&&!o.gp&&e>=6&&Math.random()<ENHB[e];
   let res, sub;
   if(win){ const a0=iStat(o); o.e=e+1; res=`+${e+1} 成功！`; sub=`${iName(o)}`; if(o.e>=7) log(`${iName(o)} 強化成功`); if(o.e>=6){ const a1=iStat(o); setTimeout(()=>shareNudge(`${iName(o)}`,shEnh(o,a0,a1)),2600); } }
-  else if(prot){ res='失手'; sub='防爆符保住咗，裝備冇事'; log(`防爆符保住咗 ${nm0}`); }
+  else if(prot&&e>=4){ o.e=e-1; res='失手'; sub=`防爆符保住咗冇爆，跌返 +${e-1}`; log(`防爆符保住咗 ${nm0}（跌返 +${e-1}）`); }
   else if(boom){ S.inv=S.inv.filter(x=>x!==o); for(const k of Object.keys(S.eq)) if(S.eq[k]===o.id){ delete S.eq[k]; if(k==='w'||k==='a'){ S.eqOff=S.eqOff||{}; S.eqOff[k]=1; S.gear[k]=k+'1'; } }
     res='爆咗！'; sub=`${nm0} 永久冇咗`; log(`強化失手，${nm0} 爆咗！`); pushPresence(true); }
   else if(e>=4){ o.e=e-1; res='失手'; sub=`跌返 +${e-1}`; }
@@ -3011,10 +3016,10 @@ function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; s
   if(e<ENHMAX){ const pf=protFee(o), why=worn?`耐久要 100% 先強化得（而家 ${Math.round(100*o.dur/o.dm)}%），先維修`:'';
     btns.push({t:`強化 +${e+1}`,s:why||`$${fmt(c)} · ${enhRisk(e)}`,c:e>=6?'red':'',dis:S.cash<c||worn,f:()=>{ if(S.cash<c||(o.dur!=null&&o.dur<o.dm)) return;
       if(e>=6&&!o._ok){ const b2=[{t:`照搏`,s:`$${fmt(c)}`,c:'red',f:()=>{ o._ok=1; runEnh(o,false); }},
-          ...(pf?[{t:`用防爆符 · 失手唔跌級、唔會爆`,s:`$${fmt(c+pf)}（多 $${fmt(pf)}）`,c:'jade',dis:S.cash<c+pf,f:()=>runEnh(o,true)}]:[]),{t:'唔搏住',c:'ghost',f:()=>itemCard(o.id)}];
-        openOv(`<h2 style="font-size:19px">⚠️ 會爆㗎</h2><div class="note"><b>${esc(iName(o))}</b> 強化到 +${e+1}，越高級越難成功。<br>失手會跌返 +${e-1}；仲有機會<b>件裝備爆咗，永久冇咗</b>。手工錢唔退。<br>用<b>防爆符</b>：失手唔會跌級、唔會爆，只係冇咗啲錢。</div>`+cardBtns(b2)); bindCard(b2); return; }
+          ...(pf?[{t:`用防爆符 · 保證唔會爆（失手照跌級）`,s:`$${fmt(c+pf)}（多 $${fmt(pf)}）`,c:'jade',dis:S.cash<c+pf,f:()=>runEnh(o,true)}]:[]),{t:'唔搏住',c:'ghost',f:()=>itemCard(o.id)}];
+        openOv(`<h2 style="font-size:19px">⚠️ 會爆㗎</h2><div class="note"><b>${esc(iName(o))}</b> 強化到 +${e+1}，越高級越難成功。<br>失手會跌返 +${e-1}；仲有機會<b>件裝備爆咗，永久冇咗</b>。手工錢唔退。<br>用<b>防爆符</b>：保證唔會爆，但失手照樣跌一級。${o.gp?'<br><b>神品唔會爆</b>，失手只會跌級。':''}</div>`+cardBtns(b2)); bindCard(b2); return; }
       runEnh(o,false); }});
-    if(pf&&e<6) btns.push({t:`用防爆符強化 +${e+1}`,s:why||`$${fmt(c+pf)} · 失手唔跌級、唔會爆`,c:'jade',dis:S.cash<c+pf||worn,f:()=>runEnh(o,true)}); }
+  }
   { const fb=fixBtn([o],()=>itemCard(o.id)); if(fb) btns.splice(on?0:1,0,fb); }
   /* no 跟級: gear does not follow your level — a better model means a new piece (user decision 2026-11-29) */
   if(!on){ const pr=Math.round(iVal(o)*(atPawn?.3:.2)), ps=svcNearest(SELLK);
@@ -3050,7 +3055,7 @@ function tatOne(k,slot){ const t=TATS[k], g=tatS(k), Q=QN[g.q], ec=tatEnhCost(k)
   btns.push({t:'返去',c:'ghost',f:()=>tatCard(slot)}); openOv(h+cardBtns(btns)); bindCard(btns); }
 function carCard(pick){ carMig(); const cur=curCar(); const sel=(pick&&S.cars.find(o=>o.id===pick))||cur, it=ITEMS[sel.b], Q=QN[sel.q], on=sel.id===cur.id;
   const stay=({r4:20,r5:25,r6:30})[sel.b]||15, walkR=({r1:175,r2:200,r3:250,r4:300,r5:350,r6:400})[sel.b]||150;
-  const ra=Math.round((it.ra||0)*mulOf(sel)*(1+.12*(sel.e||0))), rd=Math.round((it.rd||0)*mulOf(sel)*(1+.12*(sel.e||0)));
+  const ra=Math.round((sel.ba||it.ra||0)*mulOf(sel)*(1+.12*(sel.e||0))), rd=Math.round((sel.ba||it.rd||0)*mulOf(sel)*(1+.12*(sel.e||0)));
   const fxs=iFx(sel).map(([k,v])=>fxStr(k,v)).join(' · ');
   const h=`<button class="ovx" aria-label="關閉">✕</button><div class="icard"><div class="ibig ${sel.gp?'gpbig':''}" style="--qc:${Q.c};--qb:${Q.c}55"><img src="${artURL(sel.b)}" alt=""></div><div class="ihd"><b style="color:${Q.c}">${esc(iName(sel))}</b><small>${Q.n} · 載具${it.god?' · 神品專屬':''}${on?' · 用緊':''}</small></div></div>
     <div class="istat"><div>${it.ra?`攻 +${ra} · 守 +${rd}`:'冇攻守'}</div><div>速度 ×${it.sp||1} · 散步圈 ${walkR} 米 · 搭車留 ${stay} 分鐘${it.fly?' · 去得離島':''}${it.fd?` · 買車飛平 ${Math.round(it.fd*100)}%`:''}</div></div>
@@ -3104,7 +3109,8 @@ function openCrew(){
   if($('jobAll')) $('jobAll').onclick=()=>{ let n=0; for(const c of jobsReady()){ claimJob(c); n++; } SFX.coin(); toast(`${n} 個小弟返嚟交數`); save(); refreshDots(); openCrew(); };
 }
 function crewCard(id){ const c=S.crew.find(x=>x.id===id); if(!c) return; const R=RAR[c.r], k=tcost(c), cap=c.lv>=S.lv, back=Math.round(8*(1+c.r)*c.lv), inj=c.inj>now();
-  if(c.job){ const done=c.job.until<=now(), r=jobReward(c,c.job.h); const jb=[done?{t:'收數',s:`$${fmt(r.cash)} · 經驗 ${r.xp}`,c:'gold',f:()=>{ const m=claimJob(c); SFX.coin(); toast(m); save(); refreshDots(); closeOv(); openCrew(); }}:{t:`做緊嘢 · 仲有 ${dhm(c.job.until-now())}`,c:'ghost',dis:true,f:()=>{}},{t:'返去',c:'alt',f:()=>{ closeOv(); openCrew(); }}];
+  if(c.job){ const done=c.job.until<=now(), r=jobReward(c,c.job.h); const jb=[done?{t:'收數',s:`$${fmt(r.cash)} · 經驗 ${r.xp}`,c:'gold',f:()=>{ const m=claimJob(c); SFX.coin(); toast(m); save(); refreshDots(); closeOv(); openCrew(); }}:{t:`做緊嘢 · 仲有 ${dhm(c.job.until-now())}`,c:'ghost',dis:true,f:()=>{}},
+      ...(done?[]:[{t:'即刻叫佢返嚟',s:'今次冇錢冇經驗，返嚟就可以再派、訓練或者遣散',c:'',f:()=>{ c.job=null; toast(`${c.n} 返咗嚟（今次冇收穫）`); save(); refreshDots(); crewCard(id); }}]),{t:'返去',c:'alt',f:()=>{ closeOv(); openCrew(); }}];
     openOv(cardHead(crewURL(c),R.c,c.n,`${R.n} · Lv ${c.lv} · 出咗去做嘢 ${c.job.h} 個鐘`)+`<div class="istat"><div>預計帶返 <b>$${fmt(r.cash)}</b></div><div>經驗 <b>${r.xp}</b></div><div>裝備機會 <b>${Math.round(r.gear*100)}%</b></div></div>`+cardBtns(jb)); bindCard(jb); return; }
   const btns=[...JOBH.map(h=>{ const r=jobReward(c,h); return {t:`派出去做嘢 ${h} 個鐘`,s:`約 $${fmt(r.cash)} · 經驗 ${r.xp} · 裝備 ${Math.round(r.gear*100)}%`,c:'jade',dis:inj,f:()=>{ sendJob(c,h); closeOv(); openCrew(); }}; }),{t:cap?'封頂喇':`訓練到 Lv ${c.lv+1}`,s:cap?'小弟等級唔可以高過你':`$${fmt(k)} · 攻 ${cAtk(c)}→${Math.round(c.ba*(1+.15*c.lv))}`,c:'gold',dis:cap||S.cash<k,f:()=>{ if(S.cash<k||c.lv>=S.lv) return; S.cash-=k; c.lv++; SFX.coin(); save(); crewCard(id); }},
     {t:'遣散',s:`畀返你 $${fmt(back)}`,c:'ghost',f:()=>{ S.crew=S.crew.filter(x=>x!==c); S.cash+=back; toast(`${c.n} 走咗，畀返你 $${back}`); save(); closeOv(); openCrew(); }},
@@ -4225,7 +4231,7 @@ const QUESTS=[
   {ch:5,t:'入字頭或者自己開山',tip:'撳下面「字頭」。',ok:()=>!S.gang.solo,rw:100,talk:[['hung','做散仔冇人罩。去搵個字頭入，或者自己開山做坐館，叫埋朋友入嚟。'],['ken','唔想俾人知你喺邊，可以揀「隱身」。']]},
   {ch:5,t:'喺 2 個區都有 龍頭',tip:'搭車去第二區發展。',ok:()=>new Set(myKings().map(v=>v.dz)).size>=2,rw:800},
   {ch:5,t:'升到 Lv 10',ok:()=>S.lv>=10,rw:1000},
-  {ch:6,t:'去夜總會踩場成功',tip:'Lv 10 先做得，喺夜總會或者酒店。攻擊未夠，成功率好低。',tg:()=>nearestOf(['club','hotel']),ok:()=>(S.cnt.bank||0)>=1,rw:1500,talk:[['ken','踩人哋場要人夠夠薑，戰力未夠唔好去送死。']]},
+  {ch:6,t:'去夜總會或者酒店踩場成功',tip:'Lv 10 先做得，喺夜總會或者酒店。攻擊未夠，成功率好低。',tg:()=>nearestOf(['club','hotel']),ok:()=>(S.cnt.bank||0)>=1,rw:1500,talk:[['ken','踩人哋場要人夠夠薑，戰力未夠唔好去送死。']]},
   {ch:6,t:'同時做 10 個 龍頭',ok:()=>myKings().length>=10,rw:2000},
   {ch:6,t:'做一個商場或者地標嘅 龍頭',tip:'商場有皇冠標記，分數要求高。',tg:()=>nearestOf(['mall','tower']),ok:()=>myKings().some(v=>v.t>=4),rw:4000,talk:[['dragon','朗豪坊、時代廣場呢啲大場，你夠膽嚟攞？']]},
   {ch:6,t:'搶一區嘅地標，做區霸',tip:'一區入面你字頭做最多 龍頭 就係區霸。拉遠地圖睇顏色。',ok:()=>{ if(holdersDirty||now()-holdT>5000) computeHolders(); return DIST.some(d=>HOLD[d.n]&&HOLD[d.n].gid===myGid()); },rw:8000,talk:[['hung','每區都有個地標，例如旺角朗豪坊。字頭兄弟喺嗰度嘅分數加埋最高，成區就係你哋嘅，收入加一成半。']]},
@@ -4352,7 +4358,7 @@ const GLOSS={
   私竇:'你自己嘅竇口，最高 10 級。每級加精力上限、體力上限、收入同私竇倉庫格數；2、4、6、8、10 級仲會解鎖夾萬、私家醫生、兵器房、小弟房、金漆招牌。裝修要時間，越高級越耐。私竇倉庫喺背包 →「私竇」。',
   職位:'入咗字頭先有：坐館（開字頭嗰個，即係揸Fit人）；白紙扇、紅棍、草鞋由坐館封，其他人係四九仔。職位係份工：白紙扇、草鞋 7 日內有上線，成個字頭先有加成。坐館會睇兄弟表現決定封邊個。散仔冇職位。',
   入院:'血打到冇就要入院（10 分鐘，同坐監一樣），等夠鐘或者去涼茶舖睇跌打先出得。畀人打低之後，你其他地盤有 15 分鐘保護，人哋打唔到你；但你自己出手打人，保護即刻冇咗。',
-  防爆符:'強化 +4 或以上時可以用，即係防跌又防爆：俾多啲錢，失手唔會跌級（+7 起本來會爆，用咗都唔會爆），只係冇咗啲錢。',
+  防爆符:'強化 +7 或以上（本來會爆嘅級數）先用得：俾多啲錢，保證唔會爆，但失手照樣跌一級。神品本身唔會爆。',
   裝修:'做龍頭嘅地方先有：一次過俾錢，收數每級 +30%，最多 3 級。失咗龍頭，裝修就冇。',
   睇場:'做龍頭嘅地方先有：每次請 24 個鐘，最多請定 3 日。期間電腦字頭搶唔到你分，真人打你防守 +30%。',
   保護:'畀人打低之後 15 分鐘，人哋打唔到你其他地盤。你自己出手打人（打人、打旗、搶龍頭都計），保護即刻冇咗。',
@@ -4484,7 +4490,7 @@ setInterval(()=>{ if(S&&started) hud(); },400);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ save(); cloudSave(true); } else if(S&&started){ pushPresence(true); setTimeout(()=>pushPresence(true),2500); } });
 
 cam.x=1800; cam.y=4600; cam.z=.06;
-window.__turf={curCar:()=>curCar(),carCard:x=>carCard(x),giveItem:o=>giveItem(o),superItem:()=>superItem(),itemPrice:k=>itemPrice(k),dropBox:(a,b,c)=>dropBox(a,b,c),openBox2:(t,p)=>openBox2(t,p),shopCard:k=>shopCard(k),openMtr:()=>openMtr(),titleTick:()=>titleTick(),openTitles:b=>openTitles(b),myTtl:()=>myTtl(),_gp:()=>gearPub(),_cg:g=>cleanGear(g),_gc:u=>gearCard(u),_sh:{kingCheck:(v,b)=>kingCheck(v,b),shareTick:()=>{ shT=0; shareTick(); },giveItem:o=>giveItem(o)},hqTick:()=>hqTick(),openMe:()=>openMe(),gainXP:x=>gainXP(x),gstat,glog,mstat,whTick:()=>{ whT=0; return whTick(); },whLoad,roleFx,rateOf:(v,r)=>rateOf(v,r),get QUESTS(){return QUESTS},questTick,talk,sceneURL,get RDS(){return RDS},get S(){return S},get ENC(){return ENC},get PL(){return PL},get NL(){return NL},V,VM,ST,SM,atkPow,defPow,P,cam,openVenue,doTask,doSearch,doSpecial,dropPk,board,king,isKing,myRank,addPts,collectAll,walkTo,ride,venuesNear,openBag,openRank,openJh,openGang,openTurf,openCrew,openMe,openWallet,computeHolders,joinGang,goSolo,gangMembers,gangCap,roleOf,get gangs(){return gangs},get HOLD(){return HOLD},visiblePeers,openPeer,myKings,simFight,enMax,stMax,box:()=>BOX.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),openBoxAt:i=>openBox(BOX[i]),dropGear,mkItem,equip,fx,fxDirty,wear,repairAll,ride,curBosses,bossState,bossTick,injectBlows(o){ Object.assign(BLOWS,o); rebuildBlows(); bump(); },claimKOs,openFoe,brawl,foeOf,simFight,get brawling(){return brawling},raidNow(){raidT=0;}};
+window.__turf={runEnh:(o,p)=>runEnh(o,p),curCar:()=>curCar(),carCard:x=>carCard(x),giveItem:o=>giveItem(o),superItem:()=>superItem(),itemPrice:k=>itemPrice(k),dropBox:(a,b,c)=>dropBox(a,b,c),openBox2:(t,p)=>openBox2(t,p),shopCard:k=>shopCard(k),openMtr:()=>openMtr(),titleTick:()=>titleTick(),openTitles:b=>openTitles(b),myTtl:()=>myTtl(),_gp:()=>gearPub(),_cg:g=>cleanGear(g),_gc:u=>gearCard(u),_sh:{kingCheck:(v,b)=>kingCheck(v,b),shareTick:()=>{ shT=0; shareTick(); },giveItem:o=>giveItem(o)},hqTick:()=>hqTick(),openMe:()=>openMe(),gainXP:x=>gainXP(x),gstat,glog,mstat,whTick:()=>{ whT=0; return whTick(); },whLoad,roleFx,rateOf:(v,r)=>rateOf(v,r),get QUESTS(){return QUESTS},questTick,talk,sceneURL,get RDS(){return RDS},get S(){return S},get ENC(){return ENC},get PL(){return PL},get NL(){return NL},V,VM,ST,SM,atkPow,defPow,P,cam,openVenue,doTask,doSearch,doSpecial,dropPk,board,king,isKing,myRank,addPts,collectAll,walkTo,ride,venuesNear,openBag,openRank,openJh,openGang,openTurf,openCrew,openMe,openWallet,computeHolders,joinGang,goSolo,gangMembers,gangCap,roleOf,get gangs(){return gangs},get HOLD(){return HOLD},visiblePeers,openPeer,myKings,simFight,enMax,stMax,box:()=>BOX.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),openBoxAt:i=>openBox(BOX[i]),dropGear,mkItem,equip,fx,fxDirty,wear,repairAll,ride,curBosses,bossState,bossTick,injectBlows(o){ Object.assign(BLOWS,o); rebuildBlows(); bump(); },claimKOs,openFoe,brawl,foeOf,simFight,get brawling(){return brawling},raidNow(){raidT=0;}};
 Object.assign(window.__turf,{cloudSave:(f,t)=>cloudSave(f,t),codex:()=>{ const items={}; for(const [k,it] of Object.entries(ITEMS)) items[k]={...it,art:artURL(k),ds:IDESC[k]||''};
   const tats={}; for(const [k,t] of Object.entries(TATS)) tats[k]={n:t.n,fx:t.fx,req:t.req,art:artURL(k)};
   const types={}; for(const [k,t] of Object.entries(TYPES)) types[k]={n:t.n,g:t.g,t:t.t,sp:t.sp||'',pk:t.pk||0,heal:t.heal||0,safe:t.safe||0,pawn:t.pawn||0};
