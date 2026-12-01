@@ -713,7 +713,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="b8fc366042";</script>
+<script>window.__BUILD="437dbf46fb";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=11d5a571"></script>
@@ -3097,7 +3097,7 @@ function sellJunk(){ const js=junkList(); if(!js.length) return; const mul=svcHe
   S.inv=S.inv.filter(o=>!js.includes(o)); S.cash+=cash; SFX.coin(); const m=`賣咗 ${js.length} 件普通貨，收 $${fmt(cash)}`; toast(m); log(m); save(); openBag(); }
 function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; save(); } const it=ITEMS[o.b], Q=QN[o.q], s=it.s, on=Object.values(S.eq).includes(o.id), atPawn=svcHere(SELLK), atFix=svcHere(FIXK);
   const rg=(it.a||it.d)?statRange(o.b,o.q):null;
-  const main=s==='w'||ARMS.includes(s)?`${s==='w'?'攻擊':'防守'} <b>+${iStat(o)}</b>${o.jp?' <span class="fxc" style="background:linear-gradient(135deg,#fff3a0,#ffd23f);color:#140f19">極品</span>':''}<br><small style="color:var(--tx2);font-size:12px">${QN[o.q].n}${ITEMS[o.b].n}（+0）一般 ${rg[0]}–${rg[1]}，極品會再高啲${o.e?`；強化 +${o.e} 再加 ${o.e*12}%`:''}</small>`:'';
+  const main=s==='w'||ARMS.includes(s)?`${s==='w'?'攻擊':'防守'} <b>+${iStat(o)}</b>${o.jp?' <span class="fxc" style="background:linear-gradient(135deg,#fff3a0,#ffd23f);color:#140f19">極品</span>':''}<br><small style="color:var(--tx2);font-size:12px">${QN[o.q].n}${ITEMS[o.b].n}（+0）一般 ${rg[0]}–${rg[1]}</small>`:'';
   const fxs=iFx(o).map(([k,v])=>`<span class="fxc">${fxStr(k,v)}</span>`).join('');
   const e=o.e||0, c=enhCostI(o);
   let h=cardHead(artURL(o.b),Q.c,iName(o),`${Q.n} · ${it.odd?(s==='w'?'奇兵':`搞笑${SLOTN[s]}`):SLOTN[s]}${wlOK(o)?` · Lv ${wlOf(o)}`:''}${on?' · 用緊':''}`)+descHTML(o.b)+(it.excl||o.bd||o.eqd?`<div style="display:flex;gap:6px;flex-wrap:wrap">${o.eqd&&!o.bd?'<span class="fxc" style="border:1px solid #8f98a3;color:#c4cad1">🔒 著過・綁定咗（史詩、傳說先會綁）</span>':''}${it.excl?`<span class="fxc" style="background:linear-gradient(135deg,#fff3a0,#ffd23f);color:#140f19">${esc(it.excl)}</span>`:''}${o.bd?'<span class="fxc" style="border:1px solid #ff3b6b;color:#ff9db4">綁定・唔可以交易</span>':''}</div>`:'');
