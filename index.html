@@ -699,7 +699,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="08148ad927";</script>
+<script>window.__BUILD="de34f39202";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=69b3b061"></script>
@@ -3176,11 +3176,18 @@ function openWallet(){
       <div class="note">身上啲錢畀人打贏會跌少少；畀人打到冇血入院，有機會跌一至兩成半（唔會跌晒）。<b>銀行</b>啲錢點都唔會冇，但係買嘢、升級、搭車全部要用身上嘅錢，要用就先攞出嚟。收數同送貨賺嘅錢直接入銀行；自己存入收 1% 手續費。</div>
       <div class="row2"><button class="btn alt" id="dep" ${S.cash>=10?'':'disabled'}>存入全部<small>手續費 1%：$${fmt(Math.floor(S.cash*.01))}</small></button><button class="btn gold" id="wd" ${S.bank>=1?'':'disabled'}>全部攞出<small>$${fmt(S.bank)}</small></button></div>
       <div class="row2"><button class="btn ghost" id="wd100" ${S.bank>=100?'':'disabled'}>攞 $100</button><button class="btn ghost" id="wd1k" ${S.bank>=1000?'':'disabled'}>攞 $1000</button></div>
+      <div class="sec">自己打數</div><div class="say"><input id="bkAmt" inputmode="numeric" pattern="[0-9]*" maxlength="9" placeholder="輸入銀碼，例如 2500" aria-label="銀碼"></div>
+      <div class="row2" style="margin-top:8px"><button class="btn alt" id="bkIn">存入呢個數<small id="bkInS">手續費 1%</small></button><button class="btn gold" id="bkOut">攞出呢個數<small>銀行有 $${fmt(S.bank)}</small></button></div>
       ${S.pk.length?`<div class="sec">身上嘅貨</div><div class="list">${S.pk.map(p=>`<div class="card2"><span class="gi" style="background:#3ccf91;color:#1d1a22">貨</span><div class="t"><b>值 $${p.v}</b><small>由 ${VM[p.from]?esc(VM[p.from].n):'?'} 嚟，送去 1.5 公里外嘅地方放低</small></div></div>`).join('')}</div>`:''}`,'wallet');
   if($('bail2')) $('bail2').onclick=()=>{ payBail(); openWallet(); };
   if($('dep')) $('dep').onclick=()=>{ const fee=Math.floor(S.cash*.01); S.bank+=S.cash-fee; S.cash=0; SFX.coin(); save(); openWallet(); };
   const wd=n=>{ const x=Math.min(S.bank,n); S.bank-=x; S.cash+=x; SFX.coin(); save(); openWallet(); };
   if($('wd')) $('wd').onclick=()=>wd(S.bank); if($('wd100')) $('wd100').onclick=()=>wd(100); if($('wd1k')) $('wd1k').onclick=()=>wd(1000);
+  /* 2026-12-01 (玩家要求): type any amount to put in or take out */
+  const amt=()=>{ const n=Math.floor(Number(String($('bkAmt').value).replace(/[^0-9]/g,''))||0); return n; };
+  $('bkAmt').oninput=()=>{ const n=amt(); $('bkInS').textContent=n?`手續費 $${fmt(Math.floor(n*.01))}`:'手續費 1%'; };
+  $('bkIn').onclick=()=>{ const n=amt(); if(!n){ toast('先打個銀碼'); return; } if(n>S.cash){ toast(`身上得 $${fmt(S.cash)}`); return; } const fee=Math.floor(n*.01); S.cash-=n; S.bank+=n-fee; SFX.coin(); save(); toast(`存咗 $${fmt(n-fee)}（手續費 $${fmt(fee)}）`); openWallet(); };
+  $('bkOut').onclick=()=>{ const n=amt(); if(!n){ toast('先打個銀碼'); return; } if(n>S.bank){ toast(`銀行得 $${fmt(S.bank)}`); return; } wd(n); toast(`攞咗 $${fmt(n)}`); };
 }
 /* everything is paid from the cash you carry; money has to come out of the bank first (and is then at risk) */
 const payFrom=c=>{ if(S.cash<c){ toast('身上錢唔夠，撳右上角個錢去銀行攞錢'); return false; } S.cash-=c; return true; };
