@@ -730,7 +730,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="a55e2c6f4c";</script>
+<script>window.__BUILD="50cd23f8db";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=11d5a571"></script>
@@ -3121,8 +3121,6 @@ function openBag(tab){ if(tab) bagTab=tab; if(bagTab==='craft') bagTab='salv'; i
     body=`<div class="salvtop"><div><b>${S.dust||0}</b><small>強化粉</small></div><div><b>${S.ess||0}</b><small>強化精華</small></div></div>
       <div class="note">好裝備靠跌。唔要嘅裝備可以<b>分解</b>：得到少少錢同<b>強化粉</b>（史詩、傳說仲有<b>強化精華</b>），儲夠就合成強化石。每次強化用 1 粒：+1 至 +3 用<b>強化石</b>，+4 至 +6 用<b>高級強化石</b>（暫時最高 +6）。著緊同神裝唔拆得。</div>
       ${mk('st1')}${mk('st2')}
-      <div class="sq">${[[0,'普通'],[1,'精良以下'],[2,'稀有以下']].map(([q,n])=>{ const L2=salvQuick(q); return `<button data-sq="${q}" ${L2.length?'':'disabled'}>分解晒${n}<small>${L2.length} 件 · 粉 ${L2.reduce((a,o)=>a+salvGain(o).d,0)}</small></button>`; }).join('')}</div>
-      <div class="note" style="font-size:12px;margin-top:6px">一鍵分解唔包：用緊、升過級、強化過、極品。想拆佢哋就喺下面逐件揀。</div>
       <div class="sec">撳嚟揀（可以揀幾件一齊拆）${salvSel.size?` · 已揀 ${salvSel.size} 件 <button class="mini" id="salvClr">清除</button>`:''}</div>${L.length?`<div class="inv">${L.map(o=>`<div class="selw ${salvSel.has(o.id)?'on':''}">${tileHTML(o,{noCmp:1,attr:`data-salv="${o.id}"`})}</div>`).join('')}</div>`:'<div class="note">冇裝備可以分解。</div>'}${salvSel.size?(g=>`<div class="salvbar"><span>已揀 ${salvSel.size} 件 · $${fmt(g.cash)} · 粉 ${g.d}${g.es?` · 精華 ${g.es}`:''}</span><button class="mini gold" id="salvGo">分解</button></div>`)(salvSum([...salvSel].map(id=>S.inv.find(o=>o.id===id)).filter(Boolean))):''}`;
   } else {
     const ks=Object.keys(ITEMS).filter(k=>ITEMS[k].p>0&&!ITEMS[k].odd&&!ITEMS[k].god&&([...GSL,'c','tk','mt'].includes(ITEMS[k].s)||(ITEMS[k].s==='r'&&!carHas(k)))).sort((a,b)=>'wahpfjrctkmt'.indexOf(ITEMS[a].s)-'wahpfjrctkmt'.indexOf(ITEMS[b].s)||ITEMS[a].lv-ITEMS[b].lv||CORD.indexOf(a)-CORD.indexOf(b));
