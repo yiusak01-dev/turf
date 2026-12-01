@@ -113,6 +113,15 @@ input{user-select:text;-webkit-user-select:text}
 .lead[data-pu]{cursor:pointer}
 .fxsum{display:flex;flex-wrap:wrap;gap:6px}
 [data-pg],[data-pt]{cursor:pointer}
+.trk{display:grid;grid-template-columns:1fr 1fr;gap:10px}.trk.one{grid-template-columns:1fr}
+.tk{border-radius:16px;padding:12px;border:2px solid;display:flex;flex-direction:column;gap:6px;text-align:left}.tk.lv{border-color:#3bf0ff;background:linear-gradient(#10262c,#151220)}.tk.en{border-color:#ff5a4e;background:linear-gradient(#2c1414,#151220)}
+.tk h4{margin:0;font-size:15px}.tk .big{font:400 30px var(--num);line-height:1}.tk .big small{font-size:14px;color:var(--tx2)}.tk.lv .big{color:#3bf0ff}.tk.en .big{color:#ffd23f}
+#ov .tk p,.tk p{text-align:left;margin:0;color:var(--tx2);font-size:12.5px;line-height:1.45}.tk .ok{color:#3ccf91}.tk .ng{color:#ff7a6e}
+.tk .bar{height:8px;border-radius:9px;background:#2a2333;overflow:hidden}.tk .bar i{display:block;height:100%;background:#3bf0ff}
+.tk .pips{display:flex;gap:3px}.tk .pips i{flex:1;height:8px;border-radius:3px;background:#2a2333}.tk .pips i.on{background:#ffd23f}
+.tk button{border:0;border-radius:12px;padding:10px 6px;font-family:inherit;font-weight:900;font-size:15px;line-height:1.2;margin-top:auto;cursor:pointer}.tk button+button{margin-top:0}.tk.lv button{background:#3bf0ff;color:#0d1a1e}.tk.en button{background:#ff5a4e;color:#fff}
+.tk button.sm{background:transparent!important;color:#3bf0ff!important;border:1.5px solid #3bf0ff;font-size:13px;padding:7px 4px}.tk button:disabled{opacity:.45;cursor:default}
+.tk button span{display:block;font-size:11.5px;font-weight:700;opacity:.85}
 .slot .wlv{position:absolute;top:16px;right:3px;font:400 10px var(--num);color:#3bf0ff;text-shadow:0 1px 2px #000;font-style:normal}
 .wlb{background:rgba(0,0,0,.28);border:1px solid #3a3145;border-radius:14px;padding:10px 12px;font-size:13px}.wlb .wlh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.wlb .wlh b{font-size:15px}.wlb .wlh span{color:#3bf0ff;font:400 20px var(--num)}.wlb .wlh small{color:var(--tx2);font-size:12px}.wlb .hpb{margin:7px 0}.wlb .hpb i{background:#3bf0ff}.wlb .wlt{color:#cfc5db;line-height:1.6}.wlb .wlt span{color:var(--tx2);font-size:12px}
 .slot .bdl{position:absolute;bottom:4px;right:3px;font-style:normal;font-size:10px;line-height:1;filter:drop-shadow(0 1px 1px #000)}
@@ -704,7 +713,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="3b4fec3ca0";</script>
+<script>window.__BUILD="b8fc366042";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=11d5a571"></script>
@@ -2954,7 +2963,7 @@ function compareHTML(o){ const s=ITEMS[o.b].s, cur=eqItem(s); if(Object.values(S
   const rows=[], dd=(a,b,lab,pct)=>{ const d=a-b; if(!a&&!b) return; rows.push(`<div class="${d>0?'up':d<0?'dn':''}"><span>${lab}</span><span>${b}${pct}</span><i>→</i><span>${a}${pct}</span><em>${d>0?'▲ +'+d:d<0?'▼ '+d:'＝'}</em></div>`); };
   if(s==='w') dd(iStat(o),iStat(cur),'攻擊','');
   if(ARMS.includes(s)) dd(iStat(o),iStat(cur),'防守','');
-  const A=fxMap(o), B=fxMap(cur); for(const k of new Set([...Object.keys(A),...Object.keys(B)])) dd(A[k]||0,B[k]||0,FXN[k],FXFLAT[k]?'':'%');
+  const A=fxMap(o), B=fxMap(cur); for(const k of new Set([...Object.keys(A),...Object.keys(B)])) dd(A[k]||0,B[k]||0,FXN[k]+(k==='atkp'||k==='defp'?' %':''),FXFLAT[k]?'':'%');
   if(cur.dur!=null&&o.dur!=null) dd(o.dur,cur.dur,'耐久','');
   if(s==='w'||ARMS.includes(s)){ const lab=s==='w'?'攻擊':'防守';
     if((o.e||0)||(cur.e||0)){ const a0=stat0(o), b0=stat0(cur), d=a0-b0; rows.push(`<div class="z0 ${d>0?'up':d<0?'dn':''}"><span>同樣 +0 比</span><span>${b0}</span><i>→</i><span>${a0}</span><em>${d>0?'▲ +'+d:d<0?'▼ '+d:'＝'}</em></div>`); }
@@ -3094,26 +3103,41 @@ function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; s
   let h=cardHead(artURL(o.b),Q.c,iName(o),`${Q.n} · ${it.odd?(s==='w'?'奇兵':`搞笑${SLOTN[s]}`):SLOTN[s]}${wlOK(o)?` · Lv ${wlOf(o)}`:''}${on?' · 用緊':''}`)+descHTML(o.b)+(it.excl||o.bd||o.eqd?`<div style="display:flex;gap:6px;flex-wrap:wrap">${o.eqd&&!o.bd?'<span class="fxc" style="border:1px solid #8f98a3;color:#c4cad1">🔒 著過・綁定咗（史詩、傳說先會綁）</span>':''}${it.excl?`<span class="fxc" style="background:linear-gradient(135deg,#fff3a0,#ffd23f);color:#140f19">${esc(it.excl)}</span>`:''}${o.bd?'<span class="fxc" style="border:1px solid #ff3b6b;color:#ff9db4">綁定・唔可以交易</span>':''}</div>`:'');
   h+=`<div class="istat">${main?`<div>${main}${broken(o)?' <span style="color:#ff3b6b">（爛咗，減半）</span>':''}</div>`:''}${fxs?`<div style="display:grid;gap:6px">${iFx(o).map(([k,v])=>`<div style="display:flex;align-items:baseline;gap:8px"><span class="fxc" style="flex:none">${fxStr(k,v)}</span><span style="color:var(--tx2);font-size:12.5px">${FXD[k]||''}</span></div>`).join('')}</div>`:''}
     ${o.dur!=null?`<div class="durl"><span>耐久${qm('耐久')} ${o.dur}/${o.dm}</span><b class="dur big"><i style="width:${Math.round(100*o.dur/o.dm)}%"></i></b></div>`:''}
-    <div style="color:var(--tx2);font-size:12px">價值 $${fmt(iVal(o))}${e?` · 強化 +${e}`:''}</div></div>`+wlBox(o)+compareHTML(o);
+    <div style="color:var(--tx2);font-size:12px">價值 $${fmt(iVal(o))}</div></div>`+'<!--TRK-->'+compareHTML(o);
   const btns=[];
   if(!on) btns.push({t:'換上',c:'gold',f:()=>{ equip(o); SFX.card(); save(); closeOv(); openBag(); }});
   else btns.push({t:'除低',s:s==='w'?'除低就係空手打交':ARMS.includes(s)?`除低就冇${SLOTN[s]}嘅防守`:'',c:'ghost',f:()=>{ delete S.eq[s]; if(s==='w'||s==='a'){ S.eqOff=S.eqOff||{}; S.eqOff[s]=1; S.gear[s]=s+'1'; } fxDirty(); dirtyPlayer(); pushPresence(true); SFX.card&&SFX.card(); toast(`除低咗 ${iName(o)}`); save(); closeOv(); openBag(); }});
   const worn=o.dur!=null&&o.dur<o.dm;
-  btns.push(...wlBtns(o));
+  const lvB=wlBtns(o); let enB=null;
   if(o.eqd&&!on&&!o.bd&&TRD()){ const uf=Math.max(200,Math.round(iVal(o)*.2)); btns.push({t:'解綁',s:`$${fmt(uf)} · 解綁之後先可以同朋友交易（再著就會再綁）`,c:'ghost',dis:S.cash<uf,f:()=>{ if(S.cash<uf) return; S.cash-=uf; delete o.eqd; SFX.coin(); toast(`解綁咗 ${iName(o)}`); save(); itemCard(o.id); }}); }
   if(e<ENHMAX){ const pf=protFee(o), why=worn?`耐久要 100% 先強化得（而家 ${Math.round(100*o.dur/o.dm)}%），先維修`:'';
-    btns.push({t:`強化 +${e+1}`,s:why||`$${fmt(c)} · ${enhRisk(e)}`,c:e>=6?'red':'',dis:S.cash<c||worn,f:()=>{ if(S.cash<c||(o.dur!=null&&o.dur<o.dm)) return;
+    enB={t:`強化 +${e+1}`,s:why||`$${fmt(c)} · ${enhRisk(e)}`,c:e>=6?'red':'',dis:S.cash<c||worn,f:()=>{ if(S.cash<c||(o.dur!=null&&o.dur<o.dm)) return;
       if(e>=6&&!o._ok){ const b2=[{t:`照搏`,s:`$${fmt(c)}`,c:'red',f:()=>{ o._ok=1; runEnh(o,false); }},
           ...(pf?[{t:`用防爆符 · 保證唔會爆（失手照跌級）`,s:`$${fmt(c+pf)}（多 $${fmt(pf)}）`,c:'jade',dis:S.cash<c+pf,f:()=>runEnh(o,true)}]:[]),{t:'唔搏住',c:'ghost',f:()=>itemCard(o.id)}];
         openOv(`<h2 style="font-size:19px">⚠️ 會爆㗎</h2><div class="note"><b>${esc(iName(o))}</b> 強化到 +${e+1}，越高級越難成功。<br>失手會跌返 +${e-1}；仲有機會<b>件裝備爆咗，永久冇咗</b>。手工錢唔退。<br>用<b>防爆符</b>：保證唔會爆，但失手照樣跌一級。${o.gp?'<br><b>神品唔會爆</b>，失手只會跌級。':''}</div>`+cardBtns(b2)); bindCard(b2); return; }
-      runEnh(o,false); }});
+      runEnh(o,false); }};
   }
   { const fb=fixBtn([o],()=>itemCard(o.id)); if(fb) btns.splice(on?0:1,0,fb); }
   /* 2026-12-01: gear has its own level now (裝備等級, wlBox / wlBtns) instead of following yours */
   if(!on){ const pr=Math.round(iVal(o)*(atPawn?.3:.2)), ps=svcNearest(SELLK);
     btns.push({t:`${atPawn?'賣':'網上放售'} $${fmt(pr)}`,s:atPawn?'':ps?`喺 ${ps.n}（${kmTxt(dist(ps,P))}）賣有 $${fmt(Math.round(iVal(o)*.3))}`:'大押、金行、找換店賣價高啲',c:'ghost',f:()=>{ S.inv=S.inv.filter(x=>x!==o); S.cash+=pr; SFX.coin(); save(); closeOv(); openBag(); }}); }
   btns.push({t:'返去',c:'ghost',f:()=>{ closeOv(); openBag(); }});
-  openOv(h+cardBtns(btns)); bindCard(btns); }
+  const tl=[...lvB,...(enB?[enB]:[])];
+  openOv(h.replace('<!--TRK-->',growHTML(o,lvB,enB,tl))+cardBtns(btns)); bindCard(btns); ov.querySelectorAll('[data-tk]').forEach(el=>el.onclick=()=>{ const b=tl[+el.dataset.tk]; if(b&&!b.dis) b.f(); }); }
+/* 2026-12-01 (用戶：升級同強化驚玩家撳錯): two side-by-side panels — blue 等級 (Lv, always succeeds) and red 強化 (+N, can fail) */
+function growHTML(o,lvB,enB,tl){ const s=ITEMS[o.b].s, lab=s==='w'?'攻擊':s==='j'?'':'防守', e=o.e||0, st=iStat(o), bt=(b,cls)=>b?`<button class="${cls||''}" data-tk="${tl.indexOf(b)}" ${b.dis?'disabled':''}>${b.t}${b.s?`<span>${b.s}</span>`:''}</button>`:'';
+  let L='';
+  if(wlOK(o)){ const l=wlOf(o), mx=wlMax(o), top=wlTop(o), nx=Math.round(st*(1+WLP*(l+1))/(1+WLP*l));
+    const note=l>=mx?'已經升到滿級':l>=top?`已經去到你嘅等級（Lv ${S.lv}），你升級之後可以再升`:`Lv ${l+1}：${lab} ${st} → ${nx}`;
+    const b1=lvB[0]?{...lvB[0],t:`升 Lv ${l+1}`,s:lvB[0].s.replace(' · 一定成功','')}:null, b2=lvB[1]?{...lvB[1],s:lvB[1].s.split(' · ')[0]}:null; if(b1) tl[tl.indexOf(lvB[0])]=b1; if(b2) tl[tl.indexOf(lvB[1])]=b2;
+    L=`<div class="tk lv"><h4>⬆️ 等級</h4><div class="big">Lv ${l}<small>/${isGodGear(o)?mx:Math.min(mx,Math.max(top,l))}</small></div><div class="bar"><i style="width:${Math.max(2,Math.round(100*l/mx))}%"></i></div>
+      <p><b class="ok">一定成功</b>，每級 +4%<br>${note}<br><small>${isGodGear(o)?'神裝最高 Lv 40':`最高 Lv ${mx}`}</small></p>${bt(b1)}${b2?bt(b2,'sm'):''}</div>`; }
+  let E='';
+  if(!ITEMS[o.b].god||true){ const nx=s==='j'?`+${e+1}：全部特效再強啲`:`+${e+1}：${lab} ${st} → ${Math.round(st*(1+.12*(e+1))/(1+.12*e))}`;
+    const b=enB?{...enB}:null; if(b) tl[tl.indexOf(enB)]=b;
+    E=`<div class="tk en"><h4>🔨 強化</h4><div class="big">+${e}<small>/+${ENHMAX}</small></div><div class="pips">${Array.from({length:ENHMAX},(_,i)=>`<i class="${i<e?'on':''}"></i>`).join('')}</div>
+      <p><b class="ng">會失手</b>，越高越難；每級 ${s==='j'?'特效 +10%':'+12%'}<br>${e>=ENHMAX?'已經強化到盡':nx}</p>${bt(b)}</div>`; }
+  return `<div class="trk${L?'':' one'}">${L}${E}</div>`; }
 function wlBox(o){ if(!wlOK(o)) return ''; const l=wlOf(o), mx=wlMax(o), top=wlTop(o), lab=ITEMS[o.b].s==='w'?'攻擊':'防守';
   let t; if(wlAuto(o)) t=`神品專屬款，<b>自動跟你等級升</b>，唔使錢（最高 Lv ${mx}）。`;
   else if(l>=mx) t=`已經升到滿級。`;
