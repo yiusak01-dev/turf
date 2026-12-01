@@ -744,7 +744,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="2476584a54";</script>
+<script>window.__BUILD="a2e2988180";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=11d5a571"></script>
@@ -858,7 +858,7 @@ const SLOTN={w:'武器',a:'衫',h:'頭',p:'褲',f:'鞋',j:'飾物',r:'載具',c:
 /* every slot you wear gear in; 防具 = the four that give defence */
 const GSL=['w','a','h','p','f','j'], ARMS=['a','h','p','f'], isGear=s=>GSL.includes(s);
 /* the black market only sells a few refills a day, so cash cannot buy unlimited fighting */
-const DLIM={c1:10,c2:5,c3:5,c4:5,c5:3,c6:2,c7:3,c8:2,tk1:5,tk2:2,st1:10,pf:3,bx1:1,bx2:1};
+const DLIM={c1:10,c2:5,c3:5,c4:5,c5:3,c6:2,c7:3,c8:2,tk1:5,tk2:2,st1:10,st2:5,pf:3,bx1:1,bx2:1};
 /* 車飛 (2026-12-01): leaving your GPS range costs a ticket, not cash — one ticket per ride whatever the distance.
    Bought in 黑市 with a daily limit and a cap on how many you can hold, so money alone can't buy endless travel. */
 const TKCAP={tk1:10,tk2:5};
@@ -1673,7 +1673,7 @@ function kingShop(v){ const rl=renoLv(v), rc=renoCost(v), gl=guardLeft(v), gc=gu
 const rateOf=(v,r)=>vInc(v)*RANKMUL(r)*(1+RENOUP*renoLv(v))*bossBonus(v)*(1+hqInc()/100)*(1+.03*gangLv())*(1+.01*(S.ren||0))*(1+(fx('inc')+roleFx('inc'))/100);
 /* 2026-12-01 加成卡 (黑市): 1 hour, starts when bought. 收數×2 only doubles what the turf earns inside that hour, so
    saving up a day of income and then buying a card does not double the whole day */
-const BST={bx1:{n:'經驗 ×2',d:'1 個鐘內升級經驗加倍',p:3000,em:'📗',k:'xp'},bx2:{n:'收數 ×2',d:'1 個鐘內地盤賺到嘅錢加倍',p:5000,em:'💰',k:'inc'}}, PFP=5000;
+const BST={bx1:{n:'經驗 ×2',d:'1 個鐘內升級經驗加倍',p:3000,em:'📗',k:'xp'},bx2:{n:'收數 ×2',d:'1 個鐘內地盤賺到嘅錢加倍',p:5000,em:'💰',k:'inc'}}, PFP=5000, ST2P=5000; /* 高級強化石 in 黑市 $5,000 (user 2026-12-01) */
 const bstW=k=>(S&&S.bst&&S.bst[k])||[], bstOn=k=>{ const L=bstW(k), w=L[L.length-1]; return w&&w[1]>now()&&w[0]<=now()?w:null; }, bstLeft=k=>{ const L=bstW(k), w=L[L.length-1]; return w&&w[1]>now()?w[1]-now():0; };
 function accrued(v){ const r=myRank(v); if(r<0||r>=20) return 0; const since=S.col[v.id]||now(), t0=Math.max(since,now()-24*3600000); let h=Math.min(24,Math.max(0,now()-since)/3600000);
   for(const w of bstW('inc')) h+=Math.max(0,Math.min(now(),w[1])-Math.max(t0,w[0]))/3600000;
@@ -3294,8 +3294,8 @@ function carCard(pick){ carMig(); const cur=curCar(); const sel=(pick&&S.cars.fi
   btns.push({t:'返去',c:'ghost',f:()=>{ closeOv(); openBag(); }}); openOv(h+cardBtns(btns)); bindCard(btns);
   ov.querySelector('.ovx').onclick=()=>{ closeOv(); };
   ov.querySelectorAll('[data-carp]').forEach(el=>el.onclick=()=>carCard(el.dataset.carp)); }
-function matCard(k){ const it=ITEMS[k], b2=[...(k==='st1'?[{t:`黑市買 $${fmt(it.p)}`,s:`今日仲可以買 ${buyLeft(k)} 粒`,c:'gold',dis:!buyLeft(k)||S.cash<it.p,f:()=>shopCard(k)}]:k==='pf'?[{t:`黑市買 $${fmt(PFP)}`,s:`今日仲可以買 ${buyLeft(k)} 張`,c:'gold',dis:!buyLeft(k)||S.cash<PFP,f:()=>toolCard('pf',()=>matCard('pf'))}]:[]),{t:'去分解頁合成',c:'jade',f:()=>{ closeOv(); openBag('salv'); }},{t:'返去',c:'ghost',f:closeOv}];
-  openOv(cardHead(artURL(k),k==='pf'?'#d33b3b':k==='st3'?'#ffd23f':k==='st2'?'#c77dff':'#3b93f0',it.n,`材料 · 你有 ${stoneN(k)} 粒`)+`<div class="note">${k==='pf'?'強化 +4 至 +6 用：用咗一定唔會爆，但失手照樣跌級。黑市每日買到 3 張（$5,000），簽到箱都有機會抽到。':k==='st1'?'強化 +1 至 +3 用，每次 1 粒。分解裝備得到強化粉，30 粉合 1 粒；黑市每日買到 10 粒；每日任務做晒送 3 粒；做嘢、打交都有機會執到。':k==='st2'?'強化 +4 至 +6 用，每次 1 粒。分解史詩、傳說得到強化精華嚟合；每週任務做晒送 2 粒；懸紅、大茶飯、銀箱金箱都有機會。黑市冇得賣。':'強化 +7 至 +9 用，每次 1 粒。好難攞：超級爆箱必定有 1 粒，懸紅第 1 名或者尾刀有機會，金箱好細機會，分解極品傳說有 1 粒。'}</div>`+cardBtns(b2)); bindCard(b2); }
+function matCard(k){ const it=ITEMS[k], b2=[...(k==='st1'?[{t:`黑市買 $${fmt(it.p)}`,s:`今日仲可以買 ${buyLeft(k)} 粒`,c:'gold',dis:!buyLeft(k)||S.cash<it.p,f:()=>shopCard(k)}]:k==='st2'?[{t:`黑市買 $${fmt(ST2P)}`,s:`今日仲可以買 ${buyLeft(k)} 粒`,c:'gold',dis:!buyLeft(k)||S.cash<ST2P,f:()=>toolCard('st2',()=>matCard('st2'))}]:k==='pf'?[{t:`黑市買 $${fmt(PFP)}`,s:`今日仲可以買 ${buyLeft(k)} 張`,c:'gold',dis:!buyLeft(k)||S.cash<PFP,f:()=>toolCard('pf',()=>matCard('pf'))}]:[]),{t:'去分解頁合成',c:'jade',f:()=>{ closeOv(); openBag('salv'); }},{t:'返去',c:'ghost',f:closeOv}];
+  openOv(cardHead(artURL(k),k==='pf'?'#d33b3b':k==='st3'?'#ffd23f':k==='st2'?'#c77dff':'#3b93f0',it.n,`材料 · 你有 ${stoneN(k)} 粒`)+`<div class="note">${k==='pf'?'強化 +4 至 +6 用：用咗一定唔會爆，但失手照樣跌級。黑市每日買到 3 張（$5,000），簽到箱都有機會抽到。':k==='st1'?'強化 +1 至 +3 用，每次 1 粒。分解裝備得到強化粉，30 粉合 1 粒；黑市每日買到 10 粒；每日任務做晒送 3 粒；做嘢、打交都有機會執到。':k==='st2'?'強化 +4 至 +6 用，每次 1 粒。分解史詩、傳說得到強化精華嚟合；每週任務做晒送 2 粒；懸紅、大茶飯、銀箱金箱都有機會。黑市每日買到 5 粒（$5,000）。':'強化 +7 至 +9 用，每次 1 粒。好難攞：超級爆箱必定有 1 粒，懸紅第 1 名或者尾刀有機會，金箱好細機會，分解極品傳說有 1 粒。'}</div>`+cardBtns(b2)); bindCard(b2); }
 /* ===== 商店 (2026-12-01): own gold 「舖」 button on the map. 黑市 = game money, 金條商店 = after launch.
    黑市 pages: 道具 (強化石, 防爆符, 加成卡, 車飛, 機票, 背包格, 解綁) / 補給 / 裝備 (普通 only) / 載具 ===== */
 let shopTab='bm', shopSub='tool';
@@ -3314,7 +3314,7 @@ function openShop(tab,sub){ if(tab) shopTab=tab; shopTab='bm'; /* 2026-12-01 use
     if(shopSub==='tool'){
       const T=(id,img,n,d,p,tag,cls)=>`<button class="shgi ${cls||''}" data-tool="${id}">${tag?`<span class="tag">${tag}</span>`:''}${img}<b>${n}</b><small>${d}</small><span class="p">${p}</span></button>`;
       const lim=k=>buyLeft(k)===0?'買晒':`${DLIM[k]}/日`, im=k=>`<img src="${artURL(k)}" alt="">`, em=e=>`<span class="em">${e}</span>`;
-      body+=`<div class="shsec">強化</div><div class="shgr">${T('st1',im('st1'),'強化石',`+1 至 +3 · 你有 ${stoneN('st1')}`,'$'+fmt(itemPrice('st1')),lim('st1'))}${T('pf',im('pf'),'防爆符',`+4 至 +6 唔爆 · 你有 ${stoneN('pf')}`,'$'+fmt(PFP),lim('pf'))}</div>
+      body+=`<div class="shsec">強化</div><div class="shgr">${T('st1',im('st1'),'強化石',`+1 至 +3 · 你有 ${stoneN('st1')}`,'$'+fmt(itemPrice('st1')),lim('st1'))}${T('st2',im('st2'),'高級強化石',`+4 至 +6 · 你有 ${stoneN('st2')}`,'$'+fmt(ST2P),lim('st2'))}${T('pf',im('pf'),'防爆符',`+4 至 +6 唔爆 · 你有 ${stoneN('pf')}`,'$'+fmt(PFP),lim('pf'))}</div>
         <div class="shsec">加成卡（買咗即刻開始，1 個鐘）</div><div class="shgr">${Object.entries(BST).map(([k,b])=>T(k,em(b.em),b.n,bstOn(b.k)?`生效中 · 仲有 ${Math.ceil(bstLeft(b.k)/60000)} 分鐘`:'1 個鐘','$'+fmt(b.p),lim(k),bstOn(b.k)?'on':'')).join('')}</div>
         <div class="shsec">搭車同出行</div><div class="shgr">${T('tk1',im('tk1'),'港鐵渡輪飛',`一程 · 你有 ${S.bag.tk1||0}`,'$'+fmt(itemPrice('tk1')),lim('tk1'))}${T('tk2',im('tk2'),'的士飛',`去門口 · 你有 ${S.bag.tk2||0}`,'$'+fmt(itemPrice('tk2')),lim('tk2'))}${T('tix',em('✈️'),'機票',`1 日 · 你有 ${S.tix||0}`,'$'+fmt(ticketPrice()),'')}</div>
         <div class="shsec">背包</div><div class="shgr">${T('slot',em('🎒'),'背包格',`${invCap()}/${BAGMAX} 格`,invCap()>=BAGMAX?'開晒':'$'+fmt(slotPrice((S.bagX||0)+1))+' 起','')}${T('unb',em('🔓'),'解綁','史詩、傳說','價值兩成','')}</div>`;
@@ -3341,18 +3341,18 @@ function toolCard(id,back){ const bk=back||(()=>{ closeOv(); openShop('bm','tool
     const b2=[{t:'返去',c:'ghost',f:bk}];
     openOv(`<button class="ovx" aria-label="關閉">✕</button><h2 style="font-size:19px">🔓 解綁</h2><div class="note">史詩、傳說著過會綁定，解綁之後先可以同朋友交易或者存入字頭倉庫（再著就會再綁）。收件裝備價值兩成。撳一件去解綁；著緊嘅要先除低。</div>${L.length?`<div class="inv">${L.map(o=>tileHTML(o,{noCmp:1,attr:`data-ub="${o.id}"`})).join('')}</div>`:'<div class="note">你冇綁定咗嘅裝備。</div>'}`+cardBtns(b2)); bindCard(b2);
     ov.querySelectorAll('[data-ub]').forEach(el=>el.onclick=()=>itemCard(el.dataset.ub)); return; }
-  const b=BST[id], pr=id==='pf'?PFP:id==='tix'?ticketPrice():b.p, lim=buyLeft(id);
-  const nm=id==='pf'?'防爆符':id==='tix'?'1 日機票':`加成卡 · ${b.n}`;
-  const desc=id==='pf'?`強化 +4 至 +6 用：用咗一定唔會爆，但失手照樣跌一級。你有 ${stoneN('pf')} 張。`
+  const b=BST[id], pr=id==='pf'?PFP:id==='st2'?ST2P:id==='tix'?ticketPrice():b.p, lim=buyLeft(id);
+  const nm=id==='st2'?'高級強化石':id==='pf'?'防爆符':id==='tix'?'1 日機票':`加成卡 · ${b.n}`;
+  const desc=id==='st2'?`強化 +4 至 +6 用，每次 1 粒。你有 ${stoneN('st2')} 粒。分解史詩、傳說、每週任務、懸紅都攞到。`:id==='pf'?`強化 +4 至 +6 用：用咗一定唔會爆，但失手照樣跌一級。你有 ${stoneN('pf')} 張。`
     :id==='tix'?`喺香港以外先用得：飛嚟香港玩 1 日。你有 ${S.tix||0} 張。都可以喺朋友頁送畀喺外地嘅朋友。`
     :`${b.d}。買咗即刻開始計，唔可以儲起。${b.k==='inc'?'只計呢個鐘入面賺到嘅，之前儲落未收嘅唔會加倍。':''}${bstOn(b.k)?`<br><b style="color:#3ccf91">而家生效緊，仲有 ${Math.ceil(bstLeft(b.k)/60000)} 分鐘</b>；再買會接住加長 1 個鐘。`:''}`;
-  const btns=[{t:lim===0?'今日買晒，聽日再買':`買 $${fmt(pr)}`,s:lim!=null&&lim>0?`今日仲可以買 ${lim} ${id==='pf'?'張':'次'}`:'',c:'gold',dis:S.cash<pr||lim===0,f:()=>{
+  const btns=[{t:lim===0?'今日買晒，聽日再買':`買 $${fmt(pr)}`,s:lim!=null&&lim>0?`今日仲可以買 ${lim} ${id==='pf'?'張':id==='st2'?'粒':'次'}`:'',c:'gold',dis:S.cash<pr||lim===0,f:()=>{
       if(S.cash<pr||buyLeft(id)===0) return; S.cash-=pr; noteBuy(id);
-      if(id==='pf') S.bag.pf=(S.bag.pf||0)+1;
+      if(id==='pf'||id==='st2') S.bag[id]=(S.bag[id]||0)+1;
       else if(id==='tix') S.tix=(S.tix||0)+1;
       else { S.bst=S.bst||{}; const L=bstW(b.k).filter(w=>w[1]>now()-25*3600000), w=L[L.length-1], st=w&&w[1]>now()?w[1]:now(); L.push([st,st+3600000]); S.bst[b.k]=L; log(`開咗${nm}（1 個鐘）`); }
       SFX.coin(); toast(`買咗 ${nm}`); save(); pushPresence(true); toolCard(id,back); }},{t:'返去',c:'ghost',f:bk}];
-  openOv(cardHead(id==='pf'?artURL('pf'):emoURL(id==='tix'?'✈️':b.em),id==='pf'?'#d33b3b':'#ffd23f',nm,`黑市 · 你有 $${fmt(S.cash)}`)+`<div class="note">${desc}</div>`+cardBtns(btns)); bindCard(btns); }
+  openOv(cardHead(id==='pf'||id==='st2'?artURL(id):emoURL(id==='tix'?'✈️':b.em),id==='pf'?'#d33b3b':id==='st2'?'#c77dff':'#ffd23f',nm,`黑市 · 你有 $${fmt(S.cash)}`)+`<div class="note">${desc}</div>`+cardBtns(btns)); bindCard(btns); }
 function shopCard(k){ const it=ITEMS[k], pr=itemPrice(k), lock=it.lv>S.lv, lim=buyLeft(k);
   const st=it.s==='mt'?`強化 +1 至 +3 用 · 你有 ${stoneN(k)} 粒`:it.s==='tk'?`${k==='tk1'?'搭一程港鐵或者渡輪，唔理幾遠':'搭一程的士直接去門口，唔理幾遠'} · 你有 ${S.bag[k]||0} 張（最多儲 ${TKCAP[k]} 張）`:it.s==='w'?`攻擊 +${it.a}`:ARMS.includes(it.s)?`防守 +${it.d}${it.fx?'、'+Object.entries(it.fx).map(([x,y])=>fxStr(x,y)).join('、'):''}`:it.s==='j'?Object.entries(it.fx).map(([a,b])=>fxStr(a,b)).join('、'):it.s==='r'?`${it.ra?`攻 +${it.ra} 守 +${it.rd} · `:''}速度 ×${it.sp}${it.fd?` · 車費 -${Math.round(it.fd*100)}%`:''}`:[it.hp?`血 +${it.hp}`:'',it.en?`精力 +${it.en}`:'',it.st?`體力 +${it.st}`:''].filter(Boolean).join(' · ');
   const btns=[{t:lock?`Lv ${it.lv} 先買得`:lim===0?'今日買晒':`買 $${fmt(pr)}`,s:lim!=null&&lim>0?`今日仲可以買 ${lim} 件`:'',c:'gold',dis:lock||S.cash<pr||lim===0,f:()=>{
@@ -4766,9 +4766,9 @@ function showHelp(){
     <div class="note"><b>跌打</b>：血少可以飲跌打酒（黑市有賣），或者去涼茶舖睇跌打，血即刻回滿兼出院。<br>${gBtn(['herb','clinic'])}</div>`],
    ['gear','裝備',`
     <div class="note"><b>背包</b>：下面「背包」。撳件裝備會同你用緊嗰件比較，▲ 即係好啲。</div>
-    <div class="note"><b>商店</b>：地圖右邊金色「舖」掣 →「黑市」：道具（強化石、防爆符、加成卡、車飛、背包格）、補給（跌打酒、凍檸茶、菠蘿油）、普通裝備同載具。</div>
+    <div class="note"><b>商店</b>：地圖右邊金色「舖」掣 →「黑市」：道具（強化石、高級強化石、防爆符、加成卡、車飛、背包格）、補給（跌打酒、凍檸茶、菠蘿油）、普通裝備同載具。</div>
     <div class="note"><b>分解</b>：背包 →「分解」，唔要嘅裝備拆做錢同強化粉（史詩、傳說仲有強化精華），儲夠合成強化石。好裝備靠跌，冇合成。</div>
-    <div class="note"><b>強化石</b>：每次強化用 1 粒，+1 至 +3 用強化石，+4 至 +6 用高級強化石（暫時最高 +6）。+1 至 +3 失手唔跌級；+4 起失手會跌一級（最多跌返 +3），仲有機會爆（防爆符由 +4 起用得）。強化 +1 至 +3 每級 +20%，+4 至 +6 每級 +25%；暫時最高 +6。強化石：分解、黑市、每日任務、做嘢打交有機會跌；高級強化石：分解史詩傳說、每週任務、懸紅。</div>
+    <div class="note"><b>強化石</b>：每次強化用 1 粒，+1 至 +3 用強化石，+4 至 +6 用高級強化石（暫時最高 +6）。+1 至 +3 失手唔跌級；+4 起失手會跌一級（最多跌返 +3），仲有機會爆（防爆符由 +4 起用得）。強化 +1 至 +3 每級 +20%，+4 至 +6 每級 +25%；暫時最高 +6。強化石：分解、黑市、每日任務、做嘢打交有機會跌；高級強化石：分解史詩傳說、每週任務、懸紅、黑市（$5,000，每日 5 粒）。</div>
     <div class="note"><b>裝備等級</b>：武器、衫、頭、褲、鞋每件都有自己嘅等級，由 Lv 0 開始，撳件裝備就升得。每級個底 +4%，一定成功，只收錢。最高升到：普通 10、精良 15、稀有 20、史詩 25、傳說 30，極品多 5 級；唔可以高過你自己嘅等級。神裝（神品、專屬款）最高 Lv 40，唔受你等級限制。頭幾級好平，越後越貴。同強化 +0 至 +9 分開計。</div>
     <div class="note"><b>強化</b>：撳件裝備 →「強化」，+1 至 +9。<b>耐久要 100% 先強化得</b>，有損耗就先維修。每級攻擊或防守多 12%。+0 至 +3 搏失手冇損失；+4、+5 失手跌一級；<b>+6 以上失手會跌一級，或者有機會爆，永久冇咗</b>。+1、+2 一定成功，之後越高級越難。+4 起可以加錢用<b>防爆符</b>，失手唔跌級、唔爆。+3 起裝備框會發光（品質色），+6 轉紅色，+9 七彩。</div>
     <div class="note"><b>極品</b>：每件裝備嘅數值都喺品質範圍入面隨機。每件新裝備（搞事、搜查、大茶飯、打交、黑貨箱、懸紅、小弟帶返嚟，連黑市買嘅都計）都有大約 2% 機會係<b>極品</b>（金色「極」字），數值會超過高一級品質嘅最低值，例如極品稀有可以強過普通史詩。攞到會全港彈幕。</div>
