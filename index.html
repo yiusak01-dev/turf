@@ -727,7 +727,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="5d1807dd83";</script>
+<script>window.__BUILD="535e4692d6";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=11d5a571"></script>
@@ -1111,7 +1111,7 @@ const BOXN=['木箱','鐵箱','銀箱','金箱','超級爆箱'], BOXI=['🪵','�
 const BOXC=[['#9a6a3a','#b8854f'],['#7d8691','#9aa3ad'],['#cfd6de','#eef2f6'],['#f0b429','#ffd76a'],['#c0261b','#ff5a1f']];
 const BOXUP=[[[3,.003],[2,.02],[1,.10]],[[3,.01],[2,.08]],[[3,.05]],[],[]];
 /* 超級爆箱 (2026-12-01): any 金箱 (even one that coloured up) has 1% to blow up into one — always 傳說, 30% 極品, 5% a 神品專屬款 */
-const SUPERCH=.01, SUPERJP=.30, SUPERGP=.15;
+const SUPERCH=.01, SUPERJP=.30, SUPERGP=.15, SUPEROFF=true;
 const BOXFOOD=[null,null,{n:[1,1],k:['c1','c5','c4','c7']},{n:[1,2],k:['c5','c6','c7','c8']},{n:[1,2],k:['c5','c6','c7','c8']}];
 function superItem(){ const g=Math.random(), gp=GODOFF?0:SUPERGP; let o; if(g<gp) o=mkItem(GODK[rnd(GODK.length)],4); else o=mkItem(pickBase(rollSlot(),S.lv+2),4,false,g<gp+SUPERJP?{jp:1}:{}); if(ST3ON) S.bag.st3=(S.bag.st3||0)+1;
   S.pity=0; const lab=giveItem(o); const m=`開咗超級爆箱：${iName(o)}！`; feed(m); log(m); return {o,lab,q:4}; }
@@ -1122,7 +1122,7 @@ const boxBig=(t,open,cls)=>`<svg class="bx ${cls||''}" width="150" height="128" 
 let boxAsk=false;
 function dropBox(src,qw,slot,tier,why){ const b=qw?(tier==null?3:clamp(tier,0,3)):clamp(src,0,3); let t=b; const L=1+Math.min(LUCKCAP,Math.max(0,fx('luck')))/100, r=Math.random();
   let acc=0; for(const [to,p] of BOXUP[b]){ acc+=p*L; if(r<acc){ t=to; break; } }
-  if(t===3&&Math.random()<SUPERCH*L) t=4;
+  if(!SUPEROFF&&t===3&&Math.random()<SUPERCH*L) t=4; /* v154b (用戶): 超級爆箱 held back with 神品 */
   S.boxes=S.boxes||[]; const bx={b,t}; if(qw) bx.qw=qw; if(slot) bx.sl=slot; if(why) bx.why=why; S.boxes.push(bx); boxAsk=true; S.newIt=(S.newIt||0)+1;
   return {lab:`${BOXI[t]} ${BOXN[t]}`,q:0,col:BOXC[t][0],box:1}; }
 /* v154: crafting is gone; everyone gets some stones once and a note on how it works now */
