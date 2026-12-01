@@ -699,10 +699,10 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="de34f39202";</script>
+<script>window.__BUILD="29a9e7788e";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
-<script src="claude-shim.js?v=69b3b061"></script>
+<script src="claude-shim.js?v=11d5a571"></script>
 <script>
 (()=>{
 'use strict';
@@ -1159,6 +1159,13 @@ const bossSlot=()=>Math.floor(now()/BOSSMS);
 function bossState(key){ let f=0, by=null, at=0, ko=false; const dmg={};
   for(const e of BIDX.get(key)||[]){ if(ko) break; f+=e.ko?1:e.d; dmg[e.uid]=(dmg[e.uid]||0)+e.d; if(f>=.999){ ko=true; by=e.uid; at=e.t; } }
   return {f:Math.min(1,f),ko,by,at,dmg}; }
+/* 2026-12-01 (用戶：一齊打懸紅，血冇同步): the 懸紅 card now updates itself when anyone's hit arrives, and pulls the hits
+   again every 10 s while it is open in case the live feed dropped one */
+let BOSSV=null;
+const bossLine=F=>{ const who=Object.keys(F.st.dmg).length, mine=F.st.dmg[me()]||0, tot=Object.values(F.st.dmg).reduce((x,y)=>x+y,0)||1; return F.ko?'已經畀人打低咗':`血 ${F.hp}/${F.hm} · ${who} 個人打過${mine?` · 你出咗 ${Math.round(mine/tot*100)}% 力`:''}`; };
+function refreshBoss(){ if(!BOSSV||sheet.hidden||sheetKind!=='venue'||!$('bossHpBar')) return; const B=bossAtVenue(BOSSV); if(!B) return; const F=bossFoe(B), hp=Math.round(100*F.hp/F.hm);
+  $('bossHpBar').style.width=(F.ko?0:hp)+'%'; $('bossHpBar').className=hpCls(hp); $('bossHpTxt').textContent=bossLine(F); if(F.ko&&$('bossGo')) $('bossGo').remove(); }
+setInterval(()=>{ if(BOSSV&&!sheet.hidden&&sheetKind==='venue'&&!brawling&&window.__shimReload) window.__shimReload('blows'); },10000);
 function bossFoe(B){ const st=bossState(B.key), hm=5000; return {k:'boss',n:B.n,g:'懸紅',c:'#ff3b6b',lv:30,atk:Math.round(285*NPCW),def:Math.round(250*NPCW),hm,hp:Math.round(hm*(1-st.f)),w:'w18',a:'a18',cn:5,pts:0,king:false,
   img:avatarURL('boss'+B.s,'#7a1424','#1a1420',true,{shades:1,scar:1,suit:1,tie:'#b3122e'}),ko:st.ko,st}; }
 let BC={slot:-1,list:[]};
@@ -1633,7 +1640,7 @@ async function connect(){
           ev:(Array.isArray(r.ev)?r.ev.slice(-80):[]).filter(Array.isArray).map(e=>[str(e[0],100),num(e[1],0,1),num(e[2],0,1e15),e[3]?1:0,str(e[4],80),str(e[5],16)]),
           pl:(Array.isArray(r.pl)?r.pl.slice(-400):[]).filter(Array.isArray).map(e=>[str(e[0],100),num(e[1],-1e7,1e7),num(e[2],0,1e15)])}; }
         const mine=BLOWS[MYID]; if(mine&&(mine.ev.length||mine.pl.length)) next[MYID]=mine; else if(next[MYID]&&S){ S.myBlows=next[MYID]; }
-        BLOWS=next; rebuildBlows(); bump(); },()=>{});
+        BLOWS=next; rebuildBlows(); bump(); refreshBoss(); },()=>{});
       DB.collection('gangs').onSnapshot(snap=>{ gangs=snap.docs.map(d=>{ const g=d.data()||{}; return {id:d.id,n:str(g.n,16),c:okColor(g.c),t:num(g.t,0,1e15),ep:num(g.ep,0,1e15),dis:g.dis?1:0,note:str(g.note,60),
         of:(Array.isArray(g.of)?g.of.slice(0,3):[]).map(x=>str(x,64)).filter(Boolean),rk:(()=>{ const o={}; if(g.rk&&typeof g.rk==='object') for(const [k,v] of Object.entries(g.rk).slice(0,60)) if(['wz','hg','cx'].includes(v)) o[str(k,64)]=v; return o; })(),kick:(Array.isArray(g.kick)?g.kick.slice(-100):[]).filter(Array.isArray).map(k=>[str(k[0],64),num(k[1],0,1e15)])}; }).filter(g=>g.n);
         gangsLoaded=true; checkMyGang(); GLC.t=0; },()=>{});
@@ -2252,8 +2259,8 @@ function openVenue(v){ if(v.ty.safe) return openSchool(v);
     h+=`<div class="sec">大茶飯${qm('大茶飯')} · 只有${esc(v.ty.n)}先有</div><div class="note" style="font-size:12.5px">一單大生意：錢同經驗多好多，但要夠級，做完要等一陣先再做得${s.risk?'，仲有機會失手入院或者俾差佬拉':''}。</div><button class="btn gold" id="sp" ${why?'disabled':''}>${s.n} · ${s.en} 精力<small>$${c[0]}–${c[1]} · ${s.xp} 經驗${s.risk?` · 成功率 ${Math.round(chance(atkPow(),vD(v)*s.risk*.8*NPCW)*100)}%`:''}${why?' · '+why:''}</small></button>`; }
   if(FIXK.includes(v.k)){ const rc=repairAll(), dS=k=>{ const o=eqItem(k); return o&&o.dur!=null?`${o.dur}/${o.dm}`:'—'; };
     h+=`<button class="btn ghost" id="repair" ${inR&&rc>0&&S.cash>=rc?'':'disabled'}>維修身上裝備 · $${fmt(rc)}<small>武器耐久 ${dS('w')} · 衫耐久 ${dS('a')}${rc?'':' · 冇損壞'}${inR?'':' · 行近啲先得'}</small></button>`; }
-  { const B=bossAtVenue(v); if(B){ const F=bossFoe(B), hp=Math.round(100*F.hp/F.hm), who=Object.keys(F.st.dmg).length, mine=F.st.dmg[me()]||0, tot=Object.values(F.st.dmg).reduce((x,y)=>x+y,0)||1;
-    h+=`<div class="sec" style="color:#ff7a9a">懸紅頭目${qm('懸紅')} · ${mins(B.t1-now())} 分鐘後走</div><div class="foe"><div class="fp"><img src="${F.img}" alt=""><span class="flv">懸紅</span></div><div class="fi"><b>${esc(B.n)}</b><div class="hpb big"><i class="${hpCls(hp)}" style="width:${F.ko?0:hp}%"></i></div><small>${F.ko?'已經畀人打低咗':`血 ${F.hp}/${F.hm} · ${who} 個人打過${mine?` · 你出咗 ${Math.round(mine/tot*100)}% 力`:''}`}</small></div></div>
+  BOSSV=null; { const B=bossAtVenue(v); if(B){ BOSSV=v; const F=bossFoe(B), hp=Math.round(100*F.hp/F.hm), who=Object.keys(F.st.dmg).length, mine=F.st.dmg[me()]||0, tot=Object.values(F.st.dmg).reduce((x,y)=>x+y,0)||1;
+    h+=`<div class="sec" style="color:#ff7a9a">懸紅頭目${qm('懸紅')} · ${mins(B.t1-now())} 分鐘後走</div><div class="foe"><div class="fp"><img src="${F.img}" alt=""><span class="flv">懸紅</span></div><div class="fi"><b>${esc(B.n)}</b><div class="hpb big"><i id="bossHpBar" class="${hpCls(hp)}" style="width:${F.ko?0:hp}%"></i></div><small id="bossHpTxt">${bossLine(F)}</small></div></div>
       <div class="note">血好多，要大家排隊輪住打。打低之後，<b>有份打嘅人全部跌裝備</b>：按出力排名，排得越前品質越好；補最後一刀同排第 1 嗰個保證<b style="color:${QN[3].c}">史詩</b>以上，仲有機會出<b style="color:${QN[4].c}">傳說</b>。</div>
       ${F.ko?'':`<button class="btn" id="bossGo" ${inR&&!fightDisabled()?'':'disabled'}>打${esc(B.n)} · 1 體力<small>${!inR?'行近啲先打得':fightDisabled()||'會自動排隊'}</small></button>`}`; } }
   if(v.ty.heal){ const fee=healFee(); h+=`<button class="btn jade" id="heal" ${inR&&S.hp<hpMax()&&S.cash>=fee?'':'disabled'}>睇跌打 · 血回滿${S.hosp>now()?'、即刻出院':''}<small>$${fee}${inR?'':' · 行近啲先得'}</small></button>`; }
@@ -4505,7 +4512,7 @@ setInterval(()=>{ if(S&&started) hud(); },400);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ save(); cloudSave(true); } else if(S&&started){ pushPresence(true); setTimeout(()=>pushPresence(true),2500); } });
 
 cam.x=1800; cam.y=4600; cam.z=.06;
-window.__turf={runEnh:(o,p)=>runEnh(o,p),curCar:()=>curCar(),carCard:x=>carCard(x),giveItem:o=>giveItem(o),superItem:()=>superItem(),itemPrice:k=>itemPrice(k),dropBox:(a,b,c)=>dropBox(a,b,c),openBox2:(t,p)=>openBox2(t,p),shopCard:k=>shopCard(k),openMtr:()=>openMtr(),titleTick:()=>titleTick(),openTitles:b=>openTitles(b),myTtl:()=>myTtl(),_gp:()=>gearPub(),_cg:g=>cleanGear(g),_gc:u=>gearCard(u),_sh:{kingCheck:(v,b)=>kingCheck(v,b),shareTick:()=>{ shT=0; shareTick(); },giveItem:o=>giveItem(o)},hqTick:()=>hqTick(),openMe:()=>openMe(),gainXP:x=>gainXP(x),gstat,glog,mstat,whTick:()=>{ whT=0; return whTick(); },whLoad,roleFx,rateOf:(v,r)=>rateOf(v,r),get QUESTS(){return QUESTS},questTick,talk,sceneURL,get RDS(){return RDS},get S(){return S},get ENC(){return ENC},get PL(){return PL},get NL(){return NL},V,VM,ST,SM,atkPow,defPow,P,cam,openVenue,doTask,doSearch,doSpecial,dropPk,board,king,isKing,myRank,addPts,collectAll,walkTo,ride,venuesNear,openBag,openRank,openJh,openGang,openTurf,openCrew,openMe,openWallet,computeHolders,joinGang,goSolo,gangMembers,gangCap,roleOf,get gangs(){return gangs},get HOLD(){return HOLD},visiblePeers,openPeer,myKings,simFight,enMax,stMax,box:()=>BOX.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),openBoxAt:i=>openBox(BOX[i]),dropGear,mkItem,equip,fx,fxDirty,wear,repairAll,ride,curBosses,bossState,bossTick,injectBlows(o){ Object.assign(BLOWS,o); rebuildBlows(); bump(); },claimKOs,openFoe,brawl,foeOf,simFight,get brawling(){return brawling},raidNow(){raidT=0;}};
+window.__turf={runEnh:(o,p)=>runEnh(o,p),curCar:()=>curCar(),carCard:x=>carCard(x),giveItem:o=>giveItem(o),superItem:()=>superItem(),itemPrice:k=>itemPrice(k),dropBox:(a,b,c)=>dropBox(a,b,c),openBox2:(t,p)=>openBox2(t,p),shopCard:k=>shopCard(k),openMtr:()=>openMtr(),titleTick:()=>titleTick(),openTitles:b=>openTitles(b),myTtl:()=>myTtl(),_gp:()=>gearPub(),_cg:g=>cleanGear(g),_gc:u=>gearCard(u),_sh:{kingCheck:(v,b)=>kingCheck(v,b),shareTick:()=>{ shT=0; shareTick(); },giveItem:o=>giveItem(o)},hqTick:()=>hqTick(),openMe:()=>openMe(),gainXP:x=>gainXP(x),gstat,glog,mstat,whTick:()=>{ whT=0; return whTick(); },whLoad,roleFx,rateOf:(v,r)=>rateOf(v,r),get QUESTS(){return QUESTS},questTick,talk,sceneURL,get RDS(){return RDS},get S(){return S},get ENC(){return ENC},get PL(){return PL},get NL(){return NL},V,VM,ST,SM,atkPow,defPow,P,cam,openVenue,doTask,doSearch,doSpecial,dropPk,board,king,isKing,myRank,addPts,collectAll,walkTo,ride,venuesNear,openBag,openRank,openJh,openGang,openTurf,openCrew,openMe,openWallet,computeHolders,joinGang,goSolo,gangMembers,gangCap,roleOf,get gangs(){return gangs},get HOLD(){return HOLD},visiblePeers,openPeer,myKings,simFight,enMax,stMax,box:()=>BOX.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),openBoxAt:i=>openBox(BOX[i]),dropGear,mkItem,equip,fx,fxDirty,wear,repairAll,ride,curBosses,bossState,bossTick,injectBlows(o){ Object.assign(BLOWS,o); rebuildBlows(); bump(); refreshBoss(); },claimKOs,openFoe,brawl,foeOf,simFight,get brawling(){return brawling},raidNow(){raidT=0;}};
 Object.assign(window.__turf,{cloudSave:(f,t)=>cloudSave(f,t),codex:()=>{ const items={}; for(const [k,it] of Object.entries(ITEMS)) items[k]={...it,art:artURL(k),ds:IDESC[k]||''};
   const tats={}; for(const [k,t] of Object.entries(TATS)) tats[k]={n:t.n,fx:t.fx,req:t.req,art:artURL(k)};
   const types={}; for(const [k,t] of Object.entries(TYPES)) types[k]={n:t.n,g:t.g,t:t.t,sp:t.sp||'',pk:t.pk||0,heal:t.heal||0,safe:t.safe||0,pawn:t.pawn||0};

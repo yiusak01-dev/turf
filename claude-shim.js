@@ -46,6 +46,8 @@ document.addEventListener('visibilitychange',async()=>{ if(document.hidden){ hid
   try{ await sb.auth.getSession(); }catch(e){}
   if(live){ try{ await sb.removeChannel(live); }catch(e){} live=null; startLive(); }
   for(const [name,c] of CACHE){ if(!c.loaded) continue; try{ const rows=await loadColl(name); for(const id of [...c.rows.keys()]) if(!rows.has(id)) c.rows.delete(id); for(const [k,v] of rows) c.rows.set(k,v); c.loaded=Date.now(); notify(c); }catch(e){ console.warn('reload '+name,e); } } });
+/* 2026-12-01: let the game pull one shared collection again (used while a 懸紅 card is open, in case the live feed missed a hit) */
+window.__shimReload=async name=>{ const c=CACHE.get(name); if(!c||!c.loaded) return; try{ const rows=await loadColl(name); for(const id of [...c.rows.keys()]) if(!rows.has(id)) c.rows.delete(id); for(const [k,v] of rows) c.rows.set(k,v); c.loaded=Date.now(); notify(c); }catch(e){ console.warn('reload '+name,e); } };
 function query(name,wh){
   const q={ where:(f,op,v)=>query(name,[...wh,[f,op,v]]), orderBy:()=>q, limit:()=>q,
     onSnapshot(cb,err){ const c=coll(name); const match=d=>wh.every(([f,op,v])=>{ const x=d&&d[f]; return op==='=='?x===v:op==='array-contains'?Array.isArray(x)&&x.includes(v):true; });
