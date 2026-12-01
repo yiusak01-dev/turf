@@ -440,7 +440,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 /* 2026-12-01 商店 (own button on the map, out of the bag) */
 .fab.shopf{background:linear-gradient(160deg,#3a2a08,#1d1408);border-color:#ffd23f;color:#ffd23f;box-shadow:0 0 12px #ffd23f55,0 3px 0 rgba(0,0,0,.3)}.fab.shopf b{color:#ffd23f}
 .fab.shopf .nd{position:absolute;top:-5px;right:-5px;background:#ff3b6b;color:#fff;font-size:9px;font-weight:900;border-radius:6px;padding:1px 4px}
-.shtop{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.shtop button{border-radius:14px;padding:9px;text-align:center;font-weight:900;font-size:15px;border:2px solid #3a3145;background:#1d1724;color:#fff}.shtop button small{display:block;font-weight:700;font-size:11.5px;color:var(--tx2)}.shtop .on1{border-color:#ff3b6b;background:#2a1020}.shtop .on2{border-color:#ffd23f;background:#2a2210}
+.shtop{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.shtop button{border-radius:14px;padding:9px;text-align:center;font-weight:900;font-size:15px;border:2px solid #3a3145;background:#1d1724;color:#fff}.shtop button small{display:block;font-weight:700;font-size:11.5px;color:var(--tx2)}.shtop .on1{border-color:#ff3b6b;background:#2a1020}.shtop .on2{border-color:#ffd23f;background:#2a2210}.shtop .soon{opacity:.5;border-style:dashed}
 .shsub{display:flex;gap:6px;margin:2px 0 6px}.shsub button{flex:1;border:1px solid #3a3145;background:#241d2c;color:#cfc5db;border-radius:999px;padding:7px 4px;font-weight:700;font-size:13px;white-space:nowrap}.shsub button.on{background:#ff3b6b;color:#fff;border-color:#ff3b6b}
 .shsec{font-size:12.5px;color:var(--tx2);font-weight:700;margin:12px 2px 6px}
 .shgr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.shgi{position:relative;background:#1d1724;border:1px solid #3a3145;border-radius:14px;padding:8px 5px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff;font:inherit}.shgi img{width:42px;height:42px}.shgi .em{font-size:32px;line-height:42px}.shgi b{font-size:13px;line-height:1.2}.shgi small{font-size:11px;color:var(--tx2);line-height:1.25}.shgi .p{margin-top:auto;font-weight:900;font-size:13px;color:#ffd23f;background:#2a2210;border-radius:8px;padding:3px 6px;width:100%}.shgi .p.g{color:#140f19;background:#ffd23f}.shgi .tag{position:absolute;top:-6px;right:-4px;background:#ff3b6b;color:#fff;font-size:10px;font-weight:900;border-radius:6px;padding:1px 5px}.shgi.on{border-color:#3ccf91;box-shadow:0 0 10px #3ccf9155}.shgi.on small{color:#3ccf91}.shgi.dim{opacity:.55}
@@ -744,7 +744,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="40c63f0be7";</script>
+<script>window.__BUILD="d0b075609d";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=11d5a571"></script>
@@ -3305,9 +3305,9 @@ function bmGrid(types){ const ks=Object.keys(ITEMS).filter(k=>ITEMS[k].p>0&&!ITE
   let h=''; for(const [s,n] of [['c','補給'],['w','武器'],['a','衫'],['h','頭'],['p','褲'],['f','鞋'],['j','飾物'],['r','載具']]){ const list=ks.filter(k=>ITEMS[k].s===s); if(!list.length) continue;
     h+=`<div class="sec">${n}</div><div class="inv">${list.map(k=>{ const it=ITEMS[k], lock=it.lv>S.lv, lim=buyLeft(k); return `<div class="shopt ${lock?'lock':''}">${keyTile(k,{c:'#8f98a3',attr:`data-shop="${k}"`,tag:lock?`Lv${it.lv}`:lim===0?'買晒':(HSIZE[k]||'')})}<small>${lock?`Lv ${it.lv} 先買到`:'$'+fmt(itemPrice(k))}</small></div>`; }).join('')}</div>`; }
   return h||'<div class="note">而家冇嘢賣。</div>'; }
-function openShop(tab,sub){ if(tab) shopTab=tab; if(sub) shopSub=sub; if(!['tool','sup','gear','car'].includes(shopSub)) shopSub='tool';
+function openShop(tab,sub){ if(tab) shopTab=tab; shopTab='bm'; /* 2026-12-01 user: 金條商店 not openable yet */ if(sub) shopSub=sub; if(!['tool','sup','gear','car'].includes(shopSub)) shopSub='tool';
   if(!S.shopSeen){ S.shopSeen=1; save(); refreshDots(); }
-  const top=`<div class="shtop"><button data-shtab="bm" class="${shopTab==='bm'?'on1':''}">🕶 黑市<small>用遊戲錢</small></button><button data-shtab="gold" class="${shopTab==='gold'?'on2':''}">💰 金條商店<small>即將推出</small></button></div>`;
+  const top=`<div class="shtop"><button data-shtab="bm" class="${shopTab==='bm'?'on1':''}">🕶 黑市<small>用遊戲錢</small></button><button data-shtab="gold" class="soon" aria-disabled="true">💰 金條商店<small>即將推出</small></button></div>`;
   let body='';
   if(shopTab==='bm'){
     body=`<div class="shsub">${[['tool','道具'],['sup','補給'],['gear','裝備'],['car','載具']].map(([k,n])=>`<button data-shsub="${k}" class="${shopSub===k?'on':''}">${n}</button>`).join('')}</div>`;
@@ -3332,7 +3332,7 @@ function openShop(tab,sub){ if(tab) shopTab=tab; if(sub) shopSub=sub; if(!['tool
       <div class="shsec">外觀（唔加能力）</div><div class="shgr">${G('🖼','頭像框','金龍框','600 金條')}${G('🌈','名牌顏色','七彩名','300 金條')}${G('💫','地圖光環','霓虹光圈','800 金條')}${G('🎨','字頭顏色','改字頭色','300 金條')}${G('🕴','小弟造型','西裝小弟','400 金條')}${G('🎆','擂台特效','上台煙火','500 金條')}</div>`;
   }
   openSheet('shop',H('商店',`$${fmt(S.cash)}`),top+body,'shop:'+shopTab+':'+shopSub);
-  on('[data-shtab]',d=>openShop(d.shtab)); on('[data-shsub]',d=>openShop(null,d.shsub));
+  on('[data-shtab]',d=>{ if(d.shtab==='gold'){ toast('金條商店即將推出'); return; } openShop(d.shtab); }); on('[data-shsub]',d=>openShop(null,d.shsub));
   on('[data-tool]',d=>toolCard(d.tool)); on('[data-shop]',d=>shopCard(d.shop)); }
 function toolCard(id,back){ const bk=back||(()=>{ closeOv(); openShop('bm','tool'); });
   if(id==='st1'||id==='tk1'||id==='tk2'){ shopCard(id); return; }
