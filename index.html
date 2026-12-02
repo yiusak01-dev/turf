@@ -818,7 +818,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="504affadc0";</script>
+<script>window.__BUILD="591f59c546";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=11d5a571"></script>
@@ -1158,7 +1158,7 @@ function migrateGear(){ if(!S) return; if(!S.inv){ S.inv=[]; S.eq={}; const own=
   for(const o of S.inv){ if((o.e||0)>ENHMAX) o.e=ENHMAX; if(o.wl!=null){ if(!wlOK(o)||wlAuto(o)) delete o.wl; else o.wl=clamp(Math.round(+o.wl||0),0,wlMax(o)); } o.fx=(o.fx||[]).map(([k,v])=>MAPFX[k]?[MAPFX[k][0],MAPFX[k][1]==null?Math.min(15,v):MAPFX[k][1]]:[k,v]); } S.tatU=S.tatU||[]; S.pity=S.pity||0; fxDirty(); }
 function equip(o){ const s=ITEMS[o.b].s; if(!sexOK(o)){ toast(`${iName(o)}係${ITEMS[o.b].sx==='f'?'女':'男'}裝，你著唔到`); return; } S.eq[s]=o.id; if(o.q>=BINDQ) o.eqd=1; /* 2026-11-30: only 史詩 / 傳說 bind when worn (unbind for a fee) */ if(S.eqOff) delete S.eqOff[s]; if(s==='w'||s==='a') S.gear[s]=o.b; fxDirty(); dirtyPlayer(); pushPresence(true); }
 /* ---- drops ---- */
-const QW=[[80,17,2.7,.3,0],[70,23,5.5,1.3,.2],[58,28,10.5,3,.5],[40,35,18,6,1]];
+const QW=[[80,17,2.7,.3,0],[70,23,5.5,1.3,.2],[58,28,10.5,3,.5],[35,30,18,15,2]]; /* 2026-12-02 (用戶揀 A): 金箱 史詩 6→15%、傳說 1→2%，開金箱開心啲 */
 /* 執寶運 (2026-11-30): counts up to +50% in total, and helps less the rarer the grade: 稀有 full, 史詩 half, 傳說 a quarter */
 const LUCKCAP=50, LUCKMUL=[0,0,1,.5,.25];
 function rollQ(w){ w=w.slice(); const L=Math.min(LUCKCAP,Math.max(0,fx('luck')))/100; for(let i=2;i<5;i++) w[i]*=1+L*LUCKMUL[i];
