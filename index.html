@@ -773,6 +773,12 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 .feed{background:rgba(13,16,20,.92)!important;border-color:var(--gb)!important}
 #toast{background:#15191E!important;border-color:var(--g2)!important}
 .me img,.me .av{border-radius:8px!important}
+
+.ctile{border-radius:10px!important;background:radial-gradient(circle at 50% 28%,var(--qb),#0d1014 78%)!important}
+.ctile img{border-radius:8px!important}
+.ctile .lv{background:var(--gg)!important;color:#2a1a04!important;font-weight:700;border-radius:5px!important}
+.ctile .nm{color:var(--t1)}
+.csec{color:var(--g)!important}
 </style>
 </head>
 <body>
@@ -822,7 +828,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="f15bc38a9e";</script>
+<script>window.__BUILD="24c781b531";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=11d5a571"></script>
@@ -997,7 +1003,7 @@ const GODK=['w90','w91','a90','h90','p90','f90','j90','r90','r91'];
    and your own level counts 8 a level, so 小弟 drop to about half; everything you fight is raised 45% to match (NPCW). */
 /* 2026-12-02 黑金美術 (ChatGPT, user picked the style): images live in art/ next to the page on the web build;
    the Claude build inlines them as data URIs (window.__ART, filled in by build.py) */
-const ARTKS=new Set(["av/av0", "av/av1", "av/av10", "av/av11", "av/av12", "av/av13", "av/av14", "av/av15", "av/av2", "av/av3", "av/av4", "av/av5", "av/av6", "av/av7", "av/av8", "av/av9", "body/f0", "body/f1", "body/m0", "body/m1", "icons/a1", "icons/a10", "icons/a10f", "icons/a11", "icons/a11f", "icons/a12", "icons/a12f", "icons/a13", "icons/a13f", "icons/a14", "icons/a14f", "icons/a15", "icons/a15f", "icons/a16", "icons/a16f", "icons/a17", "icons/a17f", "icons/a18", "icons/a18f", "icons/a1f", "icons/a2", "icons/a2f", "icons/a3", "icons/a3f", "icons/a4", "icons/a4f", "icons/a5", "icons/a5f", "icons/a6", "icons/a6f", "icons/a7", "icons/a7f", "icons/a8", "icons/a8f", "icons/a9", "icons/a90", "icons/a90f", "icons/a9f", "icons/bagx", "icons/box0", "icons/box1", "icons/box2", "icons/box3", "icons/box4", "icons/bx1", "icons/bx2", "icons/c1", "icons/c2", "icons/c3", "icons/c4", "icons/c5", "icons/c6", "icons/c7", "icons/c8", "icons/cash", "icons/dust", "icons/ess", "icons/f1", "icons/f1f", "icons/f2", "icons/f20", "icons/f20f", "icons/f21", "icons/f21f", "icons/f22", "icons/f22f", "icons/f23", "icons/f23f", "icons/f2f", "icons/f3", "icons/f3f", "icons/f4", "icons/f4f", "icons/f5", "icons/f5f", "icons/f6", "icons/f6f", "icons/f7", "icons/f7f", "icons/f8", "icons/f8f", "icons/f9", "icons/f90", "icons/f90f", "icons/f9f", "icons/gold", "icons/h1", "icons/h1f", "icons/h2", "icons/h20", "icons/h20f", "icons/h21", "icons/h21f", "icons/h22", "icons/h22f", "icons/h23", "icons/h23f", "icons/h2f", "icons/h3", "icons/h3f", "icons/h4", "icons/h4f", "icons/h5", "icons/h5f", "icons/h6", "icons/h6f", "icons/h7", "icons/h7f", "icons/h8", "icons/h8f", "icons/h9", "icons/h90", "icons/h90f", "icons/h9f", "icons/j1", "icons/j2", "icons/j3", "icons/j4", "icons/j5", "icons/j6", "icons/j7", "icons/j8", "icons/j90", "icons/n_bag", "icons/n_chat", "icons/n_crew", "icons/n_find", "icons/n_flag", "icons/n_fr", "icons/n_gang", "icons/n_gps", "icons/n_jh", "icons/n_log", "icons/n_miss", "icons/n_set", "icons/n_shop", "icons/n_sign", "icons/n_taxi", "icons/n_turf", "icons/p1", "icons/p1f", "icons/p2", "icons/p20", "icons/p20f", "icons/p21", "icons/p21f", "icons/p22", "icons/p22f", "icons/p23", "icons/p23f", "icons/p2f", "icons/p3", "icons/p3f", "icons/p4", "icons/p4f", "icons/p5", "icons/p5f", "icons/p6", "icons/p6f", "icons/p7", "icons/p7f", "icons/p8", "icons/p8f", "icons/p9", "icons/p90", "icons/p90f", "icons/p9f", "icons/pf", "icons/r1", "icons/r2", "icons/r3", "icons/r4", "icons/r5", "icons/r6", "icons/r90", "icons/r91", "icons/recruit", "icons/rename", "icons/signcard", "icons/st1", "icons/st2", "icons/st3", "icons/t1", "icons/t2", "icons/t3", "icons/t4", "icons/t5", "icons/t6", "icons/tix", "icons/tk1", "icons/tk2", "icons/token", "icons/unbind", "icons/w1", "icons/w10", "icons/w11", "icons/w12", "icons/w13", "icons/w14", "icons/w15", "icons/w16", "icons/w17", "icons/w18", "icons/w2", "icons/w20", "icons/w21", "icons/w22", "icons/w23", "icons/w24", "icons/w25", "icons/w26", "icons/w3", "icons/w4", "icons/w5", "icons/w6", "icons/w7", "icons/w8", "icons/w9", "icons/w90", "icons/w91", "logo"]), artSrc=p=>(window.__ART&&window.__ART[p])||('art/'+p+'.webp');
+const ARTKS=new Set(["av/av0", "av/av1", "av/av10", "av/av11", "av/av12", "av/av13", "av/av15", "av/av16", "av/av17", "av/av18", "av/av19", "av/av2", "av/av20", "av/av21", "av/av22", "av/av23", "av/av24", "av/av25", "av/av26", "av/av27", "av/av28", "av/av29", "av/av3", "av/av30", "av/av31", "av/av4", "av/av5", "av/av6", "av/av7", "av/av8", "av/av9", "body/f0", "body/f1", "body/m0", "body/m1", "icons/a1", "icons/a10", "icons/a10f", "icons/a11", "icons/a11f", "icons/a12", "icons/a12f", "icons/a13", "icons/a13f", "icons/a14", "icons/a14f", "icons/a15", "icons/a15f", "icons/a16", "icons/a16f", "icons/a17", "icons/a17f", "icons/a18", "icons/a18f", "icons/a1f", "icons/a2", "icons/a2f", "icons/a3", "icons/a3f", "icons/a4", "icons/a4f", "icons/a5", "icons/a5f", "icons/a6", "icons/a6f", "icons/a7", "icons/a7f", "icons/a8", "icons/a8f", "icons/a9", "icons/a90", "icons/a90f", "icons/a9f", "icons/bagx", "icons/box0", "icons/box1", "icons/box2", "icons/box3", "icons/box4", "icons/bx1", "icons/bx2", "icons/c1", "icons/c2", "icons/c3", "icons/c4", "icons/c5", "icons/c6", "icons/c7", "icons/c8", "icons/cash", "icons/dust", "icons/ess", "icons/f1", "icons/f1f", "icons/f2", "icons/f20", "icons/f20f", "icons/f21", "icons/f21f", "icons/f22", "icons/f22f", "icons/f23", "icons/f23f", "icons/f2f", "icons/f3", "icons/f3f", "icons/f4", "icons/f4f", "icons/f5", "icons/f5f", "icons/f6", "icons/f6f", "icons/f7", "icons/f7f", "icons/f8", "icons/f8f", "icons/f9", "icons/f90", "icons/f90f", "icons/f9f", "icons/gold", "icons/h1", "icons/h1f", "icons/h2", "icons/h20", "icons/h20f", "icons/h21", "icons/h21f", "icons/h22", "icons/h22f", "icons/h23", "icons/h23f", "icons/h2f", "icons/h3", "icons/h3f", "icons/h4", "icons/h4f", "icons/h5", "icons/h5f", "icons/h6", "icons/h6f", "icons/h7", "icons/h7f", "icons/h8", "icons/h8f", "icons/h9", "icons/h90", "icons/h90f", "icons/h9f", "icons/j1", "icons/j2", "icons/j3", "icons/j4", "icons/j5", "icons/j6", "icons/j7", "icons/j8", "icons/j90", "icons/n_bag", "icons/n_chat", "icons/n_crew", "icons/n_find", "icons/n_flag", "icons/n_fr", "icons/n_gang", "icons/n_gps", "icons/n_jh", "icons/n_log", "icons/n_miss", "icons/n_set", "icons/n_shop", "icons/n_sign", "icons/n_taxi", "icons/n_turf", "icons/p1", "icons/p1f", "icons/p2", "icons/p20", "icons/p20f", "icons/p21", "icons/p21f", "icons/p22", "icons/p22f", "icons/p23", "icons/p23f", "icons/p2f", "icons/p3", "icons/p3f", "icons/p4", "icons/p4f", "icons/p5", "icons/p5f", "icons/p6", "icons/p6f", "icons/p7", "icons/p7f", "icons/p8", "icons/p8f", "icons/p9", "icons/p90", "icons/p90f", "icons/p9f", "icons/pf", "icons/r1", "icons/r2", "icons/r3", "icons/r4", "icons/r5", "icons/r6", "icons/r90", "icons/r91", "icons/recruit", "icons/rename", "icons/signcard", "icons/st1", "icons/st2", "icons/st3", "icons/t1", "icons/t2", "icons/t3", "icons/t4", "icons/t5", "icons/t6", "icons/tix", "icons/tk1", "icons/tk2", "icons/token", "icons/unbind", "icons/w1", "icons/w10", "icons/w11", "icons/w12", "icons/w13", "icons/w14", "icons/w15", "icons/w16", "icons/w17", "icons/w18", "icons/w2", "icons/w20", "icons/w21", "icons/w22", "icons/w23", "icons/w24", "icons/w25", "icons/w26", "icons/w3", "icons/w4", "icons/w5", "icons/w6", "icons/w7", "icons/w8", "icons/w9", "icons/w90", "icons/w91", "logo"]), artSrc=p=>(window.__ART&&window.__ART[p])||('art/'+p+'.webp');
 const GEARK=3, SELFK=8; for(const it of Object.values(ITEMS)) if(['w','a','h','p','f'].includes(it.s)){ if(it.a) it.a*=GEARK; if(it.d) it.d*=GEARK; }
 Object.assign(ITEMS.r90,{ra:40,rd:40}); Object.assign(ITEMS.r91,{ra:60,rd:60});
 Object.assign(ITEMS.r1,{ra:2,rd:2}); Object.assign(ITEMS.r2,{ra:4,rd:4}); Object.assign(ITEMS.r3,{ra:10,rd:8}); Object.assign(ITEMS.r4,{ra:18,rd:18}); Object.assign(ITEMS.r5,{ra:30,rd:25}); Object.assign(ITEMS.r6,{ra:45,rd:45});
@@ -1419,6 +1425,10 @@ function tatTick(){ if(!S) return; S.tatU=S.tatU||[]; for(const [k,t] of Object.
 const RANKS=[[40,'江湖元老'],[32,'雙花紅棍'],[26,'白紙扇'],[20,'紅棍'],[15,'草鞋'],[10,'打仔'],[5,'四九仔'],[1,'新丁']];
 const rankOf=lv=>RANKS.find(r=>lv>=r[0])[1];
 const RAR=[{n:'普通',c:'#8f98a3',lo:6,hi:10},{n:'精英',c:'#3b93f0',lo:12,hi:18},{n:'猛人',c:'#a45ff0',lo:22,hi:32},{n:'傳說',c:'#f0a020',lo:40,hi:55}];
+/* 2026-12-02 (用戶): 小弟 face matches the name — 女名 get a woman, clearly male names a man, food names either (by seed) */
+const FNICK='阿芬 阿梅 阿珍 阿玲 細妹 大家姐 紅姐 鳳姐 美美 莎莎 阿詩 阿嬌 靚妹 珍姐 阿欣 細鳳'.split(' ');
+const NNICK=new Set('飛機 牛雜 菠蘿 豬扒 叉燒 豆腐 燒賣 魚蛋 雞蛋仔 蛋撻 奶茶 鴛鴦 腸粉 車仔麵 碗仔翅 臭豆腐 西多'.split(' '));
+const nickSex=(n,seed)=>FNICK.includes(n)?'f':NNICK.has(n)?(hashS('sx'+seed)%3===0?'f':'m'):'m';
 const NICK='阿強 阿傑 肥仔 大隻佬 飛機 傻標 眼鏡仔 雞腳 細佬 老鼠 牛雜 菠蘿 豬扒 叉燒 爆炸頭 金牙 蛇仔 鐵頭 火水 豆腐 阿威 阿輝 炳哥 細明 大B 威仔 豪仔 東莞仔 麻甩 龍仔 光頭 長毛 阿蘇 狗仔 單眼 九紋 大口 牙擦 燒賣 魚蛋 雞蛋仔 蛋撻 奶茶 鴛鴦 腸粉 車仔麵 碗仔翅 臭豆腐 西多 阿蔡 文哥 輝少'.split(' ');
 const TM={1:1,2:2.1,3:3.8,4:6};
 const INC={1:10,2:24,3:55,4:110};
@@ -1500,8 +1510,8 @@ function avatarSVG(seed,bg,jacket,chainOn,opt){
 }
 const AVC=new Map();
 /* 2026-12-02 寫實頭像 (16, ChatGPT): picked from the seed; players get one of their own sex */
-const AVF=[1,5,8,10,13], AVM=[0,2,3,4,6,7,9,11,12,14,15], hashS=x=>{ let h=0; for(const ch of String(x)) h=(h*31+ch.charCodeAt(0))>>>0; return h; };
-const portrait=(seed,sex)=>{ const L=sex==='f'?AVF:sex==='m'?AVM:null, i=L?L[hashS(seed)%L.length]:hashS(seed)%16; return ARTKS.has('av/av'+i)?artSrc('av/av'+i):null; };
+const AVF=[1,5,8,10,13,16,17,18,19,20,21,22,23], AVM=[0,2,3,4,6,7,9,11,12,15,24,25,26,27,28,29,30,31], /* #14 (警察制服) dropped, user 2026-12-02 */ hashS=x=>{ let h=0; for(const ch of String(x)) h=(h*31+ch.charCodeAt(0))>>>0; return h; };
+const portrait=(seed,sex)=>{ const L=sex==='f'?AVF:sex==='m'?AVM:AVF.concat(AVM), i=L[hashS(seed)%L.length]; return ARTKS.has('av/av'+i)?artSrc('av/av'+i):null; };
 function avatarURL(seed,bg,jacket,chain,opt){ { const pu=portrait(seed,opt&&opt.sex); if(pu) return pu; } const k=seed+'|'+bg+'|'+(jacket||'')+'|'+chain+(opt?JSON.stringify(opt):''); let u=AVC.get(k); if(!u){ u='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(avatarSVG(seed,bg,jacket,chain,opt)); AVC.set(k,u); if(AVC.size>600) AVC.delete(AVC.keys().next().value); } return u; }
 const IMGC=new Map();
 function imgOf(u){ let im=IMGC.get(u); if(!im){ im=new Image(); im.src=u; IMGC.set(u,im); if(IMGC.size>400) IMGC.delete(IMGC.keys().next().value); } return im; }
@@ -1510,10 +1520,10 @@ function peerURL(pr){ const a=ITEMS[pr.ar]||ITEMS.a1; return portrait('boss'+str
 
 /* ================= crew ================= */
 function makeCrew(r,lv,seed){ const R=prng(hash(seed)); const base=RAR[r].lo+R()*(RAR[r].hi-RAR[r].lo);
-  return {id:'c'+(CID++)+'_'+(seed%9973),n:NICK[Math.floor(R()*NICK.length)],r,lv,ba:Math.round(base),bd:Math.round(base*(.7+R()*.4)),s:seed,g:null,inj:0}; }
+  return {id:'c'+(CID++)+'_'+(seed%9973),n:R()<.25?FNICK[Math.floor(R()*FNICK.length)]:NICK[Math.floor(R()*NICK.length)],r,lv,ba:Math.round(base),bd:Math.round(base*(.7+R()*.4)),s:seed,g:null,inj:0}; }
 const cAtk=c=>Math.round(c.ba*(1+.15*(c.lv-1))*(1+fx('crewp')/100));
 const cDef=c=>Math.round(c.bd*(1+.15*(c.lv-1))*(1+fx('crewp')/100));
-const crewURL=c=>avatarURL('crew'+c.s,RAR[c.r].c);
+const crewURL=c=>portrait('crew'+c.s,nickSex(c.n,c.s))||avatarURL('crew'+c.s,RAR[c.r].c);
 const rollRarity=(w=[64,28,7,1])=>{ let t=Math.random()*w.reduce((a,b)=>a+b,0); for(let i=0;i<w.length;i++){ if((t-=w[i])<=0) return i; } return 0; };
 
 /* ================= derived stats ================= */
