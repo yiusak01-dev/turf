@@ -610,6 +610,11 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 .gcmp .up em,.gcmp .up{color:#3ccf91}.gcmp .dn em{color:#ff3b6b}
 .gcmp>div.up:only-of-type{display:block}
 .quest.upd{border-color:#3ccf91;background:linear-gradient(90deg,#123024,#16111c)}
+.quest.want{border-color:#ff3b6b;background:linear-gradient(90deg,#5a0e1c,#2a0a10);box-shadow:0 0 16px rgba(255,59,107,.5)}.quest.want b{font-size:16px}.quest.want i{color:#ffb3c4}
+.btok{display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,#2a2112,#16120a);border:1px solid #806A46;border-radius:10px;padding:8px 11px;margin:0 0 9px}.btok.out{background:#15181d;border-color:#3a3226}
+.btok>span{font-size:24px}.btok b{color:var(--g2);font-size:15px}.btok.out b{color:var(--t2)}.btok small{display:block;color:var(--t2);font-size:12px}
+.btok .pips{display:flex;gap:3px;margin-top:4px}.btok .pips i{width:13px;height:17px;border-radius:3px;background:linear-gradient(180deg,#FFE6A0,#F5BF49 45%,#C78B23);box-shadow:0 0 4px rgba(255,211,106,.4)}.btok .pips i.u{background:#2a2f36;box-shadow:none}
+.wrank div{display:flex;justify-content:space-between;padding:5px 8px;border-bottom:1px solid #22272e;font-size:13px}.wrank div.me{background:#2a2112;border-radius:6px;color:var(--g2);font-weight:900}
 .quest.upd b{color:#3ccf91}
 
 /* 2026-11-30 main screen: slim top, ⚙ settings, people on the left, map actions on the right, map filter under the top bar */
@@ -816,6 +821,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
   <button class="quest" id="quest" hidden></button>
   <button class="quest trip" id="tripPill" hidden></button>
   <button class="quest trip" id="gpsPill" hidden></button>
+  <button class="quest want" id="wantPill" hidden></button>
   <button class="quest upd" id="updPill" hidden><b>新</b><span>有新版本，撳一下更新</span><i>更新</i></button>
 </div>
 <div class="side left">
@@ -846,7 +852,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="5d4727d11e";</script>
+<script>window.__BUILD="c475b4ec00";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=11d5a571"></script>
@@ -1391,30 +1397,65 @@ function bossState(key){ let f=0, by=null, at=0, ko=false; const dmg={};
   for(const e of BIDX.get(key)||[]){ if(ko) break; f+=e.ko?1:e.d; dmg[e.uid]=(dmg[e.uid]||0)+e.d; if(f>=.999){ ko=true; by=e.uid; at=e.t; } }
   if(S){ S.bossKO=S.bossKO||{}; if(ko){ if(!S.bossKO[key]) S.bossKO[key]=[by,at]; }
     else if(S.bossKO[key]){ ko=true; f=1; [by,at]=S.bossKO[key]; }
-    const old=Math.floor(now()/BOSSMS)-2; for(const k of Object.keys(S.bossKO)) if(+k.split('|')[1]<old) delete S.bossKO[k]; }
+    const old=Math.floor(now()/BOSSMS)-2, oldD=today()-2; for(const k of Object.keys(S.bossKO)){ const n=+k.split('|')[1]; if(k.startsWith('want|')?n<oldD:n<old) delete S.bossKO[k]; } }
   return {f:Math.min(1,f),ko,by,at,dmg}; }
 /* 2026-12-01 (用戶：一齊打懸紅，血冇同步): the 懸紅 card now updates itself when anyone's hit arrives, and pulls the hits
    again every 10 s while it is open in case the live feed dropped one */
 let BOSSV=null;
-const bossLine=F=>{ const who=Object.keys(F.st.dmg).length, mine=F.st.dmg[me()]||0, tot=Object.values(F.st.dmg).reduce((x,y)=>x+y,0)||1; return F.ko?'已經畀人打低咗':`血 ${F.hp}/${F.hm} · ${who} 個人打過${mine?` · 你出咗 ${Math.round(mine/tot*100)}% 力`:''}`; };
+const bossLine=F=>{ const who=Object.keys(F.st.dmg).length, mine=F.st.dmg[me()]||0, tot=Object.values(F.st.dmg).reduce((x,y)=>x+y,0)||1; return F.ko?'已經畀人打低咗':`血 ${fmt(F.hp)}/${fmt(F.hm)} · ${who} 個人打過${mine?` · 你出咗 ${Math.round(mine/tot*100)}% 力`:''}`; };
 function refreshBoss(){ if(!BOSSV||sheet.hidden||sheetKind!=='venue'||!$('bossHpBar')) return; const B=bossAtVenue(BOSSV); if(!B) return; const F=bossFoe(B), hp=Math.round(100*F.hp/F.hm);
   $('bossHpBar').style.width=(F.ko?0:hp)+'%'; $('bossHpBar').className=hpCls(hp); $('bossHpTxt').textContent=bossLine(F); if(F.ko&&$('bossGo')) $('bossGo').remove(); }
 setInterval(()=>{ if(BOSSV&&!sheet.hidden&&sheetKind==='venue'&&!brawling&&window.__shimReload) window.__shimReload('blows'); },10000);
-function bossFoe(B){ const st=bossState(B.key), hm=5000; return {k:'boss',n:B.n,g:'懸紅',c:'#ff3b6b',lv:30,atk:Math.round(285*NPCW),def:Math.round(250*NPCW),hm,hp:Math.round(hm*(1-st.f)),w:'w18',a:'a18',cn:5,pts:0,king:false,
+function bossFoe(B){ const st=bossState(B.key), hm=B.wanted?WANTHM:5000; return {k:'boss',n:B.n,g:B.wanted?'全港通緝':'懸紅',c:'#ff3b6b',lv:30,atk:Math.round(285*NPCW),def:Math.round(250*NPCW),hm,hp:Math.round(hm*(1-st.f)),w:'w18',a:'a18',cn:5,pts:0,king:false,
   img:avatarURL('boss'+B.s,'#7a1424','#1a1420',true,{shades:1,scar:1,suit:1,tie:'#b3122e'}),ko:st.ko,st}; }
 let BC={slot:-1,list:[]};
 /* 2026-12-02 (用戶): 打低咗嘅懸紅 1 個鐘後喺原位再出一次（同一個 2 個鐘之內最多兩次）；第二次第一名得銀箱，其他名次跟住降一級 */
-const BOSSRE=3600000;
-function bossLife(B){ const st=bossState(B.key), back=st.ko&&st.at?st.at+BOSSRE:0;
-  if(back&&back<B.t1&&now()>=back) return Object.assign({},B,{key:B.key+'|2',life:2});
-  return Object.assign({},B,{life:1,back:back&&back<B.t1?back:0}); }
+/* v163 (用戶揀 1): 打低咗 30 分鐘後喺原位再出一隻，全日都有得打；第二隻起箱降一級；每日 8 張懸紅令先有箱同高級強化石 */
+const BOSSRE=30*60000, BTKMAX=8;
+const btkLeft=()=>{ if(!S.btk||S.btk.d!==today()) S.btk={d:today(),n:0}; return Math.max(0,BTKMAX-S.btk.n); };
+const bossKeyOf=(base,life)=>life>1?base+'|'+life:base;
+function bossLife(B){ let life=1;
+  for(;;){ const key=bossKeyOf(B.key,life), st=bossState(key), back=st.ko&&st.at?st.at+BOSSRE:0;
+    if(back&&back<B.t1&&now()>=back&&life<6){ life++; continue; }
+    return Object.assign({},B,{key,base:B.key,life,back:back&&back<B.t1?back:0}); } }
 function curBosses(){ const sl=bossSlot(); if(BC.slot!==sl) BC={slot:sl,list:DIST.map((d,i)=>bossAt(sl,i)).filter(Boolean)}; return BC.list.filter(B=>now()<B.t1).map(bossLife); }
-const bossAtVenue=v=>curBosses().find(B=>B.v.id===v.id)||null;
+/* ===== 全港通緝 (v163, 用戶): every night 9:00–9:30 one huge 懸紅 at a landmark, 60,000 health, everyone together.
+   Down in time: by rank 1st 金箱 ×2 + 稱號「通緝剋星」, 2nd–5th (or the last blow) 金箱, 1%+ 銀箱, anyone who hit 鐵箱, plus 賞金 and a chance
+   of 高級強化石. Not down: it gets away and everyone who hit gets a 鐵箱 (參與獎). No 懸紅令 needed. */
+const WANTN=['大飛哥','火麒麟','鐵面龍','爛命華','九紋豹','過海虎'], WANTHM=60000, WANTH=21, WANTLEN=30*60000;
+let WPC=null; const wantPool=()=>WPC||(WPC=V.filter(v=>String(v.id).startsWith('lm.')&&v.k!=='flag'&&!nearSchool(v.x,v.y)));
+const WC={};
+function wantedOf(d){ if(d==null) d=today(); if(WC[d]) return WC[d]; const pool=wantPool(); if(!pool.length) return null; const R=prng(hash('want|'+d)), v=pool[Math.floor(R()*pool.length)], t0=d*86400000-8*3600000+WANTH*3600000;
+  return WC[d]={key:'want|'+d,base:'want|'+d,v,n:WANTN[Math.floor(R()*WANTN.length)],t0,t1:t0+WANTLEN,s:Math.floor(R()*1e9),wanted:1,life:1,di:districtAt(v.x,v.y)}; }
+const wantLive=()=>{ const W=wantedOf(); return W&&now()>=W.t0&&now()<W.t1?W:null; };
+const wantSoon=()=>{ const W=wantedOf(); return W&&now()>=W.t0-10*60000&&now()<W.t0?W:null; };
+const bossAtVenue=v=>{ const W=wantLive(); if(W&&W.v.id===v.id) return W; return curBosses().find(B=>B.v.id===v.id)||null; };
+function wantTick(){ if(!S||!started) return; const d=today(), W=wantedOf(d); if(!W) return; const pill=$('wantPill');
+  if(wantSoon()&&S.wantAnn!==d){ S.wantAnn=d; const m=`🚨 全港通緝：${W.n} 今晚 9 點喺 ${W.v.n}（${DIST[W.di]?DIST[W.di].n:''}）出現！`; feed(m); toast(m);
+    mailAdd({id:'want:'+d,t:now(),k:'ann',ti:`今晚 9 點全港通緝：${W.n}`,tx:`${W.n} 今晚 9:00 會喺 ${W.v.n} 出現，血 60,000，全港一齊打，限時 30 分鐘。\n\n打低咗按出力排名分：\n• 第 1 名：金箱 ×2 ＋ 稱號「通緝剋星」\n• 第 2–5 名（同補尾刀）：金箱\n• 出力 1% 以上：銀箱\n• 有份打：鐵箱\n全部人都有賞金，有機會跌高級強化石。\n\n打唔低佢就走佬，有份打嘅都有參與獎鐵箱。`,fr:'系統',exp:0}); save(); refreshDots(); }
+  if(pill){ const L=wantLive(), N=wantSoon(), F=L?bossFoe(L):null;
+    if(L&&!F.ko){ pill.hidden=false; pill.innerHTML=`<b>🚨</b><span>全港通緝 ${esc(L.n)} · ${esc(L.v.n)} · 血 ${Math.round(100*F.hp/F.hm)}% · 仲有 ${mins(L.t1-now())} 分鐘</span><i>去睇</i>`; pill.onclick=()=>{ cam.follow=false; cam.x=L.v.x; cam.y=L.v.y; cam.z=Math.max(cam.z,.16); openVenue(L.v); }; }
+    else if(N){ pill.hidden=false; pill.innerHTML=`<b>🚨</b><span>今晚 9 點全港通緝 ${esc(N.n)} · ${esc(N.v.n)} · 仲有 ${mins(N.t0-now())} 分鐘</span><i>去睇</i>`; pill.onclick=()=>{ cam.follow=false; cam.x=N.v.x; cam.y=N.v.y; cam.z=Math.max(cam.z,.16); openVenue(N.v); }; }
+    else pill.hidden=true; }
+  /* rewards: once, when it goes down, or (參與獎) when the 30 minutes are up */
+  S.bossC=S.bossC||{};
+  for(const dd of [d,d-1]){ const X=wantedOf(dd); if(!X||S.bossC[X.key]||now()<X.t0) continue; const st=bossState(X.key); if(!st.dmg[me()]) continue;
+    if(!st.ko&&now()<X.t1) continue; S.bossC[X.key]=bossSlot();
+    if(!st.ko){ const r=dropBox(1,null,null,1,`全港通緝「${X.n}」參與獎`); const m=`${X.n} 走咗佬！全港通緝失敗，有份打嘅都有參與獎：${r.lab}`; feed(m); log(m,{v:X.v.id}); toast(m); save(); continue; }
+    const tot=Object.values(st.dmg).reduce((a,x)=>a+x,0)||1, share=st.dmg[me()]/tot, order=Object.entries(st.dmg).sort((a,c)=>c[1]-a[1]).map(x=>x[0]), rank=order.indexOf(me())+1, last=me()===st.by;
+    const why=`全港通緝「${X.n}」出力第 ${rank}${last?' · 尾刀':''}`, boxes=[];
+    if(rank===1){ boxes.push(dropBox(3,null,null,3,why),dropBox(3,null,null,3,why)); cnt('wanted1'); }
+    else if(rank<=5||last) boxes.push(dropBox(3,null,null,3,why)); else if(share>=.01) boxes.push(dropBox(2,null,null,2,why)); else boxes.push(dropBox(1,null,null,1,why));
+    const s2n=Math.random()<(rank===1?.8:rank<=5||last?.5:share>=.01?.25:.1)?1:0; if(s2n) S.bag.st2=(S.bag.st2||0)+1;
+    const cash=Math.round(20000*share+500); S.cash+=cash; gstat({bs:1,c:Math.min(40,10+Math.round(60*share))}); glog(`全港通緝打低 ${X.n}（出力第 ${rank}）`);
+    const m=`🚨 全港通緝 ${X.n} 畀打低咗！你出力排第 ${rank}（${Math.round(share*100)}%）${last?'，仲補咗最後一刀':''}，分到 ${boxes.map(x=>x.lab).join('、')}、${s2n?'高級強化石 ×1、':''}$${fmt(cash)}${rank===1?'，仲攞到稱號「通緝剋星」！':''}`;
+    feed(m); log(m,{v:X.v.id}); toast(m); SFX.level(); save(); } }
+setInterval(wantTick,3000);
 let lastBossSlot=null;
 function bossTick(){ if(!S) return; const sl=bossSlot();
   if(lastBossSlot!==sl){ const here=districtAt(P.x,P.y), B=curBosses().find(b=>b.di===here); if(lastBossSlot!=null&&B) feed(`本區懸紅：${B.n} 出現喺 ${B.v.n}！打得佢落嚟有靚裝備`); lastBossSlot=sl; }
   S.bossC=S.bossC||{};
-  for(const s2 of [sl,sl-1]) for(let di=0;di<DIST.length;di++) for(const life of [1,2]){ const key='boss|'+s2+'|'+di+(life===2?'|2':''); if(S.bossC[key]||!BIDX.has(key)) continue; const st=bossState(key); if(!st.ko||!st.dmg[me()]) continue;
+  for(const s2 of [sl,sl-1]) for(let di=0;di<DIST.length;di++) for(let life=1;life<=6;life++){ const key=bossKeyOf('boss|'+s2+'|'+di,life); if(S.bossC[key]||!BIDX.has(key)) continue; const st=bossState(key); if(!st.ko||!st.dmg[me()]) continue;
     const b=bossAt(s2,di); S.bossC[key]=s2;
     /* rewards go by rank, not by share, so a small group cannot all land the top tier:
        1st (most damage) or the last blow 8% 傳說; 2nd–3rd 3%; anyone else with 3%+ of the damage 1%; under 3% none */
@@ -1422,10 +1463,13 @@ function bossTick(){ if(!S) return; const sl=bossSlot();
     /* 2026-12-01 (用戶：冇理由個個金箱): the box colour goes by rank too — 1st or last blow 金箱, 2nd–3rd 銀箱, 3%+ 鐵箱,
        under 3% half the time a 木箱 (otherwise just the cash). What is inside keeps the same odds per rank as before */
     const top=rank===1||me()===st.by, w=top?[0,0,0,92,8]:rank<=3?[0,0,60,37,3]:share>=.03?[0,40,45,14,1]:[50,35,12,3,0];
-    const tier0=top?3:rank<=3?2:share>=.03?1:Math.random()<.5?0:-1, tier=life===2?(tier0<=0?-1:tier0-1):tier0, s2n=top?2:rank<=3?1:0, s3n=ST3ON&&top&&Math.random()<.2?1:0; if(s2n) S.bag.st2=(S.bag.st2||0)+s2n; if(s3n) S.bag.st3=(S.bag.st3||0)+1;
-    const r=tier<0?null:dropBox(life===2?tier:3,life===2?null:w,null,tier,`懸紅「${b.n}」${life===2?'（第二次）':''}出力第 ${rank}${me()===st.by?' · 尾刀':''}`), cash=Math.round(8000*share+200); S.cash+=cash; gstat({bs:1,c:Math.min(30,10+Math.round(40*share))}); glog(`打低咗懸紅 ${b.n}（出力第 ${rank}）`);
-    const m=`${b.n}${life===2?'（第二次）':''} 畀打低咗！你出力排第 ${rank}（${Math.round(share*100)}%）${me()===st.by?'，仲補咗最後一刀':''}，分到 ${r?`${r.lab}、`:''}${s2n?`高級強化石 ×${s2n}、`:''}${s3n?'特級強化石 ×1、':''}$${fmt(cash)}`; feed(m); log(m,{v:b.v.id}); toast(m); save();
-    if(life===1&&(rank===1||me()===st.by)) shareNudge(`打低 ${b.n}`,shBoss(b,bossFoe(b).img,rank,Math.round(share*100),cash,r?(r.o?iName(r.o):r.lab):`$${fmt(cash)}`,me()===st.by,Object.keys(st.dmg).length),true); }
+    const tok=btkLeft()>0, again=life>1, tier0=top?3:rank<=3?2:share>=.03?1:Math.random()<.5?0:-1, tier=!tok?-1:again?(tier0<=0?-1:tier0-1):tier0;
+    /* 高級強化石 (用戶 2026-12-02): a chance, not a sure thing */
+    const pst2=!tok?0:(top?.5:rank<=3?.25:share>=.03?.1:0)*(again?.5:1), s2n=Math.random()<pst2?1:0, s3n=0; if(s2n) S.bag.st2=(S.bag.st2||0)+1;
+    const dust=tok?0:(top?12:rank<=3?8:4); if(dust) S.dust=(S.dust||0)+dust; if(tok) S.btk.n++;
+    const r=tier<0?null:dropBox(again?tier:3,again?null:w,null,tier,`懸紅「${b.n}」${again?`（第 ${life} 隻）`:''}出力第 ${rank}${me()===st.by?' · 尾刀':''}`), cash=Math.round(8000*share+200); S.cash+=cash; gstat({bs:1,c:Math.min(30,10+Math.round(40*share))}); glog(`打低咗懸紅 ${b.n}（出力第 ${rank}）`);
+    const m=`${b.n}${life>1?`（第 ${life} 隻）`:''} 畀打低咗！你出力排第 ${rank}（${Math.round(share*100)}%）${me()===st.by?'，仲補咗最後一刀':''}，分到 ${r?`${r.lab}、`:''}${s2n?`高級強化石 ×${s2n}、`:''}${dust?`強化粉 ${dust}、`:''}$${fmt(cash)}${tok?` · 懸紅令剩 ${btkLeft()} 張`:' · 今日懸紅令用晒，冇箱'}`; feed(m); log(m,{v:b.v.id}); toast(m); save();
+    if(life===1&&tok&&(rank===1||me()===st.by)) shareNudge(`打低 ${b.n}`,shBoss(b,bossFoe(b).img,rank,Math.round(share*100),cash,r?(r.o?iName(r.o):r.lab):`$${fmt(cash)}`,me()===st.by,Object.keys(st.dmg).length),true); }
   for(const k of Object.keys(S.bossC)) if(S.bossC[k]<sl-2) delete S.bossC[k]; gangBossTick(); }
 /* 2026-12-01 同門激單 (用戶): when a brother starts on a 懸紅, everyone in the gang who is online hears about it — once when the
    first brother starts and once more when it is down to 30% — with a button straight there; the line also goes in 記錄,
@@ -1729,7 +1773,7 @@ const NPCREGEN=.02, BWIN=60*60000, DAYMS=86400000;
 /* 2026-12-02 bug (用戶：啟德懸紅打低咗，過一陣又變返滿血，再打低就冇嘢出): hits only lived 60 minutes (and the last 60 hits),
    so a 懸紅 killed early in its 2-hour window came back to full health. 懸紅 hits now live for the whole window and a bit more,
    and once your phone has seen a 懸紅 go down it stays down for you until the next one. */
-const BOSSKEEP=2*2*3600000+600000, isBossK=k=>typeof k==='string'&&k.startsWith('boss|');
+const BOSSKEEP=2*2*3600000+600000, isBossK=k=>typeof k==='string'&&(k.startsWith('boss|')||k.startsWith('want|'));
 let BLOWS={}, BIDX=new Map(), BPTS=new Map(), FC=new Map();
 const npcKey=(v,i)=>v.id+'|'+i;
 function myBlowDoc(){ const id=me(); if(!BLOWS[id]) BLOWS[id]=(S&&S.myBlows&&Array.isArray(S.myBlows.ev))?S.myBlows:{ev:[],pl:[]}; const d=BLOWS[id]; if(S){ d.nm=S.nm; d.g=S.gang.n; d.c=S.gang.c; } return d; }
@@ -2410,7 +2454,7 @@ function drawLandmarks(t){ if(!S||mapMode()==='ppl') return; if(holdersDirty||no
     ctx.font=`900 ${Math.round(11*sc)}px "Noto Sans HK",sans-serif`; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.lineWidth=3; ctx.strokeStyle='rgba(10,8,14,.92)';
     const lab=info.n.slice(0,5); ctx.strokeText(lab,fx+40*sc,top+9*sc+wave); ctx.fillStyle=mine?'#ffd23f':'#fff'; ctx.fillText(lab,fx+40*sc,top+9*sc+wave);
     if(cam.z<.11){ ctx.font='900 11px "Noto Sans HK",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='top'; ctx.strokeText(v.n,x,y+8); ctx.fillStyle='#ffd23f'; ctx.fillText(v.n,x,y+8); } } }
-function drawBoss(t){ if(!S||mapMode()==='ppl') return; for(const B of curBosses()){ if(bossState(B.key).ko) continue; const v=B.v, x=sx(v.x), y=sy(v.y); if(x<-80||x>Wd+80||y<-80||y>Ht+80) continue;
+function drawBoss(t){ if(!S||mapMode()==='ppl') return; const WL=wantLive(); for(const B of WL?[...curBosses(),WL]:curBosses()){ if(bossState(B.key).ko) continue; const v=B.v, x=sx(v.x), y=sy(v.y); if(x<-80||x>Wd+80||y<-80||y>Ht+80) continue;
   const pr=(Math.sin(t/260+v.hs*6)+1)/2, r=24+pr*9; ctx.save(); ctx.strokeStyle=`rgba(255,59,107,${.9-pr*.6})`; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.stroke();
   ctx.shadowColor='#ff3b6b'; ctx.shadowBlur=14; ctx.fillStyle='#ff3b6b'; ctx.beginPath(); ctx.arc(x-24,y-28,12,0,7); ctx.fill(); ctx.restore();
   ctx.font='900 13px "Noto Sans HK",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle='#fff'; ctx.fillText('懸',x-24,y-28);
@@ -2674,11 +2718,19 @@ function openVenue(v){ if(v.ty.safe) return openSchool(v);
     h+=`<div class="sec">大茶飯${qm('大茶飯')} · 只有${esc(v.ty.n)}先有</div><div class="note" style="font-size:12.5px">一單大生意：錢同經驗多好多，但要夠級，做完要等一陣先再做得${s.risk?'，仲有機會失手入院或者俾差佬拉':''}。</div><button class="btn gold" id="sp" ${why?'disabled':''}>${s.n} · ${s.en} 精力<small>$${c[0]}–${c[1]} · ${s.xp} 經驗${s.risk?` · 成功率 ${Math.round(chance(atkPow(),vD(v)*s.risk*.8*NPCW)*100)}%`:''}${why?' · '+why:''}</small></button>`; }
   if(FIXK.includes(v.k)){ const rc=repairAll(), dS=k=>{ const o=eqItem(k); return o&&o.dur!=null?`${o.dur}/${o.dm}`:'—'; };
     h+=`<button class="btn ghost" id="repair" ${inR&&rc>0&&S.cash>=rc?'':'disabled'}>維修身上裝備 · $${fmt(rc)}<small>武器耐久 ${dS('w')} · 衫耐久 ${dS('a')}${rc?'':' · 冇損壞'}${inR?'':' · 行近啲先得'}</small></button>`; }
-  BOSSV=null; { const B=bossAtVenue(v); if(B){ BOSSV=v; const F=bossFoe(B), hp=Math.round(100*F.hp/F.hm), who=Object.keys(F.st.dmg).length, mine=F.st.dmg[me()]||0, tot=Object.values(F.st.dmg).reduce((x,y)=>x+y,0)||1;
-    h+=`<div class="sec" style="color:#ff7a9a">懸紅頭目${qm('懸紅')} · ${mins(B.t1-now())} 分鐘後走</div><div class="foe"><div class="fp"><img src="${F.img}" alt=""><span class="flv">懸紅</span></div><div class="fi"><b>${esc(B.n)}</b><div class="hpb big"><i id="bossHpBar" class="${hpCls(hp)}" style="width:${F.ko?0:hp}%"></i></div><small id="bossHpTxt">${bossLine(F)}</small>${(gw=>gw.length?`<small style="display:block;color:${S.gang.c};font-weight:900">⚔️ 同門 ${gw.length} 個打緊：${gw.map(esc).join('、')}</small>`:'')(gangOnBoss(B))}</div></div>
-      ${F.ko?`<div class="note" style="border-color:#ff7a9a">${B.back?`已經畀人打低咗，<b>${clock(B.back)}</b>（${mins(B.back-now())} 分鐘後）會喺度再出現一次，第二次第一名得 🥈 銀箱。`:`已經畀人打低咗，下一隻 ${clock(B.t1)} 出。`}</div>`:''}
-      <div class="note">${B.life===2?'<b style="color:#ff7a9a">第二次出現</b>：':''}血好多，要大家排隊輪住打。打低之後按出力排名分箱：${B.life===2?'<b>第 1 名同補最後一刀 🥈 銀箱</b>、第 2–3 名 鐵箱、出力 3% 以上 木箱':'<b>第 1 名同補最後一刀 🥇 金箱</b>（保證<b style="color:${QN[3].c}">史詩</b>以上，有機會<b style="color:${QN[4].c}">傳說</b>）、第 2–3 名 🥈 銀箱、出力 3% 以上 鐵箱、少過 3% 一半機會 木箱'}；個個都有賞金。打低咗 1 個鐘後會喺原位再出一次（每 2 個鐘最多兩次）。同門打緊會通知全幫。</div>
-      ${F.ko?'':`<button class="btn" id="bossGo" ${inR&&!fightDisabled()?'':'disabled'}>打${esc(B.n)} · 1 體力<small>${!inR?'行近啲先打得':fightDisabled()||'會自動排隊'}</small></button>`}`; } }
+  BOSSV=null; { const B=bossAtVenue(v); if(B){ BOSSV=v; const F=bossFoe(B), hp=Math.round(100*F.hp/F.hm), mine=F.st.dmg[me()]||0, tot=Object.values(F.st.dmg).reduce((x,y)=>x+y,0)||1;
+    const go=F.ko?'':`<button class="btn" id="bossGo" ${inR&&!fightDisabled()?'':'disabled'}>打${esc(B.n)} · 1 體力<small>${!inR?'行近啲先打得':fightDisabled()||'會自動排隊'}</small></button>`;
+    const foe=`<div class="foe"><div class="fp"><img src="${F.img}" alt=""><span class="flv">${B.wanted?'通緝':'懸紅'}</span></div><div class="fi"><b>${esc(B.n)}${B.life>1?`（第 ${B.life} 隻）`:''}</b><div class="hpb big"><i id="bossHpBar" class="${hpCls(hp)}" style="width:${F.ko?0:hp}%"></i></div><small id="bossHpTxt">${bossLine(F)}</small>${(gw=>gw.length?`<small style="display:block;color:${S.gang.c};font-weight:900">⚔️ 同門 ${gw.length} 個打緊：${gw.map(esc).join('、')}</small>`:'')(gangOnBoss(B))}</div></div>`;
+    if(B.wanted){ const order=Object.entries(F.st.dmg).sort((a,c)=>c[1]-a[1]), myR=order.findIndex(x=>x[0]===me())+1, nm=u=>u===me()?'你':(PL[u]&&PL[u].nm)||(BLOWS[u]&&BLOWS[u].nm)||'兄弟';
+      const rows=order.slice(0,3).map(([u,d],k)=>`<div class="${u===me()?'me':''}"><span>${k+1}. ${esc(nm(u))}</span><span>${Math.round(d/tot*100)}%</span></div>`).join('')+(myR>3?`<div class="me"><span>${myR}. 你</span><span>${Math.round(mine/tot*100)}%</span></div>`:'');
+      h+=`<div class="sec" style="color:#ff7a9a">🚨 全港通緝 · 仲有 ${mins(B.t1-now())} 分鐘</div>${foe}${rows?`<div class="wrank">${rows}</div>`:''}
+      <div class="note" style="margin-top:8px">血 60,000，全港一齊打，限時 30 分鐘。打低之後按出力分：<b>第 1 名</b> 金箱 ×2 ＋ 稱號「通緝剋星」；<b>第 2–5 名同尾刀</b> 金箱；<b>出力 1% 以上</b> 銀箱；<b>有份打</b> 鐵箱。全部人都有賞金，有機會跌高級強化石。打唔低就走佬，有份打嘅有參與獎鐵箱。唔使用懸紅令。</div>${go}`; }
+    else { const tk=btkLeft();
+      h+=`<div class="sec" style="color:#ff7a9a">懸紅頭目${qm('懸紅')} · 呢批 ${clock(B.t1)} 走</div>${foe}
+      <div class="btok${tk?'':' out'}"><span>🎟</span><div style="flex:1"><b>今日懸紅令 ${tk} / ${BTKMAX}</b><small>${tk?'打低一隻用一張，先有箱同機會跌高級強化石 · 半夜 12 點補返':'用晒：照打得，打低只得賞金同強化粉'}</small><div class="pips">${Array.from({length:BTKMAX},(_,k)=>`<i class="${k<tk?'':'u'}"></i>`).join('')}</div></div></div>
+      ${F.ko?`<div class="note" style="border-color:#ff7a9a">${B.back?`已經畀人打低咗，<b>${clock(B.back)}</b>（${mins(B.back-now())} 分鐘後）喺度會再出一隻，第 1 名得 🥈 銀箱。`:`已經畀人打低咗，下一批 ${clock(B.t1)} 出。`}</div>`:''}
+      <div class="note">血好多，要大家排隊輪住打。打低之後按出力排名分箱：${B.life>1?'<b>第 1 名同補最後一刀 🥈 銀箱</b>、第 2–3 名 鐵箱、出力 3% 以上 木箱':'<b>第 1 名同補最後一刀 🥇 金箱</b>（保證<b style="color:${QN[3].c}">史詩</b>以上，有機會<b style="color:${QN[4].c}">傳說</b>）、第 2–3 名 🥈 銀箱、出力 3% 以上 鐵箱、少過 3% 一半機會 木箱'}；有機會跌高級強化石，個個都有賞金。打低咗 30 分鐘後喺原位再出一隻（第二隻起第 1 名得銀箱）。同門打緊會通知全幫。</div>
+      ${go}`; } } }
   if(v.ty.heal){ const fee=healFee(); h+=`<button class="btn jade" id="heal" ${inR&&S.hp<hpMax()&&S.cash>=fee?'':'disabled'}>睇跌打 · 血回滿${S.hosp>now()?'、即刻出院':''}<small>$${fee}${inR?'':' · 行近啲先得'}</small></button>`; }
   if(v.ty.pk){ const cost=Math.round(pkValue()*.6); h+=`<button class="btn alt" id="buyPk" ${inR&&S.cash>=cost&&S.pk.length<5?'':'disabled'}>入貨 · $${cost}<small>攞去 1.5 公里外嘅地方放低，賺錢又加分（身上 ${S.pk.length}/5 件）</small></button>`; }
   if(v.ty.pawn) h+=`<button class="btn ghost" id="fence" ${inR?'':'disabled'}>銷贓：賣背包啲嘢<small>四成價收</small></button>`;
@@ -2950,7 +3002,7 @@ async function bossFight(v){ const B=bossAtVenue(v); if(!B||brawling||queued||!n
   brawling=false; if(r) vpres({}); dirtyPlayer(); const down=S.hp<=0; checkHosp(); save(); bossTick();
   const st=bossState(key), mine=st.dmg[me()]||0, tot=Object.values(st.dmg).reduce((a,b)=>a+b,0)||1;
   const txt=res.end==='ko'?'打低咗！':res.end==='flee'?'頂唔順，走佬！':res.end==='down'?'畀佢打瞓咗…':`扣咗 ${res.dealt} 血`;
-  const sum=st.ko?`<b>${esc(B.n)}</b> 畀打低咗！獎勵已經派咗，睇吓背包。`:`佢仲有 ${Math.round(5000*(1-st.f))}/5000 血。你總共出咗 <b>${Math.round(mine/tot*100)}%</b> 力，而家排第 <b>${Object.values(st.dmg).filter(x=>x>mine).length+1}</b>。打低之後，第 1 名（或者補最後一刀）、第 2–3 名分到嘅裝備最好，錢按出力分。`;
+  const sum=st.ko?`<b>${esc(B.n)}</b> 畀打低咗！獎勵已經派咗，睇吓背包同記錄。`:`佢仲有 ${fmt(Math.round(F.hm*(1-st.f)))}/${fmt(F.hm)} 血。你總共出咗 <b>${Math.round(mine/tot*100)}%</b> 力，而家排第 <b>${Object.values(st.dmg).filter(x=>x>mine).length+1}</b>。打低之後，第 1 名（或者補最後一刀）、第 2–3 名分到嘅裝備最好，錢按出力分。`;
   const btns=[]; if(!st.ko&&!down&&near(v)) btns.push({t:'再打 · 1 體力',s:fightDisabled()||'排返去隊尾',dis:!!fightDisabled(),f:()=>{ closeOv(); bossFight(v); }});
   const heal=bestHeal(); if(!down&&heal&&S.hp<hpMax()) btns.push({t:`飲${ITEMS[heal].n}（剩 ${S.bag[heal]}）`,s:`血 +${ITEMS[heal].hp}`,c:'jade',f:()=>{ S.bag[heal]--; S.hp=Math.min(hpMax(),S.hp+ITEMS[heal].hp); save(); closeOv(); openVenue(v); }});
   btns.push({t:'收工',c:'ghost',f:()=>{ closeOv(); openVenue(v); }});
@@ -4057,8 +4109,8 @@ function openJh(tab){ if(tab==='friends'){ openFriends(); return; } if(tab) jhTa
   } else if(jhTab==='friends'){ body=friendsTab();
   } else {
     const bs=curBosses().map(B=>({B,F:bossFoe(B),d:dist(B.v,P)})).sort((a,b)=>a.F.ko-b.F.ko||a.d-b.d);
-    body=`<div class="note">每 2 個鐘每區出一個<b>懸紅頭目</b>，全港玩家一齊打同一條血，有份打嘅都有裝備分，打得最多同埋打低佢嗰個有機會出傳說。打低咗 1 個鐘後會喺原位再出一次（第二次第一名得銀箱）。</div>
-      <div class="list">${bs.map(({B,F,d})=>{ const hp=Math.round(100*F.hp/F.hm), mine=F.st.dmg[me()]; return `<div class="mcard ${F.ko?'done':''}" data-lm="${B.v.id}"><span class="av"><img src="${F.img}" alt=""></span><span class="t"><b>${esc(B.n)}${B.life===2?'（第二次）':''} <em style="--rc:#ff3b6b">${F.ko?(B.back?`${clock(B.back)} 再出`:'打低咗'):hp+'%'}</em></b><span class="pbar red"><i style="width:${hp}%"></i></span><small>${esc(DIST[B.di].n)} · ${esc(B.v.n)} · ${d<1000?Math.round(d)+'m':(d/1000).toFixed(1)+'km'} · ${mins(B.t1-now())} 分鐘後走${mine?' · 你有份':''}</small></span></div>`; }).join('')||'<div class="note">而家冇懸紅。</div>'}</div>`;
+    body=`<div class="note">每 2 個鐘每區出一個<b>懸紅頭目</b>，全港玩家一齊打同一條血，有份打嘅都有裝備分，打得最多同埋打低佢嗰個有機會出傳說。打低咗 30 分鐘後喺原位再出一隻（第二隻起第一名得銀箱）。每日 8 張懸紅令，用一張先有箱。每晚 9 點仲有<b>全港通緝</b>。</div>${(W=>W?`<div class="mcard" data-lm="${W.v.id}" style="border-color:#ff3b6b"><span class="av"><img src="${bossFoe(W).img}" alt=""></span><span class="t"><b>🚨 全港通緝 ${esc(W.n)} <em style="--rc:#ff3b6b">${now()<W.t0?clock(W.t0)+' 開始':bossFoe(W).ko?'打低咗':Math.round(100*bossFoe(W).hp/WANTHM)+'%'}</em></b><small>${esc(W.v.n)} · ${now()<W.t0?'今晚 9 點':`仲有 ${mins(W.t1-now())} 分鐘`}</small></span></div>`:'')(wantLive()||wantSoon())}
+      <div class="list">${bs.map(({B,F,d})=>{ const hp=Math.round(100*F.hp/F.hm), mine=F.st.dmg[me()]; return `<div class="mcard ${F.ko?'done':''}" data-lm="${B.v.id}"><span class="av"><img src="${F.img}" alt=""></span><span class="t"><b>${esc(B.n)}${B.life>1?`（第 ${B.life} 隻）`:''} <em style="--rc:#ff3b6b">${F.ko?(B.back?`${clock(B.back)} 再出`:'打低咗'):hp+'%'}</em></b><span class="pbar red"><i style="width:${hp}%"></i></span><small>${esc(DIST[B.di].n)} · ${esc(B.v.n)} · ${d<1000?Math.round(d)+'m':(d/1000).toFixed(1)+'km'} · ${mins(B.t1-now())} 分鐘後走${mine?' · 你有份':''}</small></span></div>`; }).join('')||'<div class="note">而家冇懸紅。</div>'}</div>`;
   }
   if(missMode) openSheet('miss',H('任務','每日、每週同成就',icoBox('任','#ffd23f')),body,'miss');
   else openSheet('rank',H('江湖',DB?'全港玩家同電腦字頭':'單機模式：你同四個電腦字頭'),tabs+body+mineRow,'jh:'+jhTab+':'+rankTab);
@@ -4094,13 +4146,14 @@ const TTL=[
   {id:'crew30',ic:'👥',n:'小弟成群',k:'a',how:'同時有 30 個小弟',pr:()=>[S.crew.length,30]},
   {id:'collect500',ic:'💰',n:'收數佬',k:'a',how:'收數 500 次',pr:()=>[S.cnt.collect||0,500]},
   {id:'gift50',ic:'🧧',n:'孟嘗君',k:'a',how:'送禮或者轉錢畀朋友 50 次',pr:()=>[S.cnt.gift||0,50]},
+  {id:'wanted1',ic:'🚨',n:'通緝剋星',k:'a',how:'全港通緝出力第一',pr:()=>[S.cnt.wanted1||0,1]},
   {id:'fly',ic:'✈️',n:'過江龍',k:'a',how:'喺香港以外坐飛機嚟玩',pr:()=>[S.cnt.fly||0,1]},
   {id:'lv40',ic:'🐉',n:'江湖元老',k:'a',how:'升到 Lv 40',pr:()=>[S.lv,MAXLV]},
   {id:'pioneer',ic:'✨',n:'開荒元老',k:'lim',how:'限定：正式上架之前開角色嘅玩家，以後冇得再攞',ok:()=>(S.born||0)<PIONEER_END}
 ];
 const TTLM=Object.fromEntries(TTL.map(t=>[t.id,t]));
 /* v155 (用戶 2026-12-01: 稱號冇加成就冇吸引力): each title gives a small bonus — only the one you wear counts */
-const TTLFX={win100:{atkp:2},win1000:{atkp:4},boss30:{bossd:5},bosskill5:{crit:2},flag20:{flagp:5},special20:{rob:3},pkg50:{cargo:5},box50:{luck:3},enh9:{salvp:10},leg3:{luck:5},crew30:{crewp:3},collect500:{inc:3},gift50:{xp:3},fly:{tkd:10},lv40:{atkp:3,defp:3},kings10:{defp:4},pioneer:{inc:2,xp:2}};
+const TTLFX={win100:{atkp:2},win1000:{atkp:4},boss30:{bossd:5},bosskill5:{crit:2},flag20:{flagp:5},special20:{rob:3},pkg50:{cargo:5},box50:{luck:3},enh9:{salvp:10},leg3:{luck:5},crew30:{crewp:3},collect500:{inc:3},gift50:{xp:3},wanted1:{atkp:3},fly:{tkd:10},lv40:{atkp:3,defp:3},kings10:{defp:4},pioneer:{inc:2,xp:2}};
 const TTLFXN={bossd:'打懸紅傷害',flagp:'校旗分',salvp:'分解得到嘅粉',crewp:'小弟攻守'};
 const ttlFx=t=>!t?null:t.id.startsWith('d.')?{inc:5}:TTLFX[t.id]||null;
 const ttlFxTxt=t=>{ const m=ttlFx(t); return m?Object.entries(m).map(([k,v])=>`${TTLFXN[k]||FXN[k]} +${v}%`).join('、'):''; };
@@ -5119,7 +5172,7 @@ setInterval(()=>{ if(S&&started) hud(); },400);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ save(); cloudSave(true); } else if(S&&started){ pushPresence(true); setTimeout(()=>pushPresence(true),2500); } });
 
 cam.x=1800; cam.y=4600; cam.z=.06;
-window.__turf={_boss:{cur:()=>curBosses(),tick:()=>bossTick(),boxes:()=>S.boxes,state:k=>bossState(k),add:(k,sh,ko)=>addBlow(k,sh,ko),blows:()=>BLOWS,rebuild:()=>rebuildBlows(),slot:()=>bossSlot()},_mail:{openMail:t=>openMail(t),holdItem:o=>holdItem(o),claim:m=>mailClaim(m),list:()=>mailL(),add:m=>mailAdd(m),tick:()=>mailTick(),card:m=>mailCard(m),giveItem:o=>giveItem(o),addCar:o=>addCar(o),mkItem:(b,q)=>mkItem(b,q)},_wq:n=>{ const c=[0,0,0,0,0]; for(let i=0;i<n;i++) c[rollQ(WQGEAR)]++; S.wq=null; qPeriod('w'); S.wq.c=WQ.map((_,j)=>j); const b=S.inv.length+(S.cars||[]).length; qClaimAll('w'); c.push(S.inv.length+(S.cars||[]).length-b, S.wq.all); return c; },openShop:(...a)=>openShop(...a),toolCard:(...a)=>toolCard(...a),accrued:v=>accrued(v),bstOn:k=>bstOn(k),myBoardVenues:()=>myBoardVenues(),_sg:{open:()=>openSign(),sign:()=>doSign(),daily:()=>dailyLaisee(),pull:t=>signPull(t),odds:()=>signOdds()},me:()=>me(),_x:()=>({ITEMS,artURL,openOv,cardHead,descHTML,QN,QR,ov,FXN,FXFLAT,tileHTML,iName,iStat,cardBtns,boxURL}),runEnh:(o,p)=>runEnh(o,p),curCar:()=>curCar(),carCard:x=>carCard(x),giveItem:o=>giveItem(o),superItem:()=>superItem(),itemPrice:k=>itemPrice(k),dropBox:(...a)=>dropBox(...a),openBox2:(t,p)=>openBox2(t,p),shopCard:k=>shopCard(k),openMtr:()=>openMtr(),titleTick:()=>titleTick(),openTitles:b=>openTitles(b),myTtl:()=>myTtl(),_gp:()=>gearPub(),_cg:g=>cleanGear(g),_gc:u=>gearCard(u),_sh:{kingCheck:(v,b)=>kingCheck(v,b),shareTick:()=>{ shT=0; shareTick(); },giveItem:o=>giveItem(o)},hqTick:()=>hqTick(),openMe:()=>openMe(),gainXP:x=>gainXP(x),gstat,glog,mstat,whTick:()=>{ whT=0; return whTick(); },whLoad,roleFx,rateOf:(v,r)=>rateOf(v,r),get QUESTS(){return QUESTS},questTick,talk,sceneURL,get RDS(){return RDS},get S(){return S},get ENC(){return ENC},get PL(){return PL},get NL(){return NL},V,VM,ST,SM,atkPow,defPow,P,cam,openVenue,doTask,doSearch,doSpecial,dropPk,board,king,isKing,myRank,addPts,collectAll,walkTo,ride,venuesNear,openBag,openRank,openJh,openGang,openTurf,openCrew,openMe,openWallet,computeHolders,joinGang,goSolo,gangMembers,gangCap,roleOf,get gangs(){return gangs},get HOLD(){return HOLD},visiblePeers,openPeer,myKings,simFight,enMax,stMax,box:()=>BOX.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),openBoxAt:i=>openBox(BOX[i]),dropGear,mkItem,equip,fx,fxDirty,wear,repairAll,ride,curBosses,bossState,bossTick,injectBlows(o){ Object.assign(BLOWS,o); rebuildBlows(); bump(); refreshBoss(); },claimKOs,openFoe,brawl,foeOf,simFight,get brawling(){return brawling},raidNow(){raidT=0;}};
+window.__turf={_want:{of:d=>wantedOf(d),live:()=>wantLive(),tick:()=>wantTick(),foe:B=>bossFoe(B),btk:()=>btkLeft(),venue:v=>openVenue(v)},_boss:{cur:()=>curBosses(),tick:()=>bossTick(),boxes:()=>S.boxes,state:k=>bossState(k),add:(k,sh,ko)=>addBlow(k,sh,ko),blows:()=>BLOWS,rebuild:()=>rebuildBlows(),slot:()=>bossSlot()},_mail:{openMail:t=>openMail(t),holdItem:o=>holdItem(o),claim:m=>mailClaim(m),list:()=>mailL(),add:m=>mailAdd(m),tick:()=>mailTick(),card:m=>mailCard(m),giveItem:o=>giveItem(o),addCar:o=>addCar(o),mkItem:(b,q)=>mkItem(b,q)},_wq:n=>{ const c=[0,0,0,0,0]; for(let i=0;i<n;i++) c[rollQ(WQGEAR)]++; S.wq=null; qPeriod('w'); S.wq.c=WQ.map((_,j)=>j); const b=S.inv.length+(S.cars||[]).length; qClaimAll('w'); c.push(S.inv.length+(S.cars||[]).length-b, S.wq.all); return c; },openShop:(...a)=>openShop(...a),toolCard:(...a)=>toolCard(...a),accrued:v=>accrued(v),bstOn:k=>bstOn(k),myBoardVenues:()=>myBoardVenues(),_sg:{open:()=>openSign(),sign:()=>doSign(),daily:()=>dailyLaisee(),pull:t=>signPull(t),odds:()=>signOdds()},me:()=>me(),_x:()=>({ITEMS,artURL,openOv,cardHead,descHTML,QN,QR,ov,FXN,FXFLAT,tileHTML,iName,iStat,cardBtns,boxURL}),runEnh:(o,p)=>runEnh(o,p),curCar:()=>curCar(),carCard:x=>carCard(x),giveItem:o=>giveItem(o),superItem:()=>superItem(),itemPrice:k=>itemPrice(k),dropBox:(...a)=>dropBox(...a),openBox2:(t,p)=>openBox2(t,p),shopCard:k=>shopCard(k),openMtr:()=>openMtr(),titleTick:()=>titleTick(),openTitles:b=>openTitles(b),myTtl:()=>myTtl(),_gp:()=>gearPub(),_cg:g=>cleanGear(g),_gc:u=>gearCard(u),_sh:{kingCheck:(v,b)=>kingCheck(v,b),shareTick:()=>{ shT=0; shareTick(); },giveItem:o=>giveItem(o)},hqTick:()=>hqTick(),openMe:()=>openMe(),gainXP:x=>gainXP(x),gstat,glog,mstat,whTick:()=>{ whT=0; return whTick(); },whLoad,roleFx,rateOf:(v,r)=>rateOf(v,r),get QUESTS(){return QUESTS},questTick,talk,sceneURL,get RDS(){return RDS},get S(){return S},get ENC(){return ENC},get PL(){return PL},get NL(){return NL},V,VM,ST,SM,atkPow,defPow,P,cam,openVenue,doTask,doSearch,doSpecial,dropPk,board,king,isKing,myRank,addPts,collectAll,walkTo,ride,venuesNear,openBag,openRank,openJh,openGang,openTurf,openCrew,openMe,openWallet,computeHolders,joinGang,goSolo,gangMembers,gangCap,roleOf,get gangs(){return gangs},get HOLD(){return HOLD},visiblePeers,openPeer,myKings,simFight,enMax,stMax,box:()=>BOX.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),openBoxAt:i=>openBox(BOX[i]),dropGear,mkItem,equip,fx,fxDirty,wear,repairAll,ride,curBosses,bossState,bossTick,injectBlows(o){ Object.assign(BLOWS,o); rebuildBlows(); bump(); refreshBoss(); },claimKOs,openFoe,brawl,foeOf,simFight,get brawling(){return brawling},raidNow(){raidT=0;}};
 Object.assign(window.__turf,{cloudSave:(f,t)=>cloudSave(f,t),codex:()=>{ const items={}; for(const [k,it] of Object.entries(ITEMS)) items[k]={...it,art:artURL(k),ds:IDESC[k]||''};
   const tats={}; for(const [k,t] of Object.entries(TATS)) tats[k]={n:t.n,fx:t.fx,req:t.req,art:artURL(k)};
   const types={}; for(const [k,t] of Object.entries(TYPES)) types[k]={n:t.n,g:t.g,t:t.t,sp:t.sp||'',pk:t.pk||0,heal:t.heal||0,safe:t.safe||0,pawn:t.pawn||0};
