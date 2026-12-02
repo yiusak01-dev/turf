@@ -788,7 +788,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 .mrow.read{opacity:.6}.mic{width:46px;height:46px;border-radius:10px;display:grid;place-items:center;flex:none;background:radial-gradient(circle at 50% 35%,#2a2418,#0d1014 75%);border:1.5px solid var(--gb)}
 .mic img,.mic svg{width:38px;height:38px;object-fit:contain}.mrow .mt{flex:1;min-width:0}.mrow .mt b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mrow .mt small{color:var(--t2);font-size:12px}
 .mtag{font-size:11px;font-weight:900;padding:1px 6px;border-radius:5px;margin-right:5px;vertical-align:1px}.mtag.a{background:#11304f;color:#7cc0ff}.mtag.r{background:#3a2a0c;color:var(--g2)}
-.matt{display:flex;gap:3px;margin-top:4px}.matt img{width:22px;height:22px;object-fit:contain;background:#0d1014;border-radius:5px;border:1px solid #3a3226;padding:1px}
+.matt{display:flex;gap:3px;margin-top:4px}.matt{flex-wrap:wrap}.matt img{width:24px;height:24px;object-fit:contain;background:#0d1014;border-radius:5px;border:1.5px solid #3a3226;padding:1px}
 .mr{text-align:right;flex:none}.mexp{font-size:11px;color:#ff8f6b;white-space:nowrap;margin-bottom:4px}.mexp.warn{color:#ff3b6b;font-weight:900}
 .mnote{border-color:#5a3a1a!important;background:#1f1810!important;font-size:13px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .mhead{display:flex;gap:10px;align-items:center;margin:4px 34px 10px 0}.mhead svg{width:40px;height:40px;flex:none}.mhead b{display:block;font-size:18px}.mhead small{color:var(--t2);font-size:12px}
@@ -846,7 +846,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="4383944170";</script>
+<script>window.__BUILD="6aedaed1de";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=11d5a571"></script>
@@ -1906,31 +1906,38 @@ async function checkGrants(){ if(!DB||!MYID||!S||!started||!mineSave()) return; 
     if(mailAdd({id:'g:'+g.id,t:now(),k:g.k==='ann'?'ann':'rew',ti:str(g.ti,40)||(g.k==='ann'?'公告':'管理員送嘢'),tx:str(g.msg||g.tx,2000),fr:str(g.fr,12)||'管理員',it:its,cash:num(g.money,0,1e7),bag:g.bag&&typeof g.bag==='object'?g.bag:{},exp:g.k==='ann'?0:now()+num(g.days,1,90)*MAILDAY||now()+REWDAYS*MAILDAY})) mails++; }
   if(mails){ toast(`✉️ 你有新信：${mailL()[0].ti}`); feed('✉️ 你有新信，撳左邊「信箱」睇'); save(); refreshDots(); }
   if(got){ fxDirty(); dirtyPlayer(); save(); cloudSave(true); SFX.win&&SFX.win(); if(sheetKind==='bag') openBag(); } }
-/* ===== 信箱 (2026-12-02, 用戶): 公告、獎勵、暫存 =====
-   S.mail: newest first. {id,t,k:'ann'|'rew'|'hold',ti,tx,fr,it:[{b,q,e,jp,bd,plain}],cash,bag:{key:n},o (hold: the item),exp,rd,got,w}
-   - 公告／全服獎勵: docs mail/all {list:[{id,t,k,ti,tx,it,cash,bag,days,before}]} — only the server can write it (id 'all' is nobody's uid)
+/* ===== 信箱 (2026-12-02, 用戶): one list of letters, no tabs =====
+   S.mail newest first: {id,t,k:'ann'|'rew'|'hold',ti,tx,fr,it:[{b,q,e,jp,bd,plain}],cash,bag:{key:n},os:[items] (hold),box:'bag'|'car',exp,rd,got,w}
+   - 更新通告／全服獎勵: docs mail/all {list:[{id,t,k:'ann'|'rew',ti,tx,it,cash,bag,days,before}]} — only the server can write it
    - 個人獎勵: grants/<uid> (list items, and list3 which older versions never read)
-   - 暫存: when the bag or the 車房 is full, new things wait here 7 days (max 50) instead of being sold */
+   - 暫存 (v161, 用戶): bag or 車房 full → a letter「背包滿咗…」holding the things (7 days, 50 things at most); open it and 領取.
+     Things that overflow within 30 minutes go into the same letter (up to 10). */
 const MAILDAY=86400000, HOLDDAYS=7, REWDAYS=30, HOLDMAX=50;
-const mailL=()=>(S.mail=Array.isArray(S.mail)?S.mail:[]);
-const holdN=()=>mailL().filter(m=>m.k==='hold').length;
-const mailNew=()=>mailL().filter(m=>m.k==='hold'||(m.k==='rew'&&!m.got)||(m.k==='ann'&&!m.rd)).length;
-function mailAdd(m){ const L=mailL(); if(L.some(x=>x.id===m.id)) return false; L.unshift(m);
-  /* keep it tidy: old read 公告 and claimed 獎勵 go after 60 days, and never more than 120 letters */
-  S.mail=L.filter(x=>x.k==='hold'||!(x.rd&&(x.k==='ann'||x.got)&&now()-x.t>60*MAILDAY)).slice(0,120); return true; }
-function holdItem(o){ if(holdN()>=HOLDMAX) return false; const car=ITEMS[o.b].s==='r'; delete o.nw;
-  mailAdd({id:'h'+o.id,t:now(),k:'hold',o,exp:now()+HOLDDAYS*MAILDAY}); shoutLoot(o);
-  const m=`${car?'車房':'背包'}滿咗！${iName(o)} 放咗入信箱，${HOLDDAYS} 日內要攞`; toast(m); feed(m); log(m,{c:'mail'}); refreshDots(); return true; }
+const mailL=()=>{ S.mail=Array.isArray(S.mail)?S.mail:[]; for(const m of S.mail) if(m.k==='hold'&&!m.os){ m.os=m.o?[m.o]:[]; delete m.o; m.box=m.os[0]&&ITEMS[m.os[0].b]&&ITEMS[m.os[0].b].s==='r'?'car':'bag'; } return S.mail; };
+const holdN=()=>mailL().reduce((a,m)=>a+(m.k==='hold'?m.os.length:0),0);
+const mailOpen=m=>m.k==='hold'?(m.os||(m.o?[m.o]:[])).length>0:m.k==='rew'?!m.got:false;
+const mailNew=()=>mailL().filter(m=>mailOpen(m)||!m.rd).length;
+function mailAdd(m){ const L=mailL(); if(L.some(x=>x.id===m.id)) return false; L.unshift(m); mailL();
+  S.mail=L.filter(x=>mailOpen(x)||!(x.rd&&now()-x.t>60*MAILDAY)).slice(0,120); return true; }
+function holdItem(o){ if(holdN()>=HOLDMAX) return false; const box=ITEMS[o.b].s==='r'?'car':'bag'; delete o.nw;
+  const L=mailL(), cur=L.find(m=>m.k==='hold'&&m.box===box&&!m.rd&&now()-m.t<30*60000&&m.os.length<10);
+  if(cur){ cur.os.push(o); cur.n=(cur.n||cur.os.length-1)+1; } else mailAdd({id:'h'+o.id,t:now(),k:'hold',box,os:[o],n:1,exp:now()+HOLDDAYS*MAILDAY});
+  shoutLoot(o); const m=`${box==='car'?'車房':'背包'}滿咗！${iName(o)} 暫存咗喺信箱，${HOLDDAYS} 日內要領`; toast(m); feed(m); log(m,{c:'mail'}); refreshDots(); return true; }
+const holdTitle=m=>`${m.box==='car'?'車房':'背包'}滿咗，暫存咗 ${m.n||m.os.length} 樣嘢`;
 const specName=x=>{ const k=sexKey(x.b), it=ITEMS[k]; return it?`${QN[clamp(Math.round(num(x.q,0,4)),0,4)].n}${it.n}${x.e?` +${x.e}`:''}`:''; };
 const bagName=k=>k==='tix'?'1 日機票':(ITEMS[k]||{n:k}).n;
 function rewLabels(m){ const a=[]; for(const x of m.it||[]) if(ITEMS[x.b]) a.push(specName(x)); if(m.cash) a.push('$'+fmt(m.cash)); for(const [k,n] of Object.entries(m.bag||{})) if(n>0) a.push(`${bagName(k)} ×${n}`); return a; }
-function mailClaim(m,quiet){ if(!m||m.got) return 0;
-  if(m.k==='hold'){ const o=m.o; if(!o||!ITEMS[o.b]){ S.mail=mailL().filter(x=>x!==m); return 0; } const car=ITEMS[o.b].s==='r';
-    if(car){ carMig(); if(S.cars.length>=CARCAP){ if(!quiet) toast('車房滿咗，先賣走一架'); return 0; } }
-    else if(S.inv.length>=invCap()){ if(!quiet) toast('背包滿咗，先清走啲嘢'); return 0; }
-    S.mail=mailL().filter(x=>x!==m); if(car) S.cars.push(o); else { o.nw=now(); S.inv.push(o); noteUpgrade(o); }
-    log(`由信箱攞返 ${iName(o)}`,{c:'mail'}); fxDirty(); dirtyPlayer(); return 1; }
-  if(m.k!=='rew'){ m.rd=1; return 0; }
+/* returns how many things were taken; a 暫存 letter gives what fits and keeps the rest */
+function mailClaim(m,quiet){ if(!m) return 0;
+  if(m.k==='hold'){ let k=0; const keep=[], got=[];
+    for(const o of m.os){ if(!o||!ITEMS[o.b]) continue; const car=ITEMS[o.b].s==='r';
+      if(car){ carMig(); if(S.cars.length>=CARCAP){ keep.push(o); continue; } S.cars.push(o); }
+      else { if(S.inv.length>=invCap()){ keep.push(o); continue; } o.nw=now(); S.inv.push(o); noteUpgrade(o); }
+      got.push(iName(o)); k++; }
+    m.os=keep; m.rd=1; if(!keep.length) m.got=1;
+    if(got.length) log(`由信箱領咗 ${got.join('、')}`,{c:'mail'}); if(keep.length&&!quiet) toast(`${m.box==='car'?'車房':'背包'}冇位，仲有 ${keep.length} 樣領唔到，清咗位再嚟`);
+    if(k){ fxDirty(); dirtyPlayer(); } return k; }
+  m.rd=1; if(m.k!=='rew'||m.got) return 0;
   const its=(m.it||[]).filter(x=>x&&ITEMS[x.b]), nc=its.filter(x=>ITEMS[x.b].s==='r').length, ng=its.length-nc;
   if(ng&&S.inv.length+ng>invCap()){ if(!quiet) toast(`背包要有 ${ng} 個空位先領得`); return 0; }
   if(nc){ carMig(); if(S.cars.length+nc>CARCAP){ if(!quiet) toast(`車房要有 ${nc} 個空位先領得`); return 0; } }
@@ -1939,57 +1946,47 @@ function mailClaim(m,quiet){ if(!m||m.got) return 0;
     o.gr=String(m.id); if(x.bd) o.bd=1; if(ITEMS[o.b].s==='r') S.cars.push(o); else { o.nw=now(); S.inv.push(o); } shoutLoot(o); }
   if(m.cash) S.bank=(S.bank||0)+Math.round(num(m.cash,0,1e7));
   for(const [k,n0] of Object.entries(m.bag||{})){ const n=Math.round(num(n0,0,99)); if(!n) continue; if(k==='tix') S.tix=(S.tix||0)+n; else if(ITEMS[k]&&!isGear(ITEMS[k].s)&&ITEMS[k].s!=='r') S.bag[k]=(S.bag[k]||0)+n; }
-  m.got=1; m.rd=1; log(`領咗信箱「${m.ti}」：${rewLabels(m).join('、')}`,{c:'mail'}); fxDirty(); dirtyPlayer(); return 1; }
+  m.got=1; log(`領咗信箱「${m.ti}」：${rewLabels(m).join('、')}`,{c:'mail'}); fxDirty(); dirtyPlayer(); return 1; }
 function mailTick(){ if(!S||!started) return; const L=mailL(), gone=[];
-  for(const m of L){ if(m.exp&&now()>m.exp&&(m.k==='hold'||(m.k==='rew'&&!m.got))) gone.push(m);
-    else if(m.k==='hold'&&!m.w&&m.exp-now()<MAILDAY){ m.w=1; const s=`信箱暫存：${iName(m.o)} 唔夠 1 日就冇咗，記得攞`; toast(s); log(s,{c:'mail'}); } }
-  if(gone.length){ S.mail=L.filter(m=>!gone.includes(m)); for(const m of gone) log(m.k==='hold'?`信箱暫存過咗期：${iName(m.o)} 冇咗`:`信箱獎勵「${m.ti}」過咗期`,{c:'mail'}); save(); }
+  for(const m of L){ if(m.exp&&now()>m.exp&&mailOpen(m)) gone.push(m);
+    else if(m.k==='hold'&&mailOpen(m)&&!m.w&&m.exp-now()<MAILDAY){ m.w=1; const s=`信箱：${holdTitle(m)}，唔夠 1 日就冇咗，記得領`; toast(s); log(s,{c:'mail'}); } }
+  if(gone.length){ S.mail=L.filter(m=>!gone.includes(m)); for(const m of gone) log(m.k==='hold'?`信箱暫存過咗期：${m.os.map(iName).join('、')} 冇咗`:`信箱獎勵「${m.ti}」過咗期`,{c:'mail'}); save(); }
   refreshDots(); }
 setInterval(mailTick,30000);
 async function checkMail(){ if(!DB||!S||!started) return; let d=null; try{ const sn=await DB.doc('mail/all').get(); d=sn&&sn.data?sn.data():null; }catch(e){ return; }
   if(!d||!Array.isArray(d.list)) return; S.mailSeen=Array.isArray(S.mailSeen)?S.mailSeen:[]; let n=0;
   for(const g of d.list){ if(!g||!g.id) continue; const id='a:'+String(g.id); if(S.mailSeen.includes(id)) continue; S.mailSeen.push(id);
-    const t=num(g.t,0,now())||now(); if(g.before&&(S.born||0)>g.before) continue; const rew=g.k==='rew', exp=rew?t+num(g.days,1,90)*MAILDAY||t+REWDAYS*MAILDAY:0; if(rew&&now()>exp) continue;
-    mailAdd({id,t,k:rew?'rew':'ann',ti:str(g.ti,40)||'公告',tx:str(g.tx,2000),fr:str(g.fr,12)||'管理員',it:Array.isArray(g.it)?g.it.slice(0,8):[],cash:num(g.cash,0,1e7),bag:g.bag&&typeof g.bag==='object'?g.bag:{},exp}); n++; }
+    const t=num(g.t,0,now())||now(); if(g.before&&(S.born||0)>g.before) continue; const rew=g.k==='rew', exp=rew?t+(num(g.days,1,90)||REWDAYS)*MAILDAY:0; if(rew&&now()>exp) continue;
+    mailAdd({id,t,k:rew?'rew':'ann',ti:str(g.ti,40)||'更新通告',tx:str(g.tx,2000),fr:str(g.fr,12)||'管理員',it:Array.isArray(g.it)?g.it.slice(0,8):[],cash:num(g.cash,0,1e7),bag:g.bag&&typeof g.bag==='object'?g.bag:{},exp}); n++; }
   S.mailSeen=S.mailSeen.slice(-300); if(n){ toast(`✉️ 你有新信：${mailL()[0].ti}`); save(); refreshDots(); } }
-let mailTab='all';
 const mailAgo=t=>{ const d=Math.floor((now()-t)/MAILDAY); return d<1?`今日 ${clock(t)}`:d<2?`琴日 ${clock(t)}`:new Date(t).toLocaleDateString('zh-HK',{month:'numeric',day:'numeric'}); };
 const mailLeft=ms=>ms<3600000?`${Math.max(1,Math.ceil(ms/60000))} 分鐘`:ms<MAILDAY?`${Math.ceil(ms/3600000)} 個鐘`:`${Math.floor(ms/MAILDAY)} 日${Math.floor(ms%MAILDAY/3600000)?` ${Math.floor(ms%MAILDAY/3600000)} 個鐘`:''}`;
 const ENVSVG=`<svg viewBox="0 0 32 32" class="gi"><defs><linearGradient id="envg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE6A0"/><stop offset=".5" stop-color="#F5BF49"/><stop offset="1" stop-color="#C78B23"/></linearGradient></defs><rect x="3" y="8" width="26" height="18" rx="3" fill="url(#envg)" stroke="#5a3d0c"/><path d="M4 10l12 9 12-9" fill="none" stroke="#5a3d0c" stroke-width="2"/><circle cx="16" cy="19" r="3" fill="#c0262d"/></svg>`;
-function mailRow(m,i){ const L=m.k==='hold', o=m.o, it=L&&o?ITEMS[o.b]:null, x0=(m.it||[]).find(x=>ITEMS[x.b]);
-  const img=L?(it?artURL(o.b):''):m.k==='rew'?(x0?artURL(sexKey(x0.b)):m.cash?artURL('cash'):Object.keys(m.bag||{})[0]?artURL(Object.keys(m.bag)[0]):''):'';
-  const qc=L&&o?QN[o.q].c:x0?QN[clamp(x0.q|0,0,4)].c:'var(--gb)';
-  const left=m.exp?m.exp-now():0, warn=left&&left<MAILDAY;
-  const tag=m.k==='ann'?'<span class="mtag a">公告</span>':m.k==='rew'?'<span class="mtag r">獎勵</span>':'';
-  const title=L?`<b style="color:${QN[o.q].c}">${esc(iName(o))}</b>`:`<b>${tag}${esc(m.ti)}${m.got?'（已領）':''}</b>`;
-  const sub=L?`${it&&it.s==='r'?'車房':'背包'}滿咗嗰陣執到 · ${mailAgo(m.t)}`:`${esc(m.fr||'管理員')} · ${mailAgo(m.t)}`;
-  const att=m.k==='rew'&&!m.got?`<div class="matt">${(m.it||[]).filter(x=>ITEMS[x.b]).map(x=>`<img src="${artURL(sexKey(x.b))}" alt="">`).join('')}${m.cash?`<img src="${artURL('cash')}" alt="">`:''}${Object.keys(m.bag||{}).map(k=>ITEMS[k]?`<img src="${artURL(k)}" alt="">`:'').join('')}</div>`:'';
-  const right=L?`<div class="mr"><div class="mexp${warn?' warn':''}">${warn?'⚠ ':''}${mailLeft(left)}</div><button class="mini gold" data-mget="${i}">攞返</button></div>`
-    :m.k==='rew'&&!m.got?`<div class="mr"><div class="mexp${warn?' warn':''}">${mailLeft(left)}</div></div>`:'';
-  const unread=(m.k==='ann'&&!m.rd)||(m.k==='rew'&&!m.got)||L;
-  return `<div class="mrow${unread?' new':' read'}" data-mopen="${i}"><div class="mic" style="border-color:${qc}">${img?`<img src="${img}" alt="">`:ENVSVG}</div><div class="mt">${title}<small>${sub}</small>${att}</div>${right}</div>`; }
-function openMail(tab){ if(tab) mailTab=tab; mailTick(); const L=mailL(), f={all:()=>true,ann:m=>m.k==='ann',rew:m=>m.k==='rew',hold:m=>m.k==='hold'}, n={ann:L.filter(m=>m.k==='ann'&&!m.rd).length,rew:L.filter(m=>m.k==='rew'&&!m.got).length,hold:holdN()};
-  const tabs=`<div class="mtabs">${[['all','全部'],['ann','公告'],['rew','獎勵'],['hold','暫存']].map(([k,t])=>`<button data-mt="${k}" aria-pressed="${mailTab===k}">${t}${n[k]?`<i>${n[k]}</i>`:''}</button>`).join('')}</div>`;
-  const rows=L.map((m,i)=>f[mailTab](m)?mailRow(m,i):'').join('');
-  const claimable=L.filter(m=>m.k==='hold'||(m.k==='rew'&&!m.got)).length, read=L.filter(m=>(m.k==='ann'&&m.rd)||(m.k==='rew'&&m.got)).length;
-  const hint=mailTab==='hold'?`<div class="note mnote">🎒 背包或者車房滿咗嗰陣執到嘅嘢會放喺度，<b>${HOLDDAYS} 日</b>內攞返，過咗期就冇（最多放 ${HOLDMAX} 件）。背包 ${S.inv.length}/${invCap()} · 車房 ${(S.cars||[]).length}/${CARCAP}</div>`:'';
-  const foot=mailTab==='hold'?`<div class="row2"><button class="btn gold" id="mAll" ${holdN()?'':'disabled'}>攞晒（有位先攞）</button><button class="btn alt" id="mBag">去背包清位</button></div>`
-    :`<div class="row2"><button class="btn gold" id="mAll" ${claimable?'':'disabled'}>一鍵領晒（${claimable}）</button><button class="btn alt" id="mDel" ${read?'':'disabled'}>刪除已讀</button></div>`;
-  openSheet('mail',H('信箱',`獎勵 ${REWDAYS} 日內要領 · 暫存 ${HOLDDAYS} 日內要攞`,icoBox('信','#c78b23')),tabs+hint+(rows||'<div class="note">呢度暫時冇信。</div>')+foot,'mail');
-  on('[data-mt]',d=>openMail(d.mt));
-  sheet.querySelectorAll('[data-mget]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const m=mailL()[+b.dataset.mget]; if(mailClaim(m)){ SFX.coin(); toast(`攞返 ${iName(m.o)}`); save(); } openMail(); });
-  on('[data-mopen]',d=>{ const m=mailL()[+d.mopen]; if(!m) return; if(m.k==='hold') itemPeek(m); else mailCard(m); });
-  if($('mAll')) $('mAll').onclick=()=>{ let k=0, miss=0; for(const m of [...mailL()]){ if(mailTab==='hold'&&m.k!=='hold') continue; if(m.k==='hold'||(m.k==='rew'&&!m.got)){ if(mailClaim(m,true)) k++; else miss++; } }
-    if(k){ SFX.coin(); save(); cloudSave(true); } toast(k?`攞咗 ${k} 樣${miss?`，仲有 ${miss} 樣因為冇位攞唔到`:''}`:miss?'背包／車房冇位，清咗位先攞':'冇嘢領'); openMail(); };
-  if($('mDel')) $('mDel').onclick=()=>{ S.mail=mailL().filter(m=>!((m.k==='ann'&&m.rd)||(m.k==='rew'&&m.got))); save(); openMail(); };
-  if($('mBag')) $('mBag').onclick=()=>{ closeSheet(); openBag(); }; refreshDots(); }
-function itemPeek(m){ const o=m.o; const btns=[{t:'攞返',s:`仲有 ${mailLeft(m.exp-now())}`,c:'gold',f:()=>{ if(mailClaim(m)){ SFX.coin(); save(); closeOv(); openMail(); } }},{t:'返去',c:'ghost',f:()=>{ closeOv(); }}];
-  openOv(cardHead(artURL(o.b),QN[o.q].c,iName(o),`信箱暫存 · ${mailAgo(m.t)}`)+`<div class="note">${esc([ITEMS[o.b].a?`攻擊 +${iStat(o)}`:ITEMS[o.b].d?`防守 +${iStat(o)}`:'',fxText(o)].filter(Boolean).join(' · '))||'—'}</div>`+cardBtns(btns)); bindCard(btns); }
-function mailCard(m){ m.rd=1; save(); refreshDots(); const labs=rewLabels(m);
-  const gifts=m.k==='rew'?`<div class="mgifts">${(m.it||[]).filter(x=>ITEMS[x.b]).map(x=>`<div class="mgi" style="border-color:${QN[clamp(x.q|0,0,4)].c}"><img src="${artURL(sexKey(x.b))}" alt=""><em>${esc(specName(x))}</em></div>`).join('')}${m.cash?`<div class="mgi"><img src="${artURL('cash')}" alt=""><em>$${fmt(m.cash)}</em></div>`:''}${Object.entries(m.bag||{}).map(([k,n])=>`<div class="mgi"><img src="${artURL(k==='tix'?'tix':k)}" alt=""><i>×${n}</i><em>${esc(bagName(k))}</em></div>`).join('')}</div>`:'';
-  const btns=m.k==='rew'&&!m.got?[{t:'領取',s:m.exp?`仲有 ${mailLeft(m.exp-now())} · 領咗直接入背包／銀行`:'',c:'gold',f:()=>{ if(mailClaim(m)){ SFX.win&&SFX.win(); toast(`領咗：${labs.join('、')}`); save(); cloudSave(true); closeOv(); openMail(); } }},{t:'返去',c:'ghost',f:()=>{ closeOv(); openMail(); }}]
-    :[{t:m.got?'已經領咗':'返去',c:'ghost',dis:false,f:()=>{ closeOv(); openMail(); }}];
-  openOv(`<button class="ovx" aria-label="關閉">✕</button><div class="mhead">${ENVSVG}<div><b>${esc(m.ti)}</b><small>${esc(m.fr||'管理員')} · ${mailAgo(m.t)}</small></div></div>${m.tx?`<div class="note mbody">${esc(m.tx).replace(/\n/g,'<br>')}</div>`:''}${gifts}`+cardBtns(btns)); bindCard(btns); }
+/* the things inside a letter, as small pictures */
+const mailThumbs=m=>m.k==='hold'?m.os.map(o=>`<img src="${artURL(o.b)}" alt="" style="border-color:${QN[o.q].c}">`).join('')
+  :[...(m.it||[]).filter(x=>ITEMS[x.b]).map(x=>`<img src="${artURL(sexKey(x.b))}" alt="" style="border-color:${QN[clamp(x.q|0,0,4)].c}">`),m.cash?`<img src="${artURL('cash')}" alt="">`:'',...Object.keys(m.bag||{}).map(k=>ITEMS[k]?`<img src="${artURL(k)}" alt="">`:'')].join('');
+function mailRow(m,i){ const open=mailOpen(m), unread=open||!m.rd, left=m.exp&&open?m.exp-now():0, warn=left&&left<MAILDAY;
+  const ti=m.k==='hold'?holdTitle(m):m.ti, fr=m.k==='hold'?'系統':m.fr||'管理員';
+  return `<div class="mrow${unread?' new':' read'}" data-mopen="${i}"><div class="mic">${ENVSVG}</div><div class="mt"><b>${esc(ti)}${m.got?'（已領）':''}</b><small>${esc(fr)} · ${mailAgo(m.t)}</small>${open&&m.k!=='ann'?`<div class="matt">${mailThumbs(m)}</div>`:''}</div>${left?`<div class="mr"><div class="mexp${warn?' warn':''}">${warn?'⚠ ':''}${mailLeft(left)}</div></div>`:''}</div>`; }
+function openMail(){ mailTick(); const L=mailL(), claimable=L.filter(mailOpen).length, read=L.filter(m=>m.rd&&!mailOpen(m)).length;
+  const rows=L.map((m,i)=>mailRow(m,i)).join('');
+  openSheet('mail',H('信箱',`獎勵 ${REWDAYS} 日內要領 · 背包滿咗暫存 ${HOLDDAYS} 日`,icoBox('信','#c78b23')),(rows||'<div class="note">信箱暫時冇信。</div>')
+    +`<div class="row2"><button class="btn gold" id="mAll" ${claimable?'':'disabled'}>一鍵領晒（${claimable}）</button><button class="btn alt" id="mDel" ${read?'':'disabled'}>刪除已讀</button></div>`,'mail');
+  on('[data-mopen]',d=>{ const m=mailL()[+d.mopen]; if(m) mailCard(m); });
+  if($('mAll')) $('mAll').onclick=()=>{ let k=0, left=0; for(const m of [...mailL()]){ if(!mailOpen(m)) continue; k+=mailClaim(m,true); if(mailOpen(m)) left++; }
+    if(k){ SFX.coin(); save(); cloudSave(true); } toast(k?`領咗 ${k} 樣${left?`，仲有 ${left} 封信因為冇位未領晒`:''}`:left?'背包／車房冇位，清咗位先領':'冇嘢領'); openMail(); };
+  if($('mDel')) $('mDel').onclick=()=>{ S.mail=mailL().filter(m=>!(m.rd&&!mailOpen(m))); save(); openMail(); };
+  refreshDots(); }
+function mailCard(m){ m.rd=1; save(); refreshDots(); const hold=m.k==='hold', open=mailOpen(m);
+  const ti=hold?holdTitle(m):m.ti, fr=hold?'系統':m.fr||'管理員';
+  const tx=hold?`因為你${m.box==='car'?'車房':'背包'}滿咗，以下嘅嘢暫存咗喺信箱。\n${open?`仲有 ${mailLeft(m.exp-now())} 可以領取，過咗期就冇。`:'已經領晒。'}\n${m.box==='car'?`車房 ${(S.cars||[]).length}/${CARCAP}`:`背包 ${S.inv.length}/${invCap()}`}，要有位先領得。`:m.tx;
+  const cell=(img,qc,name,n)=>`<div class="mgi" style="border-color:${qc}"><img src="${img}" alt="">${n?`<i>${n}</i>`:''}<em style="color:${qc==='#3a3226'?'var(--t2)':qc}">${esc(name)}</em></div>`;
+  const gifts=hold?(m.os.length?`<div class="mgifts">${m.os.map(o=>cell(artURL(o.b),QN[o.q].c,iName(o))).join('')}</div>`:'')
+    :m.k==='rew'?`<div class="mgifts">${(m.it||[]).filter(x=>ITEMS[x.b]).map(x=>cell(artURL(sexKey(x.b)),QN[clamp(x.q|0,0,4)].c,specName(x))).join('')}${m.cash?cell(artURL('cash'),'#3a3226','$'+fmt(m.cash)):''}${Object.entries(m.bag||{}).map(([k,n])=>cell(artURL(k),'#3a3226',bagName(k),'×'+n)).join('')}</div>`:'';
+  const btns=open?[{t:'領取',s:m.exp?`仲有 ${mailLeft(m.exp-now())}`:'',c:'gold',f:()=>{ const k=mailClaim(m); if(k){ SFX.win&&SFX.win(); toast(hold?`領咗 ${k} 樣`:`領咗：${rewLabels(m).join('、')}`); save(); cloudSave(true); } if(!mailOpen(m)){ closeOv(); openMail(); } else mailCard(m); }},{t:'返去',c:'ghost',f:()=>{ closeOv(); openMail(); }}]
+    :[{t:m.got?'已經領咗 · 返去':'返去',c:'ghost',f:()=>{ closeOv(); openMail(); }}];
+  if(hold&&open&&m.box!=='car') btns.splice(1,0,{t:'去背包清位',c:'alt',f:()=>{ closeOv(); closeSheet(); openBag(); }});
+  openOv(`<button class="ovx" aria-label="關閉">✕</button><div class="mhead">${ENVSVG}<div><b>${esc(ti)}</b><small>${esc(fr)} · ${mailAgo(m.t)}</small></div></div>${tx?`<div class="note mbody">${esc(tx).replace(/\n/g,'<br>')}</div>`:''}${gifts}`+cardBtns(btns)); bindCard(btns); }
 
 const progOf=x=>x?(x.lv||0)*1e8+(x.ren||0)*1e6+(x.xp||0)+(x.rx||0):0;
 let syncBusy=false;
@@ -4122,7 +4119,7 @@ const cxList=t=>Object.keys(ITEMS).filter(k=>{ const it=ITEMS[k]; if(k==='r0'||!
   .sort((a,b)=>(ITEMS[a].odd?1:0)-(ITEMS[b].odd?1:0)||(ITEMS[a].lv||1)-(ITEMS[b].lv||1));
 const CXALL=()=>CXT.reduce((n,[t])=>n+cxList(t).length,0);
 function seenTick(){ if(!S) return; S.seen=S.seen||{}; const add=o=>{ if(o&&ITEMS[o.b]) S.seen[o.b]=(S.seen[o.b]||0)|(1<<(o.q||0)); };
-  (S.inv||[]).forEach(add); (S.stash||[]).forEach(add); (S.cars||[]).forEach(add); (S.mail||[]).forEach(m=>m.k==='hold'&&add(m.o)); }
+  (S.inv||[]).forEach(add); (S.stash||[]).forEach(add); (S.cars||[]).forEach(add); (S.mail||[]).forEach(m=>m.k==='hold'&&(m.os||[m.o]).forEach(add)); }
 const seenN=t=>cxList(t).filter(k=>S.seen&&S.seen[k]).length;
 let cxTab='w';
 function openCodex(t){ seenTick(); if(t) cxTab=t; const L=cxList(cxTab), n=seenN(cxTab), all=CXT.reduce((a,[x])=>a+seenN(x),0);
