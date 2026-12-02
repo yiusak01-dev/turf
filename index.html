@@ -852,7 +852,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="82e11a347c";</script>
+<script>window.__BUILD="4e2f06f4c1";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=11d5a571"></script>
@@ -1410,7 +1410,7 @@ function bossFoe(B){ const st=bossState(B.key), hm=B.wanted?WANTHM:5000; return 
   img:avatarURL('boss'+B.s,'#7a1424','#1a1420',true,{shades:1,scar:1,suit:1,tie:'#b3122e'}),ko:st.ko,st}; }
 let BC={slot:-1,list:[]};
 /* 2026-12-02 (用戶): 打低咗嘅懸紅 1 個鐘後喺原位再出一次（同一個 2 個鐘之內最多兩次）；第二次第一名得銀箱，其他名次跟住降一級 */
-/* v163 (用戶揀 1): 打低咗 30 分鐘後喺原位再出一隻，全日都有得打；第二隻起箱降一級；每日 8 張懸紅令先有箱同高級強化石 */
+/* v163 (用戶揀 1): 打低咗 30 分鐘後喺原位再出一隻，全日都有得打；v163c 起每隻都照第一隻咁派（有懸紅令限住）；每日 8 張懸紅令先有箱同高級強化石 */
 const BOSSRE=30*60000, BTKMAX=8;
 const btkLeft=()=>{ if(!S.btk||S.btk.d!==today()) S.btk={d:today(),n:0}; return Math.max(0,BTKMAX-S.btk.n); };
 const bossKeyOf=(base,life)=>life>1?base+'|'+life:base;
@@ -1475,11 +1475,11 @@ function bossTick(){ if(!S) return; const sl=bossSlot();
     /* 2026-12-01 (用戶：冇理由個個金箱): the box colour goes by rank too — 1st or last blow 金箱, 2nd–3rd 銀箱, 3%+ 鐵箱,
        under 3% half the time a 木箱 (otherwise just the cash). What is inside keeps the same odds per rank as before */
     const top=rank===1||me()===st.by, w=top?[0,0,0,92,8]:rank<=3?[0,0,60,37,3]:share>=.03?[0,40,45,14,1]:[50,35,12,3,0];
-    const tok=btkLeft()>0, again=life>1, tier0=top?3:rank<=3?2:share>=.03?1:Math.random()<.5?0:-1, tier=!tok?-1:again?(tier0<=0?-1:tier0-1):tier0;
+    const tok=btkLeft()>0, again=life>1, tier0=top?3:rank<=3?2:share>=.03?1:Math.random()<.5?0:-1, tier=!tok?-1:tier0; /* 用戶 2026-12-02: 有懸紅令限住，再出嗰隻照第一隻咁派，唔再降級 */
     /* 高級強化石 (用戶 2026-12-02): a chance, not a sure thing */
-    const pst2=!tok?0:(top?.5:rank<=3?.25:share>=.03?.1:0)*(again?.5:1), s2n=Math.random()<pst2?1:0, s3n=0; if(s2n) S.bag.st2=(S.bag.st2||0)+1;
+    const pst2=!tok?0:(top?.5:rank<=3?.25:share>=.03?.1:0)*1, s2n=Math.random()<pst2?1:0, s3n=0; if(s2n) S.bag.st2=(S.bag.st2||0)+1;
     const dust=tok?0:(top?12:rank<=3?8:4); if(dust) S.dust=(S.dust||0)+dust; if(tok) S.btk.n++;
-    const r=tier<0?null:dropBox(again?tier:3,again?null:w,null,tier,`懸紅「${b.n}」${again?`（第 ${life} 隻）`:''}出力第 ${rank}${me()===st.by?' · 尾刀':''}`), cash=Math.round(8000*share+200); S.cash+=cash; gstat({bs:1,c:Math.min(30,10+Math.round(40*share))}); glog(`打低咗懸紅 ${b.n}（出力第 ${rank}）`);
+    const r=tier<0?null:dropBox(3,w,null,tier,`懸紅「${b.n}」${again?`（第 ${life} 隻）`:''}出力第 ${rank}${me()===st.by?' · 尾刀':''}`), cash=Math.round(8000*share+200); S.cash+=cash; gstat({bs:1,c:Math.min(30,10+Math.round(40*share))}); glog(`打低咗懸紅 ${b.n}（出力第 ${rank}）`);
     const m=`${b.n}${life>1?`（第 ${life} 隻）`:''} 畀打低咗！你出力排第 ${rank}（${Math.round(share*100)}%）${me()===st.by?'，仲補咗最後一刀':''}，分到 ${r?`${r.lab}、`:''}${s2n?`高級強化石 ×${s2n}、`:''}${dust?`強化粉 ${dust}、`:''}$${fmt(cash)}${tok?` · 懸紅令剩 ${btkLeft()} 張`:' · 今日懸紅令用晒，冇箱'}`; feed(m); log(m,{v:b.v.id}); toast(m); save();
     if(life===1&&tok&&(rank===1||me()===st.by)) shareNudge(`打低 ${b.n}`,shBoss(b,bossFoe(b).img,rank,Math.round(share*100),cash,r?(r.o?iName(r.o):r.lab):`$${fmt(cash)}`,me()===st.by,Object.keys(st.dmg).length),true); }
   for(const k of Object.keys(S.bossC)) if(S.bossC[k]<sl-2) delete S.bossC[k]; gangBossTick(); }
@@ -2741,8 +2741,8 @@ function openVenue(v){ if(v.ty.safe) return openSchool(v);
     else { const tk=btkLeft();
       h+=`<div class="sec" style="color:#ff7a9a">懸紅頭目${qm('懸紅')} · 呢批 ${clock(B.t1)} 走</div>${foe}
       <div class="btok${tk?'':' out'}"><span>🎟</span><div style="flex:1"><b>今日懸紅令 ${tk} / ${BTKMAX}</b><small>${tk?'打低一隻用一張，先有箱同機會跌高級強化石 · 半夜 12 點補返':'用晒：照打得，打低只得賞金同強化粉'}</small><div class="pips">${Array.from({length:BTKMAX},(_,k)=>`<i class="${k<tk?'':'u'}"></i>`).join('')}</div></div></div>
-      ${F.ko?`<div class="note" style="border-color:#ff7a9a">${B.back?`已經畀人打低咗，<b>${clock(B.back)}</b>（${mins(B.back-now())} 分鐘後）喺度會再出一隻，第 1 名得 🥈 銀箱。`:`已經畀人打低咗，下一批 ${clock(B.t1)} 出。`}</div>`:''}
-      <div class="note">血好多，要大家排隊輪住打。打低之後按出力排名分箱：${B.life>1?'<b>第 1 名同補最後一刀 🥈 銀箱</b>、第 2–3 名 鐵箱、出力 3% 以上 木箱':'<b>第 1 名同補最後一刀 🥇 金箱</b>（保證<b style="color:${QN[3].c}">史詩</b>以上，有機會<b style="color:${QN[4].c}">傳說</b>）、第 2–3 名 🥈 銀箱、出力 3% 以上 鐵箱、少過 3% 一半機會 木箱'}；有機會跌高級強化石，個個都有賞金。打低咗 30 分鐘後喺原位再出一隻（第二隻起第 1 名得銀箱）。同門打緊會通知全幫。</div>
+      ${F.ko?`<div class="note" style="border-color:#ff7a9a">${B.back?`已經畀人打低咗，<b>${clock(B.back)}</b>（${mins(B.back-now())} 分鐘後）喺度會再出一隻。`:`已經畀人打低咗，下一批 ${clock(B.t1)} 出。`}</div>`:''}
+      <div class="note">血好多，要大家排隊輪住打。打低之後按出力排名分箱：<b>第 1 名同補最後一刀 🥇 金箱</b>（保證<b style="color:${QN[3].c}">史詩</b>以上，有機會<b style="color:${QN[4].c}">傳說</b>）、第 2–3 名 🥈 銀箱、出力 3% 以上 鐵箱、少過 3% 一半機會 木箱；有機會跌高級強化石，個個都有賞金。打低咗 30 分鐘後喺原位再出一隻，每隻都係咁派。同門打緊會通知全幫。</div>
       ${go}`; } } }
   if(v.ty.heal){ const fee=healFee(); h+=`<button class="btn jade" id="heal" ${inR&&S.hp<hpMax()&&S.cash>=fee?'':'disabled'}>睇跌打 · 血回滿${S.hosp>now()?'、即刻出院':''}<small>$${fee}${inR?'':' · 行近啲先得'}</small></button>`; }
   if(v.ty.pk){ const cost=Math.round(pkValue()*.6); h+=`<button class="btn alt" id="buyPk" ${inR&&S.cash>=cost&&S.pk.length<5?'':'disabled'}>入貨 · $${cost}<small>攞去 1.5 公里外嘅地方放低，賺錢又加分（身上 ${S.pk.length}/5 件）</small></button>`; }
@@ -4123,7 +4123,7 @@ function openJh(tab){ if(tab==='friends'){ openFriends(); return; } if(tab) jhTa
   } else if(jhTab==='friends'){ body=friendsTab();
   } else {
     const bs=curBosses().map(B=>({B,F:bossFoe(B),d:dist(B.v,P)})).sort((a,b)=>a.F.ko-b.F.ko||a.d-b.d);
-    body=`<div class="note">每 2 個鐘每區出一個<b>懸紅頭目</b>，全港玩家一齊打同一條血，有份打嘅都有裝備分，打得最多同埋打低佢嗰個有機會出傳說。打低咗 30 分鐘後喺原位再出一隻（第二隻起第一名得銀箱）。每日 8 張懸紅令，用一張先有箱。每晚 9 點仲有<b>全港通緝</b>。</div>${(W=>W?`<div class="mcard" data-lm="${W.v.id}" style="border-color:#ff3b6b"><span class="av"><img src="${bossFoe(W).img}" alt=""></span><span class="t"><b>🚨 全港通緝 ${esc(W.n)} <em style="--rc:#ff3b6b">${now()<W.t0?clock(W.t0)+' 開始':bossFoe(W).ko?'打低咗':Math.round(100*bossFoe(W).hp/WANTHM)+'%'}</em></b><small>${esc(W.v.n)} · ${now()<W.t0?'今晚 9 點':`仲有 ${mins(W.t1-now())} 分鐘`}</small></span></div>`:'')(wantLive()||wantSoon())}
+    body=`<div class="note">每 2 個鐘每區出一個<b>懸紅頭目</b>，全港玩家一齊打同一條血，有份打嘅都有裝備分，打得最多同埋打低佢嗰個有機會出傳說。打低咗 30 分鐘後喺原位再出一隻。每日 8 張懸紅令，用一張先有箱。每晚 9 點仲有<b>全港通緝</b>。</div>${(W=>W?`<div class="mcard" data-lm="${W.v.id}" style="border-color:#ff3b6b"><span class="av"><img src="${bossFoe(W).img}" alt=""></span><span class="t"><b>🚨 全港通緝 ${esc(W.n)} <em style="--rc:#ff3b6b">${now()<W.t0?clock(W.t0)+' 開始':bossFoe(W).ko?'打低咗':Math.round(100*bossFoe(W).hp/WANTHM)+'%'}</em></b><small>${esc(W.v.n)} · ${now()<W.t0?'今晚 9 點':`仲有 ${mins(W.t1-now())} 分鐘`}</small></span></div>`:'')(wantLive()||wantSoon())}
       <div class="list">${bs.map(({B,F,d})=>{ const hp=Math.round(100*F.hp/F.hm), mine=F.st.dmg[me()]; return `<div class="mcard ${F.ko?'done':''}" data-lm="${B.v.id}"><span class="av"><img src="${F.img}" alt=""></span><span class="t"><b>${esc(B.n)}${B.life>1?`（第 ${B.life} 隻）`:''} <em style="--rc:#ff3b6b">${F.ko?(B.back?`${clock(B.back)} 再出`:'打低咗'):hp+'%'}</em></b><span class="pbar red"><i style="width:${hp}%"></i></span><small>${esc(DIST[B.di].n)} · ${esc(B.v.n)} · ${d<1000?Math.round(d)+'m':(d/1000).toFixed(1)+'km'} · ${mins(B.t1-now())} 分鐘後走${mine?' · 你有份':''}</small></span></div>`; }).join('')||'<div class="note">而家冇懸紅。</div>'}</div>`;
   }
   if(missMode) openSheet('miss',H('任務','每日、每週同成就',icoBox('任','#ffd23f')),body,'miss');
