@@ -852,7 +852,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="4e2f06f4c1";</script>
+<script>window.__BUILD="53a142d693";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=11d5a571"></script>
@@ -943,7 +943,7 @@ const ITEMS={
   c4:{n:'菠蘿油',s:'c',st:4,p:200,lv:1}, c5:{n:'燉雞湯',s:'c',hp:150,st:3,p:600,lv:1}, c6:{n:'人參燉湯',s:'c',hp:300,st:5,p:1200,lv:1},
   c7:{n:'豬扒包',s:'c',st:10,p:500,lv:1}, c8:{n:'茶餐廳常餐',s:'c',st:20,p:1000,lv:1},
   tk1:{n:'港鐵渡輪飛',s:'tk',p:80,lv:1}, tk2:{n:'的士飛',s:'tk',p:300,lv:1},
-  st1:{n:'強化石',s:'mt',p:300,lv:1}, st2:{n:'高級強化石',s:'mt',p:0,lv:1}, st3:{n:'特級強化石',s:'mt',p:0,lv:1}, pf:{n:'防爆符',s:'mt',p:0,lv:1},
+  st1:{n:'強化石',s:'mt',p:300,lv:1}, st2:{n:'高級強化石',s:'mt',p:0,lv:1}, st3:{n:'彩虹石',s:'mt',p:0,lv:1}, pf:{n:'防爆符',s:'mt',p:0,lv:1},
   x1:{n:'香蕉',s:'c',buff:'banana',p:0,lv:1},
   /* 2026-11-30 頭 / 褲 / 鞋: 頭 ≈ 3/10 of a shirt's defence, 褲 ≈ 2/10 + 體力上限, 鞋 ≈ 1/10 + 散步圈 (metres) */
   h1:{n:'鴨舌帽',s:'h',d:1,p:60,lv:1}, h2:{n:'漁夫帽',s:'h',d:2,p:200,lv:3}, h3:{n:'冷帽',s:'h',d:4,p:450,lv:6}, h4:{n:'頭巾',s:'h',d:5,p:900,lv:9},
@@ -1406,7 +1406,14 @@ const bossLine=F=>{ const who=Object.keys(F.st.dmg).length, mine=F.st.dmg[me()]|
 function refreshBoss(){ if(!BOSSV||sheet.hidden||sheetKind!=='venue'||!$('bossHpBar')) return; const B=bossAtVenue(BOSSV); if(!B) return; const F=bossFoe(B), hp=Math.round(100*F.hp/F.hm);
   $('bossHpBar').style.width=(F.ko?0:hp)+'%'; $('bossHpBar').className=hpCls(hp); $('bossHpTxt').textContent=bossLine(F); if(F.ko&&$('bossGo')) $('bossGo').remove(); }
 setInterval(()=>{ if(BOSSV&&!sheet.hidden&&sheetKind==='venue'&&!brawling&&window.__shimReload) window.__shimReload('blows'); },10000);
-function bossFoe(B){ const st=bossState(B.key), hm=B.wanted?WANTHM:5000; return {k:'boss',n:B.n,g:B.wanted?'全港通緝':'懸紅',c:'#ff3b6b',lv:30,atk:Math.round(285*NPCW),def:Math.round(250*NPCW),hm,hp:Math.round(hm*(1-st.f)),w:'w18',a:'a18',cn:5,pts:0,king:false,
+/* 全港通緝 (用戶 2026-12-03): 唔好淨係多血，一嘢打到冇挑戰性。攻守跟全港最強嘅玩家（最近 7 日有上線）嘅九成，
+   每下傷害用細啲嘅系數（bossFight kL），佢打返你都痛，要飲湯。 */
+let WSC={t:0};
+function wantStats(){ if(now()-WSC.t<10*60000) return WSC; let a=0, d=0; const wk=now()-7*86400000;
+  for(const p of Object.values(PL||{})) if(p&&(p.t||0)>wk){ a=Math.max(a,+p.a||0); d=Math.max(d,+p.d||0); }
+  if(S){ a=Math.max(a,atkPow()); d=Math.max(d,defPow()); }
+  return WSC={t:now(),atk:clamp(Math.round(.9*d),1500,30000),def:clamp(Math.round(.9*a),1500,30000)}; }
+function bossFoe(B){ const st=bossState(B.key), hm=B.wanted?WANTHM:5000, ws=B.wanted?wantStats():null; return {k:'boss',n:B.n,g:B.wanted?'全港通緝':'懸紅',c:'#ff3b6b',lv:B.wanted?40:30,atk:ws?ws.atk:Math.round(285*NPCW),def:ws?ws.def:Math.round(250*NPCW),hm,hp:Math.round(hm*(1-st.f)),w:'w18',a:'a18',cn:5,pts:0,king:false,
   img:avatarURL('boss'+B.s,'#7a1424','#1a1420',true,{shades:1,scar:1,suit:1,tie:'#b3122e'}),ko:st.ko,st}; }
 let BC={slot:-1,list:[]};
 /* 2026-12-02 (用戶): 打低咗嘅懸紅 1 個鐘後喺原位再出一次（同一個 2 個鐘之內最多兩次）；第二次第一名得銀箱，其他名次跟住降一級 */
@@ -1459,8 +1466,9 @@ function wantTick(){ if(!S||!started) return; const d=today(), W=wantedOf(d); if
     if(rank===1){ boxes.push(dropBox(3,null,null,3,why),dropBox(3,null,null,3,why)); cnt('wanted1'); }
     else if(rank<=5||last) boxes.push(dropBox(3,null,null,3,why)); else if(share>=.01) boxes.push(dropBox(2,null,null,2,why)); else boxes.push(dropBox(1,null,null,1,why));
     const s2n=Math.random()<(rank===1?.8:rank<=5||last?.5:share>=.01?.25:.1)?1:0; if(s2n) S.bag.st2=(S.bag.st2||0)+1;
+    const s3n=Math.random()<(rank===1?.5:rank<=5||last?.15:share>=.01?.03:0)?1:0; if(s3n) S.bag.st3=(S.bag.st3||0)+1;
     const cash=Math.round(20000*share+500); S.cash+=cash; gstat({bs:1,c:Math.min(40,10+Math.round(60*share))}); glog(`全港通緝打低 ${X.n}（出力第 ${rank}）`);
-    const m=`🚨 全港通緝 ${X.n} 畀打低咗！你出力排第 ${rank}（${Math.round(share*100)}%）${last?'，仲補咗最後一刀':''}，分到 ${boxes.map(x=>x.lab).join('、')}、${s2n?'高級強化石 ×1、':''}$${fmt(cash)}${rank===1?'，仲攞到稱號「通緝剋星」！':''}`;
+    const m=`🚨 全港通緝 ${X.n} 畀打低咗！你出力排第 ${rank}（${Math.round(share*100)}%）${last?'，仲補咗最後一刀':''}，分到 ${boxes.map(x=>x.lab).join('、')}、${s2n?'高級強化石 ×1、':''}${s3n?'🌈 彩虹石 ×1、':''}$${fmt(cash)}${rank===1?'，仲攞到稱號「通緝剋星」！':''}`;
     feed(m); log(m,{v:X.v.id}); toast(m); SFX.level(); save(); } }
 setInterval(wantTick,3000);
 let lastBossSlot=null;
@@ -1477,10 +1485,10 @@ function bossTick(){ if(!S) return; const sl=bossSlot();
     const top=rank===1||me()===st.by, w=top?[0,0,0,92,8]:rank<=3?[0,0,60,37,3]:share>=.03?[0,40,45,14,1]:[50,35,12,3,0];
     const tok=btkLeft()>0, again=life>1, tier0=top?3:rank<=3?2:share>=.03?1:Math.random()<.5?0:-1, tier=!tok?-1:tier0; /* 用戶 2026-12-02: 有懸紅令限住，再出嗰隻照第一隻咁派，唔再降級 */
     /* 高級強化石 (用戶 2026-12-02): a chance, not a sure thing */
-    const pst2=!tok?0:(top?.5:rank<=3?.25:share>=.03?.1:0)*1, s2n=Math.random()<pst2?1:0, s3n=0; if(s2n) S.bag.st2=(S.bag.st2||0)+1;
+    const pst2=!tok?0:(top?.5:rank<=3?.25:share>=.03?.1:0)*1, s2n=Math.random()<pst2?1:0, s3n=tok&&top&&Math.random()<.03?1:0; if(s2n) S.bag.st2=(S.bag.st2||0)+1; if(s3n) S.bag.st3=(S.bag.st3||0)+1;
     const dust=tok?0:(top?12:rank<=3?8:4); if(dust) S.dust=(S.dust||0)+dust; if(tok) S.btk.n++;
     const r=tier<0?null:dropBox(3,w,null,tier,`懸紅「${b.n}」${again?`（第 ${life} 隻）`:''}出力第 ${rank}${me()===st.by?' · 尾刀':''}`), cash=Math.round(8000*share+200); S.cash+=cash; gstat({bs:1,c:Math.min(30,10+Math.round(40*share))}); glog(`打低咗懸紅 ${b.n}（出力第 ${rank}）`);
-    const m=`${b.n}${life>1?`（第 ${life} 隻）`:''} 畀打低咗！你出力排第 ${rank}（${Math.round(share*100)}%）${me()===st.by?'，仲補咗最後一刀':''}，分到 ${r?`${r.lab}、`:''}${s2n?`高級強化石 ×${s2n}、`:''}${dust?`強化粉 ${dust}、`:''}$${fmt(cash)}${tok?` · 懸紅令剩 ${btkLeft()} 張`:' · 今日懸紅令用晒，冇箱'}`; feed(m); log(m,{v:b.v.id}); toast(m); save();
+    const m=`${b.n}${life>1?`（第 ${life} 隻）`:''} 畀打低咗！你出力排第 ${rank}（${Math.round(share*100)}%）${me()===st.by?'，仲補咗最後一刀':''}，分到 ${r?`${r.lab}、`:''}${s2n?`高級強化石 ×${s2n}、`:''}${s3n?'🌈 彩虹石 ×1、':''}${dust?`強化粉 ${dust}、`:''}$${fmt(cash)}${tok?` · 懸紅令剩 ${btkLeft()} 張`:' · 今日懸紅令用晒，冇箱'}`; feed(m); log(m,{v:b.v.id}); toast(m); save();
     if(life===1&&tok&&(rank===1||me()===st.by)) shareNudge(`打低 ${b.n}`,shBoss(b,bossFoe(b).img,rank,Math.round(share*100),cash,r?(r.o?iName(r.o):r.lab):`$${fmt(cash)}`,me()===st.by,Object.keys(st.dmg).length),true); }
   for(const k of Object.keys(S.bossC)) if(S.bossC[k]<sl-2) delete S.bossC[k]; gangBossTick(); }
 /* 2026-12-01 同門激單 (用戶): when a brother starts on a 懸紅, everyone in the gang who is online hears about it — once when the
@@ -1630,8 +1638,8 @@ const squad=()=>available().sort((a,b)=>cAtk(b)-cAtk(a)).slice(0,5);
    +6~+8 a miss drops one level or (ENHB share of misses) breaks the piece */
 /* v154 (用戶 2026-12-01，跟《星美世界》): three bands, one stone a try — +1–+3 強化石, +4–+6 高級強化石, +7–+9 特級強化石.
    Even the first levels are hard. Every miss drops a level; from +4 a miss can also break the piece (神品 too). */
-const ENHMAX=9, ENHP=[.6,.5,.4,.5,.4,.3,.3,.2,.15], ENHB=[0,0,0,.1,.15,.2,.3,.4,.5];
-const GEMAX=6, ST3ON=false; /* 特級強化石 only matters for +7–+9, so it does not drop yet either */ /* 用戶 2026-12-01: gear and vehicles stop at +6 for now (+7–+9 parked); tattoos keep their own +9 */
+const ENHMAX=9, ENHP=[.6,.5,.4,.5,.4,.3,.2,.12,.06], ENHB=[0,0,0,.1,.15,.2,.3,.4,.5];
+const GEMAX=9, ST3ON=true; /* 用戶 2026-12-03: 開返 +9；+7 至 +9 用彩虹石（st3），機會低 */ /* 特級強化石 only matters for +7–+9, so it does not drop yet either */ /* 用戶 2026-12-01: gear and vehicles stop at +6 for now (+7–+9 parked); tattoos keep their own +9 */
 /* v154 新裝備系統 (用戶 2026-12-01，參考《星美世界》): no crafting — good gear only drops; unwanted gear is broken down
    (分解) into money and powder; powder makes 強化石; every 強化 needs stones as well as (half the old) money.
    強化粉 comes from anything, 強化精華 only from 史詩／傳說, so a pile of junk can never make 高級強化石 */
@@ -1645,18 +1653,18 @@ function salvGain(o){ let [d,es]=SALV[o.q]; if(o.jp){ d*=2; es*=2; }
 const salvOK=o=>!!o&&isGear(ITEMS[o.b].s)&&!ITEMS[o.b].god&&!o.gp&&!Object.values(S.eq).includes(o.id);
 function salvage(list){ let cash=0,d=0,es=0,s3=0,n=0; for(const o of list){ if(!salvOK(o)) continue; const g=salvGain(o); cash+=g.cash; d+=g.d; es+=g.es; s3+=g.s3; n++; }
   if(!n) return null; const ids=new Set(list.map(o=>o.id)); S.inv=S.inv.filter(o=>!ids.has(o.id)); S.cash+=cash; S.dust=(S.dust||0)+d; S.ess=(S.ess||0)+es; if(s3) S.bag.st3=(S.bag.st3||0)+s3; cnt('salv');
-  const m=`分解咗 ${n} 件：$${fmt(cash)}、強化粉 ${d}${es?`、強化精華 ${es}`:''}${s3?`、特級強化石 ×${s3}`:''}`; toast(m); log(m); fxDirty(); save(); return {cash,d,es,n}; }
+  const m=`分解咗 ${n} 件：$${fmt(cash)}、強化粉 ${d}${es?`、強化精華 ${es}`:''}${s3?`、彩虹石 ×${s3}`:''}`; toast(m); log(m); fxDirty(); save(); return {cash,d,es,n}; }
 const STONEC={st1:{d:30,es:0,c:200}, /* 2026-12-01 user: 30 粉 per 強化石 (was 10) */st2:{d:20,es:5,c:2000}};
 /* batch salvage (用戶 2026-12-01: 可以批量分解？) — quick buttons by quality, or tick several by hand */
 const salvSel=new Set();
 const salvQuick=q=>S.inv.filter(o=>salvOK(o)&&o.q<=q&&!o.e&&!o.wl&&!o.jp);
 const salvSum=L=>L.reduce((a,o)=>{ const g=salvGain(o); a.cash+=g.cash; a.d+=g.d; a.es+=g.es; return a; },{cash:0,d:0,es:0});
 /* stones also drop now and then while playing (用戶: 跌出嚟先珍貴) — on their own, not stuffed into boxes */
-const STLUCK={job:[['st1',.03]],fight:[['st1',.04]],special:[['st1',.1],['st2',.05]],box2:[['st2',.03]],box3:[['st2',.06],...(ST3ON?[['st3',.005]]:[])]};
+const STLUCK={job:[['st1',.03]],fight:[['st1',.04]],special:[['st1',.1],['st2',.05]],box2:[['st2',.03]],box3:[['st2',.06],...(ST3ON?[['st3',.01]]:[])]};
 function stoneLuck(src){ const L=1+Math.min(LUCKCAP,Math.max(0,fx('luck')))/200; for(const [k,p] of STLUCK[src]||[]) if(Math.random()<p*L){ S.bag[k]=(S.bag[k]||0)+1; const m=`執到 ${ITEMS[k].n}！`; toast(m); log(m); feed(m); } }
 const stoneMax=k=>{ const r=STONEC[k]; return Math.max(0,Math.min(Math.floor((S.dust||0)/r.d),r.es?Math.floor((S.ess||0)/r.es):1e9,Math.floor(S.cash/r.c))); };
 function makeStone(k,n){ n=Math.min(n,stoneMax(k)); if(n<1){ toast('材料或者錢唔夠'); return; } const r=STONEC[k]; S.dust-=r.d*n; S.ess=(S.ess||0)-r.es*n; S.cash-=r.c*n; S.bag[k]=(S.bag[k]||0)+n; SFX.level(); toast(`合成咗 ${ITEMS[k].n} ×${n}`); log(`用粉合成 ${ITEMS[k].n} ×${n}`); save(); }
-const enhRisk=e=>e<3?'失手唔跌級':e===3?'失手唔跌級，但有機會爆':'失手跌一級，或者會爆';
+const enhRisk=e=>e<3?'失手唔跌級':e===3?'失手唔跌級，但有機會爆':e>=6?'失手唔跌級，但有機會爆':'失手跌一級，或者會爆';
 /* 防爆符: from +4 up a failed 強化 can drop or break the piece; pay a little extra and a failure costs only the money */
 const PROTM=[0,0,0,.5,.6,.8,1.2,1.6,2];
 /* 2026-12-01 (用戶): 防爆符 only stops the piece breaking; a miss still drops a level. Offered from +6 (where breaking starts). 神品 never break.
@@ -1668,9 +1676,12 @@ function runEnh(o,prot){ const e=o.e||0, c=enhCostI(o)+(prot&&prot!=='item'?prot
   const nm0=iName(o), win=Math.random()<ENHP[e], boom=!win&&!prot&&Math.random()<ENHB[e];
   let res, sub;
   if(win){ const a0=iStat(o); o.e=e+1; res=`+${e+1} 成功！`; sub=`${iName(o)}`; if(o.e>=7) log(`${iName(o)} 強化成功`); if(o.e>=6){ const a1=iStat(o); setTimeout(()=>shareNudge(`${iName(o)}`,shEnh(o,a0,a1)),2600); } }
+  /* 2026-12-03: +7 至 +9（彩虹石）失手唔跌級，只係嘥咗粒石；冇防爆符照樣有機會爆 */
+  else if(prot&&e>=6){ res='失手'; sub=`防爆符保住咗冇爆，保住 +${e}`; log(`防爆符保住咗 ${nm0}（保住 +${e}）`); }
   else if(prot&&e>=3){ o.e=Math.max(3,e-1); res='失手'; sub=e>3?`防爆符保住咗冇爆，跌返 +${o.e}`:'防爆符保住咗冇爆，保住 +3'; log(`防爆符保住咗 ${nm0}（${e>3?`跌返 +${o.e}`:'保住 +3'}）`); }
   else if(boom){ S.inv=S.inv.filter(x=>x!==o); for(const k of Object.keys(S.eq)) if(S.eq[k]===o.id){ delete S.eq[k]; if(k==='w'||k==='a'){ S.eqOff=S.eqOff||{}; S.eqOff[k]=1; S.gear[k]=k+'1'; } }
     res='爆咗！'; sub=`${nm0} 永久冇咗`; log(`強化失手，${nm0} 爆咗！`); pushPresence(true); }
+  else if(e>=6){ res='失手'; sub=`保住 +${e}，冇跌級`; }
   else if(e>=4){ o.e=e-1; res='失手'; sub=`跌返 +${e-1}`; }
   else if(e===3){ res='失手'; sub='保住 +3，冇跌級'; }
   else { res='失手'; sub='石同錢冇咗，裝備冇事'; }
@@ -3009,7 +3020,7 @@ async function bossFight(v){ const B=bossAtVenue(v); if(!B||brawling||queued||!n
     queued=null; if($('qX')) closeOv(); vpres({k:key,st:'f',at:myAt,until:now()+15000}); }
   F=bossFoe(B); if(F.ko||fightDisabled()){ if(r) vpres({}); return; }
   brawling=true; S.st-=1; closeSheet(); const L=meFighter();
-  const res=simFight(L,F,{ex:3,kL:.14/BOSSX,kR:.09,flee:.15});
+  const res=simFight(L,F,{ex:3,kL:B.wanted?.007:.14/BOSSX,kR:.09,flee:.15});
   await showBrawl(L,F,res,`懸紅：${esc(B.n)}`);
   S.hp=Math.max(0,res.lh); wear('w',1); if(res.taken>0) wear('a',1);
   addBlow(key,Math.min(1,res.dealt*(1+fx('bossd')/100)/F.hm),res.end==='ko',v.id,B.n,0); cnt('boss'); if(res.end==='ko') cnt('bosskill'); gainXP(fightXP(30,.6)); S.stats.fights++;
@@ -3560,7 +3571,7 @@ function growHTML(o,lvB,enB,tl){ const s=ITEMS[o.b].s, lab=s==='w'?'攻擊':s===
   if(!ITEMS[o.b].god||true){ const nx=s==='j'?`+${e+1}：全部特效再強啲`:`+${e+1}：${lab} ${st} → ${Math.round(st*enhMul(e+1)/enhMul(e))}`;
     const b=enB?{...enB}:null; if(b) tl[tl.indexOf(enB)]=b;
     E=`<div class="tk en"><h4>🔨 強化</h4><div class="big">+${e}<small>/+${GEMAX}</small></div><div class="pips">${Array.from({length:GEMAX},(_,i)=>`<i class="${i<e?'on':''}"></i>`).join('')}</div>
-      <p><b class="ng">會失手</b>，越高越難；${s==='j'?'每級特效 +10%':e<3?'+1 至 +3 每級 +20%':'+4 至 +6 每級 +25%'}<br>${e>=GEMAX?'已經強化到盡':nx}${e<GEMAX?(([k,n])=>`<br><small>用 ${ITEMS[k].n} ×${n}（你有 ${stoneN(k)}）</small>`)(enhNeed(e)):''}</p>${bt(b)}</div>`; }
+      <p><b class="ng">會失手</b>，越高越難；${s==='j'?'每級特效 +10%':e<3?'+1 至 +3 每級 +20%':e<6?'+4 至 +6 每級 +25%':'+7 至 +9 每級 +35%，要用彩虹石'}<br>${e>=GEMAX?'已經強化到盡':nx}${e<GEMAX?(([k,n])=>`<br><small>用 ${ITEMS[k].n} ×${n}（你有 ${stoneN(k)}）</small>`)(enhNeed(e)):''}</p>${bt(b)}</div>`; }
   return `<div class="trk${L?'':' one'}">${L}${E}</div>`; }
 function wlBox(o){ if(!wlOK(o)) return ''; const l=wlOf(o), mx=wlMax(o), top=wlTop(o), lab=ITEMS[o.b].s==='w'?'攻擊':'防守';
   let t; if(wlAuto(o)) t=`神品專屬款，<b>自動跟你等級升</b>，唔使錢（最高 Lv ${mx}）。`;
@@ -3599,9 +3610,12 @@ function tatOne(k,slot){ const t=TATS[k], g=tatS(k), Q=QN[g.q], ec=tatEnhCost(k)
      ${up?`<div style="font-size:12.5px;color:var(--tx2)">升品到${QN[g.q+1].n}：${up}（強化 +${g.e} 保留）${g.e<5?`，要強化到 +5 先升得`:''}</div>`:''}</div>`;
   const btns=[];
   if(where!==slot&&S.eq[slot==='t'?'t2':'t']!==k) btns.push({t:`紋喺${slot==='t'?'紋身一':'紋身二'}`,c:'gold',f:()=>{ S.eq[slot]=k; fxDirty(); SFX.level(); toast(`紋咗${t.n}`); save(); tatOne(k,slot); }});
-  if(g.e<ENHMAX) btns.push({t:`強化 +${g.e+1}`,s:`$${fmt(ec)}${g.e>=6?' · 失手跌一級':''}`,c:'',dis:S.cash<ec,f:()=>{ if(S.cash<ec) return; S.cash-=ec;
-    if(Math.random()<TENH[g.e]){ g.e++; SFX.level(); toast(`${t.n} 強化成功 +${g.e}`); } else { if(g.e>=6) g.e--; SFX.lose(); toast(g.e>=6?`失手，跌返 +${g.e}`:'強化失手'); } fxDirty(); dirtyPlayer(); save(); tatOne(k,slot); }});
-  if(g.q<4) btns.push({t:`升品到${QN[g.q+1].n}`,s:g.e<5?'要強化到 +5 先升得':`$${fmt(uc)}`,c:'jade',dis:g.e<5||S.cash<uc,f:()=>{ if(g.e<5||S.cash<uc) return; S.cash-=uc; g.q++; SFX.win(); toast(`${t.n} 升到${QN[g.q].n}！`); log(`紋身${t.n}升到${QN[g.q].n}`); if(g.q>=3) shoutLoot({q:g.q,b:k,tat:t.n},'紋身'); fxDirty(); dirtyPlayer(); save(); tatOne(k,slot); }});
+  /* 2026-12-03 (用戶): 紋身同裝備一樣用強化石：+1–+3 強化石、+4–+6 高級強化石、+7–+9 彩虹石；+4 至 +6 失手跌一級，+7 起失手唔跌級，紋身唔會爆 */
+  const [tk,tn]=enhNeed(g.e), tlack=stoneN(tk)<tn;
+  if(g.e<ENHMAX) btns.push({t:`強化 +${g.e+1}`,s:`$${fmt(ec)} ＋ ${ITEMS[tk].n} ×${tn}（你有 ${stoneN(tk)}）${g.e>=3?' · 失手跌一級':''}`,c:'',dis:S.cash<ec||tlack,f:()=>{ if(S.cash<ec||stoneN(tk)<tn) return; S.cash-=ec; S.bag[tk]-=tn; cnt('enh');
+    const e0=g.e; if(Math.random()<ENHP[e0]){ g.e++; SFX.level(); toast(`${t.n} 強化成功 +${g.e}`); if(g.e>=7) log(`紋身${t.n}強化到 +${g.e}`); } else { if(e0>=4&&e0<6) g.e--; SFX.lose(); toast(e0>=4&&e0<6?`失手，跌返 +${g.e}`:'強化失手'); } fxDirty(); dirtyPlayer(); save(); tatOne(k,slot); }});
+  const un=g.q+1; /* 升品：精良 1、稀有 2、史詩 3、傳說 4 粒高級強化石 */
+  if(g.q<4) btns.push({t:`升品到${QN[g.q+1].n}`,s:g.e<5?'要強化到 +5 先升得':`$${fmt(uc)} ＋ 高級強化石 ×${un}（你有 ${stoneN('st2')}）`,c:'jade',dis:g.e<5||S.cash<uc||stoneN('st2')<un,f:()=>{ if(g.e<5||S.cash<uc||stoneN('st2')<un) return; S.cash-=uc; S.bag.st2-=un; g.q++; SFX.win(); toast(`${t.n} 升到${QN[g.q].n}！`); log(`紋身${t.n}升到${QN[g.q].n}`); if(g.q>=3) shoutLoot({q:g.q,b:k,tat:t.n},'紋身'); fxDirty(); dirtyPlayer(); save(); tatOne(k,slot); }});
   btns.push({t:'返去',c:'ghost',f:()=>tatCard(slot)}); openOv(h+cardBtns(btns)); bindCard(btns); }
 function carCard(pick){ carMig(); const cur=curCar(); const sel=(pick&&S.cars.find(o=>o.id===pick))||cur, it=ITEMS[sel.b], Q=QN[sel.q], on=sel.id===cur.id;
   const stay=({r4:20,r5:25,r6:30})[sel.b]||15, walkR=({r1:175,r2:200,r3:250,r4:300,r5:350,r6:400})[sel.b]||150;
@@ -3614,13 +3628,16 @@ function carCard(pick){ carMig(); const cur=curCar(); const sel=(pick&&S.cars.fi
     <div class="note" style="font-size:12px;color:var(--tx2)">載具同武器一樣有品質、極品、神品、強化。黑市只賣普通；精良以上要開箱，或者喺車房做大茶飯「搬車」。</div>`;
   const btns=[];
   if(!on) btns.push({t:`換上${esc(iName(sel))}`,c:'gold',f:()=>{ wearCar(sel); SFX.card&&SFX.card(); save(); carCard(sel.id); }});
-  if(it.ra&&(sel.e||0)<GEMAX){ const e=sel.e||0, c=Math.round(Math.max(300,it.p*.4)*(1+.5*sel.q)*Math.pow(1.6,e)); btns.push({t:`強化 +${e+1}`,s:`$${fmt(c)}`,c:on?'':'alt',dis:S.cash<c,f:()=>{ if(S.cash<c) return; S.cash-=c; if(Math.random()<ENHP[e]){ sel.e=e+1; SFX.level(); toast(`強化成功！+${e+1}`); } else { if(e>=7) sel.e=e-1; SFX.lose(); toast('強化失手'); } fxDirty(); dirtyPlayer(); save(); carCard(sel.id); }}); }
+  if(it.ra&&(sel.e||0)<GEMAX){ const e=sel.e||0, c=Math.round(Math.max(300,it.p*.4)*(1+.5*sel.q)*Math.pow(1.6,Math.min(e,6))), [sk,sn]=enhNeed(e), lack=stoneN(sk)<sn;
+    /* 2026-12-03: 載具都用強化石（以前漏咗淨係俾錢）；+4 至 +6 失手跌一級，+7 起失手唔跌級，載具唔會爆 */
+    btns.push({t:`強化 +${e+1}`,s:`$${fmt(c)} ＋ ${ITEMS[sk].n} ×${sn}（你有 ${stoneN(sk)}）`,c:on?'':'alt',dis:S.cash<c||lack,f:()=>{ if(S.cash<c||stoneN(sk)<sn) return; S.cash-=c; S.bag[sk]-=sn; cnt('enh');
+      if(Math.random()<ENHP[e]){ sel.e=e+1; SFX.level(); toast(`強化成功！+${e+1}`); if(sel.e>=7) log(`${iName(sel)} 強化成功`); } else { if(e>=4&&e<6) sel.e=e-1; SFX.lose(); toast(e>=4&&e<6?`失手，跌返 +${e-1}`:'強化失手'); } fxDirty(); dirtyPlayer(); save(); carCard(sel.id); }}); }
   if(!on&&sel.b!=='r0'){ const v=Math.round(iVal(sel)*.3); btns.push({t:`賣咗佢 · $${fmt(v)}`,c:'ghost',f:()=>{ S.cars=S.cars.filter(x=>x!==sel); S.cash+=v; log(`賣咗載具 ${iName(sel)}：$${fmt(v)}`,{c:'buy'}); SFX.coin(); save(); carCard(); }}); }
   btns.push({t:'返去',c:'ghost',f:()=>{ closeOv(); openBag(); }}); openOv(h+cardBtns(btns)); bindCard(btns);
   ov.querySelector('.ovx').onclick=()=>{ closeOv(); };
   ov.querySelectorAll('[data-carp]').forEach(el=>el.onclick=()=>carCard(el.dataset.carp)); }
 function matCard(k){ const it=ITEMS[k], b2=[...(k==='st1'?[{t:`黑市買 $${fmt(it.p)}`,s:`今日仲可以買 ${buyLeft(k)} 粒`,c:'gold',dis:!buyLeft(k)||S.cash<it.p,f:()=>shopCard(k)}]:k==='st2'?[{t:`黑市買 $${fmt(ST2P)}`,s:`今日仲可以買 ${buyLeft(k)} 粒`,c:'gold',dis:!buyLeft(k)||S.cash<ST2P,f:()=>toolCard('st2',()=>matCard('st2'))}]:k==='pf'?[{t:`黑市買 $${fmt(PFP)}`,s:`今日仲可以買 ${buyLeft(k)} 張`,c:'gold',dis:!buyLeft(k)||S.cash<PFP,f:()=>toolCard('pf',()=>matCard('pf'))}]:[]),{t:'去分解頁合成',c:'jade',f:()=>{ closeOv(); openBag('salv'); }},{t:'返去',c:'ghost',f:closeOv}];
-  openOv(cardHead(artURL(k),k==='pf'?'#d33b3b':k==='st3'?'#ffd23f':k==='st2'?'#c77dff':'#3b93f0',it.n,`材料 · 你有 ${stoneN(k)} 粒`)+`<div class="note">${k==='pf'?'強化 +4 至 +6 用：用咗一定唔會爆，但失手照樣跌級。黑市每日買到 3 張（$5,000），簽到箱都有機會抽到。':k==='st1'?'強化 +1 至 +3 用，每次 1 粒。分解裝備得到強化粉，30 粉合 1 粒；黑市每日買到 10 粒；每日任務做晒送 3 粒；做嘢、打交都有機會執到。':k==='st2'?'強化 +4 至 +6 用，每次 1 粒。分解史詩、傳說得到強化精華嚟合；每週任務做晒送 2 粒；懸紅、大茶飯、銀箱金箱都有機會。黑市每日買到 5 粒（$5,000）。':'強化 +7 至 +9 用，每次 1 粒。好難攞：超級爆箱必定有 1 粒，懸紅第 1 名或者尾刀有機會，金箱好細機會，分解極品傳說有 1 粒。'}</div>`+cardBtns(b2)); bindCard(b2); }
+  openOv(cardHead(artURL(k),k==='pf'?'#d33b3b':k==='st3'?'#ffd23f':k==='st2'?'#c77dff':'#3b93f0',it.n,`材料 · 你有 ${stoneN(k)} 粒`)+`<div class="note">${k==='pf'?'強化 +4 至 +9 用：用咗一定唔會爆，但失手照樣跌級。黑市每日買到 3 張（$5,000），簽到箱都有機會抽到。':k==='st1'?'強化 +1 至 +3 用，每次 1 粒。分解裝備得到強化粉，30 粉合 1 粒；黑市每日買到 10 粒；每日任務做晒送 3 粒；做嘢、打交都有機會執到。':k==='st2'?'強化 +4 至 +6 用，每次 1 粒。分解史詩、傳說得到強化精華嚟合；每週任務做晒送 2 粒；懸紅、大茶飯、銀箱金箱都有機會。黑市每日買到 5 粒（$5,000）。':'強化 +7 至 +9 用，每次 1 粒，成功機會好低。好難攞：全港通緝前列、懸紅第 1 名或者尾刀有機會，金箱好細機會，分解極品傳說有 1 粒。'}</div>`+cardBtns(b2)); bindCard(b2); }
 /* ===== 商店 (2026-12-01): own gold 「舖」 button on the map. 黑市 = game money, 金條商店 = after launch.
    黑市 pages: 道具 (強化石, 防爆符, 加成卡, 車飛, 機票, 背包格, 解綁) / 補給 / 裝備 (普通 only) / 載具 ===== */
 let shopTab='bm', shopSub='tool';
@@ -5100,7 +5117,7 @@ function showHelp(){
     <div class="note"><b>分解</b>：背包 →「分解」，唔要嘅裝備拆做錢同強化粉（史詩、傳說仲有強化精華），儲夠合成強化石。好裝備靠跌，冇合成。</div>
     <div class="note"><b>強化石</b>：每次強化用 1 粒，+1 至 +3 用強化石，+4 至 +6 用高級強化石（暫時最高 +6）。+1 至 +3 失手唔跌級；+4 起失手會跌一級（最多跌返 +3），仲有機會爆（防爆符由 +4 起用得）。強化 +1 至 +3 每級 +20%，+4 至 +6 每級 +25%；暫時最高 +6。強化石：分解、黑市、每日任務、做嘢打交有機會跌；高級強化石：分解史詩傳說、每週任務、懸紅、黑市（$5,000，每日 5 粒）。</div>
     <div class="note"><b>裝備等級</b>：武器、衫、頭、褲、鞋每件都有自己嘅等級，由 Lv 0 開始，撳件裝備就升得。每級個底 +4%，一定成功，只收錢。最高升到：普通 10、精良 15、稀有 20、史詩 25、傳說 30，極品多 5 級；唔可以高過你自己嘅等級。神裝（神品、專屬款）最高 Lv 40，唔受你等級限制。頭幾級好平，越後越貴。同強化 +0 至 +9 分開計。</div>
-    <div class="note"><b>強化</b>：撳件裝備 →「強化」，+1 至 +9。<b>耐久要 100% 先強化得</b>，有損耗就先維修。每級攻擊或防守多 12%。+0 至 +3 搏失手冇損失；+4、+5 失手跌一級；<b>+6 以上失手會跌一級，或者有機會爆，永久冇咗</b>。+1、+2 一定成功，之後越高級越難。+4 起可以加錢用<b>防爆符</b>，失手唔跌級、唔爆。+3 起裝備框會發光（品質色），+6 轉紅色，+9 七彩。</div>
+    <div class="note"><b>強化</b>：撳件裝備 →「強化」，+1 至 +9。<b>耐久要 100% 先強化得</b>，有損耗就先維修。每次用一粒石：+1 至 +3 用<b>強化石</b>，+4 至 +6 用<b>高級強化石</b>，+7 至 +9 用<b>🌈 彩虹石</b>（好難攞，成功機會好低）。+1 至 +3 失手冇損失；+4 至 +6 失手跌一級；+7 至 +9 失手唔跌級，只係嘥咗粒石。+4 起失手有機會<b>爆，永久冇咗</b>，用<b>防爆符</b>就唔會爆。紋身、載具都係用石，失手唔會爆。+3 起裝備框會發光（品質色），+6 轉紅色，+9 七彩。</div>
     <div class="note"><b>極品</b>：每件裝備嘅數值都喺品質範圍入面隨機。每件新裝備（搞事、搜查、大茶飯、打交、黑貨箱、懸紅、小弟帶返嚟，連黑市買嘅都計）都有大約 2% 機會係<b>極品</b>（金色「極」字），數值會超過高一級品質嘅最低值，例如極品稀有可以強過普通史詩。攞到會全港彈幕。</div>
     <div class="note"><b>維修</b>：每次用都會蝕耐久，用完能力減半。喺車房、大押、金行整係正價，喺其他地方叫師傅上門要雙倍。<br>${gBtn(['gar','pawn','gold'])}</div>
     <div class="note"><b>賣嘢</b>：大押、金行、找換店收三成價；喺其他地方網上放售得兩成。<br>${gBtn(['pawn','gold','fx'])}</div>
@@ -5186,7 +5203,7 @@ setInterval(()=>{ if(S&&started) hud(); },400);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ save(); cloudSave(true); } else if(S&&started){ pushPresence(true); setTimeout(()=>pushPresence(true),2500); } });
 
 cam.x=1800; cam.y=4600; cam.z=.06;
-window.__turf={_want:{nearby:()=>V.filter(v=>dist(v,P)<300).slice(0,6).map(v=>[v.n,near(v)]),of:d=>wantedOf(d),live:()=>wantLive(),tick:()=>wantTick(),foe:B=>bossFoe(B),btk:()=>btkLeft(),venue:v=>openVenue(v)},_boss:{cur:()=>curBosses(),tick:()=>bossTick(),boxes:()=>S.boxes,state:k=>bossState(k),add:(k,sh,ko)=>addBlow(k,sh,ko),blows:()=>BLOWS,rebuild:()=>rebuildBlows(),slot:()=>bossSlot()},_mail:{openMail:t=>openMail(t),holdItem:o=>holdItem(o),claim:m=>mailClaim(m),list:()=>mailL(),add:m=>mailAdd(m),tick:()=>mailTick(),card:m=>mailCard(m),giveItem:o=>giveItem(o),addCar:o=>addCar(o),mkItem:(b,q)=>mkItem(b,q)},_wq:n=>{ const c=[0,0,0,0,0]; for(let i=0;i<n;i++) c[rollQ(WQGEAR)]++; S.wq=null; qPeriod('w'); S.wq.c=WQ.map((_,j)=>j); const b=S.inv.length+(S.cars||[]).length; qClaimAll('w'); c.push(S.inv.length+(S.cars||[]).length-b, S.wq.all); return c; },openShop:(...a)=>openShop(...a),toolCard:(...a)=>toolCard(...a),accrued:v=>accrued(v),bstOn:k=>bstOn(k),myBoardVenues:()=>myBoardVenues(),_sg:{open:()=>openSign(),sign:()=>doSign(),daily:()=>dailyLaisee(),pull:t=>signPull(t),odds:()=>signOdds()},me:()=>me(),_x:()=>({ITEMS,artURL,openOv,cardHead,descHTML,QN,QR,ov,FXN,FXFLAT,tileHTML,iName,iStat,cardBtns,boxURL}),runEnh:(o,p)=>runEnh(o,p),curCar:()=>curCar(),carCard:x=>carCard(x),giveItem:o=>giveItem(o),superItem:()=>superItem(),itemPrice:k=>itemPrice(k),dropBox:(...a)=>dropBox(...a),openBox2:(t,p)=>openBox2(t,p),shopCard:k=>shopCard(k),openMtr:()=>openMtr(),titleTick:()=>titleTick(),openTitles:b=>openTitles(b),myTtl:()=>myTtl(),_gp:()=>gearPub(),_cg:g=>cleanGear(g),_gc:u=>gearCard(u),_sh:{kingCheck:(v,b)=>kingCheck(v,b),shareTick:()=>{ shT=0; shareTick(); },giveItem:o=>giveItem(o)},hqTick:()=>hqTick(),openMe:()=>openMe(),gainXP:x=>gainXP(x),gstat,glog,mstat,whTick:()=>{ whT=0; return whTick(); },whLoad,roleFx,rateOf:(v,r)=>rateOf(v,r),get QUESTS(){return QUESTS},questTick,talk,sceneURL,get RDS(){return RDS},get S(){return S},get ENC(){return ENC},get PL(){return PL},get NL(){return NL},V,VM,ST,SM,atkPow,defPow,P,cam,openVenue,doTask,doSearch,doSpecial,dropPk,board,king,isKing,myRank,addPts,collectAll,walkTo,ride,venuesNear,openBag,openRank,openJh,openGang,openTurf,openCrew,openMe,openWallet,computeHolders,joinGang,goSolo,gangMembers,gangCap,roleOf,get gangs(){return gangs},get HOLD(){return HOLD},visiblePeers,openPeer,myKings,simFight,enMax,stMax,box:()=>BOX.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),openBoxAt:i=>openBox(BOX[i]),dropGear,mkItem,equip,fx,fxDirty,wear,repairAll,ride,curBosses,bossState,bossTick,injectBlows(o){ Object.assign(BLOWS,o); rebuildBlows(); bump(); refreshBoss(); },claimKOs,openFoe,brawl,foeOf,simFight,get brawling(){return brawling},raidNow(){raidT=0;}};
+window.__turf={_want:{sim:(a,d,hm,n)=>{ const X=wantedOf(); WSC={t:now(),atk:clamp(Math.round(.9*4085),1500,30000),def:clamp(Math.round(.9*3762),1500,30000)}; const F=bossFoe(X); let dealt=0,taken=0,down=0; for(let i=0;i<n;i++){ const L=Object.assign(meFighter(),{atk:a,def:d,hm,hp:hm,pierce:0,combo:0,cr:.12,dmx:1}); const r=simFight(L,F,{ex:3,kL:.007,kR:.09,flee:.15}); dealt+=r.dealt; taken+=r.taken; if(r.end==='down') down++; } return {bossAtk:F.atk,bossDef:F.def,pctPerFight:+(100*dealt/n/F.hm).toFixed(2),hpLostPct:Math.round(100*taken/n/hm),downPct:Math.round(100*down/n)}; },nearby:()=>V.filter(v=>dist(v,P)<300).slice(0,6).map(v=>[v.n,near(v)]),of:d=>wantedOf(d),live:()=>wantLive(),tick:()=>wantTick(),foe:B=>bossFoe(B),btk:()=>btkLeft(),venue:v=>openVenue(v)},_boss:{cur:()=>curBosses(),tick:()=>bossTick(),boxes:()=>S.boxes,state:k=>bossState(k),add:(k,sh,ko)=>addBlow(k,sh,ko),blows:()=>BLOWS,rebuild:()=>rebuildBlows(),slot:()=>bossSlot()},_mail:{openMail:t=>openMail(t),holdItem:o=>holdItem(o),claim:m=>mailClaim(m),list:()=>mailL(),add:m=>mailAdd(m),tick:()=>mailTick(),card:m=>mailCard(m),giveItem:o=>giveItem(o),addCar:o=>addCar(o),mkItem:(b,q)=>mkItem(b,q)},_wq:n=>{ const c=[0,0,0,0,0]; for(let i=0;i<n;i++) c[rollQ(WQGEAR)]++; S.wq=null; qPeriod('w'); S.wq.c=WQ.map((_,j)=>j); const b=S.inv.length+(S.cars||[]).length; qClaimAll('w'); c.push(S.inv.length+(S.cars||[]).length-b, S.wq.all); return c; },openShop:(...a)=>openShop(...a),toolCard:(...a)=>toolCard(...a),accrued:v=>accrued(v),bstOn:k=>bstOn(k),myBoardVenues:()=>myBoardVenues(),_sg:{open:()=>openSign(),sign:()=>doSign(),daily:()=>dailyLaisee(),pull:t=>signPull(t),odds:()=>signOdds()},me:()=>me(),_x:()=>({ITEMS,artURL,openOv,cardHead,descHTML,QN,QR,ov,FXN,FXFLAT,tileHTML,iName,iStat,cardBtns,boxURL}),runEnh:(o,p)=>runEnh(o,p),curCar:()=>curCar(),carCard:x=>carCard(x),itemCard:x=>itemCard(x),tatOne:(k,sl)=>tatOne(k,sl),runEnh:(o,p)=>runEnh(o,p),giveItem:o=>giveItem(o),superItem:()=>superItem(),itemPrice:k=>itemPrice(k),dropBox:(...a)=>dropBox(...a),openBox2:(t,p)=>openBox2(t,p),shopCard:k=>shopCard(k),openMtr:()=>openMtr(),titleTick:()=>titleTick(),openTitles:b=>openTitles(b),myTtl:()=>myTtl(),_gp:()=>gearPub(),_cg:g=>cleanGear(g),_gc:u=>gearCard(u),_sh:{kingCheck:(v,b)=>kingCheck(v,b),shareTick:()=>{ shT=0; shareTick(); },giveItem:o=>giveItem(o)},hqTick:()=>hqTick(),openMe:()=>openMe(),gainXP:x=>gainXP(x),gstat,glog,mstat,whTick:()=>{ whT=0; return whTick(); },whLoad,roleFx,rateOf:(v,r)=>rateOf(v,r),get QUESTS(){return QUESTS},questTick,talk,sceneURL,get RDS(){return RDS},get S(){return S},get ENC(){return ENC},get PL(){return PL},get NL(){return NL},V,VM,ST,SM,atkPow,defPow,P,cam,openVenue,doTask,doSearch,doSpecial,dropPk,board,king,isKing,myRank,addPts,collectAll,walkTo,ride,venuesNear,openBag,openRank,openJh,openGang,openTurf,openCrew,openMe,openWallet,computeHolders,joinGang,goSolo,gangMembers,gangCap,roleOf,get gangs(){return gangs},get HOLD(){return HOLD},visiblePeers,openPeer,myKings,simFight,enMax,stMax,box:()=>BOX.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),openBoxAt:i=>openBox(BOX[i]),dropGear,mkItem,equip,fx,fxDirty,wear,repairAll,ride,curBosses,bossState,bossTick,injectBlows(o){ Object.assign(BLOWS,o); rebuildBlows(); bump(); refreshBoss(); },claimKOs,openFoe,brawl,foeOf,simFight,get brawling(){return brawling},raidNow(){raidT=0;}};
 Object.assign(window.__turf,{cloudSave:(f,t)=>cloudSave(f,t),codex:()=>{ const items={}; for(const [k,it] of Object.entries(ITEMS)) items[k]={...it,art:artURL(k),ds:IDESC[k]||''};
   const tats={}; for(const [k,t] of Object.entries(TATS)) tats[k]={n:t.n,fx:t.fx,req:t.req,art:artURL(k)};
   const types={}; for(const [k,t] of Object.entries(TYPES)) types[k]={n:t.n,g:t.g,t:t.t,sp:t.sp||'',pk:t.pk||0,heal:t.heal||0,safe:t.safe||0,pawn:t.pawn||0};
