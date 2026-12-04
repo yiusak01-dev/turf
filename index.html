@@ -852,7 +852,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="53a142d693";</script>
+<script>window.__BUILD="fefdc3fe2a";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=11d5a571"></script>
@@ -1638,7 +1638,7 @@ const squad=()=>available().sort((a,b)=>cAtk(b)-cAtk(a)).slice(0,5);
    +6~+8 a miss drops one level or (ENHB share of misses) breaks the piece */
 /* v154 (用戶 2026-12-01，跟《星美世界》): three bands, one stone a try — +1–+3 強化石, +4–+6 高級強化石, +7–+9 特級強化石.
    Even the first levels are hard. Every miss drops a level; from +4 a miss can also break the piece (神品 too). */
-const ENHMAX=9, ENHP=[.6,.5,.4,.5,.4,.3,.2,.12,.06], ENHB=[0,0,0,.1,.15,.2,.3,.4,.5];
+const ENHMAX=9, ENHP=[.6,.5,.4,.5,.4,.3,.3,.25,.2], /* 用戶 2026-12-04 揀 A2：+7 30%、+8 25%、+9 20%，失手跌一級（最低 +6）*/ ENHB=[0,0,0,.1,.15,.2,.3,.4,.5];
 const GEMAX=9, ST3ON=true; /* 用戶 2026-12-03: 開返 +9；+7 至 +9 用彩虹石（st3），機會低 */ /* 特級強化石 only matters for +7–+9, so it does not drop yet either */ /* 用戶 2026-12-01: gear and vehicles stop at +6 for now (+7–+9 parked); tattoos keep their own +9 */
 /* v154 新裝備系統 (用戶 2026-12-01，參考《星美世界》): no crafting — good gear only drops; unwanted gear is broken down
    (分解) into money and powder; powder makes 強化石; every 強化 needs stones as well as (half the old) money.
@@ -1664,7 +1664,7 @@ const STLUCK={job:[['st1',.03]],fight:[['st1',.04]],special:[['st1',.1],['st2',.
 function stoneLuck(src){ const L=1+Math.min(LUCKCAP,Math.max(0,fx('luck')))/200; for(const [k,p] of STLUCK[src]||[]) if(Math.random()<p*L){ S.bag[k]=(S.bag[k]||0)+1; const m=`執到 ${ITEMS[k].n}！`; toast(m); log(m); feed(m); } }
 const stoneMax=k=>{ const r=STONEC[k]; return Math.max(0,Math.min(Math.floor((S.dust||0)/r.d),r.es?Math.floor((S.ess||0)/r.es):1e9,Math.floor(S.cash/r.c))); };
 function makeStone(k,n){ n=Math.min(n,stoneMax(k)); if(n<1){ toast('材料或者錢唔夠'); return; } const r=STONEC[k]; S.dust-=r.d*n; S.ess=(S.ess||0)-r.es*n; S.cash-=r.c*n; S.bag[k]=(S.bag[k]||0)+n; SFX.level(); toast(`合成咗 ${ITEMS[k].n} ×${n}`); log(`用粉合成 ${ITEMS[k].n} ×${n}`); save(); }
-const enhRisk=e=>e<3?'失手唔跌級':e===3?'失手唔跌級，但有機會爆':e>=6?'失手唔跌級，但有機會爆':'失手跌一級，或者會爆';
+const enhRisk=e=>e<3?'失手唔跌級':e===3?'失手唔跌級，但有機會爆':e===6?'失手保住 +6，但有機會爆':'失手跌一級，或者會爆';
 /* 防爆符: from +4 up a failed 強化 can drop or break the piece; pay a little extra and a failure costs only the money */
 const PROTM=[0,0,0,.5,.6,.8,1.2,1.6,2];
 /* 2026-12-01 (用戶): 防爆符 only stops the piece breaking; a miss still drops a level. Offered from +6 (where breaking starts). 神品 never break.
@@ -1676,12 +1676,12 @@ function runEnh(o,prot){ const e=o.e||0, c=enhCostI(o)+(prot&&prot!=='item'?prot
   const nm0=iName(o), win=Math.random()<ENHP[e], boom=!win&&!prot&&Math.random()<ENHB[e];
   let res, sub;
   if(win){ const a0=iStat(o); o.e=e+1; res=`+${e+1} 成功！`; sub=`${iName(o)}`; if(o.e>=7) log(`${iName(o)} 強化成功`); if(o.e>=6){ const a1=iStat(o); setTimeout(()=>shareNudge(`${iName(o)}`,shEnh(o,a0,a1)),2600); } }
-  /* 2026-12-03: +7 至 +9（彩虹石）失手唔跌級，只係嘥咗粒石；冇防爆符照樣有機會爆 */
-  else if(prot&&e>=6){ res='失手'; sub=`防爆符保住咗冇爆，保住 +${e}`; log(`防爆符保住咗 ${nm0}（保住 +${e}）`); }
+  /* 2026-12-04 A2: +7 至 +9（彩虹石）失手跌一級，最低 +6；防爆符只防爆唔防跌 */
+  else if(prot&&e>=6){ o.e=e>=7?e-1:6; res='失手'; sub=e>=7?`防爆符保住咗冇爆，跌返 +${o.e}`:'防爆符保住咗冇爆，保住 +6'; log(`防爆符保住咗 ${nm0}（${e>=7?`跌返 +${o.e}`:'保住 +6'}）`); }
   else if(prot&&e>=3){ o.e=Math.max(3,e-1); res='失手'; sub=e>3?`防爆符保住咗冇爆，跌返 +${o.e}`:'防爆符保住咗冇爆，保住 +3'; log(`防爆符保住咗 ${nm0}（${e>3?`跌返 +${o.e}`:'保住 +3'}）`); }
   else if(boom){ S.inv=S.inv.filter(x=>x!==o); for(const k of Object.keys(S.eq)) if(S.eq[k]===o.id){ delete S.eq[k]; if(k==='w'||k==='a'){ S.eqOff=S.eqOff||{}; S.eqOff[k]=1; S.gear[k]=k+'1'; } }
     res='爆咗！'; sub=`${nm0} 永久冇咗`; log(`強化失手，${nm0} 爆咗！`); pushPresence(true); }
-  else if(e>=6){ res='失手'; sub=`保住 +${e}，冇跌級`; }
+  else if(e>=6){ o.e=e>=7?e-1:6; res='失手'; sub=e>=7?`跌返 +${o.e}`:'保住 +6'; }
   else if(e>=4){ o.e=e-1; res='失手'; sub=`跌返 +${e-1}`; }
   else if(e===3){ res='失手'; sub='保住 +3，冇跌級'; }
   else { res='失手'; sub='石同錢冇咗，裝備冇事'; }
@@ -3610,10 +3610,10 @@ function tatOne(k,slot){ const t=TATS[k], g=tatS(k), Q=QN[g.q], ec=tatEnhCost(k)
      ${up?`<div style="font-size:12.5px;color:var(--tx2)">升品到${QN[g.q+1].n}：${up}（強化 +${g.e} 保留）${g.e<5?`，要強化到 +5 先升得`:''}</div>`:''}</div>`;
   const btns=[];
   if(where!==slot&&S.eq[slot==='t'?'t2':'t']!==k) btns.push({t:`紋喺${slot==='t'?'紋身一':'紋身二'}`,c:'gold',f:()=>{ S.eq[slot]=k; fxDirty(); SFX.level(); toast(`紋咗${t.n}`); save(); tatOne(k,slot); }});
-  /* 2026-12-03 (用戶): 紋身同裝備一樣用強化石：+1–+3 強化石、+4–+6 高級強化石、+7–+9 彩虹石；+4 至 +6 失手跌一級，+7 起失手唔跌級，紋身唔會爆 */
+  /* 2026-12-03 (用戶): 紋身同裝備一樣用強化石：+1–+3 強化石、+4–+6 高級強化石、+7–+9 彩虹石；+4 起失手跌一級（+7 至 +9 最低跌返 +6），紋身唔會爆 */
   const [tk,tn]=enhNeed(g.e), tlack=stoneN(tk)<tn;
   if(g.e<ENHMAX) btns.push({t:`強化 +${g.e+1}`,s:`$${fmt(ec)} ＋ ${ITEMS[tk].n} ×${tn}（你有 ${stoneN(tk)}）${g.e>=3?' · 失手跌一級':''}`,c:'',dis:S.cash<ec||tlack,f:()=>{ if(S.cash<ec||stoneN(tk)<tn) return; S.cash-=ec; S.bag[tk]-=tn; cnt('enh');
-    const e0=g.e; if(Math.random()<ENHP[e0]){ g.e++; SFX.level(); toast(`${t.n} 強化成功 +${g.e}`); if(g.e>=7) log(`紋身${t.n}強化到 +${g.e}`); } else { if(e0>=4&&e0<6) g.e--; SFX.lose(); toast(e0>=4&&e0<6?`失手，跌返 +${g.e}`:'強化失手'); } fxDirty(); dirtyPlayer(); save(); tatOne(k,slot); }});
+    const e0=g.e; if(Math.random()<ENHP[e0]){ g.e++; SFX.level(); toast(`${t.n} 強化成功 +${g.e}`); if(g.e>=7) log(`紋身${t.n}強化到 +${g.e}`); } else { if(e0>=4&&e0!==6) g.e--; SFX.lose(); toast(e0>=4&&e0!==6?`失手，跌返 +${g.e}`:'強化失手'); } fxDirty(); dirtyPlayer(); save(); tatOne(k,slot); }});
   const un=g.q+1; /* 升品：精良 1、稀有 2、史詩 3、傳說 4 粒高級強化石 */
   if(g.q<4) btns.push({t:`升品到${QN[g.q+1].n}`,s:g.e<5?'要強化到 +5 先升得':`$${fmt(uc)} ＋ 高級強化石 ×${un}（你有 ${stoneN('st2')}）`,c:'jade',dis:g.e<5||S.cash<uc||stoneN('st2')<un,f:()=>{ if(g.e<5||S.cash<uc||stoneN('st2')<un) return; S.cash-=uc; S.bag.st2-=un; g.q++; SFX.win(); toast(`${t.n} 升到${QN[g.q].n}！`); log(`紋身${t.n}升到${QN[g.q].n}`); if(g.q>=3) shoutLoot({q:g.q,b:k,tat:t.n},'紋身'); fxDirty(); dirtyPlayer(); save(); tatOne(k,slot); }});
   btns.push({t:'返去',c:'ghost',f:()=>tatCard(slot)}); openOv(h+cardBtns(btns)); bindCard(btns); }
@@ -3629,9 +3629,9 @@ function carCard(pick){ carMig(); const cur=curCar(); const sel=(pick&&S.cars.fi
   const btns=[];
   if(!on) btns.push({t:`換上${esc(iName(sel))}`,c:'gold',f:()=>{ wearCar(sel); SFX.card&&SFX.card(); save(); carCard(sel.id); }});
   if(it.ra&&(sel.e||0)<GEMAX){ const e=sel.e||0, c=Math.round(Math.max(300,it.p*.4)*(1+.5*sel.q)*Math.pow(1.6,Math.min(e,6))), [sk,sn]=enhNeed(e), lack=stoneN(sk)<sn;
-    /* 2026-12-03: 載具都用強化石（以前漏咗淨係俾錢）；+4 至 +6 失手跌一級，+7 起失手唔跌級，載具唔會爆 */
+    /* 2026-12-03: 載具都用強化石（以前漏咗淨係俾錢）；+4 起失手跌一級（+7 至 +9 最低跌返 +6），載具唔會爆 */
     btns.push({t:`強化 +${e+1}`,s:`$${fmt(c)} ＋ ${ITEMS[sk].n} ×${sn}（你有 ${stoneN(sk)}）`,c:on?'':'alt',dis:S.cash<c||lack,f:()=>{ if(S.cash<c||stoneN(sk)<sn) return; S.cash-=c; S.bag[sk]-=sn; cnt('enh');
-      if(Math.random()<ENHP[e]){ sel.e=e+1; SFX.level(); toast(`強化成功！+${e+1}`); if(sel.e>=7) log(`${iName(sel)} 強化成功`); } else { if(e>=4&&e<6) sel.e=e-1; SFX.lose(); toast(e>=4&&e<6?`失手，跌返 +${e-1}`:'強化失手'); } fxDirty(); dirtyPlayer(); save(); carCard(sel.id); }}); }
+      if(Math.random()<ENHP[e]){ sel.e=e+1; SFX.level(); toast(`強化成功！+${e+1}`); if(sel.e>=7) log(`${iName(sel)} 強化成功`); } else { if(e>=4&&e!==6) sel.e=e-1; SFX.lose(); toast(e>=4&&e!==6?`失手，跌返 +${e-1}`:'強化失手'); } fxDirty(); dirtyPlayer(); save(); carCard(sel.id); }}); }
   if(!on&&sel.b!=='r0'){ const v=Math.round(iVal(sel)*.3); btns.push({t:`賣咗佢 · $${fmt(v)}`,c:'ghost',f:()=>{ S.cars=S.cars.filter(x=>x!==sel); S.cash+=v; log(`賣咗載具 ${iName(sel)}：$${fmt(v)}`,{c:'buy'}); SFX.coin(); save(); carCard(); }}); }
   btns.push({t:'返去',c:'ghost',f:()=>{ closeOv(); openBag(); }}); openOv(h+cardBtns(btns)); bindCard(btns);
   ov.querySelector('.ovx').onclick=()=>{ closeOv(); };
@@ -5117,7 +5117,7 @@ function showHelp(){
     <div class="note"><b>分解</b>：背包 →「分解」，唔要嘅裝備拆做錢同強化粉（史詩、傳說仲有強化精華），儲夠合成強化石。好裝備靠跌，冇合成。</div>
     <div class="note"><b>強化石</b>：每次強化用 1 粒，+1 至 +3 用強化石，+4 至 +6 用高級強化石（暫時最高 +6）。+1 至 +3 失手唔跌級；+4 起失手會跌一級（最多跌返 +3），仲有機會爆（防爆符由 +4 起用得）。強化 +1 至 +3 每級 +20%，+4 至 +6 每級 +25%；暫時最高 +6。強化石：分解、黑市、每日任務、做嘢打交有機會跌；高級強化石：分解史詩傳說、每週任務、懸紅、黑市（$5,000，每日 5 粒）。</div>
     <div class="note"><b>裝備等級</b>：武器、衫、頭、褲、鞋每件都有自己嘅等級，由 Lv 0 開始，撳件裝備就升得。每級個底 +4%，一定成功，只收錢。最高升到：普通 10、精良 15、稀有 20、史詩 25、傳說 30，極品多 5 級；唔可以高過你自己嘅等級。神裝（神品、專屬款）最高 Lv 40，唔受你等級限制。頭幾級好平，越後越貴。同強化 +0 至 +9 分開計。</div>
-    <div class="note"><b>強化</b>：撳件裝備 →「強化」，+1 至 +9。<b>耐久要 100% 先強化得</b>，有損耗就先維修。每次用一粒石：+1 至 +3 用<b>強化石</b>，+4 至 +6 用<b>高級強化石</b>，+7 至 +9 用<b>🌈 彩虹石</b>（好難攞，成功機會好低）。+1 至 +3 失手冇損失；+4 至 +6 失手跌一級；+7 至 +9 失手唔跌級，只係嘥咗粒石。+4 起失手有機會<b>爆，永久冇咗</b>，用<b>防爆符</b>就唔會爆。紋身、載具都係用石，失手唔會爆。+3 起裝備框會發光（品質色），+6 轉紅色，+9 七彩。</div>
+    <div class="note"><b>強化</b>：撳件裝備 →「強化」，+1 至 +9。<b>耐久要 100% 先強化得</b>，有損耗就先維修。每次用一粒石：+1 至 +3 用<b>強化石</b>，+4 至 +6 用<b>高級強化石</b>，+7 至 +9 用<b>🌈 彩虹石</b>（好難攞，成功機會好低）。+1 至 +3 失手冇損失；+4 至 +6 失手跌一級；+7 至 +9 失手都會跌一級，但最低跌返 +6。+4 起失手有機會<b>爆，永久冇咗</b>，用<b>防爆符</b>就唔會爆。紋身、載具都係用石，失手唔會爆。+3 起裝備框會發光（品質色），+6 轉紅色，+9 七彩。</div>
     <div class="note"><b>極品</b>：每件裝備嘅數值都喺品質範圍入面隨機。每件新裝備（搞事、搜查、大茶飯、打交、黑貨箱、懸紅、小弟帶返嚟，連黑市買嘅都計）都有大約 2% 機會係<b>極品</b>（金色「極」字），數值會超過高一級品質嘅最低值，例如極品稀有可以強過普通史詩。攞到會全港彈幕。</div>
     <div class="note"><b>維修</b>：每次用都會蝕耐久，用完能力減半。喺車房、大押、金行整係正價，喺其他地方叫師傅上門要雙倍。<br>${gBtn(['gar','pawn','gold'])}</div>
     <div class="note"><b>賣嘢</b>：大押、金行、找換店收三成價；喺其他地方網上放售得兩成。<br>${gBtn(['pawn','gold','fx'])}</div>
