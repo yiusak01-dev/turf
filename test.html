@@ -5284,8 +5284,8 @@ if(WEB){ setTimeout(checkUpdate,8000); setInterval(checkUpdate,120000); document
 requestAnimationFrame(loop);
 })();
 </script>
-<div id="tstBar" style="position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 78px);transform:translateX(-50%);z-index:60;display:flex;gap:6px;align-items:center;background:#0b0d10ee;border:1px solid #806A46;border-radius:999px;padding:4px 6px 4px 12px;font:700 12px sans-serif;color:#F2E8D5">🧪 試玩版 · 唔存檔<button id="tstVet" style="border:0;border-radius:999px;padding:6px 10px;font:800 12px sans-serif;background:linear-gradient(180deg,#FFE6A0,#C78B23);color:#1a1200">變 Lv15 老玩家</button></div>
+<div id="tstBar" style="position:fixed;right:6px;top:calc(env(safe-area-inset-top,0px) + 168px);z-index:60;display:flex;gap:6px;align-items:center;background:#0b0d10ee;border:1px solid #806A46;border-radius:999px;padding:4px 6px 4px 12px;font:700 12px sans-serif;color:#F2E8D5">🧪 試玩版 · 唔存檔<button id="tstVet" style="border:0;border-radius:999px;padding:6px 10px;font:800 12px sans-serif;background:linear-gradient(180deg,#FFE6A0,#C78B23);color:#1a1200">變 Lv15 老玩家</button></div>
 <script>(function(){ const b=document.getElementById('tstVet'); const go=()=>{ const T=window.__turf; if(!T||!T.S){ alert('開咗角色先再撳'); return; } const r=T._vet(); if(r==='ok') b.textContent='已經係 Lv15'; };
-b.onclick=go; if(/[?&]vet=1/.test(location.search)){ const iv=setInterval(()=>{ const T=window.__turf; if(T&&T.S&&T.S.nm){ clearInterval(iv); setTimeout(go,1500); } },1000); } })();</script>
+b.onclick=go; setInterval(()=>{ const o=document.getElementById('ov'), bar=document.getElementById('tstBar'); const busy=(o&&!o.hidden)||document.querySelector('.talk,.brawl'); bar.style.display=busy?'none':'flex'; },400); if(/[?&]vet=1/.test(location.search)){ const iv=setInterval(()=>{ const T=window.__turf; if(T&&T.S&&T.S.nm){ clearInterval(iv); setTimeout(go,1500); } },1000); } })();</script>
 </body>
 </html>
