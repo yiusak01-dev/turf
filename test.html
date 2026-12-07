@@ -2782,7 +2782,7 @@ setInterval(()=>{ if(!S||sheet.hidden||sheetKind!=='venue'||!ov.hidden||brawling
 function openVenue(v){ if(v.ty.safe) return openSchool(v);
   const b=board(v), k=b[0]||NOKING, mi=b.findIndex(e=>e.k==='me'), inR=near(v), d_=dist(v,P), my=Math.round(S.pts[v.id]||0);
   const lines=v.stn?[...(LINEOF[v.id]||[])].join('、'):'';
-  const sub=`${esc(v.ty.n)} · ${esc(v.dz)}${lines?' · '+esc(lines):''}${B2()?' · '+'★'.repeat(v.t)+(easyV(v)?' 入門':''):v.t>=3?' · '+'★'.repeat(v.t-1):''}`;
+  const sub=`${esc(v.ty.n)} · ${esc(v.dz)}${lines?' · '+esc(lines):''}${B2()?' · '+'★'.repeat(v.t)+(easyV(v)&&k.k==='npc'?' 入門':''):v.t>=3?' · '+'★'.repeat(v.t-1):''}`;
   venueWatch.id=v.id; venueWatch.k=venueKey(v);
   let h=(v.ty.safe||v.stn)?'':inR?`<div class="vstat in">✅ <b>已到場</b> · 距離 ${Math.round(d_)} 米${S.trip?' · 搭車過嚟':' · 做嘢分數同錢 +50%'}</div>`:`<div class="vstat out">📍 距離 <b>${d_<1000?Math.round(d_)+' 米':(d_/1000).toFixed(1)+' 公里'}</b> · 行到 ${RANGE} 米內先做得嘢<small>行緊路會自動更新</small></div>`;
   h+=jailed()?`<div class="note" style="border:1px solid #ff3b6b"><b>你喺差館</b>：${mins(S.jail-now())} 分鐘後放出嚟。<button class="mini red" id="bail" style="margin-left:6px">保釋 $${fmt(bailFee())}</button></div>`:'';
@@ -2794,7 +2794,7 @@ function openVenue(v){ if(v.ty.safe) return openSchool(v);
     if(avgLv>=S.lv+5&&mi!==0) h+=`<div class="note" style="border:1px solid rgba(255,59,107,.6)"><b>呢度啲人好勁</b>：平均 Lv ${avgLv}，你得 Lv ${S.lv}。收爛數同打架好易輸。建議先去<b>一星舖頭</b>（茶餐廳、便利店、冰室）做龍頭，升級先返嚟。</div>`; }
   if(mi!==0&&k.k!=='me'&&!(k.gid===myGid())){ const F=foeOf(v,k,true);
     h+=`<button class="btn" id="grab">搶龍頭 · 睇佢底細<small>${esc(k.n)} 血 ${F.hp}/${F.hm}${F.prot?' · 保護中':F.ko?' · 入咗院':''} · 打到佢冇血你就做龍頭</small></button>`;
-    if(B2()){ const ma=atkPow(), ok=ma>=F.def; h+=`<div class="rec"><div><b>${'★'.repeat(v.t)}${easyV(v)?'<i>入門</i>':v.t===1?'<i>易打</i>':''}</b><small>難度</small></div><div><b>${fmt(F.def)}</b><small>推薦攻擊</small></div><div><b class="${ok?'ok':'ng'}">${fmt(ma)} ${ok?'✓':'✗'}</b><small>你嘅攻擊</small></div></div>`; } }
+    if(B2()){ const ma=atkPow(), ok=ma>=F.def, npcK=k.k==='npc'; /* 12/7 老細：入門／易打只講電腦字頭；真人做龍頭就睇佢真實防守 */ h+=`<div class="rec"><div>${npcK?`<b>${'★'.repeat(v.t)}${easyV(v)?'<i>入門</i>':v.t===1?'<i>易打</i>':''}</b><small>電腦字頭難度</small>`:`<b>👤 真人</b><small>${esc(k.n)} 守緊</small>`}</div><div><b>${fmt(F.def)}</b><small>推薦攻擊</small></div><div><b class="${ok?'ok':'ng'}">${fmt(ma)} ${ok?'✓':'✗'}</b><small>你嘅攻擊</small></div></div>`; } }
   else if(mi!==0&&k.gid===myGid()) h+=`<div class="note">龍頭係同門兄弟 ${esc(k.n)}，唔搶得。</div>`;
   if(v.lm){ if(holdersDirty||now()-holdT>5000) computeHolders(); const hd=HOLD[v.dz]||{}, gb=hd.gb||gangBoard(v);
     h+=`<div class="sec">${esc(v.dz)}地標 · 字頭爭奪戰</div><div class="note">呢度係<b>${esc(v.dz)}嘅地標</b>。全字頭兄弟喺呢度嘅分數加埋計，最高分嘅字頭控制地標，做<b>${esc(v.dz)}區霸</b>，成區收入 +15%。</div>
