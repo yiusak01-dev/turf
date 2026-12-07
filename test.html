@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-HK">
 <head>
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex"><script>/* 試玩版同正式版同一個網址，要分開存檔：所有 localStorage／sessionStorage 鍵加 tst_，分頁頻道都分開 */(function(){ const P='tst_', S=Storage.prototype, g=S.getItem, s=S.setItem, r=S.removeItem; S.getItem=function(x){ return g.call(this,P+x); }; S.setItem=function(x,v){ return s.call(this,P+x,v); }; S.removeItem=function(x){ return r.call(this,P+x); }; if(window.BroadcastChannel){ const B=window.BroadcastChannel; window.BroadcastChannel=function(n){ return new B(P+n); }; } })();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#1d1a22">
