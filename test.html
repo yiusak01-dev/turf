@@ -2794,7 +2794,7 @@ function openVenue(v){ if(v.ty.safe) return openSchool(v);
     if(avgLv>=S.lv+5&&mi!==0) h+=`<div class="note" style="border:1px solid rgba(255,59,107,.6)"><b>呢度啲人好勁</b>：平均 Lv ${avgLv}，你得 Lv ${S.lv}。收爛數同打架好易輸。建議先去<b>一星舖頭</b>（茶餐廳、便利店、冰室）做龍頭，升級先返嚟。</div>`; }
   if(mi!==0&&k.k!=='me'&&!(k.gid===myGid())){ const F=foeOf(v,k,true);
     h+=`<button class="btn" id="grab">搶龍頭 · 睇佢底細<small>${esc(k.n)} 血 ${F.hp}/${F.hm}${F.prot?' · 保護中':F.ko?' · 入咗院':''} · 打到佢冇血你就做龍頭</small></button>`;
-    if(B2()){ const ma=atkPow(), ok=ma>=F.def; h+=`<div class="rec"><div><b>${'★'.repeat(v.t)}${easyV(v)?'<i>入門</i>':''}</b><small>難度</small></div><div><b>${fmt(F.def)}</b><small>推薦攻擊</small></div><div><b class="${ok?'ok':'ng'}">${fmt(ma)} ${ok?'✓':'✗'}</b><small>你嘅攻擊</small></div></div>`; } }
+    if(B2()){ const ma=atkPow(), ok=ma>=F.def; h+=`<div class="rec"><div><b>${'★'.repeat(v.t)}${easyV(v)?'<i>入門</i>':v.t===1?'<i>易打</i>':''}</b><small>難度</small></div><div><b>${fmt(F.def)}</b><small>推薦攻擊</small></div><div><b class="${ok?'ok':'ng'}">${fmt(ma)} ${ok?'✓':'✗'}</b><small>你嘅攻擊</small></div></div>`; } }
   else if(mi!==0&&k.gid===myGid()) h+=`<div class="note">龍頭係同門兄弟 ${esc(k.n)}，唔搶得。</div>`;
   if(v.lm){ if(holdersDirty||now()-holdT>5000) computeHolders(); const hd=HOLD[v.dz]||{}, gb=hd.gb||gangBoard(v);
     h+=`<div class="sec">${esc(v.dz)}地標 · 字頭爭奪戰</div><div class="note">呢度係<b>${esc(v.dz)}嘅地標</b>。全字頭兄弟喺呢度嘅分數加埋計，最高分嘅字頭控制地標，做<b>${esc(v.dz)}區霸</b>，成區收入 +15%。</div>
@@ -3141,7 +3141,8 @@ async function brawl(v,fid,inLine){
     btns.push({t:'收工',c:'ghost',f:()=>{ closeOv(); openVenue(v); }}); return btns; };
   brawlEnd(cls,txt,sum+lootTxt,mk());
 }
-function drinkHeal(heal){ S.bag[heal]--; S.hp=Math.min(hpMax(),S.hp+ITEMS[heal].hp); if(ITEMS[heal].st) S.st=Math.min(stMax(),S.st+ITEMS[heal].st); SFX.coin(); save(); hud(); }
+function drinkHeal(heal){ S.bag[heal]--; S.hp=Math.min(hpMax(),S.hp+ITEMS[heal].hp); if(ITEMS[heal].st) S.st=Math.min(stMax(),S.st+ITEMS[heal].st); SFX.coin(); save(); hud();
+  /* 12/7 ChatGPT 第三輪：打交畫面上面自己條血都要即刻更新 */ const bar=$('hbL'), hn=$('hnL'); if(bar&&hn){ const v=Math.round(S.hp), m=hpMax(), p=Math.round(100*v/m); bar.style.width=p+'%'; bar.className=hpCls(p); hn.textContent=`${v}/${m}`; } }
 
 /* ================= encounters & recruiting ================= */
 function openEnc(e){
@@ -3634,7 +3635,7 @@ function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; s
     btns.push({t:`${atPawn?'賣':'網上放售'} $${fmt(pr)}`,s:atPawn?'':ps?`喺 ${ps.n}（${kmTxt(dist(ps,P))}）賣有 $${fmt(Math.round(iVal(o)*.3))}`:'大押、金行、找換店賣價高啲',c:'ghost',f:()=>{ S.inv=S.inv.filter(x=>x!==o); S.cash+=pr; log(`賣咗 ${iName(o)}：$${fmt(pr)}`,{c:'buy'}); SFX.coin(); save(); closeOv(); openBag(); }}); }
   if(salvOK(o)){ const g=salvGain(o); btns.push({t:'分解',s:`$${fmt(g.cash)} · 強化粉 ${g.d}${g.es?` · 強化精華 ${g.es}`:''}（件裝備會冇咗）`,c:'ghost',f:()=>{ const b2=[{t:'確定分解',c:'red',f:()=>{ salvage([o]); closeOv(); openBag(); }},{t:'唔拆住',c:'ghost',f:()=>itemCard(o.id)}]; openOv(`<h2 style="font-size:19px">分解 ${esc(iName(o))}？</h2><div class="note">拆咗就冇返。得到 $${fmt(g.cash)}、強化粉 ${g.d}${g.es?`、強化精華 ${g.es}`:''}。</div>`+cardBtns(b2)); bindCard(b2); }}); }
   /* 12/7 老細：🔒 鎖住，一鍵分解、賣晒普通貨、背包滿自動賣都唔會郁佢 */
-  btns.push({t:o.lk?'🔓 解鎖':'🔒 鎖住',s:o.lk?'解鎖之後先可以賣同分解':'鎖住就唔會被賣、被分解，一鍵分解都唔會揀佢',c:'ghost',f:()=>{ if(o.lk) delete o.lk; else o.lk=1; save(); toast(o.lk?`鎖住咗 ${iName(o)}`:`解鎖咗 ${iName(o)}`); itemCard(o.id); }});
+  btns.push({t:o.lk?'🔓 解鎖':'🔒 鎖住',s:o.lk?'解鎖之後先可以賣同分解':'鎖住就唔會被賣、被分解，一鍵分解都唔會揀佢',c:'ghost',f:()=>{ if(o.lk) delete o.lk; else o.lk=1; save(); toast(o.lk?`鎖住咗 ${iName(o)}`:`解鎖咗 ${iName(o)}`); if(!sheet.hidden&&sheetKind==='bag') openBag(); itemCard(o.id); }});
   btns.push({t:'📖 喺圖鑑睇',c:'ghost',f:()=>codexItem(o.b)});
   btns.push({t:'返去',c:'ghost',f:()=>{ closeOv(); openBag(); }});
   const tl=[...lvB,...(enB?[enB]:[])];
@@ -3864,6 +3865,7 @@ function openTurf(){
      <button class="btn gold big" id="collect" ${tot<1?'disabled':''}>收數 · 實收 $${fmt(Math.floor(tot*(1-upkeepRate())))} 入銀行<small>儲咗 $${fmt(Math.floor(tot))}，扣 ${Math.round(upkeepRate()*100)}% 睇場費 · 最多儲 24 個鐘 · 龍頭有機會出貢品裝備</small></button>
      ${bossOf.size?`<button class="btn" id="vault" ${S.vault===today()?'disabled':''}>區霸寶庫 · 每日一個<small>${S.vault===today()?'今日領咗，聽日再嚟':`最少精良，四成機會稀有或以上${GST()&&!S.gang.solo?' · 開到嘅嘢入字頭倉庫':''}`}</small></button>`:''}
      ${list.length?`<div class="tctl"><div class="bf">${[['k',`龍頭 ${kings.length}`],['b',`上榜 ${list.length-kings.length}`],['r',`有危險 ${rk.length}`]].map(([k,n])=>`<button data-tt="${k}" aria-pressed="${turfTab===k}">${n}</button>`).join('')}</div><button class="bsrt" id="tSort">排序：${SN[turfSort]} ▾</button></div>
+     ${turfTab==='b'?`<div class="note" style="font-size:12px">頭 ${TOPN()} 名先有錢收${B2()?'：龍頭 100%、第 2 名 15%、第 3 名 10%、第 4–10 名 5%，第 11 名之後冇':'，名次越高收越多'}。</div>`:''}
      <div class="tlist">${rows||`<div class="note">${turfTab==='k'?'你而家未做任何龍頭。喺「上榜」揀個差少少分嘅地方去搶。':turfTab==='r'?'而家冇龍頭有危險。':'冇其他上咗榜嘅地方。'}</div>`}</div>
      <button class="btn alt" id="turfMap">喺地圖睇晒我嘅地盤</button>`
      :'<div class="note">你未喺任何地方有分。行去舖頭、大廈或者港鐵站，巡場、勒索、搞事就有分，入到龍虎榜頭 '+TOPN()+' 名每個鐘有錢收，第一名就係 龍頭。</div>'}`,'turf');
