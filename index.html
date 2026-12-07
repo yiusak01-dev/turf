@@ -144,10 +144,13 @@ input{user-select:text;-webkit-user-select:text}
 .sg7{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.sgd{position:relative;background:#1d1724;border:2px solid #3a3145;border-radius:14px;padding:8px 4px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}.sgd .dn{font-size:12px;color:var(--tx2);font-weight:700}.sgd img{width:44px;height:44px}.sgd small{font-size:12px;color:#cfc5db;line-height:1.25;font-weight:900}.sgd.done{opacity:.5}.sgd.done::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;font-size:34px;font-weight:900;color:#3ccf91;text-shadow:0 2px 6px #000}.sgd.today{border-color:#ffd23f;box-shadow:0 0 14px #ffd23f88;background:linear-gradient(#2a2210,#1d1724)}.sgd.today .dn{color:#ffd23f}.sgd.big{grid-column:span 2;border-color:#c77dff;background:linear-gradient(135deg,#2a1838,#1d1724)}.sgd.big img{width:52px;height:52px}
 .sgbase{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;background:#241d2c;border-radius:12px;padding:8px;margin-top:2px}
 .odds{display:grid;grid-template-columns:auto repeat(4,1fr);gap:3px;font-size:11.5px;margin-top:8px;text-align:center}.odds div{background:#1d1724;padding:4px 2px;border-radius:6px}.odds .h{background:none;color:var(--tx2);font-weight:700}
+.bxlist{display:grid;gap:5px;max-height:52vh;overflow:auto;margin:8px 0}.bxrow{display:flex;align-items:center;gap:8px;border:1px solid;border-radius:10px;padding:6px 10px;background:#161b20;font-size:14px}.bxrow img{width:34px;height:34px;object-fit:contain}.bxrow i{margin-left:auto;font-style:normal;color:var(--tx2)}
+.bq{display:grid;gap:6px;margin:8px 0}.bq label{display:flex;align-items:center;gap:10px;background:#161b20;border:1px solid #2a2f36;border-radius:10px;padding:10px 12px;font-size:15px}.bq input{width:20px;height:20px;accent-color:#f5bf49}.bq span{margin-left:auto;color:var(--tx2);font-size:13px}
 .salvtop{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.salvtop div{background:#1d1724;border:1px solid #3a3145;border-radius:14px;padding:10px;text-align:center}.salvtop b{display:block;font:400 26px var(--num);color:#ffd23f}.salvtop small{color:var(--tx2);font-size:12.5px}
 .mkst{display:flex;align-items:center;gap:10px;background:#1d1724;border:1px solid #3a3145;border-radius:14px;padding:8px 10px;margin-top:8px}.mkst img{width:40px;height:40px}.mkst>div{flex:1;min-width:0}.mkst small{display:block;color:var(--tx2);font-size:12px}.mkst b{font-size:15px}
 .slot .wlv{position:absolute;top:16px;right:3px;font:400 10px var(--num);color:#3bf0ff;text-shadow:0 1px 2px #000;font-style:normal}
 .wlb{background:rgba(0,0,0,.28);border:1px solid #3a3145;border-radius:14px;padding:10px 12px;font-size:13px}.wlb .wlh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.wlb .wlh b{font-size:15px}.wlb .wlh span{color:#3bf0ff;font:400 20px var(--num)}.wlb .wlh small{color:var(--tx2);font-size:12px}.wlb .hpb{margin:7px 0}.wlb .hpb i{background:#3bf0ff}.wlb .wlt{color:#cfc5db;line-height:1.6}.wlb .wlt span{color:var(--tx2);font-size:12px}
+.slot .ulk{position:absolute;bottom:3px;left:3px;font-style:normal;font-size:9px;font-weight:900;line-height:1;padding:2px 3px;border-radius:4px;background:#ffd36a;color:#1a1200}
 .slot .bdl{position:absolute;bottom:4px;right:3px;font-style:normal;font-size:10px;line-height:1;filter:drop-shadow(0 1px 1px #000)}
 .slot .eqd{position:absolute;top:2px;left:3px;font-style:normal;font-size:10px;font-weight:900;background:#ffd23f;color:#140f19;border-radius:5px;padding:0 3px}
 .slot .cnt{position:absolute;right:4px;bottom:2px;font:400 12px var(--num);color:#fff;text-shadow:0 1px 2px #000;font-style:normal}
@@ -327,7 +330,7 @@ html,body{background:#0f2a3c}
 .qm{all:unset;display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:rgba(59,240,255,.18);color:#3bf0ff;font:800 11px/1 var(--num,sans-serif);margin-left:5px;vertical-align:2px;cursor:pointer}
 #qtip{position:fixed;z-index:9999;max-width:min(300px,calc(100vw - 20px));background:#2a2433;border:1px solid #3bf0ff;color:#e8e0f0;border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.5;box-shadow:0 6px 24px rgba(0,0,0,.5)}#qtip b{display:block;color:#3bf0ff;margin-bottom:2px}
 .trdet{background:#161b20;border:1.5px solid;border-radius:12px;padding:9px 11px;margin-top:8px;font-size:13px;line-height:1.6}.trdet small{color:var(--tx2)}
-.odds{display:block;width:100%;grid-column:1/-1;flex:1 0 100%;box-sizing:border-box;margin:8px 0;text-align:left;font-size:12px}.odds summary{color:#3bf0ff;font-weight:900;cursor:pointer;text-align:center}.odds table{width:100%;border-collapse:collapse;margin-top:6px;font-size:11.5px}.odds th,.odds td{padding:4px 2px;text-align:center;border-bottom:1px solid #2a2f36}.odds td:first-child{text-align:left;white-space:nowrap}.odds ul{margin:6px 0 0;padding-left:18px;color:var(--tx2);line-height:1.5}
+.odds{display:block;width:100%;grid-column:1/-1;flex:none;box-sizing:border-box;margin:8px 0;text-align:left;font-size:12px}.odds summary{color:#3bf0ff;font-weight:900;cursor:pointer;text-align:center}.odds table{width:100%;border-collapse:collapse;margin-top:6px;font-size:11.5px}.odds th,.odds td{padding:4px 2px;text-align:center;border-bottom:1px solid #2a2f36}.odds td:first-child{text-align:left;white-space:nowrap}.odds ul{margin:6px 0 0;padding-left:18px;color:var(--tx2);line-height:1.5}
 .rec{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.rec div{background:#161b20;border:1px solid #2a2f36;border-radius:10px;padding:7px 4px;text-align:center}.rec b{display:block;font-size:15px;color:#F2E8D5}.rec b i{font-style:normal;font-size:10px;background:#3ccf91;color:#0b1a12;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:middle}.rec small{font-size:11px;color:var(--tx2)}.rec .ok{color:#3ccf91}.rec .ng{color:#ff7a9a}
 .egain{display:block;font-size:16px;color:#FFD36A;margin:3px 0}.egain span{color:#3ccf91}#enhS{white-space:pre-line}
 .avrow{display:flex;gap:10px;align-items:center}.avrow img{width:56px;height:56px;border-radius:14px;object-fit:cover;border:2px solid var(--gb,#806A46)}.avrow .btn{flex:1;margin:0}.avgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.avgrid button{padding:0;border:2px solid transparent;border-radius:14px;overflow:hidden;background:none;aspect-ratio:1}.avgrid button.on{border-color:#FFD36A;box-shadow:0 0 10px rgba(255,211,106,.5)}.avgrid img{width:100%;height:100%;object-fit:cover;display:block}
@@ -858,7 +861,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="df4a6efb3f";</script>
+<script>window.__BUILD="718207bb64";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=11d5a571"></script>
@@ -1245,7 +1248,7 @@ function upgradeTick(){ if(!S||!started||!S.upq||!S.upq.length||!ov.hidden||braw
 /* bag full: never throw away something good — sell whichever is worth less, the new piece or the cheapest spare in the bag */
 function giveItem(o){ S.newIt=(S.newIt||0)+1; if(ITEMS[o.b].s==='r') return addCar(o);
   if(S.inv.length>=invCap()&&holdItem(o)) return `${iName(o)}（背包滿咗，放咗入信箱）`;
-  if(S.inv.length>=invCap()){ const eq=new Set(Object.values(S.eq)); const spare=S.inv.filter(x=>!eq.has(x.id)).sort((a,b)=>iVal(a)-iVal(b))[0];
+  if(S.inv.length>=invCap()){ const eq=new Set(Object.values(S.eq)); const spare=S.inv.filter(x=>!eq.has(x.id)&&!x.lk).sort((a,b)=>iVal(a)-iVal(b))[0];
     if(!spare||iVal(spare)>=iVal(o)){ const cash=Math.round(iVal(o)*.3); S.cash+=cash; return `${iName(o)}（背包滿咗，自動賣咗 $${fmt(cash)}）`; }
     const cash=Math.round(iVal(spare)*.3); S.cash+=cash; S.inv=S.inv.filter(x=>x!==spare); const m=`背包滿咗：賣咗最唔值錢嘅 ${iName(spare)}（$${fmt(cash)}），留低 ${iName(o)}`; feed(m); log(m);
     o.nw=now(); S.inv.push(o); shoutLoot(o); noteUpgrade(o); return iName(o); }
@@ -1307,6 +1310,19 @@ setInterval(()=>{ if(!boxAsk||!S||!started||brawling||talking||!ov.hidden||!(S.b
   const bx=S.boxes[S.boxes.length-1], n=S.boxes.length;
   const b2=[{t:'即刻開',c:'gold',f:()=>openBox2(bx.t,bx)},{t:'擺入背包，遲啲先開',s:`背包「補給」行${n>1?`（而家有 ${n} 個箱）`:''}`,c:'ghost',f:closeOv}];
   openOv(`<h2 style="font-size:20px">跌咗個箱！</h2><div style="text-align:center">${boxBig(bx.b)}</div><div class="bxname" style="color:${BOXC[bx.b][1]}">${BOXI[bx.b]} ${BOXN[bx.b]}</div>${bx.why?`<div class="note" style="text-align:center;font-weight:900">${esc(bx.why)}</div>`:''}${bx.b<3?'<div class="note" style="text-align:center">開嗰陣有機會變色升級</div>':''}${!bx.sg&&!bx.qw?oddsHTML():''}`+cardBtns(b2)); bindCard(b2); },700);
+/* 12/7 老細：批量開箱。同一個一個開完全一樣（機率、保底、變色、食物、強化石），只係唔播動畫，開完出清單 */
+function openAllBoxes(){ const L=(S.boxes||[]).slice(); if(!L.length) return; const rows=[], food={}; let best=null;
+  for(const bx of L){ const i=S.boxes.indexOf(bx); if(i<0) continue; S.boxes.splice(i,1);
+    const d=bx.sg?signPull(bx.t):bx.t===4?superItem():dropGear(bx.t,bx.qw,bx.sl); if(!bx.sg&&(bx.t===2||bx.t===3)) stoneLuck('box'+bx.t);
+    const F=bx.sg?null:BOXFOOD[bx.t]; if(F){ const n=F.n[0]+(Math.random()<.5?F.n[1]-F.n[0]:0); for(let k=0;k<n;k++){ const c=F.k[rnd(F.k.length)]; S.bag[c]=(S.bag[c]||0)+1; food[c]=(food[c]||0)+1; } }
+    rows.push({bx,d}); if(d.o&&(!best||d.q>best.q||(d.q===best.q&&iVal(d.o)>iVal(best.o)))) best=d; }
+  save(); if(best&&best.q>=3) SFX.level(); else SFX.win&&SFX.win(); log(`一次開咗 ${rows.length} 個箱`);
+  rows.sort((a,b)=>b.d.q-a.d.q);
+  const h=`<button class="ovx" aria-label="關閉">✕</button><h2>📦 開咗 ${rows.length} 個箱</h2>
+    <div class="bxlist">${rows.map(({bx,d})=>{ const Q=QN[d.q], o=d.o; return `<div class="bxrow" ${o?`data-bxi="${o.id}"`:''} style="border-color:${Q.c}"><span>${BOXI[bx.t]}</span>${o?`<img src="${artURL(o.b)}" alt="">`:''}<b style="color:${Q.c}">${esc(o?iName(o):d.lab)}${o&&o.jp?' · 極品':''}${o&&!S.inv.includes(o)&&!(S.cars||[]).includes(o)?'<small style="color:var(--tx2)"> · 背包滿，入咗信箱</small>':''}</b>${o&&(S.inv.includes(o)||(S.cars||[]).includes(o))?'<i>›</i>':''}</div>`; }).join('')}</div>
+    ${Object.keys(food).length?`<div class="tsec" style="text-align:center">仲有</div><div class="bonus">${Object.entries(food).map(([c,n])=>`<span>${esc(ITEMS[c].n)} ×${n}</span>`).join('')}</div>`:''}
+    <button class="btn gold" id="bxAllOk" style="margin-top:10px">收低</button>`;
+  openOv(h); ov.querySelectorAll('[data-bxi]').forEach(e=>e.onclick=()=>{ if(inst(e.dataset.bxi)) itemCard(e.dataset.bxi); }); $('bxAllOk').onclick=()=>{ closeOv(); if(sheetKind==='bag') openBag(); }; }
 function openBox2(t,pick){ const L=S.boxes||[]; const i=pick?L.indexOf(pick):L.findIndex(x=>x.t===t); if(i<0){ closeOv(); return; } const bx=L[i]; const tok={};
   OPENING=tok; ov.classList.remove('bare'); ov.hidden=false;
   const show=h=>{ if(OPENING!==tok) return false; ov.innerHTML=`<div class="card bxcard ${bx.t===4?'bxfire':''}">${h}</div>`; return true; };
@@ -1680,7 +1696,7 @@ function salvGain(o){ let [d,es]=SALV[o.q]; if(o.jp){ d*=2; es*=2; }
   for(let l=0;l<(o.e||0);l++){ const [k,n]=enhNeed(l); if(k==='st1') d+=n*5; else if(k==='st2'){ es+=n*2.5; d+=n*10; } else es+=n*5; }
   d*=1+fx('salvp')/100;
   return {cash:Math.round(iVal(o)*.1),d:Math.floor(d),es:Math.floor(es),s3:ST3ON&&o.q===4&&o.jp?1:0}; }
-const salvOK=o=>!!o&&isGear(ITEMS[o.b].s)&&!ITEMS[o.b].god&&!o.gp&&!Object.values(S.eq).includes(o.id);
+const salvOK=o=>!!o&&!o.lk&&isGear(ITEMS[o.b].s)&&!ITEMS[o.b].god&&!o.gp&&!Object.values(S.eq).includes(o.id);
 function salvage(list){ let cash=0,d=0,es=0,s3=0,n=0; for(const o of list){ if(!salvOK(o)) continue; const g=salvGain(o); cash+=g.cash; d+=g.d; es+=g.es; s3+=g.s3; n++; }
   if(!n) return null; const ids=new Set(list.map(o=>o.id)); S.inv=S.inv.filter(o=>!ids.has(o.id)); S.cash+=cash; S.dust=(S.dust||0)+d; S.ess=(S.ess||0)+es; if(s3) S.bag.st3=(S.bag.st3||0)+s3; cnt('salv');
   const m=`分解咗 ${n} 件：$${fmt(cash)}、強化粉 ${d}${es?`、強化精華 ${es}`:''}${s3?`、彩虹石 ×${s3}`:''}`; toast(m); log(m); fxDirty(); save(); return {cash,d,es,n}; }
@@ -1688,6 +1704,19 @@ const STONEC={st1:{d:30,es:0,c:200}, /* 2026-12-01 user: 30 粉 per 強化石 (w
 /* batch salvage (用戶 2026-12-01: 可以批量分解？) — quick buttons by quality, or tick several by hand */
 const salvSel=new Set();
 const salvQuick=q=>S.inv.filter(o=>salvOK(o)&&o.q<=q&&!o.e&&!o.wl&&!o.jp);
+/* 12/7 老細：一鍵分解（按品質揀；用緊、鎖住、極品、強化過、升過級、神裝自動唔拆） */
+const bulkOK=o=>salvOK(o)&&!o.e&&!o.wl&&!o.jp;
+function salvBulk(){ const sel=salvBulk.sel||(salvBulk.sel=[1,1,1,0,0]); let sure=false;
+  const list=()=>S.inv.filter(o=>bulkOK(o)&&sel[o.q]);
+  const render=()=>{ const L=list(), g=salvSum(L), hi=L.filter(o=>o.q>=3).length, cnt=q=>S.inv.filter(o=>bulkOK(o)&&o.q===q).length;
+    openOv(`<button class="ovx" aria-label="關閉">✕</button><h2>⚡ 一鍵分解</h2><div class="note">揀要拆邊幾種品質。以下<b>一定唔會拆</b>：用緊、🔒 鎖住、極品、強化過、升過級、神裝。</div>
+      <div class="bq">${QN.map((q,i)=>`<label><input type="checkbox" data-bq="${i}" ${sel[i]?'checked':''}><b style="color:${q.c}">${q.n}</b><span>${cnt(i)} 件</span></label>`).join('')}</div>
+      <div class="note" style="text-align:center">會拆 <b>${L.length}</b> 件 · 得 <b>$${fmt(g.cash)}</b> · 強化粉 <b>${g.d}</b>${g.es?` · 強化精華 <b>${g.es}</b>`:''}</div>
+      <button class="btn ${hi&&sure?'red':'gold'}" id="bsGo" ${L.length?'':'disabled'}>${hi&&sure?`真係拆？入面有 ${hi} 件史詩／傳說`:`分解 ${L.length} 件`}</button><button class="btn ghost" id="bsNo">唔拆住</button>`);
+    ov.querySelectorAll('[data-bq]').forEach(c=>c.onchange=()=>{ sel[+c.dataset.bq]=c.checked?1:0; sure=false; render(); });
+    $('bsGo').onclick=()=>{ const L2=list(); if(!L2.length) return; if(L2.some(o=>o.q>=3)&&!sure){ sure=true; render(); return; } salvage(L2); salvSel.clear(); closeOv(); openBag('salv'); };
+    $('bsNo').onclick=closeOv; };
+  render(); }
 const salvSum=L=>L.reduce((a,o)=>{ const g=salvGain(o); a.cash+=g.cash; a.d+=g.d; a.es+=g.es; return a; },{cash:0,d:0,es:0});
 /* stones also drop now and then while playing (用戶: 跌出嚟先珍貴) — on their own, not stuffed into boxes */
 const STLUCK={job:[['st1',.03]],fight:[['st1',.04]],special:[['st1',.1],['st2',.05]],box2:[['st2',.03]],box3:[['st2',.06],...(ST3ON?[['st3',.01]]:[])]};
@@ -2761,7 +2790,7 @@ setInterval(()=>{ if(!S||sheet.hidden||sheetKind!=='venue'||!ov.hidden||brawling
 function openVenue(v){ if(v.ty.safe) return openSchool(v);
   const b=board(v), k=b[0]||NOKING, mi=b.findIndex(e=>e.k==='me'), inR=near(v), d_=dist(v,P), my=Math.round(S.pts[v.id]||0);
   const lines=v.stn?[...(LINEOF[v.id]||[])].join('、'):'';
-  const sub=`${esc(v.ty.n)} · ${esc(v.dz)}${lines?' · '+esc(lines):''}${B2()?' · '+'★'.repeat(v.t)+(easyV(v)?' 入門':''):v.t>=3?' · '+'★'.repeat(v.t-1):''}`;
+  const sub=`${esc(v.ty.n)} · ${esc(v.dz)}${lines?' · '+esc(lines):''}${B2()?' · '+'★'.repeat(v.t)+(easyV(v)&&k.k==='npc'?' 入門':''):v.t>=3?' · '+'★'.repeat(v.t-1):''}`;
   venueWatch.id=v.id; venueWatch.k=venueKey(v);
   let h=(v.ty.safe||v.stn)?'':inR?`<div class="vstat in">✅ <b>已到場</b> · 距離 ${Math.round(d_)} 米${S.trip?' · 搭車過嚟':' · 做嘢分數同錢 +50%'}</div>`:`<div class="vstat out">📍 距離 <b>${d_<1000?Math.round(d_)+' 米':(d_/1000).toFixed(1)+' 公里'}</b> · 行到 ${RANGE} 米內先做得嘢<small>行緊路會自動更新</small></div>`;
   h+=jailed()?`<div class="note" style="border:1px solid #ff3b6b"><b>你喺差館</b>：${mins(S.jail-now())} 分鐘後放出嚟。<button class="mini red" id="bail" style="margin-left:6px">保釋 $${fmt(bailFee())}</button></div>`:'';
@@ -2773,7 +2802,7 @@ function openVenue(v){ if(v.ty.safe) return openSchool(v);
     if(avgLv>=S.lv+5&&mi!==0) h+=`<div class="note" style="border:1px solid rgba(255,59,107,.6)"><b>呢度啲人好勁</b>：平均 Lv ${avgLv}，你得 Lv ${S.lv}。收爛數同打架好易輸。建議先去<b>一星舖頭</b>（茶餐廳、便利店、冰室）做龍頭，升級先返嚟。</div>`; }
   if(mi!==0&&k.k!=='me'&&!(k.gid===myGid())){ const F=foeOf(v,k,true);
     h+=`<button class="btn" id="grab">搶龍頭 · 睇佢底細<small>${esc(k.n)} 血 ${F.hp}/${F.hm}${F.prot?' · 保護中':F.ko?' · 入咗院':''} · 打到佢冇血你就做龍頭</small></button>`;
-    if(B2()){ const ma=atkPow(), ok=ma>=F.def; h+=`<div class="rec"><div><b>${'★'.repeat(v.t)}${easyV(v)?'<i>入門</i>':''}</b><small>難度</small></div><div><b>${fmt(F.def)}</b><small>推薦攻擊</small></div><div><b class="${ok?'ok':'ng'}">${fmt(ma)} ${ok?'✓':'✗'}</b><small>你嘅攻擊</small></div></div>`; } }
+    if(B2()){ const ma=atkPow(), ok=ma>=F.def, npcK=k.k==='npc'; /* 12/7 老細：入門／易打只講電腦字頭；真人做龍頭就睇佢真實防守 */ h+=`<div class="rec"><div>${npcK?`<b>${'★'.repeat(v.t)}${easyV(v)?'<i>入門</i>':v.t===1?'<i>易打</i>':''}</b><small>電腦字頭難度</small>`:`<b>👤 真人</b><small>${esc(k.n)} 守緊</small>`}</div><div><b>${fmt(F.def)}</b><small>推薦攻擊</small></div><div><b class="${ok?'ok':'ng'}">${fmt(ma)} ${ok?'✓':'✗'}</b><small>你嘅攻擊</small></div></div>`; } }
   else if(mi!==0&&k.gid===myGid()) h+=`<div class="note">龍頭係同門兄弟 ${esc(k.n)}，唔搶得。</div>`;
   if(v.lm){ if(holdersDirty||now()-holdT>5000) computeHolders(); const hd=HOLD[v.dz]||{}, gb=hd.gb||gangBoard(v);
     h+=`<div class="sec">${esc(v.dz)}地標 · 字頭爭奪戰</div><div class="note">呢度係<b>${esc(v.dz)}嘅地標</b>。全字頭兄弟喺呢度嘅分數加埋計，最高分嘅字頭控制地標，做<b>${esc(v.dz)}區霸</b>，成區收入 +15%。</div>
@@ -3120,7 +3149,8 @@ async function brawl(v,fid,inLine){
     btns.push({t:'收工',c:'ghost',f:()=>{ closeOv(); openVenue(v); }}); return btns; };
   brawlEnd(cls,txt,sum+lootTxt,mk());
 }
-function drinkHeal(heal){ S.bag[heal]--; S.hp=Math.min(hpMax(),S.hp+ITEMS[heal].hp); if(ITEMS[heal].st) S.st=Math.min(stMax(),S.st+ITEMS[heal].st); SFX.coin(); save(); hud(); }
+function drinkHeal(heal){ S.bag[heal]--; S.hp=Math.min(hpMax(),S.hp+ITEMS[heal].hp); if(ITEMS[heal].st) S.st=Math.min(stMax(),S.st+ITEMS[heal].st); SFX.coin(); save(); hud();
+  /* 12/7 ChatGPT 第三輪：打交畫面上面自己條血都要即刻更新 */ const bar=$('hbL'), hn=$('hnL'); if(bar&&hn){ const v=Math.round(S.hp), m=hpMax(), p=Math.round(100*v/m); bar.style.width=p+'%'; bar.className=hpCls(p); hn.textContent=`${v}/${m}`; } }
 
 /* ================= encounters & recruiting ================= */
 function openEnc(e){
@@ -3451,7 +3481,7 @@ function compareHTML(o){ const s=ITEMS[o.b].s, cur=eqItem(s); if(Object.values(S
 function tileHTML(o,opts){ opts=opts||{}; const c=QN[o.q].c, it=ITEMS[o.b], dp=o.dur!=null?Math.round(100*o.dur/o.dm):null;
   const ec=enhClass(o.e||0);
   return `<button class="slot ${o.q>=3?'glow':''} ${ec} ${o.jp?'jp':''} ${o.gp?'gp':''} ${opts.on?'on':''}" style="--qc:${c};--qb:${c}44" ${opts.attr||''} aria-label="${esc(iName(o))}">${(o.e||0)>=6?'<i class="ring2"></i><i class="emb a"></i><i class="emb b"></i><i class="emb c"></i>':''}
-    <img src="${artURL(o.b)}" alt="">${o.e?`<i class="enh">+${o.e}</i>`:''}${wlOK(o)&&wlOf(o)?`<i class="wlv">Lv${wlOf(o)}</i>`:''}${o.nw&&!opts.on?'<i class="nw">新</i>':''}${o.gp?'<i class="jpt gpt">神</i>':o.jp?'<i class="jpt">極</i>':''}${opts.on?'<i class="eqd">裝</i>':''}${o.eqd&&!o.bd?'<i class="bdl">🔒</i>':''}${!opts.on&&!opts.noCmp&&S?(u=>u>0?'<i class="upg">▲</i>':u<0?'<i class="upg dn">▼</i>':'')(upgradeOf(o)):''}
+    <img src="${artURL(o.b)}" alt="">${o.e?`<i class="enh">+${o.e}</i>`:''}${wlOK(o)&&wlOf(o)?`<i class="wlv">Lv${wlOf(o)}</i>`:''}${o.nw&&!opts.on?'<i class="nw">新</i>':''}${o.gp?'<i class="jpt gpt">神</i>':o.jp?'<i class="jpt">極</i>':''}${opts.on?'<i class="eqd">裝</i>':''}${o.eqd&&!o.bd?'<i class="bdl">🔒</i>':''}${o.lk?'<i class="ulk">鎖</i>':''}${!opts.on&&!opts.noCmp&&S?(u=>u>0?'<i class="upg">▲</i>':u<0?'<i class="upg dn">▼</i>':'')(upgradeOf(o)):''}
     ${dp!=null?`<b class="dur"><i style="width:${dp}%;background:${dp<25?'#ff3b6b':dp<50?'#ffd23f':'#3ccf91'}"></i></b>`:''}</button>`; }
 /* enhancement glow, four steps (2026-11-30): +3 quality-coloured, +5 brighter, +7 red, +9 rainbow — gear, tattoos and vehicles alike */
 /* 用戶 2026-12-01: +3–+4 lit up in the quality colour (着燈), +5 red ring (紅裝), +6 red ring plus a second ring of
@@ -3516,7 +3546,7 @@ function openBag(tab){ if(tab) bagTab=tab; if(bagTab==='craft') bagTab='salv'; i
     const byStat=(a,b)=>iStat(b)-iStat(a)||b.q-a.q, slotBest={w:SORTF.atk,a:byStat,h:byStat,p:byStat,f:byStat,arm:SORTF.def,j:(a,b)=>upgradeOf(b)-upgradeOf(a)||SORTF.q(a,b)};
     body+=`<div class="bctl"><div class="bf">${[['all','全部'],['w','武器'],['arm','防具'],['j','飾物']].map(([k,n])=>`<button data-flt="${k}" aria-pressed="${bagFilter===k}">${n}</button>`).join('')}</div><span class="cap">${S.inv.length}/${invCap()}</span><button class="bsrt" id="bSort">${bagFilter==='all'?`排序：${SN[srt]||'最新'}`:'最好排先'} ▾</button></div>`;
     const cons=Object.keys(ITEMS).filter(k=>(ITEMS[k].s==='c'||ITEMS[k].s==='tk'||ITEMS[k].s==='mt')&&S.bag[k]>0), bxs=BOXN.map((_,t)=>(S.boxes||[]).filter(b=>b.t===t).length);
-    if((cons.length||bxs.some(Boolean))&&bagFilter==='all') body+=`<div class="bsup"><b>補給</b>${bxs.map((n,t)=>n?`<button class="slot" style="--qc:${BOXC[t][0]};--qb:${BOXC[t][0]}33" data-box-open="${t}" aria-label="${BOXN[t]}"><img src="${boxURL(t)}" alt=""><i class="cnt">×${n}</i></button>`:'').join('')}${cons.map(k=>keyTile(k,{n:S.bag[k],c:ITEMS[k].s==='tk'?'#3bf0ff':ITEMS[k].s==='mt'?'#c77dff':'#3ccf91',attr:`data-use-open="${k}"`})).join('')}</div>${bxs.some(Boolean)?oddsHTML():''}`;
+    if((cons.length||bxs.some(Boolean))&&bagFilter==='all') body+=`<div class="bsup"><b>補給</b>${bxs.map((n,t)=>n?`<button class="slot" style="--qc:${BOXC[t][0]};--qb:${BOXC[t][0]}33" data-box-open="${t}" aria-label="${BOXN[t]}"><img src="${boxURL(t)}" alt=""><i class="cnt">×${n}</i></button>`:'').join('')}${cons.map(k=>keyTile(k,{n:S.bag[k],c:ITEMS[k].s==='tk'?'#3bf0ff':ITEMS[k].s==='mt'?'#c77dff':'#3ccf91',attr:`data-use-open="${k}"`})).join('')}</div>${(S.boxes||[]).length>1?`<button class="btn alt" id="openAll" style="margin:6px 0">📦 一次開晒 ${(S.boxes||[]).length} 個箱<small>唔睇動畫，開完一張清單列晒開到咩</small></button>`:''}${bxs.some(Boolean)?oddsHTML():''}`;
     if(bagFilter!=='all'&&bagFilter!=='arm'){ const cur=eqItem(bagFilter); body+=`<div class="note" style="font-size:12.5px;display:flex;align-items:center;gap:8px">${cur?`用緊：<b style="color:${QN[cur.q].c}">${esc(iName(cur))}</b> <button class="mini" data-it="${cur.id}">詳情</button>`:`${SLOTN[bagFilter]}格空咗，揀一件換上`}<button class="mini" data-flt="all" style="margin-left:auto">睇返全部</button></div>`; }
     const inF=o=>bagFilter==='all'||(bagFilter==='arm'?ARMS.includes(ITEMS[o.b].s):ITEMS[o.b].s===bagFilter);
     const gear=S.inv.filter(o=>!eqIds.has(o.id)&&inF(o)).sort(bagFilter==='all'?(SORTF[srt]||SORTF.new):(slotBest[bagFilter]||SORTF.def));
@@ -3538,7 +3568,8 @@ function openBag(tab){ if(tab) bagTab=tab; if(bagTab==='craft') bagTab='salv'; i
     body=`<div class="salvtop"><div><b>${S.dust||0}</b><small>強化粉</small></div><div><b>${S.ess||0}</b><small>強化精華</small></div></div>
       <div class="note">好裝備靠跌。唔要嘅裝備可以<b>分解</b>：得到少少錢同<b>強化粉</b>（史詩、傳說仲有<b>強化精華</b>），儲夠可以喺下面換強化石。每次強化用 1 粒：+1 至 +3 用<b>強化石</b>，+4 至 +6 用<b>高級強化石</b>，+7 至 +9 用<b>🌈 彩虹石</b>（強化上限 +9）。著緊同神裝唔拆得。</div>
       ${mk('st1')}${mk('st2')}
-      <div class="sec">撳嚟揀（可以揀幾件一齊拆）${salvSel.size?` · 已揀 ${salvSel.size} 件 <button class="mini" id="salvClr">清除</button>`:''}</div>${L.length?`<div class="inv">${L.map(o=>`<div class="selw ${salvSel.has(o.id)?'on':''}">${tileHTML(o,{noCmp:1,attr:`data-salv="${o.id}"`})}</div>`).join('')}</div>`:'<div class="note">冇裝備可以分解。</div>'}${salvSel.size?(g=>`<div class="salvbar"><span>已揀 ${salvSel.size} 件 · $${fmt(g.cash)} · 粉 ${g.d}${g.es?` · 精華 ${g.es}`:''}</span><button class="mini gold" id="salvGo">分解</button></div>`)(salvSum([...salvSel].map(id=>S.inv.find(o=>o.id===id)).filter(Boolean))):''}`;
+      <button class="btn gold" id="salvBulk" style="margin:8px 0">⚡ 一鍵分解<small>揀品質一次拆晒 · 用緊、鎖住、極品、強化過、升過級唔會拆</small></button>
+      <div class="sec">或者自己撳嚟揀（可以揀幾件一齊拆）${salvSel.size?` · 已揀 ${salvSel.size} 件 <button class="mini" id="salvClr">清除</button>`:''}</div>${L.length?`<div class="inv">${L.map(o=>`<div class="selw ${salvSel.has(o.id)?'on':''}">${tileHTML(o,{noCmp:1,attr:`data-salv="${o.id}"`})}</div>`).join('')}</div>`:'<div class="note">冇裝備可以分解。</div>'}${salvSel.size?(g=>`<div class="salvbar"><span>已揀 ${salvSel.size} 件 · $${fmt(g.cash)} · 粉 ${g.d}${g.es?` · 精華 ${g.es}`:''}</span><button class="mini gold" id="salvGo">分解</button></div>`)(salvSum([...salvSel].map(id=>S.inv.find(o=>o.id===id)).filter(Boolean))):''}`;
   }
   openSheet('bag',H('背包',`$${fmt(S.cash)}`),tabs+body,'bag:'+bagTab);
   on('[data-tab]',d=>openBag(d.tab));
@@ -3557,6 +3588,7 @@ function openBag(tab){ if(tab) bagTab=tab; if(bagTab==='craft') bagTab='salv'; i
   on('[data-mkst]',d=>{ const [k,n]=d.mkst.split(':'); makeStone(k,+n); openBag('salv'); });
   on('[data-salv]',d=>{ salvSel.has(d.salv)?salvSel.delete(d.salv):salvSel.add(d.salv); openBag('salv'); });
   if($('salvClr')) $('salvClr').onclick=()=>{ salvSel.clear(); openBag('salv'); };
+  if($('salvBulk')) $('salvBulk').onclick=salvBulk;
   if($('salvGo')) $('salvGo').onclick=()=>{ const L2=[...salvSel].map(id=>S.inv.find(o=>o.id===id)).filter(o=>o&&salvOK(o)), g=salvSum(L2), hi=L2.filter(o=>o.q>=3||o.e||o.wl||o.jp).length; const b2=[{t:`確定分解 ${L2.length} 件`,c:'red',f:()=>{ salvage(L2); salvSel.clear(); closeOv(); openBag('salv'); }},{t:'唔拆住',c:'ghost',f:closeOv}]; openOv(`<h2 style="font-size:19px">分解 ${L2.length} 件？</h2><div class="note">拆咗就冇返。得到 $${fmt(g.cash)}、強化粉 ${g.d}${g.es?`、強化精華 ${g.es}`:''}。${hi?`<br><b style="color:#ff7a9a">入面有 ${hi} 件史詩以上、升過級、強化過或者極品。</b>`:''}</div>`+cardBtns(b2)); bindCard(b2); };
   on('[data-sq]',d=>{ const L2=salvQuick(+d.sq), g=salvSum(L2); const b2=[{t:`分解晒 ${L2.length} 件`,c:'gold',f:()=>{ salvage(L2); salvSel.clear(); closeOv(); openBag('salv'); }},{t:'唔拆住',c:'ghost',f:closeOv}]; openOv(`<h2 style="font-size:19px">一鍵分解 ${L2.length} 件？</h2><div class="note">得到 $${fmt(g.cash)}、強化粉 ${g.d}。唔包用緊、升過級、強化過、極品。</div>`+cardBtns(b2)); bindCard(b2); });
 
@@ -3564,7 +3596,7 @@ function openBag(tab){ if(tab) bagTab=tab; if(bagTab==='craft') bagTab='salv'; i
     openOv(`<h2 style="font-size:19px">賣晒普通貨？</h2><div class="note">${js.map(o=>esc(iName(o))).join('、')}</div>`+cardBtns(b2)); bindCard(b2); };
   if($('bagFix')) $('bagFix').onclick=()=>{ const worn=['w','a'].map(eqItem).filter(o=>o&&o.dur!=null&&o.dur<o.dm); if(fixAll(worn,svcHere(FIXK)?1:2)) openBag(); };
   on('[data-use-open]',d=>ITEMS[d.useOpen].s==='tk'?shopCard(d.useOpen):ITEMS[d.useOpen].s==='mt'?matCard(d.useOpen):useCard(d.useOpen));
-  on('[data-box-open]',d=>openBox2(+d.boxOpen));
+  on('[data-box-open]',d=>openBox2(+d.boxOpen)); if($('openAll')) $('openAll').onclick=openAllBoxes;
   on('[data-tat-open]',d=>tatCard(d.tatOpen==='t2'?'t2':'t'));
   on('[data-car-open]',()=>carCard());
   on('[data-shop]',d=>shopCard(d.shop));
@@ -3576,7 +3608,7 @@ function cardBtns(list){ return `<div class="ibtns">${list.map((b,i)=>`<button c
 function bindCard(list){ ov.querySelectorAll('[data-cb]').forEach(el=>el.onclick=()=>list[+el.dataset.cb].f()); }
 /* spare 普通 pieces, except sets of 3 identical ones kept for crafting */
 /* v154: no crafting any more, so every spare 普通 counts (but not ones you have levelled or enhanced) */
-function junkList(){ const eq=new Set(Object.values(S.eq)); return S.inv.filter(o=>!eq.has(o.id)&&o.q===0&&!o.e&&!o.wl); }
+function junkList(){ const eq=new Set(Object.values(S.eq)); return S.inv.filter(o=>!eq.has(o.id)&&o.q===0&&!o.e&&!o.wl&&!o.lk); }
 function sellJunk(){ const js=junkList(); if(!js.length) return; const mul=svcHere(SELLK)?.3:.2; let cash=0; for(const o of js) cash+=Math.round(iVal(o)*mul);
   S.inv=S.inv.filter(o=>!js.includes(o)); S.cash+=cash; SFX.coin(); const m=`賣咗 ${js.length} 件普通貨，收 $${fmt(cash)}`; toast(m); log(m,{c:'buy'}); save(); openBag(); }
 function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; save(); } const it=ITEMS[o.b], Q=QN[o.q], s=it.s, on=Object.values(S.eq).includes(o.id), atPawn=svcHere(SELLK), atFix=svcHere(FIXK);
@@ -3606,9 +3638,12 @@ function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; s
   }
   { const fb=fixBtn([o],()=>itemCard(o.id)); if(fb) btns.splice(on?0:1,0,fb); }
   /* 2026-12-01: gear has its own level now (裝備等級, wlBox / wlBtns) instead of following yours */
-  if(!on){ const pr=Math.round(iVal(o)*(atPawn?.3:.2)), ps=svcNearest(SELLK);
+  if(!on&&o.lk) btns.push({t:'鎖住咗，唔賣得',s:'撳下面「解鎖」先賣得、分解得',c:'ghost',dis:true,f:()=>{}});
+  if(!on&&!o.lk){ const pr=Math.round(iVal(o)*(atPawn?.3:.2)), ps=svcNearest(SELLK);
     btns.push({t:`${atPawn?'賣':'網上放售'} $${fmt(pr)}`,s:atPawn?'':ps?`喺 ${ps.n}（${kmTxt(dist(ps,P))}）賣有 $${fmt(Math.round(iVal(o)*.3))}`:'大押、金行、找換店賣價高啲',c:'ghost',f:()=>{ S.inv=S.inv.filter(x=>x!==o); S.cash+=pr; log(`賣咗 ${iName(o)}：$${fmt(pr)}`,{c:'buy'}); SFX.coin(); save(); closeOv(); openBag(); }}); }
   if(salvOK(o)){ const g=salvGain(o); btns.push({t:'分解',s:`$${fmt(g.cash)} · 強化粉 ${g.d}${g.es?` · 強化精華 ${g.es}`:''}（件裝備會冇咗）`,c:'ghost',f:()=>{ const b2=[{t:'確定分解',c:'red',f:()=>{ salvage([o]); closeOv(); openBag(); }},{t:'唔拆住',c:'ghost',f:()=>itemCard(o.id)}]; openOv(`<h2 style="font-size:19px">分解 ${esc(iName(o))}？</h2><div class="note">拆咗就冇返。得到 $${fmt(g.cash)}、強化粉 ${g.d}${g.es?`、強化精華 ${g.es}`:''}。</div>`+cardBtns(b2)); bindCard(b2); }}); }
+  /* 12/7 老細：🔒 鎖住，一鍵分解、賣晒普通貨、背包滿自動賣都唔會郁佢 */
+  btns.push({t:o.lk?'🔓 解鎖':'🔒 鎖住',s:o.lk?'解鎖之後先可以賣同分解':'鎖住就唔會被賣、被分解，一鍵分解都唔會揀佢',c:'ghost',f:()=>{ if(o.lk) delete o.lk; else o.lk=1; save(); toast(o.lk?`鎖住咗 ${iName(o)}`:`解鎖咗 ${iName(o)}`); if(!sheet.hidden&&sheetKind==='bag') openBag(); itemCard(o.id); }});
   btns.push({t:'📖 喺圖鑑睇',c:'ghost',f:()=>codexItem(o.b)});
   btns.push({t:'返去',c:'ghost',f:()=>{ closeOv(); openBag(); }});
   const tl=[...lvB,...(enB?[enB]:[])];
@@ -3838,6 +3873,7 @@ function openTurf(){
      <button class="btn gold big" id="collect" ${tot<1?'disabled':''}>收數 · 實收 $${fmt(Math.floor(tot*(1-upkeepRate())))} 入銀行<small>儲咗 $${fmt(Math.floor(tot))}，扣 ${Math.round(upkeepRate()*100)}% 睇場費 · 最多儲 24 個鐘 · 龍頭有機會出貢品裝備</small></button>
      ${bossOf.size?`<button class="btn" id="vault" ${S.vault===today()?'disabled':''}>區霸寶庫 · 每日一個<small>${S.vault===today()?'今日領咗，聽日再嚟':`最少精良，四成機會稀有或以上${GST()&&!S.gang.solo?' · 開到嘅嘢入字頭倉庫':''}`}</small></button>`:''}
      ${list.length?`<div class="tctl"><div class="bf">${[['k',`龍頭 ${kings.length}`],['b',`上榜 ${list.length-kings.length}`],['r',`有危險 ${rk.length}`]].map(([k,n])=>`<button data-tt="${k}" aria-pressed="${turfTab===k}">${n}</button>`).join('')}</div><button class="bsrt" id="tSort">排序：${SN[turfSort]} ▾</button></div>
+     ${turfTab==='b'?`<div class="note" style="font-size:12px">頭 ${TOPN()} 名先有錢收${B2()?'：龍頭 100%、第 2 名 15%、第 3 名 10%、第 4–10 名 5%，第 11 名之後冇':'，名次越高收越多'}。</div>`:''}
      <div class="tlist">${rows||`<div class="note">${turfTab==='k'?'你而家未做任何龍頭。喺「上榜」揀個差少少分嘅地方去搶。':turfTab==='r'?'而家冇龍頭有危險。':'冇其他上咗榜嘅地方。'}</div>`}</div>
      <button class="btn alt" id="turfMap">喺地圖睇晒我嘅地盤</button>`
      :'<div class="note">你未喺任何地方有分。行去舖頭、大廈或者港鐵站，巡場、勒索、搞事就有分，入到龍虎榜頭 '+TOPN()+' 名每個鐘有錢收，第一名就係 龍頭。</div>'}`,'turf');
@@ -5197,6 +5233,7 @@ function showHelp(){
    ['gear','裝備',`
     <div class="note"><b>背包</b>：下面「背包」。撳件裝備會同你用緊嗰件比較，▲ 即係好啲。</div>
     <div class="note"><b>商店</b>：地圖右邊金色「商店」掣 →「黑市」：道具（強化石、高級強化石、防爆符、加成卡、車飛、背包格）、補給（跌打酒、凍檸茶、菠蘿油）、普通裝備同載具。</div>
+    <div class="note"><b>一鍵分解、鎖住、一次開晒</b>：分解頁「⚡ 一鍵分解」揀品質一次拆晒（用緊、鎖住、極品、強化過、升過級唔會拆）；想留低嘅裝備撳入去揀「🔒 鎖住」，就唔會被賣或者拆。背包補給有兩個箱以上，撳「📦 一次開晒」，唔睇動畫，開完出清單。</div>
     <div class="note"><b>分解</b>：背包 →「分解」，唔要嘅裝備拆做錢同強化粉（史詩、傳說仲有強化精華）。粉同精華儲夠，喺分解頁換強化石。好裝備靠跌，裝備本身唔可以合成。</div>
         <div class="note"><b>裝備等級</b>：武器、衫、頭、褲、鞋每件都有自己嘅等級，由 Lv 0 開始，撳件裝備就升得。每級個底 +4%，一定成功，只收錢。最高升到：普通 10、精良 15、稀有 20、史詩 25、傳說 30，極品多 5 級；唔可以高過你自己嘅等級。神裝（神品、專屬款）最高 Lv 40，唔受你等級限制。頭幾級好平，越後越貴。同強化 +0 至 +9 分開計。</div>
     <div class="note"><b>強化</b>：撳件裝備 →「強化」，+1 至 +9。<b>耐久要 100% 先強化得</b>，有損耗就先維修。每次用一粒石：+1 至 +3 用<b>強化石</b>，+4 至 +6 用<b>高級強化石</b>，+7 至 +9 用<b>🌈 彩虹石</b>（好難攞，成功機會好低）。+1 至 +3 失手冇損失；+4 至 +6 失手跌一級；+7 至 +9 失手都會跌一級，但最低跌返 +6。+4 起失手有機會<b>爆，永久冇咗</b>，用<b>防爆符</b>就唔會爆。紋身、載具都係用石，失手唔會爆。強化前張卡會寫成功之後加幾多。+3 起裝備框會發光（品質色），+6 轉紅色，+9 七彩。<br><b>石喺邊度攞</b>：強化石：分解、黑市、每日任務、做嘢打交有機會跌；高級強化石：分解史詩傳說、每週任務、懸紅、黑市（$5,000，每日 5 粒）；彩虹石：懸紅第 1 名、全港通緝、金箱（好少）。</div>
@@ -5288,7 +5325,7 @@ setInterval(()=>{ if(S&&started) hud(); },400);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ save(); cloudSave(true); } else if(S&&started){ pushPresence(true); setTimeout(()=>pushPresence(true),2500); } });
 
 cam.x=1800; cam.y=4600; cam.z=.06;
-window.__turf={_vet:()=>{ /* 試玩版：一鍵變 Lv15 老玩家（只限冇伺服器嘅 app.html／test 版用） */ if(WEB) return 'web'; S.lv=15; S.xp=0; S.cash=60000; S.bank=250000; S.hq=4; S.q=Math.min(QUESTS.length-1,12);
+window.__turf={_q:{any:e=>{ const v=anyPlace(e); return v?{t:v.t,n:v.n,stn:!!v.stn}:null; }},_vet:()=>{ /* 試玩版：一鍵變 Lv15 老玩家（只限冇伺服器嘅 app.html／test 版用） */ if(WEB) return 'web'; S.lv=15; S.xp=0; S.cash=60000; S.bank=250000; S.hq=4; S.q=Math.min(QUESTS.length-1,12);
   for(const sl of GSL){ const k=sl==='j'?'j4':(typeof sexKey==='function'?sexKey(topBase(sl,15)):topBase(sl,15)); if(!ITEMS[k]) continue; const o=mkItem(k,sl==='w'?3:2,true); o.e=sl==='w'?4:3; giveItem(o); equip(o); }
   for(let i=0;i<6;i++){ const sl=GSL[i%GSL.length]; const k=sl==='j'?'j1':(typeof sexKey==='function'?sexKey(topBase(sl,12)):topBase(sl,12)); if(ITEMS[k]) giveItem(mkItem(k,i%3,true)); }
   S.bag=Object.assign(S.bag||{},{st1:30,st2:8,st3:1,pf:2,tk1:5,tk2:2,c1:5,c5:2,c4:3,c7:2}); S.boxes=[{b:0,t:0},{b:1,t:1},{b:2,t:2},{b:3,t:3}];
