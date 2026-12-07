@@ -390,7 +390,7 @@ html,body{background:#0f2a3c}
 .bside{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;min-width:0}
 .bside .pic{position:relative;width:88px;height:88px}
 .bside .pic>img{width:88px;height:88px;border-radius:22px;display:block}
-.bside .pic>img.wpn{position:absolute;width:46px;height:46px;bottom:-10px;padding:5px 3px;box-sizing:border-box;border-radius:50%;background:#140f19;border:2px solid #3a3145;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
+.bside .pic>img.wpn{position:absolute;width:54px;height:54px;bottom:-12px;padding:4px;box-sizing:border-box;object-fit:contain;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2a2233,#0d0a12);border:2px solid #806A46;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
 .bside.L .pic>img.wpn{right:-16px}.bside.R .pic>img.wpn{left:-16px;transform:scaleX(-1)}
 .bside b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}
 .bside .hpn{font-family:var(--num);font-size:13px;color:var(--tx2)}
@@ -2874,7 +2874,7 @@ function openFoe(v,fid){
   let h=`<div class="foe"><div class="fp"><img src="${F.img}" alt=""><span class="flv">Lv ${F.lv}</span></div><div class="fi"><b>${esc(F.n)}${F.king?' <span class="kb">龍頭</span>':''}</b><small><i style="background:${okColor(F.c)}"></i>${esc(F.g)} · Lv ${F.lv} · #${i+1}</small>
     <div class="hpb big"><i class="${hpCls(hpP)}" style="width:${hpP}%"></i></div><small>血 ${F.hp}/${F.hm}${F.prot?' · 保護中':F.ko?' · 入咗院':F.hp<F.hm?' · 有傷在身':' · 全滿'}</small></div></div>
    <div class="kv4"><div><b>${F.atk}</b><small>攻擊</small></div><div><b>${F.def}</b><small>防守</small></div><div><b>${F.cn}</b><small>帶小弟${qm('小弟')}</small></div><div><b>${F.pts}</b><small>分數</small></div></div>
-   <div class="gear2"><div><img src="${wpnURL(F.w)}" alt=""><small>${esc(ITEMS[F.w].n)}<em>武器 · 攻 +${ITEMS[F.w].a}</em></small></div><div><span class="sw" style="background:${ITEMS[F.a].col}"></span><small>${esc(ITEMS[F.a].n)}<em>衫 · 守 +${ITEMS[F.a].d}</em></small></div></div>
+   <div class="gear2"><div><img src="${artURL(F.w)}" alt=""><small>${esc(ITEMS[F.w].n)}<em>武器 · 攻 +${ITEMS[F.w].a}</em></small></div><div><img src="${artURL(F.a)}" alt=""><small>${esc(ITEMS[F.a].n)}<em>衫 · 守 +${ITEMS[F.a].d}</em></small></div></div>
    ${F.k==='p'&&F.uid&&PL[F.uid]?'<button class="btn alt" id="fGear">睇佢全身裝備<small>品質、強化、特效、飾物、載具、紋身</small></button>':''}
    <div class="sec">你 vs 佢</div>
    <div class="cmp" style="font-size:12px"><span style="font-family:inherit;font-size:12px;color:var(--tx2)">你</span><b></b><span style="font-family:inherit;font-size:12px;color:var(--tx2)">佢</span></div>
@@ -3007,7 +3007,7 @@ function simFight(L,R,o){ let lh=L.hp, rh=R.hp, end='time'; const log=[]; const 
     if(lh<=0){ end='down'; break; } if(lh<bail){ end='flee'; break; } }
   return {log,end,lh,rh,dealt:R.hp-rh,taken:L.hp-lh}; }
 const WV={w10:'揸啤酒樽爆落去',w11:'揮縮骨遮',w12:'用士巴拿扑落去',w13:'甩單車鏈',w14:'甩出甩棍',w15:'揸菜刀斬落去',w16:'揮開山刀',w17:'拔武士刀斬落去',w18:'舉斧頭劈落去',w1:'用拖鞋摑落去',w2:'揮雞毛掃',w3:'舉摺凳扑落去',w4:'用鐵通扑落去',w5:'揮棒球棍',w6:'甩雙節棍',w7:'揸牛肉刀斬落去',w8:'揸西瓜刀斬落去',w9:'舞關刀劈落去'};
-function sideHTML(F,s){ const p=Math.round(100*F.hp/F.hm); return `<div class="bside ${s}"><div class="pic" id="pic${s}"><img src="${F.img}" alt=""><img class="wpn" id="wp${s}" src="${wpnURL(F.w)}" alt=""></div><b>${esc(F.n)}</b><div class="hpb big"><i id="hb${s}" class="${hpCls(p)}" style="width:${p}%"></i></div><span class="hpn" id="hn${s}">${F.hp}/${F.hm}</span></div>`; }
+function sideHTML(F,s){ const p=Math.round(100*F.hp/F.hm); return `<div class="bside ${s}"><div class="pic" id="pic${s}"><img src="${F.img}" alt=""><img class="wpn" id="wp${s}" src="${artURL(F.w)}" alt=""></div><b>${esc(F.n)}</b><div class="hpb big"><i id="hb${s}" class="${hpCls(p)}" style="width:${p}%"></i></div><span class="hpn" id="hn${s}">${F.hp}/${F.hm}</span></div>`; }
 function showBrawl(L,R,res,title){ return new Promise(done=>{
   openOv(`${title?`<h2 style="font-size:18px">${title}</h2>`:''}<div class="bt">${sideHTML(L,'L')}<span class="vsx">VS</span>${sideHTML(R,'R')}</div><div class="blog" id="blog"></div><div class="res" id="fRes">開打！</div><div id="bEnd" style="display:flex;flex-direction:column;gap:8px"></div>`,sceneURL('alley',rnd(6)));
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches; let k=0;
@@ -3151,7 +3151,7 @@ function openEnc(e){
   openSheet('enc',H(esc(c.n),`${RAR[c.r].n} · Lv ${c.lv} · 街頭人物`),
     `<div style="display:flex;gap:12px;align-items:center"><img src="${crewURL(c)}" alt="" style="width:80px;height:80px;border-radius:20px"><div class="note" style="flex:1">打贏佢有錢有經驗，仲可以派卡片收佢做小弟。</div></div>
      <div class="kv4"><div><b>${R_.atk}</b><small>佢攻擊</small></div><div><b>${R_.hm}</b><small>佢血</small></div><div><b>${Math.round(S.hp)}</b><small>你血</small></div><div><b>${atkPow()}</b><small>你攻擊</small></div></div>
-     <div class="gear2"><div><img src="${wpnURL(R_.w)}" alt=""><small>${esc(ITEMS[R_.w].n)}<em>佢嘅武器</em></small></div><div><img src="${wpnURL(S.gear.w)}" alt=""><small>${esc(W().n)}<em>你嘅武器</em></small></div></div>
+     <div class="gear2"><div><img src="${artURL(R_.w)}" alt=""><small>${esc(ITEMS[R_.w].n)}<em>佢嘅武器</em></small></div><div><img src="${artURL(S.gear.w)}" alt=""><small>${esc(W().n)}<em>你嘅武器</em></small></div></div>
      ${inR?`<button class="btn" id="fightE" ${fd?'disabled':''}>開打 · 1 體力${fd?`<small>${fd}</small>`:''}</button>`:`<div class="note">再行近啲先打得（${RANGE} 米內）。</div><button class="btn alt" id="goE">行過去</button>`}`);
   if($('fightE')) $('fightE').onclick=()=>fightEnc(e);
   if($('goE')) $('goE').onclick=()=>{ closeSheet(); walkTo(e.x+rr(-60,60),e.y+rr(-60,60)); };
@@ -3315,7 +3315,7 @@ $('privBtn').onclick=()=>{ if(S&&started) openPriv(); };
 let bagTab='gear';
 function itemRow(k,act,cur){ const it=ITEMS[k]; const e=0, st=it.s==='w'?`攻 +${it.a}`:ARMS.includes(it.s)?`守 +${it.d}${it.fx?' · '+Object.entries(it.fx).map(([x,y])=>fxStr(x,y)).join(' · '):''}`:it.s==='j'?Object.entries(it.fx).map(([x,y])=>fxStr(x,y)).join(' · '):it.s==='r'?`${it.ra?`攻 +${rStat(k,'ra')} · 守 +${rStat(k,'rd')}${renh(k)?` (+${renh(k)})`:''} · `:''}速度 ×${it.sp}${it.fd?` · 車費 -${Math.round(it.fd*100)}%`:''}${it.fly?' · 飛得過海':''}`:it.buff?'防守 +25%（24 小時）':[it.hp?`血 +${it.hp}`:'',it.en?`精力 +${it.en}`:'',it.st?`體力 +${it.st}`:''].filter(Boolean).join(' · ');
   const col=it.s==='a'?it.col:it.s==='w'?'#ff5a46':it.s==='r'?'#4aa8ff':'#3ccf91'; const light=it.s==='a'&&/^#[ef]/i.test(it.col);
-  return `<div class="card2 ${cur?'on':''}">${it.s==='w'?`<span class="gi" style="background:#140f19;border-color:#3a3145;padding:3px"><img src="${wpnURL(k)}" alt="" style="width:100%;height:100%;border-radius:0"></span>`:`<span class="gi" style="background:${col};color:${light?'#1d1a22':'#fff'}">${esc(it.n[0])}</span>`}<div class="t"><b>${esc(it.n)}</b><small>${st}${it.lv>1?` · Lv ${it.lv}`:''}</small></div>${act}</div>`; }
+  return `<div class="card2 ${cur?'on':''}">${it.s==='w'?`<span class="gi" style="background:#140f19;border-color:#3a3145;padding:3px"><img src="${artURL(k)}" alt="" style="width:100%;height:100%;border-radius:0"></span>`:`<span class="gi" style="background:${col};color:${light?'#1d1a22':'#fff'}">${esc(it.n[0])}</span>`}<div class="t"><b>${esc(it.n)}</b><small>${st}${it.lv>1?` · Lv ${it.lv}`:''}</small></div>${act}</div>`; }
 /* ===================== item art (vector, 64x64) ===================== */
 const ARTK='#1a1420';
 const A_ART={a1:['vest','#e9e4d8'],a10:['jacket','#2f6fb5',{zip:1,stripe:'#fff'}],a2:['tee','#d33b3b',{num:'7'}],a11:['tee','#2a2630',{print:'#ff3b6b'}],
