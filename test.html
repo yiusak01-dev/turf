@@ -141,6 +141,7 @@ input{user-select:text;-webkit-user-select:text}
 .sgbase{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;background:#241d2c;border-radius:12px;padding:8px;margin-top:2px}
 .odds{display:grid;grid-template-columns:auto repeat(4,1fr);gap:3px;font-size:11.5px;margin-top:8px;text-align:center}.odds div{background:#1d1724;padding:4px 2px;border-radius:6px}.odds .h{background:none;color:var(--tx2);font-weight:700}
 .bxlist{display:grid;gap:5px;max-height:52vh;overflow:auto;margin:8px 0}.bxrow{display:flex;align-items:center;gap:8px;border:1px solid;border-radius:10px;padding:6px 10px;background:#161b20;font-size:14px}.bxrow img{width:34px;height:34px;object-fit:contain}.bxrow i{margin-left:auto;font-style:normal;color:var(--tx2)}
+.bpg{display:flex;gap:6px;margin:6px 0}.bpg button{flex:1;border:1px solid #2a2f36;background:#161b20;color:#F2E8D5;border-radius:10px;padding:4px;font-family:inherit;font-weight:800;font-size:13px;line-height:1.2}.bpg button small{display:block;font-size:11px;font-weight:700;color:var(--tx2)}.bpg button[aria-pressed=true]{background:linear-gradient(180deg,#ffe6a0,#c78b23);color:#1a1200;border-color:#c78b23}.bpg button[aria-pressed=true] small{color:#3a2a00}
 .bq{display:grid;gap:6px;margin:8px 0}.bq label{display:flex;align-items:center;gap:10px;background:#161b20;border:1px solid #2a2f36;border-radius:10px;padding:10px 12px;font-size:15px}.bq input{width:20px;height:20px;accent-color:#f5bf49}.bq span{margin-left:auto;color:var(--tx2);font-size:13px}
 .salvtop{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.salvtop div{background:#1d1724;border:1px solid #3a3145;border-radius:14px;padding:10px;text-align:center}.salvtop b{display:block;font:400 26px var(--num);color:#ffd23f}.salvtop small{color:var(--tx2);font-size:12.5px}
 .mkst{display:flex;align-items:center;gap:10px;background:#1d1724;border:1px solid #3a3145;border-radius:14px;padding:8px 10px;margin-top:8px}.mkst img{width:40px;height:40px}.mkst>div{flex:1;min-width:0}.mkst small{display:block;color:var(--tx2);font-size:12px}.mkst b{font-size:15px}
@@ -3451,7 +3452,7 @@ function artURL(k){ if(ARTC[k]) return ARTC[k]; if(ARTKS.has('icons/'+k)) return
 /* 強化 fee (2026-11-29: was 0.4 × price × quality value × 1.75^level — nobody could afford it) */
 const enhCostI=o=>Math.round(Math.max(100,Math.max(60,ITEMS[o.b].p)*(1+.5*o.q)*.06)*Math.pow(1.6,o.e||0)*hq6d()); /* v154: half, stones carry the rest */
 /* ===== game-style bag: character with equipment slots + grid of item tiles; tap a tile for details ===== */
-let bagFilter='all';
+let bagPg=0, bagFilter='all';
 /* compare with what is worn in the same slot */
 function fxMap(o){ const m={}; if(o) for(const [k,v] of iFx(o)) m[k]=(m[k]||0)+v; return m; }
 function upgradeOf(o){ const s=ITEMS[o.b].s; if(!sexOK(o)) return 0; if(!isGear(s)||Object.values(S.eq).includes(o.id)) return 0; const cur=eqItem(s); if(!cur) return 1;
@@ -3546,7 +3547,10 @@ function openBag(tab){ if(tab) bagTab=tab; if(bagTab==='craft') bagTab='salv'; i
     if(bagFilter==='all'){ /* one grid, no pages: your pieces, free slots, then one row of locked slots to buy */
       const free=Math.max(0,invCap()-S.inv.length), lockN=invCap()<BAGMAX?Math.min(5,BAGMAX-invCap()):0, nxt=(S.bagX||0)+1;
       const L=tiles.concat(Array.from({length:free},()=>emptyTile()),Array.from({length:lockN},(_,i)=>i===0?`<button class="slot empty locked buy" data-unlock="1"><span>🔒</span><small>$${fmt(slotPrice(nxt))}</small></button>`:'<button class="slot empty locked" data-unlock="1"><span>🔒</span></button>'));
-      body+=`<div class="inv">${L.join('')}</div>`; }
+      /* 12/7 老細：開晒 90 格太長，分返每頁 30 格（背包一、二、三） */
+      const PG=30, np=Math.max(1,Math.ceil(L.length/PG)); if(bagPg>=np) bagPg=np-1;
+      if(np>1) body+=`<div class="bpg">${Array.from({length:np},(_,i)=>{ const used=Math.max(0,Math.min(PG,tiles.length-i*PG)); return `<button data-bpg="${i}" aria-pressed="${bagPg===i}">背包${'一二三四'[i]}<small>${used} 件</small></button>`; }).join('')}</div>`;
+      body+=`<div class="inv">${L.slice(bagPg*PG,bagPg*PG+PG).join('')}</div>`; }
     else { const cells=Math.max(10,Math.ceil((tiles.length+1)/5)*5);
       body+=`<div class="inv">${tiles.join('')}${Array.from({length:cells-tiles.length}).map(()=>emptyTile()).join('')}</div>`; }
     if(!tiles.length&&bagFilter!=='all') body+=`<div class="note">背包冇${SLOTN[bagFilter]||'防具'}。黑市有普通貨，靚貨要靠執。</div>`;
@@ -3588,7 +3592,7 @@ function openBag(tab){ if(tab) bagTab=tab; if(bagTab==='craft') bagTab='salv'; i
     openOv(`<h2 style="font-size:19px">賣晒普通貨？</h2><div class="note">${js.map(o=>esc(iName(o))).join('、')}</div>`+cardBtns(b2)); bindCard(b2); };
   if($('bagFix')) $('bagFix').onclick=()=>{ const worn=['w','a'].map(eqItem).filter(o=>o&&o.dur!=null&&o.dur<o.dm); if(fixAll(worn,svcHere(FIXK)?1:2)) openBag(); };
   on('[data-use-open]',d=>ITEMS[d.useOpen].s==='tk'?shopCard(d.useOpen):ITEMS[d.useOpen].s==='mt'?matCard(d.useOpen):useCard(d.useOpen));
-  on('[data-box-open]',d=>openBox2(+d.boxOpen)); if($('openAll')) $('openAll').onclick=openAllBoxes;
+  on('[data-bpg]',d=>{ bagPg=+d.bpg; openBag(); }); on('[data-box-open]',d=>openBox2(+d.boxOpen)); if($('openAll')) $('openAll').onclick=openAllBoxes;
   on('[data-tat-open]',d=>tatCard(d.tatOpen==='t2'?'t2':'t'));
   on('[data-car-open]',()=>carCard());
   on('[data-shop]',d=>shopCard(d.shop));
