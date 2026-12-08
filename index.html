@@ -864,7 +864,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="90165817ca";</script>
+<script>window.__BUILD="04ff732716";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=11d5a571"></script>
@@ -4988,7 +4988,15 @@ document.querySelectorAll('[data-art]').forEach(im=>{ im.src=artSrc(im.dataset.a
 $('findBtn').onclick=ready(openFind);
 $('shopBtn').onclick=ready(()=>openShop());
 $('tripPill').onclick=ready(()=>{ if(S.trip&&S.trip.fly) openFly(); else endTrip('提早返咗去自己位置'); });
-$('hospPill').onclick=ready(()=>{ const v=V.filter(v=>v.ty.heal).sort((a,b)=>dist(a,P)-dist(b,P))[0]; if(!v){ toast('附近冇跌打館'); return; } toast(`最近嘅「${v.n}」：撳「睇跌打」即刻出院（要畀錢、要行到去）`); gotoV(v); });
+/* 12/8 老細：出院唔一定要去跌打館（有啲人附近冇）。喺度叫醫生上門，同保釋一樣價；去跌打館照舊平好多 */
+const docFee=()=>bailFee();
+$('hospPill').onclick=ready(()=>{ if(jailed()){ payBail(); hud(); return; } if(!(S.hosp>now())) return; const v=V.filter(v=>v.ty.heal).sort((a,b)=>dist(a,P)-dist(b,P))[0], d=v?Math.round(dist(v,P)):0, f=docFee();
+  openOv(`<button class="ovx" aria-label="關閉">✕</button><h2>🏥 即刻出院</h2><div class="note">仲有 <b>${mmss(S.hosp-now())}</b> 自己出院。想即刻出院可以：</div>
+    <button class="btn gold" id="docHome" ${S.cash>=f?'':'disabled'}>叫醫生上門 · $${fmt(f)}<small>${S.cash>=f?'喺度即刻出院，血回滿':'身上錢唔夠，撳右上角個錢去銀行攞錢'}</small></button>
+    ${v?`<button class="btn alt" id="docGo">去「${esc(v.n)}」睇跌打 · $${fmt(healFee())}<small>${d<1000?d+' 米':(d/1000).toFixed(1)+' 公里'} · 平好多，但要行到去</small></button>`:''}
+    <button class="btn ghost" id="docNo">等佢自己出院</button>`);
+  $('docHome').onclick=()=>{ const f2=docFee(); if(S.cash<f2||!(S.hosp>now())) return; S.cash-=f2; S.hosp=0; S.hp=hpMax(); SFX.coin(); log(`叫醫生上門即刻出院，$${fmt(f2)}`); toast('醫生搞掂，出院喇！'); save(); hud(); closeOv(); };
+  if($('docGo')) $('docGo').onclick=()=>{ closeOv(); gotoV(v); }; $('docNo').onclick=closeOv; });
 $('gpsPill').onclick=()=>{ if(GPS.out&&GPS.fix&&!GPS.err&&!gpsStale()){ if(S&&started) openFly(); return; } restartGps(); gpsUI(); toast('重新定位緊…'); };
 $('tCrew').onclick=ready(openCrew); $('tTurf').onclick=ready(()=>openTurf()); $('tBag').onclick=ready(()=>openBag()); $('tGang').onclick=ready(openGang); $('tRank').onclick=ready(()=>openJh(jhTab==='miss'?'rank':undefined)); $('meBtn').onclick=ready(openMe); $('cashBtn').onclick=ready(openWallet);
 
@@ -5369,7 +5377,7 @@ function hud(){
     const pt=(v,m,per)=>v>=m?'已滿':`${ft((m-v)*per)}後回滿`;
     $('enT').textContent=pt(S.en,enMax(),ENSEC); $('stT').textContent=pt(S.st,stMax(),STSEC);
     $('hpT').textContent=S.hp>=hpMax()?'已滿':S.hosp>now()?`入院 ${mmss(S.hosp-now())}`:`${ft((hpMax()-S.hp)/(hpMax()*HPREG)*60)}後回滿`; }
-  /* 12/8 老細：入咗院要見到幾時出院 */ { const hp_=$('hospPill'); if(S.hosp>now()){ hp_.hidden=false; hp_.innerHTML=`<b>院</b><span>入咗院 · 仲有 ${mmss(S.hosp-now())} 出院</span><i>即刻出院</i>`; } else hp_.hidden=true; }
+  /* 12/8 老細：入咗院要見到幾時出院 */ { const hp_=$('hospPill'); if(jailed()){ hp_.hidden=false; hp_.innerHTML=`<b>差</b><span>喺差館 · 仲有 ${mmss(S.jail-now())} 放出嚟</span><i>保釋 $${fmt(bailFee())}</i>`; } else if(S.hosp>now()){ hp_.hidden=false; hp_.innerHTML=`<b>院</b><span>入咗院 · 仲有 ${mmss(S.hosp-now())} 出院</span><i>即刻出院</i>`; } else hp_.hidden=true; }
   { const tp=$('tripPill'); if(S.trip){ tp.hidden=false; tp.innerHTML=S.trip.fly?`<b>機</b><span>喺香港 · 仲有 ${dhm(S.trip.until-now())} 就要返屋企</span><i>詳情</i>`:`<b>車</b><span>喺${esc(S.trip.to||'外面')} · 仲有 ${mmss(S.trip.until-now())} 就要返</span><i>返去</i>`; } else tp.hidden=true; } questTick(); pumpTalk();
 }
 setInterval(()=>{ if(S&&started) hud(); },400);
