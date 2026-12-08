@@ -142,6 +142,7 @@ input{user-select:text;-webkit-user-select:text}
 .odds{display:grid;grid-template-columns:auto repeat(4,1fr);gap:3px;font-size:11.5px;margin-top:8px;text-align:center}.odds div{background:#1d1724;padding:4px 2px;border-radius:6px}.odds .h{background:none;color:var(--tx2);font-weight:700}
 .bxlist{display:grid;gap:5px;max-height:52vh;overflow:auto;margin:8px 0}.bxrow{display:flex;align-items:center;gap:8px;border:1px solid;border-radius:10px;padding:6px 10px;background:#161b20;font-size:14px}.bxrow img{width:34px;height:34px;object-fit:contain}.bxrow i{margin-left:auto;font-style:normal;color:var(--tx2)}
 .bpg{display:flex;gap:6px;margin:6px 0}.bpg button{flex:1;border:1px solid #2a2f36;background:#161b20;color:#F2E8D5;border-radius:10px;padding:4px;font-family:inherit;font-weight:800;font-size:13px;line-height:1.2}.bpg button small{display:block;font-size:11px;font-weight:700;color:var(--tx2)}.bpg button[aria-pressed=true]{background:linear-gradient(180deg,#ffe6a0,#c78b23);color:#1a1200;border-color:#c78b23}.bpg button[aria-pressed=true] small{color:#3a2a00}
+.quest.trip.hospp{border-color:rgba(255,122,154,.8);background:linear-gradient(90deg,rgba(60,15,28,.95),rgba(19,15,24,.95));box-shadow:0 0 14px rgba(255,59,107,.25)}.quest.trip.hospp b{color:#ff7a9a}.quest.trip.hospp i{color:#ffd36a}
 .bq{display:grid;gap:6px;margin:8px 0}.bq label{display:flex;align-items:center;gap:10px;background:#161b20;border:1px solid #2a2f36;border-radius:10px;padding:10px 12px;font-size:15px}.bq input{width:20px;height:20px;accent-color:#f5bf49}.bq span{margin-left:auto;color:var(--tx2);font-size:13px}
 .salvtop{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.salvtop div{background:#1d1724;border:1px solid #3a3145;border-radius:14px;padding:10px;text-align:center}.salvtop b{display:block;font:400 26px var(--num);color:#ffd23f}.salvtop small{color:var(--tx2);font-size:12.5px}
 .mkst{display:flex;align-items:center;gap:10px;background:#1d1724;border:1px solid #3a3145;border-radius:14px;padding:8px 10px;margin-top:8px}.mkst img{width:40px;height:40px}.mkst>div{flex:1;min-width:0}.mkst small{display:block;color:var(--tx2);font-size:12px}.mkst b{font-size:15px}
@@ -826,6 +827,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
   <div class="feed" id="feed">歡迎嚟到香港</div>
   <button class="quest" id="quest" hidden></button>
   <button class="quest trip" id="tripPill" hidden></button>
+  <button class="quest trip hospp" id="hospPill" hidden></button>
   <button class="quest trip" id="gpsPill" hidden></button>
   <button class="quest want" id="wantPill" hidden></button>
   <button class="quest upd" id="updPill" hidden><b>新</b><span>有新版本，撳一下更新</span><i>更新</i></button>
@@ -1061,7 +1063,7 @@ function gearFor(lv,s){ let best=s+'1', bl=-1; for(const [k,it] of Object.entrie
 const QN=[{n:'普通',c:'#c9c4bd',m:1,dm:100,v:1,fx:0},{n:'精良',c:'#3ccf91',m:1.3,dm:120,v:2,fx:1},{n:'稀有',c:'#3b93f0',m:1.7,dm:140,v:4,fx:2},{n:'史詩',c:'#c77dff',m:2.3,dm:170,v:8,fx:3},{n:'傳說',c:'#f0a020',m:3.1,dm:200,v:16,fx:3}];
 /* no lifesteal / regen / reflect: they'd make people too hard to wear down in 車輪戰 */
 const VFXR={tkd:[3,8],cargo:[5,15],dmg:[4,10],walk:[10,30]};
-const FXN={tkd:'買車飛平',crit:'爆擊率',dmg:'出拳傷害',inc:'收數',rob:'大茶飯成功率',luck:'執寶運',xp:'經驗',atkp:'攻擊',defp:'防守',combo:'連擊率',safe:'被拉機會',en:'精力上限',st:'體力上限',cargo:'送貨收入',pierce:'破甲',walk:'散步圈'};
+const FXN={tkd:'買車飛平',crit:'爆擊率',dmg:'額外傷害',inc:'收數',rob:'大茶飯成功率',luck:'執寶運',xp:'經驗',atkp:'攻擊',defp:'防守',combo:'連擊率',safe:'被拉機會',en:'精力上限',st:'體力上限',cargo:'送貨收入',pierce:'破甲',walk:'散步圈'};
 const FXFLAT={en:1,st:1,walk:1};
 const fxStr=(k,v)=>k==='walk'?`散步圈 ${v<0?'−'+(-v):'+'+v} 米`:`${FXN[k]} ${k==='safe'?'−':v<0?'−':'+'}${Math.abs(v)}${FXFLAT[k]?'':'%'}`;
 /* one plain line per bonus, shown on the item card so nobody has to guess */
@@ -2635,7 +2637,8 @@ function drawPeers(){
     const ride=ITEMS[pr.r]&&ITEMS[pr.r].s==='r'?pr.r:'r0', mk=drawMarker(x,y-14,{im,ride,ang:pd.ang,moving:!pr.stale&&now()-pd.mt<6000,t:performance.now(),size:s,ring:pr.gl?'#ffd23f':mate?'#3ccf91':'#fff',glow:!!pr.gl,alpha:pr.stale?.45:1}), ly=y-s-5-mk.top+y-14;
     ctx.globalAlpha=pr.stale?.45:1;
     ctx.font='900 11.5px "Noto Sans HK",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.lineWidth=4; ctx.strokeStyle='rgba(10,8,14,.92)';
-    const label=(str(pr.nm,10)||'玩家')+(pr.stale?` · ${Math.max(1,Math.round(pr.stale/60000))}分鐘前`:' Lv'+Math.round(num(pr.lv,1,40))); ctx.strokeText(label,x,mk.top); ctx.fillStyle=mate?'#3ccf91':'#f3ece0'; ctx.fillText(label,x,mk.top);
+    const pst=!pr.stale&&(pr.by||pr.uid)&&PL[pr.by||pr.uid]?pState(pr.by||pr.uid):null, hos=pst&&pst.hosp>now(), prt=pst&&!hos&&pst.pe>now();
+    const label=(hos?'🏥 ':prt?'🛡 ':'')+(str(pr.nm,10)||'玩家')+(pr.stale?` · ${Math.max(1,Math.round(pr.stale/60000))}分鐘前`:' Lv'+Math.round(num(pr.lv,1,40))); ctx.strokeText(label,x,mk.top); ctx.fillStyle=mate?'#3ccf91':'#f3ece0'; ctx.fillText(label,x,mk.top);
     const tt=!pr.stale&&ttlOf(pr.tt,pr.gid,pr.by||pr.uid||''); if(tt){ const tl=`${tt.ic} ${tt.n}`; ctx.font='900 10.5px "Noto Sans HK",sans-serif'; ctx.strokeText(tl,x,mk.top-14); ctx.fillStyle=TTLC[tt.k]; ctx.fillText(tl,x,mk.top-14); }
     ctx.globalAlpha=1; }
 }
@@ -3198,24 +3201,63 @@ function openPeer(pr){
        ${fid?`<button class="btn alt" id="pDm">私訊 ${esc(str(pr.nm,16))}</button>`:''}`);
     if($('pDm')) $('pDm').onclick=()=>openDM(fid); return; }
   const lv=Math.round(num(pr.lv,1,40)), mate=!!pr.gid&&pr.gid===myGid(), inR=Math.hypot(pr.x-P.x,pr.y-P.y)<RANGE, dp=Math.round(num(pr.d,1,1e5)), fd=fightDisabled();
-  const cd=((S.pvpCd||{})[pr.u]||0)-now();
+  const pid=pr.by||pr.uid, pst=pid&&PL[pid]?pState(pid):null, hos=pst&&pst.hosp>now(), prt=pst&&!hos&&pst.pe>now(), php=pst?Math.round(pst.hm*(1-pst.f)):hmOf(lv), phm=pst?pst.hm:hmOf(lv), ptv=pid?peerTurfNear(pid):null;
   openSheet('peer',H(esc(str(pr.nm,16)||'玩家'),`${ttlTag(ttlOf(pr.tt,pr.gid,pr.by||pr.uid||''),1)} ${pr.gid&&!isSolo(pr.gid)?`${esc(str(pr.g,16))} · `:''}Lv ${lv}`,`<img src="${peerURL(pr)}" alt="" style="width:46px;height:46px;border-radius:13px;flex:none">`),
     mate?`<div class="note"><b>同門兄弟。</b>一齊出去搶地盤啦，喺字頭度可以傾偈。</div>`:
-    `${pr.fz?'<div class="note">陌生人只會顯示大概位置（300 米範圍內），佢唔一定喺呢個點。</div>':''}<div class="kv"><div><b>${dp}</b><small>佢嘅防守</small></div><div><b>${atkPow()}</b><small>你嘅攻擊</small></div><div><b>${defPow()}</b><small>你嘅防守</small></div></div>
+    `${pr.fz?'<div class="note">陌生人只會顯示大概位置（300 米範圍內），佢唔一定喺呢個點。</div>':''}<div class="kv"><div><b>${hos?'🏥':php+'/'+phm}</b><small>佢嘅血</small></div><div><b>${dp}</b><small>佢嘅防守</small></div><div><b>${atkPow()}</b><small>你嘅攻擊</small></div></div>${hos?`<div class="note" style="border-color:#ff7a9a"><b>🏥 入咗院</b>，${mins(pst.hosp-now())} 分鐘後出院；出院後仲有 15 分鐘保護。</div>`:prt?`<div class="note" style="border-color:#3bf0ff"><b>🛡 保護中</b>：佢啱啱畀人打入院，${mins(pst.pe-now())} 分鐘後先打得（佢自己出手就冇咗保護）。</div>`:''}
      ${(pr.by||pr.uid)&&PL[pr.by||pr.uid]?'<button class="btn alt" id="pGear">睇佢身上裝備</button>':''}
-     <div class="note">喺地圖上挑機唔會搶到地方分數（要喺地方龍虎榜度打先有分）。打贏有錢、經驗同聲望，佢身上啲錢會畀你搶走少少（最多一成）。</div>
-     ${inR?`<button class="btn" id="pvp" ${fd||cd>0?'disabled':''}>挑機 · 1 體力${fd?`<small>${fd}</small>`:cd>0?`<small>${mins(cd)} 分鐘後先可以再搵佢</small>`:''}</button>`:`<div class="note">要行到 ${RANGE} 米內先挑得機。</div><button class="btn alt" id="goP">行過去</button>`}`);
-  if($('pvp')) $('pvp').onclick=()=>pvp(pr,dp);
+     <div class="note">同搶地盤一樣：佢得一條血，傷會留喺佢身上（每分鐘回 2%），可以連住打。${ptv?`你身處佢嘅地盤 <b>${esc(ptv.v.n)}</b>（佢 ${fmt(ptv.pts)} 分），打贏就搶呢度嘅分，打到佢入院有機會搶埋龍頭。`:'附近冇佢嘅地盤：打贏搶少少錢同經驗，唔會搶到分。'}</div>
+     ${inR?`<button class="btn" id="pvp" ${fd||hos||prt?'disabled':''}>挑機 · 1 體力${fd?`<small>${fd}</small>`:hos?'<small>佢入咗院</small>':prt?'<small>佢受緊保護</small>':''}</button>`:`<div class="note">要行到 ${RANGE} 米內先挑得機。</div><button class="btn alt" id="goP">行過去</button>`}`);
+  if($('pvp')) $('pvp').onclick=()=>pvp(pr);
   { const pid=pr.by||pr.uid; if(pid&&PL[pid]&&$('pGear')) $('pGear').onclick=()=>gearCard(pid); }
   if($('goP')) $('goP').onclick=()=>{ closeSheet(); walkTo(pr.x+rr(-50,50),pr.y+rr(-50,50)); };
 }
-async function pvp(pr,dp){
-  if(fightDisabled()||wantOnly()){ if(wantOnly()) toast('坐緊免費車，只可以打全港通緝'); return; } S.st-=1; closeSheet(); S.pvpCd=S.pvpCd||{}; S.pvpCd[pr.u]=now()+5*60000;
-  const {win,dmg}=await quickFight(peerFoe(pr));
-  if(!win){ injure(1,3); feed(`挑 ${str(pr.nm,16)} 唔過，-${dmg} 血`); checkHosp(); save(); return; }
-  const lv=Math.round(num(pr.lv,1,40)), cash=Math.round(rr(15,30)+5*lv); S.cash+=cash; S.stats.pvp++; S.rep++; gainXP(fightXP(lv,1.5));
-  feed(`打贏 ${str(pr.nm,16)}，+$${cash}`); log(`喺街打贏 ${str(pr.nm,16)}`); save();
-  if(pr.by) recordHit(pr.by,50+10*S.lv,'',0);
+/* 12/8 老細：地圖挑機同搶地盤用同一條血（pState）。入院、15 分鐘保護一樣計；冇 5 分鐘冷卻，可以連住打。
+   喺佢地盤附近（行到範圍內、佢有分）打，就當喺嗰間打：搶分、打入院搶龍頭，同龍虎榜一樣。 */
+function peerTurfNear(uid){ let best=null; for(const v of venuesNear(P.x,P.y,RANGE)){ if(v.ty.safe||!near(v)) continue; const e=board(v).find(x=>x.k==='p'&&x.uid===uid); if(e&&(!best||e.pts>best.pts)) best={v,pts:e.pts,king:board(v)[0]===e}; } return best; }
+/* 12/8 老細：幾個人同時打同一個真人，要排隊，等前一個人打完、傷害同步咗先開打，唔會個個都當佢滿血。
+   喺佢地盤：同龍虎榜打佢嘅人排同一條隊（同一間房、同一個 key）；街上：用佢身邊最近嗰間舖嘅房。 */
+async function lineUp(v,key,nm){ const r=await vroom(v); if(!r) return true; const myAt=now(); queued={key,cancel:false}; vpres({k:key,st:'q',at:myAt}); await sleep(450); let waited=false, freeAt=0;
+  for(;;){ if(!queued||queued.cancel){ vpres({}); queued=null; closeOv(); return false; }
+    const L=lineInfo(key,myAt);
+    if(!L.f&&!L.ahead.length){ if(!waited) break; if(!freeAt) freeAt=now(); if(now()-freeAt>900) break; } else { waited=true; freeAt=0; }
+    const html=`<h2 style="font-size:19px">排隊打 ${esc(nm)}</h2><div class="bsum">${L.f?`<b>${esc(L.f.nm)}</b> 打緊佢…`:'對面啱啱打完，等佢啲傷計埋先…'}${L.ahead.length?`<br>你前面仲有 <b>${L.ahead.length} 個人</b>：${L.ahead.slice(0,3).map(x=>esc(x.nm)).join('、')}`:'<br>下一個就係你'}</div><button class="btn ghost" id="qX">唔等喇</button>`;
+    if(!$('qX')) openOv(html); else { const c=ov.querySelector('.card'); if(c) c.innerHTML=html; } $('qX').onclick=()=>{ if(queued) queued.cancel=true; };
+    if(now()-myAt>120000){ vpres({}); queued=null; closeOv(); toast('等太耐，下次再嚟'); return false; }
+    await sleep(400); }
+  queued=null; if(!ov.hidden&&$('qX')) closeOv(); vpres({k:key,st:'f',at:myAt,until:now()+15000});
+  try{ if(window.__shimReload) await window.__shimReload('blows'); }catch(e){} rebuildBlows(); return true; }
+async function pvp(pr){
+  if(fightDisabled()||wantOnly()){ if(wantOnly()) toast('坐緊免費車，只可以打全港通緝'); return; }
+  const uid=pr.by||pr.uid, nm=str(pr.nm,16)||'玩家', st=uid&&PL[uid]?pState(uid):null;
+  if(st&&st.hosp>now()){ toast(`${nm} 入咗院，${mins(st.hosp-now())} 分鐘後出院`); return; }
+  if(st&&st.pe>now()){ toast(`${nm} 受緊保護，${mins(st.pe-now())} 分鐘後先打得`); return; }
+  if(brawling||queued) return; const tv=uid?peerTurfNear(uid):null;
+  const rv=tv?tv.v:venuesNear(pr.x,pr.y,400).sort((a,b)=>Math.hypot(a.x-pr.x,a.y-pr.y)-Math.hypot(b.x-pr.x,b.y-pr.y))[0];
+  if(uid&&rv){ closeSheet(); if(!await lineUp(rv,'p:'+uid,nm)) return; }
+  const st2=uid&&PL[uid]?pState(uid):null; /* 排完隊再睇一次：可能前面嘅人已經打咗佢入院 */
+  if(st2&&st2.hosp>now()){ vpres({}); toast(`${nm} 啱啱畀人打咗入院`); return; }
+  if(st2&&st2.pe>now()){ vpres({}); toast(`${nm} 受緊保護`); return; }
+  const F=peerFoe(pr); if(st2){ F.hm=st2.hm; F.hp=Math.max(1,Math.round(st2.hm*(1-st2.f))); }
+  brawling=true; S.st-=1; closeSheet(); const L=meFighter();
+  const res=simFight(L,F,{ex:3,kL:.14,kR:.09,flee:.15});
+  await showBrawl(L,F,res,tv?`喺 ${esc(tv.v.n)} 挑 ${esc(nm)}`:`喺街挑 ${esc(nm)}`);
+  S.hp=Math.max(0,res.lh); wear('w',1); if(res.taken>0) wear('a',1);
+  const ko=res.end==='ko', frac=res.dealt/F.hm, lv=Math.round(num(pr.lv,1,40)); let steal=0, cash=0;
+  if(tv){ const v=tv.v; if(ko&&tv.king){ const need=tv.pts+1-(S.pts[v.id]||0); steal=Math.max(Math.max(5,Math.round(tv.pts*.15)),need); } else if(ko) steal=Math.max(3,Math.round(tv.pts*.2)); else if(res.end==='time') steal=Math.max(1,Math.round(tv.pts*.18*frac)); if(steal) addPts(v,steal); }
+  const took=tv?Math.min(tv.pts,ko&&tv.king?Math.max(5,Math.round(tv.pts*.15)):steal):0;
+  if(uid){ const bt=addBlow('p:'+uid,frac,ko,tv?tv.v.id:'',nm,0); if(ko&&tv){ const ck='p:'+uid+'@'+bt; S.claimed=S.claimed||{}; S.claimed[ck]=bt; if(tv.king){ S.seat=S.seat||{}; S.seat[ck]={vid:tv.v.id,amt:steal,n:nm}; } } }
+  const won=ko||(res.end==='time'&&res.dealt/F.hm>res.taken/L.hm);
+  if(won){ cash=Math.round(rr(15,30)+5*lv); S.cash+=cash; S.stats.pvp++; S.rep++; gainXP(fightXP(lv,ko?1.5:1)); }
+  if(uid) recordHit(uid,won?(ko?60:40)+10*S.lv:0,tv?tv.v.id:'',took,res.dealt);
+  const down=S.hp<=0; if(!won) injure(1,3);
+  const left=Math.max(0,res.rh), txt=ko?`${esc(nm)} 畀你打到入院！`:won?`打贏 ${esc(nm)}`:`挑 ${esc(nm)} 唔過`;
+  const sum=`${ko?'佢入院 10 分鐘，出院後有 15 分鐘保護。':`佢仲有 ${left}/${F.hm} 血（每分鐘回 2%），可以再打。`}${steal?`<br>喺 ${esc(tv.v.n)} 搶咗 <b>${steal} 分</b>${ko&&tv.king?'，做咗龍頭！':''}`:''}${cash?`<br>+$${fmt(cash)}`:''}`;
+  if(uid&&rv) vpres({}); dirtyPlayer(); feed(ko?`將 ${nm} 打到入院${steal?`，搶咗 ${steal} 分`:''}`:won?`喺街打贏 ${nm}${steal?`，搶咗 ${steal} 分`:''}`:`挑 ${nm} 唔過`); log(txt.replace(/<[^>]+>/g,'')); checkHosp(); save(); brawling=false;
+  const mk=()=>{ const btns=[], heal=bestHeal(), fd=fightDisabled(); if(!down&&!ko&&left>0&&Math.hypot(pr.x-P.x,pr.y-P.y)<RANGE) btns.push({t:'乘勝追擊 · 1 體力',s:fd||`你血 ${Math.round(S.hp)}/${hpMax()} · 佢血 ${left}/${F.hm}`,dis:!!fd,f:()=>{ closeOv(); pvp(pr); }});
+    if(!down&&heal&&S.hp<hpMax()) btns.push({t:`飲${ITEMS[heal].n}（剩 ${S.bag[heal]}）`,s:`血 +${ITEMS[heal].hp}`,c:'jade',f:()=>{ drinkHeal(heal); brawlEnd(ko||won?'win':'lose',txt,sum+`<br><b style="color:#3ccf91">飲咗${ITEMS[heal].n}，血而家 ${Math.round(S.hp)}/${hpMax()}</b>`,mk()); }});
+    btns.push({t:'收工',c:'ghost',f:()=>closeOv()}); return btns; };
+  brawlEnd(ko||won?'win':'lose',txt,sum,mk());
 }
 
 /* ================= progression, income, attacks ================= */
@@ -3679,7 +3721,7 @@ function fixBtn(list,after){ const base=list.reduce((a,o)=>a+repairCost(o),0); i
   if(svcHere(FIXK)) return {t:`維修 · $${fmt(base)}`,s:B2A()?'喺邊度都係正價':'附近有師傅，正價',c:'jade',dis:S.cash<base,f:()=>{ if(fixAll(list,1)) after(); }};
   return {t:`叫師傅上門維修 · $${fmt(base*2)}`,s:fs?`雙倍價。去 ${fs.n}（${kmTxt(dist(fs,P))}）整只要 $${fmt(base)}`:'雙倍價。車房、大押、金行整就正價',c:'jade',dis:S.cash<base*2,f:()=>{ if(fixAll(list,2)) after(); }}; }
 function useCard(k){ const it=ITEMS[k]; const eff=it.buff?'防守 +25%（24 小時）':[it.hp?`血 +${it.hp}`:'',it.en?`精力 +${it.en}`:'',it.st?`體力 +${it.st}`:''].filter(Boolean).join(' · ');
-  const btns=[{t:`用（剩 ${S.bag[k]||0}）`,c:'gold',dis:!S.bag[k],f:()=>{ if(!S.bag[k]) return; S.bag[k]--; if(it.hp) S.hp=Math.min(hpMax(),S.hp+it.hp); if(it.en) S.en=Math.min(enMax(),S.en+it.en); if(it.st) S.st=Math.min(stMax(),S.st+it.st); if(it.buff){ S.buff[it.buff]=now()+86400000; dirtyPlayer(); } SFX.coin(); toast(`${it.n}：${eff}`); save(); S.bag[k]?useCard(k):(closeOv(),openBag()); }},{t:'返去',c:'ghost',f:()=>{ closeOv(); openBag(); }}];
+  const btns=[{t:`用（剩 ${S.bag[k]||0}）`,c:'gold',dis:!S.bag[k],f:()=>{ if(!S.bag[k]) return; if(it.hp&&!it.en&&S.hosp>now()){ toast(`入咗院用唔到補血，${mins(S.hosp-now())} 分鐘後出院；想即刻出院去跌打館或者涼茶舖`); return; } S.bag[k]--; if(it.hp) S.hp=Math.min(hpMax(),S.hp+it.hp); if(it.en) S.en=Math.min(enMax(),S.en+it.en); if(it.st) S.st=Math.min(stMax(),S.st+it.st); if(it.buff){ S.buff[it.buff]=now()+86400000; dirtyPlayer(); } SFX.coin(); toast(`${it.n}：${eff}`); save(); S.bag[k]?useCard(k):(closeOv(),openBag()); }},{t:'返去',c:'ghost',f:()=>{ closeOv(); openBag(); }}];
   openOv(cardHead(artURL(k),'#3ccf91',`${it.n}${hpSize(k)}`,'補給')+descHTML(k)+`<div class="istat"><div>${eff}</div></div>`+cardBtns(btns)); bindCard(btns); }
 function tatCard(slot){ slot=slot||'t'; const list=Object.entries(TATS), other=S.eq[slot==='t'?'t2':'t'];
   const h=`<h2 style="font-size:19px">${slot==='t'?'紋身一':'紋身二'} · 揀一個紋上身</h2><div class="note" style="font-size:12px">紋身永久唔會壞。可以同時紋兩個（唔可以重複）。撳已解鎖嘅紋身可以強化（+1 至 +9）；強化到 +5 就可以升品（普通→精良→稀有→史詩→傳說），強化等級會保留。</div>
@@ -4938,6 +4980,7 @@ document.querySelectorAll('[data-art]').forEach(im=>{ im.src=artSrc(im.dataset.a
 $('findBtn').onclick=ready(openFind);
 $('shopBtn').onclick=ready(()=>openShop());
 $('tripPill').onclick=ready(()=>{ if(S.trip&&S.trip.fly) openFly(); else endTrip('提早返咗去自己位置'); });
+$('hospPill').onclick=ready(()=>{ const v=V.filter(v=>v.ty.heal).sort((a,b)=>dist(a,P)-dist(b,P))[0]; if(!v){ toast('附近冇跌打館'); return; } toast(`最近嘅「${v.n}」：撳「睇跌打」即刻出院（要畀錢、要行到去）`); gotoV(v); });
 $('gpsPill').onclick=()=>{ if(GPS.out&&GPS.fix&&!GPS.err&&!gpsStale()){ if(S&&started) openFly(); return; } restartGps(); gpsUI(); toast('重新定位緊…'); };
 $('tCrew').onclick=ready(openCrew); $('tTurf').onclick=ready(()=>openTurf()); $('tBag').onclick=ready(()=>openBag()); $('tGang').onclick=ready(openGang); $('tRank').onclick=ready(()=>openJh(jhTab==='miss'?'rank':undefined)); $('meBtn').onclick=ready(openMe); $('cashBtn').onclick=ready(openWallet);
 
@@ -5190,7 +5233,7 @@ const GLOSS={
   睇場:'做龍頭嘅地方先有：每次請 24 個鐘，最多請定 3 日。期間電腦字頭搶唔到你分，真人打你防守 +30%。',
   保護:'畀人打低之後 15 分鐘，人哋打唔到你其他地盤。你自己出手打人（打人、打旗、搶龍頭都計），保護即刻冇咗。',
   保釋:'俾差佬拉咗要坐一陣，俾錢保釋就即刻出返嚟。',
-  攻擊:'打交時打人有幾痛，靠等級、武器同小弟。',
+  攻擊:'打交時打人有幾痛，靠等級、武器同小弟。',額外傷害:'裝備特效：打交時每一下打中，扣對方嘅血再加呢個 %。唔會計入攻擊數字，所以推薦攻擊、你 vs 佢都睇唔到，但打落去係痛啲。+30% 大約等於攻擊多 45%。',
   防守:'打交時捱打有幾硬，靠等級同衫。',
   耐久:'裝備每次用都會蝕。用完能力減半，要維修。',
   護旗手:'守住校旗嘅人。用體力鬥佢，打低佢就搶到旗。',
@@ -5318,13 +5361,14 @@ function hud(){
     const pt=(v,m,per)=>v>=m?'已滿':`${ft((m-v)*per)}後回滿`;
     $('enT').textContent=pt(S.en,enMax(),ENSEC); $('stT').textContent=pt(S.st,stMax(),STSEC);
     $('hpT').textContent=S.hp>=hpMax()?'已滿':S.hosp>now()?`入院 ${mmss(S.hosp-now())}`:`${ft((hpMax()-S.hp)/(hpMax()*HPREG)*60)}後回滿`; }
+  /* 12/8 老細：入咗院要見到幾時出院 */ { const hp_=$('hospPill'); if(S.hosp>now()){ hp_.hidden=false; hp_.innerHTML=`<b>院</b><span>入咗院 · 仲有 ${mmss(S.hosp-now())} 出院</span><i>即刻出院</i>`; } else hp_.hidden=true; }
   { const tp=$('tripPill'); if(S.trip){ tp.hidden=false; tp.innerHTML=S.trip.fly?`<b>機</b><span>喺香港 · 仲有 ${dhm(S.trip.until-now())} 就要返屋企</span><i>詳情</i>`:`<b>車</b><span>喺${esc(S.trip.to||'外面')} · 仲有 ${mmss(S.trip.until-now())} 就要返</span><i>返去</i>`; } else tp.hidden=true; } questTick(); pumpTalk();
 }
 setInterval(()=>{ if(S&&started) hud(); },400);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ save(); cloudSave(true); } else if(S&&started){ pushPresence(true); setTimeout(()=>pushPresence(true),2500); } });
 
 cam.x=1800; cam.y=4600; cam.z=.06;
-window.__turf={_map:{sx:x=>sx(x),sy:y=>sy(y),cam:()=>cam},_q:{any:e=>{ const v=anyPlace(e); return v?{t:v.t,n:v.n,stn:!!v.stn}:null; }},_vet:()=>{ /* 試玩版：一鍵變 Lv15 老玩家（只限冇伺服器嘅 app.html／test 版用） */ if(WEB) return 'web'; S.lv=15; S.xp=0; S.cash=60000; S.bank=250000; S.hq=4; S.q=Math.min(QUESTS.length-1,12);
+window.__turf={_map:{sx:x=>sx(x),sy:y=>sy(y),cam:()=>cam,openPeer:pr=>openPeer(pr),pvp:pr=>pvp(pr),pState:u=>pState(u),turf:u=>peerTurfNear(u)},_q:{any:e=>{ const v=anyPlace(e); return v?{t:v.t,n:v.n,stn:!!v.stn}:null; }},_vet:()=>{ /* 試玩版：一鍵變 Lv15 老玩家（只限冇伺服器嘅 app.html／test 版用） */ if(WEB) return 'web'; S.lv=15; S.xp=0; S.cash=60000; S.bank=250000; S.hq=4; S.q=Math.min(QUESTS.length-1,12);
   for(const sl of GSL){ const k=sl==='j'?'j4':(typeof sexKey==='function'?sexKey(topBase(sl,15)):topBase(sl,15)); if(!ITEMS[k]) continue; const o=mkItem(k,sl==='w'?3:2,true); o.e=sl==='w'?4:3; giveItem(o); equip(o); }
   for(let i=0;i<6;i++){ const sl=GSL[i%GSL.length]; const k=sl==='j'?'j1':(typeof sexKey==='function'?sexKey(topBase(sl,12)):topBase(sl,12)); if(ITEMS[k]) giveItem(mkItem(k,i%3,true)); }
   S.bag=Object.assign(S.bag||{},{st1:30,st2:8,st3:1,pf:2,tk1:5,tk2:2,c1:5,c5:2,c4:3,c7:2}); S.boxes=[{b:0,t:0},{b:1,t:1},{b:2,t:2},{b:3,t:3}];
