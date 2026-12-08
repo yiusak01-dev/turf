@@ -864,7 +864,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="04ff732716";</script>
+<script>window.__BUILD="339493e813";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=11d5a571"></script>
@@ -2645,7 +2645,7 @@ function drawPeers(){
     const ride=ITEMS[pr.r]&&ITEMS[pr.r].s==='r'?pr.r:'r0', mk=drawMarker(x,y-14,{im,ride,ang:pd.ang,moving:!pr.stale&&now()-pd.mt<6000,t:performance.now(),size:s,ring:pr.gl?'#ffd23f':mate?'#3ccf91':'#fff',glow:!!pr.gl,alpha:pr.stale?.45:1}), ly=y-s-5-mk.top+y-14;
     ctx.globalAlpha=pr.stale?.45:1;
     ctx.font='900 11.5px "Noto Sans HK",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.lineWidth=4; ctx.strokeStyle='rgba(10,8,14,.92)';
-    const pst=!pr.stale&&(pr.by||pr.uid)&&PL[pr.by||pr.uid]?pState(pr.by||pr.uid):null, hos=pst&&pst.hosp>now(), prt=pst&&!hos&&pst.pe>now();
+    const pst=!pr.stale&&(pr.by||pr.uid)&&PL[pr.by||pr.uid]?pState(pr.by||pr.uid):null, hos=pst&&peerHosp(pr.by||pr.uid,pst)>now(), prt=pst&&!hos&&pst.pe>now();
     const label=(hos?'🏥 ':prt?'🛡 ':'')+(str(pr.nm,10)||'玩家')+(pr.stale?` · ${Math.max(1,Math.round(pr.stale/60000))}分鐘前`:' Lv'+Math.round(num(pr.lv,1,40))); ctx.strokeText(label,x,mk.top); ctx.fillStyle=mate?'#3ccf91':'#f3ece0'; ctx.fillText(label,x,mk.top);
     const tt=!pr.stale&&ttlOf(pr.tt,pr.gid,pr.by||pr.uid||''); if(tt){ const tl=`${tt.ic} ${tt.n}`; ctx.font='900 10.5px "Noto Sans HK",sans-serif'; ctx.strokeText(tl,x,mk.top-14); ctx.fillStyle=TTLC[tt.k]; ctx.fillText(tl,x,mk.top-14); }
     ctx.globalAlpha=1; }
@@ -3209,10 +3209,10 @@ function openPeer(pr){
        ${fid?`<button class="btn alt" id="pDm">私訊 ${esc(str(pr.nm,16))}</button>`:''}`);
     if($('pDm')) $('pDm').onclick=()=>openDM(fid); return; }
   const lv=Math.round(num(pr.lv,1,40)), mate=!!pr.gid&&pr.gid===myGid(), inR=Math.hypot(pr.x-P.x,pr.y-P.y)<RANGE, dp=Math.round(num(pr.d,1,1e5)), fd=fightDisabled();
-  const pid=pr.by||pr.uid, pst=pid&&PL[pid]?pState(pid):null, hos=pst&&pst.hosp>now(), prt=pst&&!hos&&pst.pe>now(), php=pst?Math.round(pst.hm*(1-pst.f)):hmOf(lv), phm=pst?pst.hm:hmOf(lv), ptv=pid?peerTurfNear(pid):null;
+  const pid=pr.by||pr.uid, pst=pid&&PL[pid]?pState(pid):null, hos=pst&&peerHosp(pid,pst)>now(), prt=pst&&!hos&&pst.pe>now(), php=pst?Math.round(pst.hm*(1-pst.f)):hmOf(lv), phm=pst?pst.hm:hmOf(lv), ptv=pid?peerTurfNear(pid):null;
   openSheet('peer',H(esc(str(pr.nm,16)||'玩家'),`${ttlTag(ttlOf(pr.tt,pr.gid,pr.by||pr.uid||''),1)} ${pr.gid&&!isSolo(pr.gid)?`${esc(str(pr.g,16))} · `:''}Lv ${lv}`,`<img src="${peerURL(pr)}" alt="" style="width:46px;height:46px;border-radius:13px;flex:none">`),
     mate?`<div class="note"><b>同門兄弟。</b>一齊出去搶地盤啦，喺字頭度可以傾偈。</div>`:
-    `${pr.fz?'<div class="note">陌生人只會顯示大概位置（300 米範圍內），佢唔一定喺呢個點。</div>':''}<div class="kv"><div><b>${hos?'🏥':php+'/'+phm}</b><small>佢嘅血</small></div><div><b>${dp}</b><small>佢嘅防守</small></div><div><b>${atkPow()}</b><small>你嘅攻擊</small></div></div>${hos?`<div class="note" style="border-color:#ff7a9a"><b>🏥 入咗院</b>，${mins(pst.hosp-now())} 分鐘後出院；出院後仲有 15 分鐘保護。</div>`:prt?`<div class="note" style="border-color:#3bf0ff"><b>🛡 保護中</b>：佢啱啱畀人打入院，${mins(pst.pe-now())} 分鐘後先打得（佢自己出手就冇咗保護）。</div>`:''}
+    `${pr.fz?'<div class="note">陌生人只會顯示大概位置（300 米範圍內），佢唔一定喺呢個點。</div>':''}<div class="kv"><div><b>${hos?'🏥':php+'/'+phm}</b><small>佢嘅血</small></div><div><b>${dp}</b><small>佢嘅防守</small></div><div><b>${atkPow()}</b><small>你嘅攻擊</small></div></div>${hos?`<div class="note" style="border-color:#ff7a9a"><b>🏥 入咗院</b>，${mins(peerHosp(pid,pst)-now())} 分鐘後出院；出院後仲有 15 分鐘保護。</div>`:prt?`<div class="note" style="border-color:#3bf0ff"><b>🛡 保護中</b>：佢啱啱畀人打入院，${mins(pst.pe-now())} 分鐘後先打得（佢自己出手就冇咗保護）。</div>`:''}
      ${(pr.by||pr.uid)&&PL[pr.by||pr.uid]?'<button class="btn alt" id="pGear">睇佢身上裝備</button>':''}
      <div class="note">同搶地盤一樣：佢得一條血，傷會留喺佢身上（每分鐘回 2%），可以連住打。${ptv?`你身處佢嘅地盤 <b>${esc(ptv.v.n)}</b>（佢 ${fmt(ptv.pts)} 分），打贏就搶呢度嘅分，打到佢入院有機會搶埋龍頭。`:'附近冇佢嘅地盤：打贏搶少少錢同經驗，唔會搶到分。'}</div>
      ${inR?`<button class="btn" id="pvp" ${fd||hos||prt?'disabled':''}>挑機 · 1 體力${fd?`<small>${fd}</small>`:hos?'<small>佢入咗院</small>':prt?'<small>佢受緊保護</small>':''}</button>`:`<div class="note">要行到 ${RANGE} 米內先挑得機。</div><button class="btn alt" id="goP">行過去</button>`}`);
@@ -3222,6 +3222,8 @@ function openPeer(pr){
 }
 /* 12/8 老細：地圖挑機同搶地盤用同一條血（pState）。入院、15 分鐘保護一樣計；冇 5 分鐘冷卻，可以連住打。
    喺佢地盤附近（行到範圍內、佢有分）打，就當喺嗰間打：搶分、打入院搶龍頭，同龍虎榜一樣。 */
+/* 入院：計佢自己報嘅（players.hs，畀電腦或者任何人打入院都有）同打交記錄計出嚟嘅，攞遲嗰個 */
+const peerHosp=(uid,st)=>Math.max(st?st.hosp:0,num((PL[uid]||{}).hs,0,1e15)||0);
 function peerTurfNear(uid){ let best=null; for(const v of venuesNear(P.x,P.y,RANGE)){ if(v.ty.safe||!near(v)) continue; const e=board(v).find(x=>x.k==='p'&&x.uid===uid); if(e&&(!best||e.pts>best.pts)) best={v,pts:e.pts,king:board(v)[0]===e}; } return best; }
 /* 12/8 老細：幾個人同時打同一個真人，要排隊，等前一個人打完、傷害同步咗先開打，唔會個個都當佢滿血。
    喺佢地盤：同龍虎榜打佢嘅人排同一條隊（同一間房、同一個 key）；街上：用佢身邊最近嗰間舖嘅房。 */
@@ -3238,13 +3240,13 @@ async function lineUp(v,key,nm){ const r=await vroom(v); if(!r) return true; con
 async function pvp(pr){
   if(fightDisabled()||wantOnly()){ if(wantOnly()) toast('坐緊免費車，只可以打全港通緝'); return; }
   const uid=pr.by||pr.uid, nm=str(pr.nm,16)||'玩家', st=uid&&PL[uid]?pState(uid):null;
-  if(st&&st.hosp>now()){ toast(`${nm} 入咗院，${mins(st.hosp-now())} 分鐘後出院`); return; }
+  if(st&&peerHosp(uid,st)>now()){ toast(`${nm} 入咗院，${mins(peerHosp(uid,st)-now())} 分鐘後出院`); return; }
   if(st&&st.pe>now()){ toast(`${nm} 受緊保護，${mins(st.pe-now())} 分鐘後先打得`); return; }
   if(brawling||queued) return; const tv=uid?peerTurfNear(uid):null;
   const rv=tv?tv.v:venuesNear(pr.x,pr.y,400).sort((a,b)=>Math.hypot(a.x-pr.x,a.y-pr.y)-Math.hypot(b.x-pr.x,b.y-pr.y))[0];
   if(uid&&rv){ closeSheet(); if(!await lineUp(rv,'p:'+uid,nm)) return; }
   const st2=uid&&PL[uid]?pState(uid):null; /* 排完隊再睇一次：可能前面嘅人已經打咗佢入院 */
-  if(st2&&st2.hosp>now()){ vpres({}); toast(`${nm} 啱啱畀人打咗入院`); return; }
+  if(st2&&peerHosp(uid,st2)>now()){ vpres({}); toast(`${nm} 入咗院`); return; }
   if(st2&&st2.pe>now()){ vpres({}); toast(`${nm} 受緊保護`); return; }
   const F=peerFoe(pr); if(st2){ F.hm=st2.hm; F.hp=Math.max(1,Math.round(st2.hm*(1-st2.f))); }
   brawling=true; S.st-=1; closeSheet(); const L=meFighter();
