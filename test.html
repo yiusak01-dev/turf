@@ -2691,14 +2691,17 @@ function tap(px,py){
   if(!S||!started) return;
   if(!sheet.hidden){ closeSheet(); return; }
   const ppl=mapMode()==='ppl', hits=[], tx=wx(px), ty=wy(py);
+  /* 12/8 老細：地圖上「懸」字撳唔到（之前撳中淨係當行路）。懸紅、全港通緝都加入可以撳 */
+  if(!ppl){ const WL=wantLive(); for(const B of WL?[...curBosses(),WL]:curBosses()){ if(bossState(B.key).ko) continue; const x=sx(B.v.x), y=sy(B.v.y); if(Math.hypot(x-24-px,y-28-py)<24||Math.hypot(x-24-px,y-10-py)<18||Math.hypot(x-px,y-py)<30) hits.push({n:B.n,s:`${B.wanted?'全港通緝':'懸紅'} · ${esc(B.v.n)}`,ic:'懸',c:'#ff3b6b',f:()=>openVenue(B.v)}); } }
   if(!ppl) for(const b of visibleBoxes()){ if(cam.z>=.06&&Math.hypot(sx(b.x)-px,sy(b.y)-9-py)<26) hits.push({n:'黑貨箱',s:'行過去開',ic:'箱',c:'#ffd23f',f:()=>openBox(b)}); }
   for(const e of ENC){ if(Math.hypot(sx(e.x)-px,sy(e.y)-6-py)<24) hits.push({n:e.c.n,s:`街頭人物 · Lv ${e.c.lv}`,img:crewURL(e.c),f:()=>openEnc(e)}); }
   for(const o of peerSpots()){ if(Math.hypot(o.x-px,o.y-20-py)<26) hits.push({n:str(o.pr.nm,16)||'玩家',s:`${str(o.pr.g,16)?esc(str(o.pr.g,16))+' · ':''}Lv ${Math.round(num(o.pr.lv,1,40))}${o.pr.stale?' · 唔喺線':''}`,img:peerURL(o.pr),f:()=>openPeer(o.pr)}); }
   if(Math.hypot(sx(P.x)-px,sy(P.y)-25-py)<22) hits.push({n:`${S.nm}（你）`,s:'你嘅資料、私竇',img:meURL(),f:openMe});
   if(!ppl){ const cand=(cam.z>=.11?venuesNear(tx,ty,60/cam.z):V.filter(v=>v.k==='stn'||v.lm||(cam.z>=.045&&v.t>=4)||v.k==='flag')).filter(v=>venueShown(v)&&(v.k==='stn'||v.lm||!VDRAWN||VDRAWN.has(v)));
     const vs=cand.map(v=>[v,Math.hypot(sx(v.x)-px,sy(v.y)-py)]).filter(a=>a[1]<24).sort((a,b)=>a[1]-b[1]).slice(0,3);
-    for(const [v] of vs) hits.push({n:v.n,s:`${esc(v.ty.n)} · ${esc(v.dz)}`,ic:v.ty.g,c:okColor(ownerColor(v)),f:()=>openVenue(v)}); }
+    for(const [v] of vs){ if(hits.some(h=>h.ic==='懸'&&h.s.endsWith(esc(v.n)))) continue; hits.push({n:v.n,s:`${esc(v.ty.n)} · ${esc(v.dz)}`,ic:v.ty.g,c:okColor(ownerColor(v)),vn:1,f:()=>openVenue(v)}); } }
   if(!hits.length){ walkTo(tx,ty); return; }
+  { const bh=hits.filter(h=>h.ic==='懸'); if(bh.length===1&&hits.every(h=>h.ic==='懸'||h.vn)){ bh[0].f(); return; } } /* 撳懸紅：旁邊淨係舖頭就直接開懸紅 */
   if(hits.length===1){ hits[0].f(); return; }
   openSheet('pick',H('呢度有幾樣嘢','揀你想撳邊個'),`<div class="list">${hits.slice(0,7).map((h,i)=>`<div class="mcard" data-pk="${i}" style="cursor:pointer"><span class="av">${h.img?`<img src="${h.img}" alt="">`:`<span class="pkav" style="background:${h.c}">${esc(h.ic)}</span>`}</span><span class="t"><b>${esc(h.n)}</b><small>${h.s}</small></span></div>`).join('')}</div>
     <button class="btn ghost" id="pkWalk">都唔係，行去呢度</button>`);
@@ -5321,7 +5324,7 @@ setInterval(()=>{ if(S&&started) hud(); },400);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ save(); cloudSave(true); } else if(S&&started){ pushPresence(true); setTimeout(()=>pushPresence(true),2500); } });
 
 cam.x=1800; cam.y=4600; cam.z=.06;
-window.__turf={_q:{any:e=>{ const v=anyPlace(e); return v?{t:v.t,n:v.n,stn:!!v.stn}:null; }},_vet:()=>{ /* 試玩版：一鍵變 Lv15 老玩家（只限冇伺服器嘅 app.html／test 版用） */ if(WEB) return 'web'; S.lv=15; S.xp=0; S.cash=60000; S.bank=250000; S.hq=4; S.q=Math.min(QUESTS.length-1,12);
+window.__turf={_map:{sx:x=>sx(x),sy:y=>sy(y),cam:()=>cam},_q:{any:e=>{ const v=anyPlace(e); return v?{t:v.t,n:v.n,stn:!!v.stn}:null; }},_vet:()=>{ /* 試玩版：一鍵變 Lv15 老玩家（只限冇伺服器嘅 app.html／test 版用） */ if(WEB) return 'web'; S.lv=15; S.xp=0; S.cash=60000; S.bank=250000; S.hq=4; S.q=Math.min(QUESTS.length-1,12);
   for(const sl of GSL){ const k=sl==='j'?'j4':(typeof sexKey==='function'?sexKey(topBase(sl,15)):topBase(sl,15)); if(!ITEMS[k]) continue; const o=mkItem(k,sl==='w'?3:2,true); o.e=sl==='w'?4:3; giveItem(o); equip(o); }
   for(let i=0;i<6;i++){ const sl=GSL[i%GSL.length]; const k=sl==='j'?'j1':(typeof sexKey==='function'?sexKey(topBase(sl,12)):topBase(sl,12)); if(ITEMS[k]) giveItem(mkItem(k,i%3,true)); }
   S.bag=Object.assign(S.bag||{},{st1:30,st2:8,st3:1,pf:2,tk1:5,tk2:2,c1:5,c5:2,c4:3,c7:2}); S.boxes=[{b:0,t:0},{b:1,t:1},{b:2,t:2},{b:3,t:3}];
