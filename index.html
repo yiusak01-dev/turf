@@ -864,7 +864,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="abeba29d39";</script>
+<script>window.__BUILD="90165817ca";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=11d5a571"></script>
@@ -3601,9 +3601,9 @@ function openBag(tab){ if(tab) bagTab=tab; if(bagTab==='craft') bagTab='salv'; i
       const free=Math.max(0,invCap()-S.inv.length), lockN=invCap()<BAGMAX?Math.min(5,BAGMAX-invCap()):0, nxt=(S.bagX||0)+1;
       const L=tiles.concat(Array.from({length:free},()=>emptyTile()),Array.from({length:lockN},(_,i)=>i===0?`<button class="slot empty locked buy" data-unlock="1"><span>🔒</span><small>$${fmt(slotPrice(nxt))}</small></button>`:'<button class="slot empty locked" data-unlock="1"><span>🔒</span></button>'));
       /* 12/7 老細：開晒 90 格太長，分返每頁 30 格（背包一、二、三） */
-      const PG=30, np=Math.max(1,Math.ceil(L.length/PG)); if(bagPg>=np) bagPg=np-1;
+      const PG=30, LK=L.splice(tiles.length+free), np=Math.max(1,Math.ceil(L.length/PG)); if(bagPg>=np) bagPg=np-1; /* 鎖住嗰行（買格）永遠跟喺最後一頁尾，唔會斷開兩頁 */
       if(np>1) body+=`<div class="bpg">${Array.from({length:np},(_,i)=>{ const used=Math.max(0,Math.min(PG,tiles.length-i*PG)); return `<button data-bpg="${i}" aria-pressed="${bagPg===i}">背包${'一二三四'[i]}<small>${used} 件</small></button>`; }).join('')}</div>`;
-      body+=`<div class="inv">${L.slice(bagPg*PG,bagPg*PG+PG).join('')}</div>`; }
+      body+=`<div class="inv">${L.slice(bagPg*PG,bagPg*PG+PG).concat(bagPg===np-1?LK:[]).join('')}</div>`; }
     else { const cells=Math.max(10,Math.ceil((tiles.length+1)/5)*5);
       body+=`<div class="inv">${tiles.join('')}${Array.from({length:cells-tiles.length}).map(()=>emptyTile()).join('')}</div>`; }
     if(!tiles.length&&bagFilter!=='all') body+=`<div class="note">背包冇${SLOTN[bagFilter]||'防具'}。黑市有普通貨，靚貨要靠執。</div>`;
