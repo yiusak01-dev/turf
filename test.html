@@ -1870,7 +1870,7 @@ function npcState(key){ const c=FC.get(key); if(c&&now()-c.c<1000) return c; let
   if(tp) f=Math.max(0,f-NPCREGEN*(now()-tp)/60000); const r={c:now(),f:Math.min(1,f),hosp,by,at}; FC.set(key,r); return r; }
 /* a real player: start from the health they last published, then replay everyone's hits since */
 function pState(uid){ const p=PL[uid]||{}, hm=p.hm||hmOf(p.lv||1), t0=p.t||0; let f=1-Math.min(hm,p.hp!=null?p.hp:hm)/hm, tp=t0, hosp=0, by=null, at=0;
-  for(const e of BIDX.get('p:'+uid)||[]){ if(e.t<=t0) continue; f=Math.max(0,f-HPREG*(e.t-tp)/60000); tp=e.t; if(e.t<hosp) continue; f+=e.d; if(e.ko||f>=.999){ hosp=e.t+10*60000; f=.7; by=e.uid; at=e.t; } }
+  for(const e of BIDX.get('p:'+uid)||[]){ if(e.t<=t0) continue; f=Math.max(0,f-HPREG*(e.t-tp)/60000); tp=e.t; if(e.t<hosp) continue; f+=e.d; if(e.ko||f>=.999){ hosp=e.t+10*60000; f=.5; by=e.uid; at=e.t; } }
   f=Math.max(0,f-HPREG*(now()-tp)/60000);
   /* knocked out by someone: 15 minutes of protection from the knockout, gone the moment they hit anyone themselves */
   const pe=at&&!((BLOWS[uid]||{}).ev||[]).some(x=>x[2]>at)?at+PROTMS:0; return {f:Math.min(1,f),hosp,by,at,hm,pe}; }
@@ -1979,11 +1979,11 @@ const mineSave=()=>!S||!S.uid||S.uid===MYID;
 let lastSig='';
 async function flushPlayer(force){ if(!DB||!MYID||!S||!mineSave()) return; if(!force&&((!pDirty&&now()-lastPW<300000)||now()-lastPW<10000)) return; pDirty=false;
   const p={}; for(const [k,n] of Object.entries(S.pts)) if(n>0) p[k]=Math.round(n);
-  const doc={tt:myTtlId(),nm:S.nm,gid:S.gang.id,g:S.gang.n,c:S.gang.c,lv:S.lv,rep:S.rep,sx:mySex(),av:Number.isInteger(S.av)?S.av:null,ar:S.gear.a,w:S.gear.w,wq:(eqItem('w')||{q:0}).q,aq:(eqItem('a')||{q:0}).q,d:defPow(),a:atkPow(),hp:Math.round(S.hp),hm:hpMax(),hs:S.hosp>now()?S.hosp:0,cn:S.crew.length,k:myKings().length,don:Math.round(S.don||0),gep:S.gang.solo?0:(S.gang.ep||0),bx:(S.bxo||[]).slice(-30),sfd:(S.sfd||[]).filter(e=>e[1]>now()).slice(-10),sp:Object.fromEntries(Object.entries(S.spts||{}).sort((a,b)=>b[1]-a[1]).slice(0,50)),sfw:(S.sfw||[]).slice(-60),fr:(S.fr||[]).slice(-100),jt:S.jt||0,kk:(S.kk||[]).slice(-30),gd:Object.fromEntries(Object.entries(S.guard||{}).filter(([,u])=>u>now()).slice(0,60)),gs:S.gang.solo||!S.gst?null:{k:S.gst.k,c:S.gst.c,d:S.gst.d},iv:S.invBy||'',ge:gearPub(),gl:S.gang.solo?[]:(S.gl||[]).slice(-15),p,t:now()};
+  const doc={tt:myTtlId(),nm:S.nm,gid:S.gang.id,g:S.gang.n,c:S.gang.c,lv:S.lv,rep:S.rep,sx:mySex(),av:Number.isInteger(S.av)?S.av:null,ar:S.gear.a,w:S.gear.w,wq:(eqItem('w')||{q:0}).q,aq:(eqItem('a')||{q:0}).q,d:defPow(),a:atkPow(),hp:Math.round(S.hp),hm:hpMax(),hs:S.hosp>now()?S.hosp:0,cn:S.crew.length,k:myKings().length,don:Math.round(S.don||0),dg:S.dg&&typeof S.dg==='object'?Object.fromEntries(Object.entries(S.dg).filter(([k,v])=>v>0).slice(-6)):{},gep:S.gang.solo?0:(S.gang.ep||0),bx:(S.bxo||[]).slice(-30),ec:(S.eco||[]).slice(-30),sfd:(S.sfd||[]).filter(e=>e[1]>now()).slice(-10),sp:Object.fromEntries(Object.entries(S.spts||{}).sort((a,b)=>b[1]-a[1]).slice(0,50)),sfw:(S.sfw||[]).slice(-60),fr:(S.fr||[]).slice(-100),jt:S.jt||0,kk:(S.kk||[]).slice(-30),gd:Object.fromEntries(Object.entries(S.guard||{}).filter(([,u])=>u>now()).slice(0,60)),gs:S.gang.solo||!S.gst?null:{k:S.gst.k,c:S.gst.c,d:S.gst.d},iv:S.invBy||'',ge:gearPub(),gl:S.gang.solo?[]:(S.gl||[]).slice(-15),p,t:now()};
   const sig=JSON.stringify({...doc,t:0,hp:Math.round(10*doc.hp/Math.max(1,doc.hm))});
   if(!force&&sig===lastSig&&now()-lastPW<300000) return; lastSig=sig; lastPW=now();
   try{ await DB.doc('players/'+MYID).set(doc); }catch(e){ dbFail(); } }
-async function writeGang(){ if(!DB||!MYID||!S||S.gang.id!==MYID) return; try{ await DB.doc('gangs/'+MYID).set({n:S.gang.n,c:S.gang.c,t:now(),ep:S.gang.ep||0,dis:0,of:(S.gof||[]).slice(0,3),rk:S.grk||{},kick:(S.gkick||[]).slice(-100),note:S.gnote||''}); }catch(e){ dbFail(); } }
+async function writeGang(){ if(!DB||!MYID||!S||S.gang.id!==MYID) return; try{ await DB.doc('gangs/'+MYID).set({n:S.gang.n,c:S.gang.c,t:now(),ep:S.gang.ep||0,dis:0,of:(S.gof||[]).slice(0,3),rk:S.grk||{},kick:(S.gkick||[]).slice(-100),note:S.gnote||'',adj:((gangs||[]).find(g=>g.id===MYID)||{}).adj||0}); }catch(e){ dbFail(); } } /* adj：管理員補返嘅公數（例如退出字頭前捐嘅），寫返落去唔好洗走 */
 async function writeFlags(){ if(DB&&MYID){ try{ await DB.doc('flags/'+MYID).set({nm:S.nm,list:S.flags.map(f=>[f.k,f.n,Math.round(f.x),Math.round(f.y),f.t])}); }catch(e){ dbFail(); } } }
 const flagId=(uid,k)=>'f.'+uid+'.'+k;
 function syncFlags(all){
@@ -1993,7 +1993,7 @@ function syncFlags(all){
   for(const v of V.slice()) if(v.k==='flag'&&!want.has(v.id)) removeVenue(v.id);
 }
 function cleanPlayer(d){ const p={}; if(d.p&&typeof d.p==='object'){ let n=0; for(const [k,v] of Object.entries(d.p)){ if(n++>500) break; const x=num(v,0,1e7); if(x>0) p[k]=x; } }
-  return {tt:str(d.tt,40),nm:str(d.nm,16)||'無名',gid:str(d.gid,64),g:str(d.g,16),c:okColor(d.c),lv:Math.round(num(d.lv,1,40)),rep:Math.round(num(d.rep,0,1e6)),sx:d.sx==='f'?'f':'m',av:Number.isInteger(d.av)&&d.av>=0&&d.av<64?d.av:null,ar:str(d.ar,4),w:str(d.w,4),wq:Math.round(num(d.wq,0,4)),aq:Math.round(num(d.aq,0,4)),d:num(d.d,0,1e5),a:d.a!=null?num(d.a,0,1e5):null,hp:d.hp!=null?num(d.hp,0,1e4):null,hm:d.hm!=null?num(d.hm,1,1e4):null,hs:num(d.hs,0,1e15),cn:Math.round(num(d.cn,0,200)),k:Math.round(num(d.k,0,1e4)),don:num(d.don,0,1e12),gep:num(d.gep,0,1e15),bx:(Array.isArray(d.bx)?d.bx.slice(-30):[]).map(x=>str(x,40)),sp:(()=>{ const o={}; if(d.sp&&typeof d.sp==='object') for(const [k,v] of Object.entries(d.sp).slice(0,50)){ const x=num(v,0,1e7); if(x>0) o[str(k,80)]=x; } return o; })(),sfd:(Array.isArray(d.sfd)?d.sfd.slice(-10):[]).filter(Array.isArray).map(e=>[str(e[0],80),num(e[1],0,1e15)]),sfw:(Array.isArray(d.sfw)?d.sfw.slice(-60):[]).filter(Array.isArray).map(e=>{ const sh={}; if(e[5]&&typeof e[5]==='object') for(const [k,v] of Object.entries(e[5]).slice(0,60)) sh[str(k,64)]=num(v,0,1); return [str(e[0],80),num(e[1],0,1e15),str(e[2],64),str(e[3],16),okColor(e[4]),sh]; }),fr:(Array.isArray(d.fr)?d.fr.slice(-100):[]).map(x=>str(x,64)),jt:num(d.jt,0,1e15),kk:(Array.isArray(d.kk)?d.kk.slice(-30):[]).filter(Array.isArray).map(k=>[str(k[0],64),num(k[1],0,1e15)]),gd:(()=>{ const o={}; if(d.gd&&typeof d.gd==='object') for(const [k,v] of Object.entries(d.gd).slice(0,60)){ const x=num(v,0,1e15); if(x>Date.now()) o[str(k,80)]=x; } return o; })(),gs:(()=>{ const g=d.gs; if(!g||typeof g!=='object') return null; const o={k:str(g.k,90),c:num(g.c,0,1e9),d:{}}; if(g.d&&typeof g.d==='object') for(const [k,v] of Object.entries(g.d).slice(0,10)) if(Array.isArray(v)) o.d[Math.round(num(k,0,1e7))]=v.slice(0,7).map(x=>num(x,0,1e9)); return o; })(),iv:str(d.iv,64),ge:cleanGear(d.ge),gl:(Array.isArray(d.gl)?d.gl.slice(-15):[]).filter(Array.isArray).map(e=>[num(e[0],0,1e15),str(e[1],60),str(e[2],8),num(e[3],0,1e4)]),p,t:num(d.t,0,1e15)}; }
+  return {tt:str(d.tt,40),nm:str(d.nm,16)||'無名',gid:str(d.gid,64),g:str(d.g,16),c:okColor(d.c),lv:Math.round(num(d.lv,1,40)),rep:Math.round(num(d.rep,0,1e6)),sx:d.sx==='f'?'f':'m',av:Number.isInteger(d.av)&&d.av>=0&&d.av<64?d.av:null,ar:str(d.ar,4),w:str(d.w,4),wq:Math.round(num(d.wq,0,4)),aq:Math.round(num(d.aq,0,4)),d:num(d.d,0,1e5),a:d.a!=null?num(d.a,0,1e5):null,hp:d.hp!=null?num(d.hp,0,1e4):null,hm:d.hm!=null?num(d.hm,1,1e4):null,hs:num(d.hs,0,1e15),cn:Math.round(num(d.cn,0,200)),k:Math.round(num(d.k,0,1e4)),dg:d.dg&&typeof d.dg==='object'?Object.fromEntries(Object.entries(d.dg).slice(0,6).map(([k,v])=>[str(k,90),num(v,0,1e9)||0])):{},don:num(d.don,0,1e12),gep:num(d.gep,0,1e15),bx:(Array.isArray(d.bx)?d.bx.slice(-30):[]).map(x=>str(x,40)),ec:(Array.isArray(d.ec)?d.ec.slice(-30):[]).map(x=>str(x,40)),sp:(()=>{ const o={}; if(d.sp&&typeof d.sp==='object') for(const [k,v] of Object.entries(d.sp).slice(0,50)){ const x=num(v,0,1e7); if(x>0) o[str(k,80)]=x; } return o; })(),sfd:(Array.isArray(d.sfd)?d.sfd.slice(-10):[]).filter(Array.isArray).map(e=>[str(e[0],80),num(e[1],0,1e15)]),sfw:(Array.isArray(d.sfw)?d.sfw.slice(-60):[]).filter(Array.isArray).map(e=>{ const sh={}; if(e[5]&&typeof e[5]==='object') for(const [k,v] of Object.entries(e[5]).slice(0,60)) sh[str(k,64)]=num(v,0,1); return [str(e[0],80),num(e[1],0,1e15),str(e[2],64),str(e[3],16),okColor(e[4]),sh]; }),fr:(Array.isArray(d.fr)?d.fr.slice(-100):[]).map(x=>str(x,64)),jt:num(d.jt,0,1e15),kk:(Array.isArray(d.kk)?d.kk.slice(-30):[]).filter(Array.isArray).map(k=>[str(k[0],64),num(k[1],0,1e15)]),gd:(()=>{ const o={}; if(d.gd&&typeof d.gd==='object') for(const [k,v] of Object.entries(d.gd).slice(0,60)){ const x=num(v,0,1e15); if(x>Date.now()) o[str(k,80)]=x; } return o; })(),gs:(()=>{ const g=d.gs; if(!g||typeof g!=='object') return null; const o={k:str(g.k,90),c:num(g.c,0,1e9),d:{}}; if(g.d&&typeof g.d==='object') for(const [k,v] of Object.entries(g.d).slice(0,10)) if(Array.isArray(v)) o.d[Math.round(num(k,0,1e7))]=v.slice(0,7).map(x=>num(x,0,1e9)); return o; })(),iv:str(d.iv,64),ge:cleanGear(d.ge),gl:(Array.isArray(d.gl)?d.gl.slice(-15):[]).filter(Array.isArray).map(e=>[num(e[0],0,1e15),str(e[1],60),str(e[2],8),num(e[3],0,1e4)]),p,t:num(d.t,0,1e15)}; }
 const today=()=>Math.floor((now()+8*3600000)/86400000);
 let subChat=null;
 /* ================= cloud save: progress follows the player's account ================= */
@@ -2172,7 +2172,7 @@ async function connect(){
           pl:(Array.isArray(r.pl)?r.pl.slice(-400):[]).filter(Array.isArray).map(e=>[str(e[0],100),num(e[1],-1e7,1e7),num(e[2],0,1e15)])}; }
         const mine=BLOWS[MYID]; if(mine&&(mine.ev.length||mine.pl.length)) next[MYID]=mine; else if(next[MYID]&&S){ S.myBlows=next[MYID]; }
         BLOWS=next; rebuildBlows(); bump(); refreshBoss(); },()=>{});
-      DB.collection('gangs').onSnapshot(snap=>{ gangs=snap.docs.map(d=>{ const g=d.data()||{}; return {id:d.id,n:str(g.n,16),c:okColor(g.c),t:num(g.t,0,1e15),ep:num(g.ep,0,1e15),dis:g.dis?1:0,note:str(g.note,60),
+      DB.collection('gangs').onSnapshot(snap=>{ gangs=snap.docs.map(d=>{ const g=d.data()||{}; return {id:d.id,n:str(g.n,16),c:okColor(g.c),t:num(g.t,0,1e15),ep:num(g.ep,0,1e15),adj:num(g.adj,0,1e9)||0,dis:g.dis?1:0,note:str(g.note,60),
         of:(Array.isArray(g.of)?g.of.slice(0,3):[]).map(x=>str(x,64)).filter(Boolean),rk:(()=>{ const o={}; if(g.rk&&typeof g.rk==='object') for(const [k,v] of Object.entries(g.rk).slice(0,60)) if(['wz','hg','cx'].includes(v)) o[str(k,64)]=v; return o; })(),kick:(Array.isArray(g.kick)?g.kick.slice(-100):[]).filter(Array.isArray).map(k=>[str(k[0],64),num(k[1],0,1e15)])}; }).filter(g=>g.n);
         gangsLoaded=true; checkMyGang(); GLC.t=0; },()=>{});
       DB.collection('flags').onSnapshot(snap=>{ const all={}; for(const d of snap.docs){ const f=d.data()||{}; if(Array.isArray(f.list)) all[d.id]=f.list.filter(Array.isArray); } syncFlags(all); bump(); },()=>{});
@@ -2374,7 +2374,19 @@ function spawnEnc(){
   }
 }
 /* 2026-12-06 (用戶): riding to a 街頭人物 you saw no longer wipes them — only far-away or expired ones go */
-function tickEnc(){ if(wantOnly()){ ENC=[]; return; } ENC=ENC.filter(e=>e.exp>now()&&dist(e,P)<2600); while(ENC.length<8){ const n=ENC.length; spawnEnc(); if(ENC.length===n) break; } }
+/* 12/8 老細：地圖街頭人物全港同步。同黑貨箱一樣用時間同位置計，人人見到同一批（樣、名、稀有度、位置一樣；等級跟返你自己）。
+   有人收咗佢做小弟（打贏），佢就喺所有人地圖消失（players.ec）。你自己打過嘅（贏定輸）你唔會再見到。 */
+const ENCMS=15*60000, ENCCELL=700; let ENCC={slot:-1,m:new Map()}, ENCK=new Map();
+function encAt(slot,cx,cy){ const R=prng(hash('enc|'+slot+'|'+cx+'|'+cy)); if(R()>.6) return null;
+  const pool=venuesNear(cx*ENCCELL+ENCCELL/2,cy*ENCCELL+ENCCELL/2,ENCCELL/2).filter(v=>!v.ty.safe&&v.k!=='flag'&&!nearSchool(v.x,v.y)); if(!pool.length) return null;
+  const v=pool[Math.floor(R()*pool.length)], a=R()*6.283, x=v.x+Math.cos(a)*25, y=v.y+Math.sin(a)*25; if(!onLand(x,y)) return null;
+  const q=R(), rar=q<.70?0:q<.93?1:q<.99?2:3; return {key:'e'+slot+'.'+cx+'.'+cy,x,y,rar,seed:Math.floor(R()*1e9),exp:(slot+1)*ENCMS,ph:R()*6}; }
+const encTaken=key=>(S.eco||[]).includes(key)||(S.ecx||[]).includes(key)||Object.entries(PL).some(([id,p])=>id!==me()&&Array.isArray(p.ec)&&p.ec.includes(key));
+function tickEnc(){ if(wantOnly()){ ENC=[]; return; } const sl=Math.floor(now()/ENCMS); if(ENCC.slot!==sl){ ENCC={slot:sl,m:new Map()}; ENCK=new Map(); }
+  const cx0=Math.floor(P.x/ENCCELL), cy0=Math.floor(P.y/ENCCELL), out=[];
+  for(let i=-2;i<=2;i++) for(let j=-2;j<=2;j++){ const k=(cx0+i)+','+(cy0+j); if(!ENCC.m.has(k)) ENCC.m.set(k,encAt(sl,cx0+i,cy0+j)); const b=ENCC.m.get(k); if(!b||dist(b,P)>1400||encTaken(b.key)) continue;
+    let e=ENCK.get(b.key); if(!e){ e={id:b.key,key:b.key,x:b.x,y:b.y,c:makeCrew(b.rar,Math.max(1,S.lv),b.seed),exp:b.exp,ph:b.ph}; ENCK.set(b.key,e); } out.push(e); }
+  ENC=out; }
 
 /* ================= district holders (區霸) ================= */
 let HOLD={}, holdersDirty=true, holdT=0;
@@ -3165,7 +3177,7 @@ function openEnc(e){
 async function fightEnc(e){
   if(fightDisabled()||wantOnly()) return; S.st-=1; closeSheet();
   const c=e.c; const {win}=await quickFight(encFoe(c));
-  ENC=ENC.filter(x=>x!==e);
+  ENC=ENC.filter(x=>x!==e); if(e.key){ S.ecx=(S.ecx||[]).concat(e.key).slice(-40); if(win){ S.eco=(S.eco||[]).concat(e.key).slice(-30); dirtyPlayer(); } }
   if(!win){ injure(1,2); feed(`畀 ${c.n} 走甩咗`); checkHosp(); save(); return; }
   const cash=Math.round(rr(12,22)*(1+c.r)*c.lv), xp=fightXP(c.lv,1.2*(1+.5*c.r));
   S.cash+=cash; gainXP(xp); S.stats.fights++; stoneLuck('fight'); feed(`打贏 ${c.n}，+$${cash}`);
@@ -3268,12 +3280,15 @@ function maybeArrest(p){ if(Math.random()>=p*(1-Math.min(60,fx('safe'))/100)) re
 function payBail(){ const f=bailFee(); if(!jailed()) return; if(S.cash>=f) S.cash-=f; else { toast('身上錢唔夠保釋，撳右上角個錢去銀行攞錢'); return; } S.jail=0; SFX.coin(); toast('律師搞掂，放咗出嚟'); log(`俾咗 $${fmt(f)} 保釋`); save(); }
 
 function gainXP(x){ if(S.lv>=MAXLV){ S.rx=(S.rx||0)+x; while(S.rx>=RENXP){ S.rx-=RENXP; S.ren=(S.ren||0)+1; toast(`威望升到 ★${S.ren}！收入 +${S.ren}%`); log(`威望 ★${S.ren}`); SFX.level(); dirtyPlayer(); } return; } x=Math.round(x*(1+(fx('xp')+roleFx('xp'))/100)*(bstOn('xp')?2:1)); S.xp+=x; while(S.lv<MAXLV&&S.xp>=xpNeed(S.lv)){ S.xp-=xpNeed(S.lv); S.lv++; S.en=enMax(); S.st=stMax(); S.hp=hpMax(); toast(`升到 Lv ${S.lv}！精力體力血全滿`); log(`升到 Lv ${S.lv}`); SFX.level(); dirtyPlayer(); if(RANKS.some(r=>r[0]===S.lv&&r[0]>1)) promote(S.lv); } if(S.lv>=MAXLV) S.xp=0; }
-function checkHosp(){ if(S.hp>0) return; S.hp=Math.round(hpMax()*.3); S.hosp=now()+(hqHas(4)?7:10)*60000; /* knocked out: a good chance to drop part (never all) of the cash you carry; the bank is safe */
+function checkHosp(){ if(S.hp>0) return; S.hp=Math.round(hpMax()*.5); /* 12/8 老細：出院有一半血 */ S.hosp=now()+(hqHas(4)?7:10)*60000; /* knocked out: a good chance to drop part (never all) of the cash you carry; the bank is safe */
   const loss=Math.random()<.6?Math.floor(S.cash*(hqHas(2)?rr(.05,.1):rr(.1,.25))):0; S.cash-=loss; feed(loss?`你畀人打到入院，身上跌咗 $${fmt(loss)}（銀行啲錢冇事）`:'你畀人打到入院，好彩冇跌錢'); toast(`入咗院！${hqHas(4)?7:10} 分鐘唔打得`); log('畀人打到入院'); }
 /* tell me when someone else takes one of my 龍頭 seats (other players act on their own phones) */
 let LASTK=null, kwT=0;
 function kingWatch(force){ if(!force&&now()-kwT<4000) return; kwT=now(); if(!force) claimKOs(); const cur=new Set(myKings().map(v=>v.id));
   if(LASTK&&!force) for(const id of LASTK) if(!cur.has(id)){ const v=VM[id]; if(!v) continue; const k=king(v); const m=`${k.n}${k.g?`（${k.g}）`:''} 搶咗你 ${v.n} 嘅龍頭位！`; feed(m); log(m,{v:v.id,f:fidOf(k),u:k.uid||''}); toast(m); SFX.lose(); }
+  /* 12/8 老細：人哋喺地盤或者街上打你，你自己部機都要扣血、要入院（一條血）。之前淨係彈訊息，入院唔生效 */
+  { const evs=(BIDX.get('p:'+me())||[]).filter(e=>e.uid!==me()&&e.t>(S.dmgSeen||0)); if(S.dmgSeen==null) S.dmgSeen=now(); else if(evs.length){ S.dmgSeen=Math.max(...evs.map(e=>e.t)); if(!(S.hosp>now())){ const lost=Math.round(evs.reduce((t,e)=>t+e.d,0)*hpMax()); if(lost>0){ S.hp=Math.max(1,S.hp-lost); const by=evs[evs.length-1]; feed(`${by.nm||'有人'} 打咗你，-${lost} 血`); } } } }
+  { const ps0=pState(me()); if(ps0.hosp>now()&&(S.hosp||0)<ps0.hosp-1000){ S.hosp=ps0.hosp; S.hp=Math.round(hpMax()*.5); save(); hud(); } }
   const ps=pState(me()); if(ps.pe>now()&&S.protAt!==ps.at){ S.protAt=ps.at; const m=`你畀人打低咗：入院 10 分鐘，你其他地盤有 15 分鐘保護（你出手打人就即刻冇咗）`; feed(m); log(m); toast(m); }
   LASTK=cur; }
 function kingCheck(v,before){ const nowK=isKing(v);
@@ -3993,7 +4008,7 @@ function mstat(gid,m){ const ep=(gdoc(gid)||{}).ep||0, key=gid+'|'+ep, mine=m.id
   w.c=Math.floor(w.c); w.ct=Math.floor(w.ct); return w; }
 const isSolo=gid=>!gid||String(gid).startsWith('solo.');
 const soloGang=()=>({id:'solo.'+me(),n:'散仔',c:S.pcol||S.gang.c||'#8f98a3',solo:1});
-function gdoc(gid){ if(isSolo(gid)) return null; if(S&&gid===me()&&S.gang.id===gid) return {id:gid,n:S.gang.n,c:S.gang.c,ep:S.gang.ep||0,of:S.gof||[],rk:S.grk||{},kick:S.gkick||[],note:S.gnote||''};
+function gdoc(gid){ if(isSolo(gid)) return null; if(S&&gid===me()&&S.gang.id===gid) return {id:gid,n:S.gang.n,c:S.gang.c,ep:S.gang.ep||0,of:S.gof||[],rk:S.grk||{},kick:S.gkick||[],note:S.gnote||'',adj:((gangs||[]).find(g=>g.id===gid)||{}).adj||0};
   return gangs.find(g=>g.id===gid&&!g.dis)||null; }
 function kickT(g,uid){ if(!g) return 0; let t=0; for(const k of g.kick||[]) if(k[0]===uid) t=Math.max(t,k[1]);
   if(uid!==g.id&&!(g.of||[]).includes(uid)) for(const o of g.of||[]){ const p=o===me()?{gid:S.gang.id,kk:S.kk||[]}:PL[o]; if(p&&p.gid===g.id) for(const k of p.kk||[]) if(k[0]===uid) t=Math.max(t,k[1]); }
@@ -4002,11 +4017,17 @@ function gangMembers(gid){ if(isSolo(gid)) return []; const g=gdoc(gid), ep=g?g.
   return Object.entries(PL).filter(([id,p])=>p.gid===gid&&(p.gep||0)===ep&&!(kickT(g,id)>(p.jt||0))).map(([id,p])=>({id,nm:p.nm,lv:p.lv,k:p.k,rep:p.rep,t:p.t,don:p.don||0,ar:p.ar,c:p.c})); }
 const roleOf=(gid,uid)=>{ if(uid===gid) return 'boss'; const g=gdoc(gid)||{}; const r=(g.rk||{})[uid]; return ROLE[r]&&r!=='boss'?r:'mem'; };
 const roleName=(gid,uid)=>isSolo(gid)?'':ROLE[roleOf(gid,uid)][0];
-function gangTotal(gid){ gid=gid||S.gang.id; if(isSolo(gid)) return 0; let t=gid===S.gang.id?(S.don||0):0; for(const m of gangMembers(gid)) if(m.id!==me()) t+=m.don; return t; }
+/* 12/8 老細：退出字頭，捐咗嘅公數留喺字頭（自己攞唔返，但字頭唔會跌級）。每人 players.dg 記住捐過邊個字頭幾多，退出都唔清 */
+function gangTotal(gid){ gid=gid||S.gang.id; if(isSolo(gid)) return 0; const g=gdoc(gid), ep=gid===S.gang.id?(S.gang.ep||0):(g?g.ep:0), gk=gid+'|'+ep;
+  let t=Math.max(gid===S.gang.id?(S.don||0):0,(S.dg||{})[gk]||0); const mem=new Set(gangMembers(gid).map(m=>m.id));
+  for(const [id,p] of Object.entries(PL)){ if(id===me()) continue; t+=Math.max(mem.has(id)?(p.don||0):0,(p.dg||{})[gk]||0); }
+  return t+(g&&g.adj||0); }
 let GLC={t:0,k:'',v:0};
 const gangLv=()=>{ const k=S.gang.id+'|'+(S.don||0); if(GLC.k!==k||now()-GLC.t>3000) GLC={t:now(),k,v:gLvFor(gangTotal())}; return GLC.v; };
 const gangCap=gid=>Math.min(GCAPMAX,GCAP0+2*gLvFor(gangTotal(gid)));
 function afterGangChange(){ GLC.t=0; RAC.t=0; if(S&&!S.gang.solo) gstReset(); save(); dirtyPlayer(); flushPlayer(true); subscribeChat(); joinGangRoom(); KC.clear(); holdersDirty=true; refreshDots(); }
+function dgMig(){ if(!S||S.dgMig||isSolo(S.gang.id)) return; S.dgMig=1; if(S.don>0){ const gk=S.gang.id+'|'+(S.gang.ep||0); S.dg=S.dg||{}; S.dg[gk]=Math.max(S.dg[gk]||0,S.don); } }
+setInterval(dgMig,5000);
 function goSolo(msg){ S.gang=soloGang(); S.don=0; S.jt=0; S.gof=[]; S.gkick=[]; S.grk={}; S.gnote=''; S.gst=null; S.gl=[]; afterGangChange(); if(msg){ toast(msg); feed(msg); log(msg); } }
 let gangsLoaded=false;
 /* a member notices on their own when the gang was disbanded or they were kicked */
@@ -4094,7 +4115,7 @@ function openGang(tab){ if(tab) gangTab=tab; if(gangTab==='chat'&&!S.gang.solo){
   on('[data-gso]',d=>{ gsSort=d.gso; openGang(); });
   if(gangTab==='store') bindStore('gang');
   if((gangTab==='store'||gangTab==='glog')&&GST()){ const tab0=gangTab; whLoad().then(ch=>{ if(ch&&gangTab===tab0&&!sheet.hidden&&sheetKey==='gang:'+tab0) openGang(); }); }
-  on('[data-don]',d=>{ const amt=d.don==='all'?Math.floor(S.cash):+d.don; if(amt<1||S.cash<amt) return; const before=gangLv(); S.cash-=amt; S.don=(S.don||0)+amt; gstat({dn:amt,c:amt/100}); glog(`捐咗 $${fmt(amt)} 公數`); GLC.t=0; dirtyPlayer(); flushPlayer(true); SFX.coin(); const after=gangLv(); toast(after>before?`字頭升到 ${after} 級！`:`捐咗 $${fmt(amt)}`); if(after>before){ log(`字頭升到 ${after} 級`); glog(`捐到字頭升咗 ${after} 級`); } save(); openGang(); });
+  on('[data-don]',d=>{ const amt=d.don==='all'?Math.floor(S.cash):+d.don; if(amt<1||S.cash<amt) return; const before=gangLv(); S.cash-=amt; S.don=(S.don||0)+amt; { const gk=S.gang.id+'|'+(S.gang.ep||0); S.dg=S.dg||{}; S.dg[gk]=(S.dg[gk]||0)+amt; } gstat({dn:amt,c:amt/100}); glog(`捐咗 $${fmt(amt)} 公數`); GLC.t=0; dirtyPlayer(); flushPlayer(true); SFX.coin(); const after=gangLv(); toast(after>before?`字頭升到 ${after} 級！`:`捐咗 $${fmt(amt)}`); if(after>before){ log(`字頭升到 ${after} 級`); glog(`捐到字頭升咗 ${after} 級`); } save(); openGang(); });
   if($('noteBtn')) $('noteBtn').onclick=()=>{ S.gnote=str($('noteIn').value.replace(/[<>]/g,''),60); glog('改咗字頭公告'); writeGang(); save(); toast('貼咗公告'); openGang(); };
   if($('leave')) $('leave').onclick=()=>confirmOv('退出字頭',`退出 ${esc(S.gang.n)}？你會變返散仔，你捐嘅錢唔會退。`,'退出',()=>{ goSolo(`你退出咗 ${S.gang.n}`); openGang('mem'); });
   if($('disband')) $('disband').onclick=()=>confirmOv('解散字頭',`真係解散 ${esc(S.gang.n)}？全部兄弟會變返散仔，字頭公數清零，冇得返轉頭。`,'解散',async()=>{ await writeGangDis(); goSolo(`${S.gang.n} 解散咗`); openGang('mem'); });
@@ -5378,7 +5399,7 @@ setInterval(()=>{ if(S&&started) hud(); },400);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ save(); cloudSave(true); } else if(S&&started){ pushPresence(true); setTimeout(()=>pushPresence(true),2500); } });
 
 cam.x=1800; cam.y=4600; cam.z=.06;
-window.__turf={_map:{sx:x=>sx(x),sy:y=>sy(y),cam:()=>cam,openPeer:pr=>openPeer(pr),pvp:pr=>pvp(pr),pState:u=>pState(u),turf:u=>peerTurfNear(u)},_q:{any:e=>{ const v=anyPlace(e); return v?{t:v.t,n:v.n,stn:!!v.stn}:null; }},_vet:()=>{ /* 試玩版：一鍵變 Lv15 老玩家（只限冇伺服器嘅 app.html／test 版用） */ if(WEB) return 'web'; S.lv=15; S.xp=0; S.cash=60000; S.bank=250000; S.hq=4; S.q=Math.min(QUESTS.length-1,12);
+window.__turf={_map:{me:()=>me(),sx:x=>sx(x),sy:y=>sy(y),cam:()=>cam,openPeer:pr=>openPeer(pr),pvp:pr=>pvp(pr),pState:u=>pState(u),turf:u=>peerTurfNear(u)},_q:{any:e=>{ const v=anyPlace(e); return v?{t:v.t,n:v.n,stn:!!v.stn}:null; }},_vet:()=>{ /* 試玩版：一鍵變 Lv15 老玩家（只限冇伺服器嘅 app.html／test 版用） */ if(WEB) return 'web'; S.lv=15; S.xp=0; S.cash=60000; S.bank=250000; S.hq=4; S.q=Math.min(QUESTS.length-1,12);
   for(const sl of GSL){ const k=sl==='j'?'j4':(typeof sexKey==='function'?sexKey(topBase(sl,15)):topBase(sl,15)); if(!ITEMS[k]) continue; const o=mkItem(k,sl==='w'?3:2,true); o.e=sl==='w'?4:3; giveItem(o); equip(o); }
   for(let i=0;i<6;i++){ const sl=GSL[i%GSL.length]; const k=sl==='j'?'j1':(typeof sexKey==='function'?sexKey(topBase(sl,12)):topBase(sl,12)); if(ITEMS[k]) giveItem(mkItem(k,i%3,true)); }
   S.bag=Object.assign(S.bag||{},{st1:30,st2:8,st3:1,pf:2,tk1:5,tk2:2,c1:5,c5:2,c4:3,c7:2}); S.boxes=[{b:0,t:0},{b:1,t:1},{b:2,t:2},{b:3,t:3}];
