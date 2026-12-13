@@ -886,7 +886,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="063394dfb9";</script>
+<script>window.__BUILD="76734bef92";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=11d5a571"></script>
@@ -1079,7 +1079,11 @@ const GODK=['w90','w91','a90','h90','p90','f90','j90','r90','r91'];
 const ARTKS=new Set(["av/av0", "av/av1", "av/av10", "av/av11", "av/av12", "av/av13", "av/av15", "av/av16", "av/av17", "av/av18", "av/av19", "av/av2", "av/av20", "av/av21", "av/av22", "av/av23", "av/av24", "av/av25", "av/av26", "av/av27", "av/av28", "av/av29", "av/av3", "av/av30", "av/av31", "av/av32", "av/av33", "av/av4", "av/av5", "av/av6", "av/av7", "av/av8", "av/av9", "body/f0", "body/f1", "body/m0", "body/m1", "body/m2", "icons/a1", "icons/a10", "icons/a10f", "icons/a11", "icons/a11f", "icons/a12", "icons/a12f", "icons/a13", "icons/a13f", "icons/a14", "icons/a14f", "icons/a15", "icons/a15f", "icons/a16", "icons/a16f", "icons/a17", "icons/a17f", "icons/a18", "icons/a18f", "icons/a1f", "icons/a2", "icons/a2f", "icons/a3", "icons/a3f", "icons/a4", "icons/a4f", "icons/a5", "icons/a5f", "icons/a6", "icons/a6f", "icons/a7", "icons/a7f", "icons/a8", "icons/a8f", "icons/a9", "icons/a90", "icons/a90f", "icons/a9f", "icons/bagx", "icons/box0", "icons/box1", "icons/box2", "icons/box3", "icons/box4", "icons/bx1", "icons/bx2", "icons/c1", "icons/c2", "icons/c3", "icons/c4", "icons/c5", "icons/c6", "icons/c7", "icons/c8", "icons/cash", "icons/dust", "icons/ess", "icons/f1", "icons/f1f", "icons/f2", "icons/f20", "icons/f20f", "icons/f21", "icons/f21f", "icons/f22", "icons/f22f", "icons/f23", "icons/f23f", "icons/f2f", "icons/f3", "icons/f3f", "icons/f4", "icons/f4f", "icons/f5", "icons/f5f", "icons/f6", "icons/f6f", "icons/f7", "icons/f7f", "icons/f8", "icons/f8f", "icons/f9", "icons/f90", "icons/f90f", "icons/f9f", "icons/gold", "icons/h1", "icons/h1f", "icons/h2", "icons/h20", "icons/h20f", "icons/h21", "icons/h21f", "icons/h22", "icons/h22f", "icons/h23", "icons/h23f", "icons/h2f", "icons/h3", "icons/h3f", "icons/h4", "icons/h4f", "icons/h5", "icons/h5f", "icons/h6", "icons/h6f", "icons/h7", "icons/h7f", "icons/h8", "icons/h8f", "icons/h9", "icons/h90", "icons/h90f", "icons/h9f", "icons/j1", "icons/j2", "icons/j3", "icons/j4", "icons/j5", "icons/j6", "icons/j7", "icons/j8", "icons/j90", "icons/n_bag", "icons/n_chat", "icons/n_crew", "icons/n_find", "icons/n_flag", "icons/n_fr", "icons/n_gang", "icons/n_gps", "icons/n_jh", "icons/n_log", "icons/n_miss", "icons/n_set", "icons/n_shop", "icons/n_sign", "icons/n_taxi", "icons/n_turf", "icons/p1", "icons/p1f", "icons/p2", "icons/p20", "icons/p20f", "icons/p21", "icons/p21f", "icons/p22", "icons/p22f", "icons/p23", "icons/p23f", "icons/p2f", "icons/p3", "icons/p3f", "icons/p4", "icons/p4f", "icons/p5", "icons/p5f", "icons/p6", "icons/p6f", "icons/p7", "icons/p7f", "icons/p8", "icons/p8f", "icons/p9", "icons/p90", "icons/p90f", "icons/p9f", "icons/pf", "icons/r1", "icons/r2", "icons/r3", "icons/r4", "icons/r5", "icons/r6", "icons/r7", "icons/r90", "icons/r91", "icons/recruit", "icons/rename", "icons/signcard", "icons/st1", "icons/st2", "icons/st3", "icons/t1", "icons/t2", "icons/t3", "icons/t4", "icons/t5", "icons/t6", "icons/tix", "icons/tk1", "icons/tk2", "icons/token", "icons/unbind", "icons/w1", "icons/w10", "icons/w11", "icons/w12", "icons/w13", "icons/w14", "icons/w15", "icons/w16", "icons/w17", "icons/w18", "icons/w2", "icons/w20", "icons/w21", "icons/w22", "icons/w23", "icons/w24", "icons/w25", "icons/w26", "icons/w3", "icons/w4", "icons/w5", "icons/w6", "icons/w7", "icons/w8", "icons/w9", "icons/w90", "icons/w91", "logo", "xmas/bg", "xmas/bg_sleigh", "xmas/cos_f", "xmas/cos_m", "xmas/frame", "xmas/gift", "xmas/share", "xmas/snow", "xmas/stamp", "xmas/tree"]), artSrc=p=>(window.__ART&&window.__ART[p])||('art/'+p+'.webp');
 const GEARK=3, SELFK=8; for(const it of Object.values(ITEMS)) if(['w','a','h','p','f'].includes(it.s)){ if(it.a) it.a*=GEARK; if(it.d) it.d*=GEARK; }
 Object.assign(ITEMS.r90,{ra:40,rd:40}); Object.assign(ITEMS.r91,{ra:60,rd:60});
-Object.assign(ITEMS.r1,{ra:2,rd:2}); Object.assign(ITEMS.r2,{ra:4,rd:4}); Object.assign(ITEMS.r3,{ra:10,rd:8}); Object.assign(ITEMS.r4,{ra:18,rd:18}); Object.assign(ITEMS.r5,{ra:30,rd:25}); Object.assign(ITEMS.r6,{ra:45,rd:45}); Object.assign(ITEMS.r7,{ra:18,rd:18});
+Object.assign(ITEMS.r1,{ra:2,rd:2}); Object.assign(ITEMS.r2,{ra:4,rd:4}); Object.assign(ITEMS.r3,{ra:10,rd:8}); Object.assign(ITEMS.r4,{ra:18,rd:18}); Object.assign(ITEMS.r5,{ra:30,rd:25}); Object.assign(ITEMS.r6,{ra:45,rd:45});
+/* 老細 12/12 23:57（§68）：雪橇全部固定——攻守底 18（傳說 ×3.35 ≈ +60）、速度 4.2、散步圈 380 米、會飛；揸住另加活動層攻防 +5% */
+Object.assign(ITEMS.r7,{ra:0,rd:0,sp:4.2,fd:.8,fly:1}); /* §70 老細：唔使 +60，揸住攻防 +8% 就得 */
+
+const WALKR={r1:175,r2:200,r3:250,r4:300,r5:350,r6:400,r7:380}, walkOf=b=>WALKR[b]||150, stayOf=b=>(({r4:20,r5:25,r6:30,r7:25})[b]||15);
 const renh=k=>{ const c=S&&S.cars&&(S.cars.find(o=>o.b===k&&o.id===S.eq.r)||S.cars.find(o=>o.b===k)); return c?c.e||0:(S.renh&&S.renh[k])||0; };
 /* v154 (用戶 2026-12-01): 強化 is far harder now, so each + is worth more — the new +3 equals the old +5.
    +1–+3 +20% a level, +4–+6 +25%, +7–+9 +35% */
@@ -2714,6 +2718,7 @@ function drawPlayer(t){
   if(S&&S.trip&&!S.trip.fly&&S.trip.ax!=null){ ctx.save(); ctx.setLineDash([6,6]); ctx.strokeStyle='rgba(255,120,180,.8)'; ctx.fillStyle='rgba(255,120,180,.05)'; ctx.lineWidth=2;
     ctx.beginPath(); ctx.arc(sx(S.trip.ax),sy(S.trip.ay),tripR()*cam.z,0,7); ctx.fill(); ctx.stroke(); ctx.restore(); }
   ctx.fillStyle='rgba(255,210,63,.12)'; ctx.strokeStyle='rgba(255,170,0,.6)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(x,y,RANGE*cam.z,0,7); ctx.fill(); ctx.stroke();
+  if(S.pk&&S.pk.length&&flyLeft()>0){ ctx.save(); ctx.setLineDash([6,6]); ctx.strokeStyle='rgba(120,230,170,.85)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(x,y,(RANGE+FLYM)*cam.z,0,7); ctx.stroke(); ctx.restore(); }
   if(P.dx!=null){ ctx.setLineDash([4,6]); ctx.strokeStyle='rgba(255,210,63,.7)'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(sx(P.dx),sy(P.dy)); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle='#ffd23f'; ctx.beginPath(); ctx.arc(sx(P.dx),sy(P.dy),5,0,7); ctx.fill(); }
   const pulse=(t/1200)%1; ctx.strokeStyle=`rgba(255,90,70,${1-pulse})`; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(x,y,14+pulse*26,0,7); ctx.stroke();
   const s=46, rr0=S.gear.r||'r0', walk=rr0==='r0'||rr0==='r1', hid=S.priv==='hidden';
@@ -2783,7 +2788,7 @@ function walkTo(x,y){
 $('centerBtn').onclick=()=>{ cam.follow=true; cam.z=ZOOM; };
 
 /* ================= GPS (works in the app build; the Claude viewer refuses it) ================= */
-const leashR=()=>Math.max(100,(({r1:175,r2:200,r3:250,r4:300,r5:350,r6:400,r7:300})[S&&S.gear.r]||150)+Math.round(S?fx('walk'):0));
+const leashR=()=>Math.max(100,walkOf(S&&S.gear.r)+Math.round(S?fx('walk'):0));
 
 const inHK=w=>w.x>=BBOX[0]-300&&w.x<=BBOX[2]+300&&w.y>=BBOX[1]-300&&w.y<=BBOX[3]+300&&districtAt(w.x,w.y)>=0;
 function startGps(){ if(GPS.watch!=null) return; if(!navigator.geolocation){ GPS.err='nogeo'; gpsNotify(); return; }
@@ -2850,7 +2855,7 @@ function openVenue(v){ if(v.ty.safe) return openSchool(v);
   const lines=v.stn?[...(LINEOF[v.id]||[])].join('、'):'';
   const sub=`${esc(v.ty.n)} · ${esc(v.dz)}${lines?' · '+esc(lines):''}${B2()?' · '+'★'.repeat(v.t)+(easyV(v)&&k.k==='npc'?' 入門':''):v.t>=3?' · '+'★'.repeat(v.t-1):''}`;
   venueWatch.id=v.id; venueWatch.k=venueKey(v);
-  let h=(v.ty.safe||v.stn)?'':inR?`<div class="vstat in">✅ <b>已到場</b> · 距離 ${Math.round(d_)} 米${S.trip?' · 搭車過嚟':' · 做嘢分數同錢 +50%'}</div>`:`<div class="vstat out">📍 距離 <b>${d_<1000?Math.round(d_)+' 米':(d_/1000).toFixed(1)+' 公里'}</b> · 行到 ${RANGE} 米內先做得嘢<small>行緊路會自動更新</small></div>`;
+  let h=(v.ty.safe||v.stn)?'':inR?`<div class="vstat in">✅ <b>已到場</b> · 距離 ${Math.round(d_)} 米${S.trip?' · 搭車過嚟':' · 做嘢分數同錢 +50%'}</div>`:`<div class="vstat out">📍 距離 <b>${d_<1000?Math.round(d_)+' 米':(d_/1000).toFixed(1)+' 公里'}</b> · 行到 ${RANGE} 米內先做得嘢<small>${S.pk&&S.pk.length&&pkNear(v)?'🦌 麋鹿飛送範圍內：而家已經可以放低貨（落去「放低貨」）':'行緊路會自動更新'}</small></div>`;
   h+=jailed()?`<div class="note" style="border:1px solid #ff3b6b"><b>你喺差館</b>：${mins(S.jail-now())} 分鐘後放出嚟。<button class="mini red" id="bail" style="margin-left:6px">保釋 $${fmt(bailFee())}</button></div>`:'';
   const topAt=h.length; /* 12/7 ChatGPT 測試：有懸紅／通緝時擺最頂 */
   h+=`<div class="king"><span class="crown">王</span><span class="t"><small>龍頭${qm('龍頭')}</small><b>${esc(k.n)}${k.k==='me'?'（你）':''}</b><small>${esc(k.g)}</small></span><span class="kp">${k.pts}<small>分</small></span></div>`;
@@ -2895,7 +2900,7 @@ function openVenue(v){ if(v.ty.safe) return openSchool(v);
   if(v.ty.heal){ const fee=healFee(); h+=`<button class="btn jade" id="heal" ${inR&&S.hp<hpMax()&&S.cash>=fee?'':'disabled'}>睇跌打 · 血回滿${S.hosp>now()?'、即刻出院':''}<small>$${fee}${inR?'':' · 行近啲先得'}</small></button>`; }
   if(v.ty.pk){ const cost=Math.round(pkValue()*.6); h+=`<button class="btn alt" id="buyPk" ${inR&&S.cash>=cost&&S.pk.length<5?'':'disabled'}>入貨 · $${cost}<small>攞去 1.5 公里外嘅地方放低，賺錢又加分（身上 ${S.pk.length}/5 件）</small></button>`; }
   if(v.ty.pawn) h+=`<button class="btn ghost" id="fence" ${inR?'':'disabled'}>銷贓：賣背包啲嘢<small>四成價收</small></button>`;
-  if(S.pk.length){ h+=`<div class="sec">放低貨 · 錢入銀行，仲加分</div><div class="list">${S.pk.map((p,i)=>{ const from=VM[p.from], km=from?dist(from,v)/1000:0, ok=inR&&km>=1.5; return `<div class="card2"><span class="gi" style="background:#3ccf91;color:#1d1a22">貨</span><div class="t"><b>值 $${p.v}</b><small>由 ${from?esc(from.n):'?'} 嚟 · ${km.toFixed(1)} 公里${km<1.5?` · 太近，要去 1.5 公里外先放得（仲差 ${(1.5-km).toFixed(1)} 公里）`:''}</small></div><button class="mini gold" data-drop="${i}" ${ok?'':'disabled'}>放低<br>$${Math.round(p.v*(1+.12*km))}</button></div>`; }).join('')}</div>`; }
+  if(S.pk.length){ const fl=flyLeft(), pin=inR||pkNear(v); h+=`<div class="sec">放低貨 · 錢入銀行，仲加分</div>${r7Ride()?`<div class="note fly" style="font-size:12.5px;margin-top:0">🦌 <b>麋鹿飛送</b>：${fl?`今日剩 <b>${fl}／${FLYN}</b> 單 · 交收範圍 +${FLYM} 米、收入 +25%${!inR&&pin?' · <b style="color:#3ccf91">飛送範圍內，可以放低</b>':''}`:'今日 5 單用完，聽日再嚟'}</div>`:''}<div class="list">${S.pk.map((p,i)=>{ const from=VM[p.from], km=from?dist(from,v)/1000:0, ok=pin&&km>=1.5; return `<div class="card2"><span class="gi" style="background:#3ccf91;color:#1d1a22">貨</span><div class="t"><b>值 $${p.v}</b><small>由 ${from?esc(from.n):'?'} 嚟 · ${km.toFixed(1)} 公里${km<1.5?` · 太近，要去 1.5 公里外先放得（仲差 ${(1.5-km).toFixed(1)} 公里）`:''}</small></div><button class="mini gold" data-drop="${i}" ${ok?'':'disabled'}>放低<br>$${Math.round(p.v*(1+.12*km)*(fl?1.25:1))}</button></div>`; }).join('')}</div>`; }
   { const rec=recentAt(v,5), here=visiblePeers().filter(p=>Math.hypot(p.x-v.x,p.y-v.y)<RANGE).length;
     if(rec.length||here) h+=`<div class="sec">戰況${here?` · 而家有 ${here} 個玩家喺附近`:''}</div><div class="note">${rec.length?rec.map(e=>`<div><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${okColor(e.c)};margin-right:6px"></i><b>${e.uid===me()?'你':esc(e.nm)}</b>${e.g&&e.uid!==me()?`<small>（${esc(e.g)}）</small>`:''} ${e.ko?'打低咗':'打傷咗'} ${esc(e.tn)}${e.ko?'':`，扣 ${Math.round(e.d*100)}% 血`} <small style="color:var(--tx2)">· ${agoTxt(e.t)}</small></div>`).join(''):'暫時冇人喺度開片。'}</div>`; }
   h+=`<div class="sec">龍虎榜${qm('龍虎榜')} · 呢度分數最高嘅人，打贏佢可以搶佢分（1 體力）</div><div class="list">${b.slice(0,20).map((e,i)=>lbRow(v,e,i,inR)).join('')}${mi>=20?lbRow(v,b[mi],mi,inR):''}</div>`;
@@ -2985,7 +2990,7 @@ function offerTaxi(x,y,title){ const d=Math.hypot(x-P.x,y-P.y), p={x,y,zh:(DIST[
   openOv(`<h2 style="font-size:19px">${title}</h2><div class="note">可以搭的士直接去，或者撳右邊「車」搭港鐵、渡輪。</div>`+cardBtns(b2)); bindCard(b2); }
 function taxi(p){ if(!p) return; if(!RD().fly&&islandOf(p)){ toast('的士去唔到離島，要搭渡輪'); return; } if(!RD().fly&&islandOf(P)){ toast('你喺離島，冇的士，要先搭渡輪出去'); return; } ride({x:p.x,y:p.y,zh:p.n||p.zh,taxi:1,dz:p.dz,vid:VM[p.id]?p.id:null}); }
 const fare=s=>Math.round((15+4*dist(s,P)/1000)*(s&&s.pier?1.2:1)*(1+.06*(S.lv-1))*(1-RD().fd)*(fuelKing()?.8:1));
-const stayMin=()=>({r4:20,r5:25,r6:30})[S.gear.r]||15;
+const stayMin=()=>stayOf(S.gear.r);
 /* a ride drops you at one spot: you can walk around it, not across the district. Changing trains keeps the same clock,
    and once you're back you wait a while before the next ride. */
 const tripR=()=>leashR()+250, RIDECD=10*60000;
@@ -3062,8 +3067,13 @@ function doSpecial(v){ const s=SPECIAL[v.ty.sp]; if(!s||jailed()||!near(v)||S.lv
   else if(s.top&&B3()){ if(topLeft()>0){ S.topD={d:today(),n:(topD().n)+1}; const r=Math.random(), L=topLuck(); if(r<TOPG*L) lab=dropBox(3).lab; else if(r<(TOPG+TOPS)*L) lab=dropBox(2).lab; } }
   else if(Math.random()<(s.top?.3:.08)*(1+fx('luck')/100)){ lab=dropBox(s.top?3:1).lab; }
   const msg=`${s.n} +$${cash}${real>1?'（📍真身 +50%）':''}${lab?'，執到 '+lab:''}`; toast(msg); feed(`${v.n}：${msg}`); log(`喺 ${v.n} ${msg}`,{v:v.id,c:'job'}); SFX.win(); save(); openVenue(v); }
-function dropPk(v,i){ const p=S.pk[i]; if(!p||!near(v)) return; const from=VM[p.from], km=from?dist(from,v)/1000:0; if(km<1.5) return;
-  const before=isKing(v), cash=Math.round(p.v*(1+.12*km)*(1+fx('cargo')/100)), pts=Math.round(p.v/6); S.pk.splice(i,1); S.bank+=cash; addPts(v,pts); gainXP(Math.round(4+km*2)); cnt('pkg');
+/* §64 麋鹿飛送：揸實體雪橇，每日首 5 單送貨交收範圍 +75 米、收入 +25%；地盤分照常 */
+const FLYN=5, FLYM=75, r7Ride=()=>!!(S&&S.gear&&S.gear.r==='r7');
+const flyD=()=>{ const d=S.fly; return d&&d.d===today()?d:{d:today(),n:0}; }, flyLeft=()=>r7Ride()?Math.max(0,FLYN-flyD().n):0;
+const pkNear=v=>near(v)||(flyLeft()>0&&gpsOK()&&dist(v,P)<RANGE+FLYM&&!(S.trip&&S.trip.want));
+function dropPk(v,i){ const p=S.pk[i]; if(!p||!pkNear(v)) return; const from=VM[p.from], km=from?dist(from,v)/1000:0; if(km<1.5) return;
+  const fl=flyLeft()>0; if(fl) S.fly={d:today(),n:flyD().n+1};
+  const before=isKing(v), cash=Math.round(p.v*(1+.12*km)*(1+fx('cargo')/100)*(fl?1.25:1)), pts=Math.round(p.v/6); S.pk.splice(i,1); S.bank+=cash; addPts(v,pts); gainXP(Math.round(4+km*2)); cnt('pkg');
   const msg=`放低貨 +${pts} 分，$${cash} 入咗銀行`; toast(msg); feed(`${v.n}：${msg}`); log(`送貨去 ${v.n}：${msg}`,{v:v.id,c:'job'}); SFX.win(); kingCheck(v,before); save(); openVenue(v); }
 
 /* ================= battles ================= */
@@ -3825,16 +3835,18 @@ function tatOne(k,slot){ const t=TATS[k], g=tatS(k), Q=QN[g.q], ec=tatEnhCost(k)
   if(g.q<4) btns.push({t:`升品到${QN[g.q+1].n}`,s:g.e<5?'要強化到 +5 先升得':`$${fmt(uc)} ＋ 高級強化石 ×${un}（你有 ${stoneN('st2')}）`,c:'jade',dis:g.e<5||S.cash<uc||stoneN('st2')<un,f:()=>{ if(g.e<5||S.cash<uc||stoneN('st2')<un) return; S.cash-=uc; S.bag.st2-=un; g.q++; SFX.win(); toast(`${t.n} 升到${QN[g.q].n}！`); log(`紋身${t.n}升到${QN[g.q].n}`); if(g.q>=3) shoutLoot({q:g.q,b:k,tat:t.n},'紋身'); fxDirty(); dirtyPlayer(); save(); tatOne(k,slot); }});
   btns.push({t:'返去',c:'ghost',f:()=>tatCard(slot)}); openOv(h+cardBtns(btns)); bindCard(btns); }
 function carCard(pick){ carMig(); const cur=curCar(); const sel=(pick&&S.cars.find(o=>o.id===pick))||cur, it=ITEMS[sel.b], Q=QN[sel.q], on=sel.id===cur.id;
-  const stay=({r4:20,r5:25,r6:30,r7:20})[sel.b]||15, walkR=({r1:175,r2:200,r3:250,r4:300,r5:350,r6:400,r7:300})[sel.b]||150;
+  const stay=stayOf(sel.b), walkR=walkOf(sel.b);
   const ra=Math.round(baseOf(sel,'ra')*mulOf(sel)*enhMul(sel.e)), rd=Math.round(baseOf(sel,'rd')*mulOf(sel)*enhMul(sel.e));
   const fxs=iFx(sel).map(([k,v])=>fxStr(k,v)).join(' · ');
   const h=`<button class="ovx" aria-label="關閉">✕</button><div class="icard"><div class="ibig ${sel.gp?'gpbig':''}" style="--qc:${Q.c};--qb:${Q.c}55"><img src="${artURL(sel.b)}" alt=""></div><div class="ihd"><b style="color:${Q.c}">${esc(iName(sel))}</b><small>${Q.n} · 載具${it.god?' · 神品專屬':''}${on?' · 用緊':''}</small></div></div>
-    <div class="istat"><div>${it.ra?`攻 +${ra} · 守 +${rd}`:'冇攻守'}</div><div>速度 ×${it.sp||1} · 散步圈 ${walkR} 米 · 搭車留 ${stay} 分鐘${it.fly?' · 去得離島':''}${it.fd?` · 車款本身買車飛平 ${Math.round(it.fd*100)}%`:''}</div></div>
+    <div class="istat"><div>${it.xm?`<span style="color:#3ccf91">攻擊 +${EVCAR}% · 防守 +${EVCAR}%</span>`:it.ra?`攻 +${ra} · 守 +${rd}`:'冇攻守'}</div><div>速度 ×${it.sp||1} · 散步圈 ${walkR} 米 · 搭車留 ${stay} 分鐘${it.fly?' · 去得離島':''}${it.fd?` · 車款本身買車飛平 ${Math.round(it.fd*100)}%`:''}</div></div>
     ${fxs?`<div class="note" style="font-size:12.5px"><b>特效</b>：${fxs}</div>`:''}
+    ${sel.b==='r7'?`<div class="note fly" style="font-size:12.5px"><b>🦌 麋鹿飛送</b>：每日首 ${FLYN} 單送貨範圍 +${FLYM} 米、收入 +25%${r7Ride()?`（今日剩 ${flyLeft()}／${FLYN}）`:''}</div>`:''}
     <div class="tsec">你嘅車房（${S.cars.length}/${CARCAP}）</div><div class="inv">${S.cars.map(o=>tileHTML(o,{attr:`data-carp="${o.id}"`,on:o.id===cur.id,noCmp:1})).join('')}</div>
     <div class="note" style="font-size:12px;color:var(--tx2)">載具同武器一樣有品質、極品、神品、強化。黑市只賣滑板、單車、電單車（普通）；私家車、跑車、直升機同精良以上要開箱，或者喺車房做大茶飯「搬車」。</div>`;
   const btns=[];
-  if(!on) btns.push({t:`換上${esc(iName(sel))}`,c:'gold',f:()=>{ wearCar(sel); SFX.card&&SFX.card(); save(); carCard(sel.id); }});
+  if(!on) btns.push({t:`換上${esc(iName(sel))}`,s:sel.b==='r7'&&S.lv<10?'Lv10 起先用得':'',c:'gold',dis:sel.b==='r7'&&S.lv<10,f:()=>{ if(sel.b==='r7'&&S.lv<10) return; wearCar(sel); SFX.card&&SFX.card(); save(); carCard(sel.id); }});
+  /* §68 取消套用外觀 */
   if(it.ra&&(sel.e||0)<GEMAX){ const e=sel.e||0, c=Math.round(Math.max(300,it.p*.4)*(1+.5*sel.q)*Math.pow(1.6,Math.min(e,6))*hq6d()), [sk,sn]=enhNeed(e), lack=stoneN(sk)<sn;
     /* 2026-12-03: 載具都用強化石（以前漏咗淨係俾錢）；+4 起失手跌一級（+7 至 +9 最低跌返 +6），載具唔會爆 */
     btns.push({t:`強化 +${e+1}`,s:`$${fmt(c)} ＋ ${ITEMS[sk].n} ×${sn}（你有 ${stoneN(sk)}）`,c:on?'':'alt',dis:S.cash<c||lack,f:()=>{ if(S.cash<c||stoneN(sk)<sn) return; S.cash-=c; S.bag[sk]-=sn; cnt('enh');
@@ -5497,7 +5509,7 @@ const XMSIGN=[{sf:20},{sf:20},{sf:20,it:['st1',5]},{sf:20},{sf:20,it:['pf',2]},{
 const XMTOUR=[[3,50],[6,100],[18,200]];
 const XMSHOP=[
   {k:'cos',p:1200,max:1,n:()=>mySex()==='f'?'型格聖誕大家姐（時裝）':'古惑仔聖誕老人（時裝）',img:()=>artSrc(mySex()==='f'?'xmas/cos_f':'xmas/cos_m'),d:'穿上：攻擊及防守 +3%；收藏：攻擊及防守 +1%。適用於所有戰鬥。'},
-  {k:'r7',p:1000,max:1,n:()=>'聖誕麋鹿雪橇',img:()=>artURL('r7'),d:'傳說品質 · Lv10 起可使用 · 攻守及 3 項加成於兌換時隨機產生 · 每帳戶限兌換一部 · 兌換後綁定，解綁後可交易'},
+  {k:'r7',p:1000,max:1,n:()=>'聖誕麋鹿雪橇',img:()=>artURL('r7'),d:'傳說 · 攻擊 +8% · 防守 +8% · 速度 ×4.2 · 散步圈 380 米 · 會飛 · 🦌 麋鹿飛送 · Lv10 起用 · 每帳戶一部'},
   {k:'frame',p:300,max:1,n:()=>'聖誕頭像框',img:()=>artSrc('xmas/frame'),d:'2026 聖誕限定頭像框'},
   {k:'st3',p:400,max:1,n:()=>'彩虹石 ×1',img:()=>artURL('st3'),d:'整個活動最多 2 粒：簽到 1 粒＋兌換 1 粒'},
   {k:'st2',p:40,max:5,n:()=>'高級強化石 ×1',img:()=>artURL('st2'),d:'每粒 40 雪花，最多 5 粒'},
@@ -5543,17 +5555,22 @@ function xmTree(){ if(!xmEarnOn()) return; const X=xmS(), T=xmNearTree(); if(!T)
 /* 時裝（衣櫃）：穿上 +3%；每收藏一個活動嘅時裝 +1%（最多計 5 個活動），另計一層，唔計入裝備上限 */
 const COSN={xm26:{m:'古惑仔聖誕老人',f:'型格聖誕大家姐',ev:'2026 聖誕限定'}};
 function cosS(){ return S&&(S.cos||(S.cos={own:[],on:'',hide:false})); }
-function cosPct(){ const C=S&&S.cos; if(!C) return 0; return (C.on?3:0)+Math.min(5,(C.own||[]).length); }
+/* §55：收藏按「活動」計，同一活動嘅時裝、雪橇都只計 1 次 */
+function cosEv(){ const C=S&&S.cos; const ev=new Set((C&&C.own)||[]); if(C&&(C.sk||[]).includes('r7')) ev.add('xm26'); return ev.size; }
+/* §68 活動層：著時裝 +3%＋揸活動車 +8%＋每個活動收藏 +1%（最多 5）→ 最多 +16%，乘落去，唔計裝備上限 */
+const EVCAR=8; function evCarOn(){ return !!(S&&S.gear&&ITEMS[S.gear.r]&&ITEMS[S.gear.r].xm); }
+function cosPct(){ const C=S&&S.cos; return (C&&C.on?3:0)+(evCarOn()?EVCAR:0)+Math.min(5,cosEv()); }
 function cosM(){ return 1+cosPct()/100; }
 function hasSleigh(){ return !!(S&&((S.cars||[]).some(o=>o.b==='r7')||(S.gear&&S.gear.r==='r7'))); }
+
 function cosBody(){ const C=S&&S.cos; if(!C||!C.on||C.hide) return null; return artSrc(mySex()==='f'?'xmas/cos_f':'xmas/cos_m'); }
 function cosBg(){ return hasSleigh()?artSrc('xmas/bg_sleigh'):artSrc('xmas/bg'); }
 function openWardrobe(){ const C=cosS(), sx=mySex(), own=C.own.includes('xm26'), on=C.on==='xm26';
-  const stage=on&&!C.hide?`<div class="xmstage" style="background-image:url('${cosBg()}')"><span class="xmtag">穿著中</span><img src="${cosBody()}" alt=""></div>`:`<div class="xmstage" style="background-image:url('${artSrc('xmas/bg')}')"><img src="${artSrc(sx==='f'?'body/f1':'body/m2')}" alt=""></div>`;
-  const pct=cosPct(), coll=Math.min(5,C.own.length);
+  const stage=on&&!C.hide?`<div class="xmstage" style="background-image:url('${cosBg()}')"><span class="xmtag">穿著中</span><img src="${cosBody()}" alt=""></div>`:`<div class="xmstage" style="background:radial-gradient(ellipse at 50% 45%,rgba(212,175,104,.15),transparent 65%),linear-gradient(180deg,#1a1f25,#0e1115);border-color:var(--gb)"><img src="${artSrc(sx==='f'?'body/f1':'body/m2')}" alt=""></div>`;
+  const pct=cosPct(), coll=Math.min(5,cosEv());
   const h=`<button class="ovx" aria-label="關閉">✕</button><h2>👔 衣櫃</h2><div class="note" style="margin-top:0">時裝總數 ${C.own.length} 套 · 一次穿一套 · 不佔背包位</div>${stage}
-    <div class="xmfx"><div><span>衣櫃收藏加成</span><b>攻擊及防守 +${coll}%</b><small>上限 +5%</small></div><div><span>穿戴中</span><b>${on?`${esc(COSN.xm26[sx])} · +3%`:'沒有'}</b></div><div><span>時裝合計</span><b style="color:#3ccf91">攻擊及防守 +${pct}%</b></div></div>
-    <div class="note" style="font-size:12px">每款已收藏時裝提供 1% 攻擊及防守，最多計 5 款，已穿戴的時裝也計入。同時只可穿戴一套。適用於所有戰鬥，包括玩家對戰及地盤爭奪。時裝加成另外計算，不計入裝備加成上限。${hasSleigh()?'<br>你擁有聖誕麋鹿雪橇，穿著聖誕時裝時背景會出現雪橇。':''}</div>
+    <div class="xmfx"><div><span>衣櫃收藏加成</span><b>攻擊及防守 +${coll}%</b><small>上限 +5%</small></div><div><span>穿戴中</span><b>${on?`${esc(COSN.xm26[sx])} · +3%`:'沒有'}</b></div><div><span>揸緊活動車</span><b>${evCarOn()?'聖誕麋鹿雪橇 · +8%':'沒有'}</b></div><div><span>活動加成合計</span><b style="color:#3ccf91">攻擊及防守 +${pct}%</b></div></div>
+    <div class="note" style="font-size:12px">每個活動收藏 +1%（最多 5）、穿時裝 +3%、揸活動車 +8%，合共最多 +16%，所有戰鬥都計，唔計裝備上限。${hasSleigh()?'<br>你擁有聖誕麋鹿雪橇，穿著聖誕時裝時背景會出現雪橇。':''}</div>
     <div class="xmwgrid"><button class="xmwc ${!on?'on':''}" data-cos="">唔穿時裝</button>${own?`<button class="xmwc ${on?'on':''}" data-cos="xm26"><img src="${artSrc(sx==='f'?'xmas/cos_f':'xmas/cos_m')}" alt=""><b>${esc(COSN.xm26[sx])}</b><small>${COSN.xm26.ev}</small></button>`:`<div class="xmwc lock"><b>？</b><small>${xmShopOn()?'聖誕活動兌換店有得換':'等待復刻'}</small></div>`}<div class="xmwc lock"><b>？</b><small>下一個活動</small></div></div>
     ${on?`<label class="xmtg"><input type="checkbox" id="cosHide" ${C.hide?'':'checked'}> 顯示時裝外觀（關閉後能力照計）</label>`:''}
     ${S.xm&&S.xm.frame?`<label class="xmtg"><input type="checkbox" id="frmOn" ${S.xm.frameOn===false?'':'checked'}> 顯示聖誕頭像框</label>`:''}
@@ -5582,12 +5599,12 @@ function xmBought(k){ const X=xmS(); return X.buy[k]||0; }
 function xmBuy(k){ const it=XMSHOPM[k], X=xmS(); if(!it||!xmShopOn()) return; if(xmBought(k)>=it.max){ toast('已經換晒'); return; } if(X.sf<it.p){ toast(`雪花唔夠（仲差 ${it.p-X.sf} 片）`); return; }
   const go=()=>{ if(X.sf<it.p||xmBought(k)>=it.max) return; X.sf-=it.p; X.buy[k]=(X.buy[k]||0)+1; let m='';
     if(k==='cos'){ const C=cosS(); if(!C.own.includes('xm26')) C.own.push('xm26'); C.on='xm26'; C.hide=false; m=`換咗 ${it.n()}，已經穿上（打開衣櫃可以換）`; fxDirty&&fxDirty(); }
-    else if(k==='r7'){ const o=mkItem('r7',4); if(o.gp){ delete o.gp; o.r=Math.round(rr(QR[4][0],QR[4][1])*1000)/1000; } o.eqd=1; o.xm=1; X.sl=1; const r=giveItem(o); m=typeof r==='string'&&/滿/.test(r)?`換咗 聖誕麋鹿雪橇：${r}`:'換咗 聖誕麋鹿雪橇（傳說），已放入車房'; }
+    else if(k==='r7'){ const o=mkItem('r7',4); delete o.gp; o.r=3.35; o.fx=[]; /* §68 全部固定，所有雪橇一樣 */ o.eqd=1; o.xm=1; X.sl=1; { const C=cosS(); C.sk=C.sk||[]; if(!C.sk.includes('r7')) C.sk.push('r7'); } const r=giveItem(o); m=typeof r==='string'&&/滿/.test(r)?`換咗 聖誕麋鹿雪橇：${r}`:'換咗 聖誕麋鹿雪橇（傳說），已放入車房'; }
     else if(k==='frame'){ X.frame=1; m='換咗 聖誕頭像框'; }
     else { S.bag[k]=(S.bag[k]||0)+1; m=`換咗 ${it.n()}`; }
     SFX.win&&SFX.win(); toast(m); log(`聖誕兌換：${m}（雪花 -${it.p}）`); save(); dirtyPlayer&&dirtyPlayer(); openXmas('shop'); };
   if(k==='r7'||k==='cos'||it.p>=300){ openOv(`<button class="ovx" aria-label="關閉">✕</button><h2>確認兌換</h2><div class="xmconf"><img src="${it.img()}" alt=""><div><b>${esc(it.n())}</b><small>${esc(it.d)}</small></div></div>
-      <div class="note">用 <b>${fmt(it.p)}</b> 雪花兌換。兌換後雪花不會退回。${k==='r7'?'<br>每帳戶只可兌換一部。賣出或交易後不能再兌換，人物框的雪橇背景會一併消失。':''}</div>`+cardBtns([{t:`兌換（${fmt(it.p)} 雪花）`,c:'gold',f:go},{t:'取消',c:'ghost',f:()=>openXmas('shop')}])); bindCard([{f:go},{f:()=>openXmas('shop')}]); }
+      <div class="note">用 <b>${fmt(it.p)}</b> 雪花兌換。兌換後雪花不會退回。${k==='r7'?'<br>每帳戶只可兌換一部，賣出或交易後不能再兌換。<br>賣咗或者交易咗之後，人物框雪橇背景會消失；衣櫃收藏 +1% 照計。':''}</div>`+cardBtns([{t:`兌換（${fmt(it.p)} 雪花）`,c:'gold',f:go},{t:'取消',c:'ghost',f:()=>openXmas('shop')}])); bindCard([{f:go},{f:()=>openXmas('shop')}]); }
   else go(); }
 /* 簽到（10 次，按累計次數，唔按日曆） */
 function xmSign(){ const X=xmS(); if(!xmEarnOn()||X.sg.d===today()||X.sg.n>=10) return; const R=XMSIGN[X.sg.n]; X.sg.n++; X.sg.d=today(); xmAdd(R.sf,`聖誕簽到第 ${X.sg.n} 次`,true);
