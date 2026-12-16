@@ -5510,10 +5510,10 @@ Object.assign(window.__turf,{cloudSave:(f,t)=>cloudSave(f,t),codex:()=>{ const i
   return {items,tats,types,cnt,QN,QR,TQM,FXN,FXD,FXR,SPECIAL,TASKS,ENHP,ENHB,CRAFTP,RANKS,QW:typeof QW!=='undefined'?QW:null}; },checkGrants,sharedBoxes,visibleBoxes,openBox,boxClaims,setPeers:a=>{ lobbyPeers=a; },shareDemo,openShare,rooms:()=>({cells:[...CROOMS.keys()],fr:[...FROOMS.keys()],my:MYFR&&MYFR.name,cell:myCell}),setRoomPeers:(n,peers)=>{ const r=CROOMS.get(n)||FROOMS.get(n); if(r) r.peers=peers; },syncRooms:()=>syncRooms(),pushPresence,openSchool,schoolBoard,flagFoe,flagFight,plantSchool,guardFlag,flagHolder,myFlags,scholarship,flush:()=>{ dirtyPlayer(); flushPlayer(true); },fcode,addFriendByCode,friendCard,openDM,transferCard,sendJob,claimJob,jobsReady,openFly,leashR,walkTo,turfCache,GPS,fuelKing,fare,openJh,crewCard});
 /*XMAS-BEGIN 2026 聖誕活動（決定總表 §44–§55）。12/18 00:00 HKT 開始；1/2 完就唔再有雪花；1/5 完就唔再兌換。
   localStorage turf_xm=1 只係測試用，提早開活動 */
-const XM_T0=Date.UTC(2026,11,18,4), XM_EARN_END=Date.UTC(2027,0,2,16), XM_SHOP_END=Date.UTC(2027,0,5,16);
+const XM_T0=Date.UTC(2026,11,18,11), XM_EARN_END=Date.UTC(2027,0,2,16), XM_SHOP_END=Date.UTC(2027,0,5,16);
 const XM_FW0=Date.UTC(2026,11,31,15,30), XM_FW1=Date.UTC(2026,11,31,16,30);
 function xmTest(){ try{ return localStorage.getItem('turf_xm')==='1'; }catch(e){ return false; } }
-function xmStarted(){ return now()>=Date.UTC(2026,11,18,4)||xmTest(); }
+function xmStarted(){ return now()>=Date.UTC(2026,11,18,11)||xmTest(); }
 function xmEarnOn(){ return xmStarted()&&now()<Date.UTC(2027,0,2,16); }
 function xmShopOn(){ return xmStarted()&&now()<Date.UTC(2027,0,5,16); }
 const XMD=(m,d)=>Math.floor(Date.UTC(m===12?2026:2027,m===12?11:0,d)/86400000);
