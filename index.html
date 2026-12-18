@@ -815,7 +815,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 
 /* 2026 聖誕 */
 .me.xmframe #meImg{box-shadow:0 0 0 3px #c0261b,0 0 0 5px #ffd36a,0 0 12px #ffd36a}
-.mini.jade{background:#1f7a55;color:#fff;border-color:#3ccf91}.hprow{display:flex;align-items:center;gap:8px;justify-content:space-between;background:#15191E;border:1px solid #2a2f36;border-radius:10px;padding:6px 10px;margin:6px 0;font-size:13px}.hprow b{color:#ff7a9a}
+.mini.jade{background:#1f7a55;color:#fff;border-color:#3ccf91}.vbar{margin:6px 0 2px}.vbar .vl{display:flex;justify-content:space-between;font-size:12.5px;color:#cfc8bd;margin-bottom:4px}.vbar .vl b{color:#F2E8D5}.vbar .vt{position:relative;height:14px;border-radius:7px;background:#20252c;border:1px solid #333a43;overflow:hidden}.vbar .vt i{position:absolute;top:0;bottom:0;left:0;border-radius:7px;transition:width .55s ease}.vbar .vt i.add{opacity:.45}.vbar .vo{font-size:11.5px;color:#9299A3;margin-top:3px}.fbl{display:flex;flex-direction:column;gap:8px}.fbi{background:#15191E;border:1px solid #2a2f36;border-radius:10px;padding:9px 11px}.fbi.nw{border-color:#c8a24a}.fbi .fh{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#9299A3;margin-bottom:3px}.fbi .fh b{color:#F2E8D5;font-size:13px}.fbi .ft{font-size:14px;line-height:1.5;color:#F2E8D5;word-break:break-word}.hprow{display:flex;align-items:center;gap:8px;justify-content:space-between;background:#15191E;border:1px solid #2a2f36;border-radius:10px;padding:6px 10px;margin:6px 0;font-size:13px}.hprow b{color:#ff7a9a}
 .xmfab .xmico{font-size:22px;line-height:1;color:#bfe9ff}
 .doll2.cosbg{background:linear-gradient(90deg,rgba(11,13,16,.55),rgba(11,13,16,0) 22%,rgba(11,13,16,0) 78%,rgba(11,13,16,.55)),var(--cosbg) 100% center/cover;border-radius:16px}
 .xmhead{display:grid;grid-template-columns:1fr 1.2fr .8fr;gap:6px;margin:10px 0 6px}.xmhead>div{background:linear-gradient(180deg,#123250,#141a24);border:1px solid #2c5a86;border-radius:12px;padding:8px;text-align:center}.xmhead small{display:block;color:#a8cde6;font-size:11px}.xmhead b{display:block;font-size:17px;color:#e8f6ff}.xmhead .mini{margin-top:4px}
@@ -889,7 +889,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <script>window.__BUILD="0638a6d0b5";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
-<script src="claude-shim.js?v=11d5a571"></script>
+<script src="claude-shim.js?v=182a"></script>
 <script>
 (()=>{
 'use strict';
@@ -1178,7 +1178,7 @@ const curCar=()=>{ if(!S) return null; carMig(); return S.cars.find(o=>o.id===S.
 const carStat=f=>{ const c=curCar(); if(!c) return 0; return Math.round(baseOf(c,f)*mulOf(c)*enhMul(c.e)); };
 const carHas=k=>(S.cars||[]).some(o=>o.b===k);
 function wearCar(o){ S.eq.r=o.id; S.gear.r=o.b; if(o.q>=BINDQ) o.eqd=1; fxDirty(); dirtyPlayer(); pushPresence(true); }
-function addCar(o){ carMig(); o.nw=now(); if(S.cars.length>=CARCAP&&holdItem(o)) return `${iName(o)}（車房滿咗，放咗入信箱）`; if(S.cars.length>=CARCAP){ const spare=S.cars.filter(x=>x.id!==S.eq.r&&x.b!=='r0').sort((a,b)=>iVal(a)-iVal(b))[0];
+function addCar(o){ rsn0('car'); carMig(); o.nw=now(); if(S.cars.length>=CARCAP&&holdItem(o)) return `${iName(o)}（車房滿咗，放咗入信箱）`; if(S.cars.length>=CARCAP){ const spare=S.cars.filter(x=>x.id!==S.eq.r&&x.b!=='r0').sort((a,b)=>iVal(a)-iVal(b))[0];
     if(!spare||iVal(spare)>=iVal(o)){ const cash=Math.round(iVal(o)*.3); S.cash+=cash; return `${iName(o)}（車房滿咗，自動賣咗 $${fmt(cash)}）`; }
     S.cash+=Math.round(iVal(spare)*.3); S.cars=S.cars.filter(x=>x!==spare); }
   S.cars.push(o); const cur=curCar(); if(!cur||cur.b==='r0'||carPow(o)>carPow(cur)) toast(`有新載具：${iName(o)}，撳背包載具格換`); shoutLoot(o); return iName(o); }
@@ -1291,7 +1291,7 @@ function upgradeTick(){ if(!S||!started||!S.upq||!S.upq.length||!ov.hidden||braw
   openOv(cardHead(artURL(o.b),QN[o.q].c,'有新貨！',`${esc(iName(o))}`)+`<div class="note">呢件${esc(SLOTN[sl])}好過你而家用緊嘅${cur?` <b>${esc(iName(cur))}</b>`:''}${gain}。</div>`+cardBtns(btns)); bindCard(btns); }
 /* bag full: never throw away something good — sell whichever is worth less, the new piece or the cheapest spare in the bag */
 /* 12/14：自動賣走嘅裝備記低（最多 200 條，跟存檔上伺服器），方便查玩家投訴 */
-function soldLog(o,cash,why){ S.soldL=(S.soldL||[]); S.soldL.unshift([now(),o.b,o.q,o.e||0,o.jp?1:0,cash,why]); if(S.soldL.length>200) S.soldL.length=200; }
+function soldLog(o,cash,why){ evt('sold',{it:audSpec(o),cash,how:why,...(RSN&&now()-RSN.t<20000?{why:RSN.c,op:RSN.op}:{why:'?'})}); S.soldL=(S.soldL||[]); S.soldL.unshift([now(),o.b,o.q,o.e||0,o.jp?1:0,cash,why]); if(S.soldL.length>200) S.soldL.length=200; }
 function giveItem(o){ S.newIt=(S.newIt||0)+1; if(ITEMS[o.b].s==='r') return addCar(o);
   /* 12/14 修正：稀有以上、極品永遠唔會自動賣（信箱滿都照放）；揀換走嘅舊貨先睇品質再睇價錢 */
   if(S.inv.length>=invCap()&&holdItem(o,o.q>=2||!!o.jp||!!o.gp)) return `${iName(o)}（背包滿咗，放咗入信箱）`;
@@ -1302,7 +1302,7 @@ function giveItem(o){ S.newIt=(S.newIt||0)+1; if(ITEMS[o.b].s==='r') return addC
   o.nw=now(); S.inv.push(o); shoutLoot(o); noteUpgrade(o); return iName(o); }
 const SLOTW=[['w',30],['a',20],['h',12],['p',12],['f',10],['j',16],['r',6]];
 function rollSlot(){ let t=Math.random()*SLOTW.reduce((a,x)=>a+x[1],0); for(const [s,w] of SLOTW){ if((t-=w)<=0) return s; } return 'w'; }
-function dropGear(src,qw,slot){ const q=rollQ(qw||QW[clamp(src,0,3)]); if(q>=2) S.pity=0; else S.pity=(S.pity||0)+1;
+function dropGear(src,qw,slot){ rsn0('drop'); const q=rollQ(qw||QW[clamp(src,0,3)]); if(q>=2) S.pity=0; else S.pity=(S.pity||0)+1;
   slot=slot||rollSlot(); const o=mkItem(pickBase(slot,S.lv+2),q); const lab=giveItem(o);
   if(q>=3){ log(`執到 ${iName(o)}`); SFX.level(); } return {o,lab,q}; }
 /* ===== 跌箱 (2026-12-01): fights and jobs drop a box instead of the item; opening it is the fun bit.
@@ -1321,7 +1321,7 @@ function oddsHTML(){ if(!B2A()) return ''; const nm=QN.map(q=>`<th style="color:
 /* 超級爆箱 (2026-12-01): any 金箱 (even one that coloured up) has 1% to blow up into one — always 傳說, 30% 極品, 5% a 神品專屬款 */
 const SUPERCH=.01, SUPERJP=.30, SUPERGP=.15, SUPEROFF=true;
 const BOXFOOD=[null,null,{n:[1,1],k:['c1','c5','c4','c7']},{n:[1,2],k:['c5','c6','c7','c8']},{n:[1,2],k:['c5','c6','c7','c8']}];
-function superItem(){ const g=Math.random(), gp=GODOFF?0:SUPERGP; let o; if(g<gp) o=mkItem(GODK[rnd(GODK.length)],4); else o=mkItem(pickBase(rollSlot(),S.lv+2),4,false,g<gp+SUPERJP?{jp:1}:{}); if(ST3ON) S.bag.st3=(S.bag.st3||0)+1;
+function superItem(){ rsn0('super'); const g=Math.random(), gp=GODOFF?0:SUPERGP; let o; if(g<gp) o=mkItem(GODK[rnd(GODK.length)],4); else o=mkItem(pickBase(rollSlot(),S.lv+2),4,false,g<gp+SUPERJP?{jp:1}:{}); if(ST3ON) S.bag.st3=(S.bag.st3||0)+1;
   S.pity=0; const lab=giveItem(o); const m=`開咗超級爆箱：${iName(o)}！`; feed(m); log(m); return {o,lab,q:4}; }
 const boxSVG=(t,open)=>{ const [c,c2]=BOXC[t]; return `<rect x="18" y="52" width="114" height="66" rx="10" fill="${c}" stroke="#1a1420" stroke-width="4"/>`+(open?`<path d="M22 44 q53-60 112-24 l-4 10 q-52-30 -104 20z" fill="${c2}" stroke="#1a1420" stroke-width="4"/>`:`<path d="M14 56 q61-40 122 0z" fill="${c2}" stroke="#1a1420" stroke-width="4"/>`)
   +`<rect x="18" y="52" width="114" height="12" fill="#00000033"/><rect x="66" y="${open?58:46}" width="18" height="24" rx="4" fill="#ffd23f" stroke="#1a1420" stroke-width="3"/><rect x="38" y="52" width="10" height="66" fill="#00000022"/><rect x="102" y="52" width="10" height="66" fill="#00000022"/>`; };
@@ -1375,7 +1375,7 @@ function openBoxesAsk(t0){ const all=S.boxes||[]; if(!all.length) return; let t=
     ov.querySelectorAll('[data-bxt]').forEach(b=>b.onclick=()=>{ t=+b.dataset.bxt; draw(); });
     $('bxGo').onclick=()=>openAllBoxes(n,t); if($('bxOne')) $('bxOne').onclick=()=>openBox2(t); };
   draw(); }
-function openAllBoxes(max,tt){ const L=(S.boxes||[]).filter(x=>tt==null||tt<0||x.t===tt).slice(0,max||Infinity); if(!L.length) return; const rows=[], food={}; let best=null;
+function openAllBoxes(max,tt){ rsn('boxN'); const L=(S.boxes||[]).filter(x=>tt==null||tt<0||x.t===tt).slice(0,max||Infinity); if(!L.length) return; const rows=[], food={}; let best=null;
   for(const bx of L){ const i=S.boxes.indexOf(bx); if(i<0) continue; S.boxes.splice(i,1); try{ xmEarn('box'); }catch(e){}
     const d=bx.sg?signPull(bx.t):bx.t===4?superItem():dropGear(bx.t,bx.qw,bx.sl); if(!bx.sg&&(bx.t===2||bx.t===3)) stoneLuck('box'+bx.t);
     const F=bx.sg?null:BOXFOOD[bx.t]; if(F){ const n=F.n[0]+(Math.random()<.5?F.n[1]-F.n[0]:0); for(let k=0;k<n;k++){ const c=F.k[rnd(F.k.length)]; S.bag[c]=(S.bag[c]||0)+1; food[c]=(food[c]||0)+1; } }
@@ -1387,7 +1387,7 @@ function openAllBoxes(max,tt){ const L=(S.boxes||[]).filter(x=>tt==null||tt<0||x
     ${Object.keys(food).length?`<div class="tsec" style="text-align:center">仲有</div><div class="bonus">${Object.entries(food).map(([c,n])=>`<span>${esc(ITEMS[c].n)} ×${n}</span>`).join('')}</div>`:''}
     <button class="btn gold" id="bxAllOk" style="margin-top:10px">收低</button>`;
   openOv(h); ov.querySelectorAll('[data-bxi]').forEach(e=>e.onclick=()=>{ if(inst(e.dataset.bxi)) itemCard(e.dataset.bxi); }); $('bxAllOk').onclick=()=>{ closeOv(); if(sheetKind==='bag') openBag(); }; }
-function openBox2(t,pick){ const L=S.boxes||[]; const i=pick?L.indexOf(pick):L.findIndex(x=>x.t===t); if(i<0){ closeOv(); return; } const bx=L[i]; const tok={};
+function openBox2(t,pick){ rsn('box'); const L=S.boxes||[]; const i=pick?L.indexOf(pick):L.findIndex(x=>x.t===t); if(i<0){ closeOv(); return; } const bx=L[i]; const tok={};
   OPENING=tok; ov.classList.remove('bare'); ov.hidden=false;
   const show=h=>{ if(OPENING!==tok) return false; ov.innerHTML=`<div class="card bxcard ${bx.t===4?'bxfire':''}">${h}</div>`; return true; };
   /* 2026-12-01: tap to skip, or turn the animation off in ⚙ 設定 (SET.boxAnim) */
@@ -1468,7 +1468,7 @@ function craftAsk(key){ const grp=craftGroups().find(x=>x.k===key); if(!grp) ret
   const btns=[{t:'照樣合成',s:`手工費 $${fmt(craftFee(use,grp.q))}`,c:'gold',f:()=>{ closeOv(); craft(key); openBag('craft'); }},{t:'唔夾住',c:'ghost',f:closeOv}];
   openOv(`<h2>${jp.length||en.length?'會用到你啲靚嘢':'升到滿級都弱過你用緊嗰件'}</h2><div class="inv" style="grid-template-columns:repeat(4,1fr)">${use.map(o=>tileHTML(o,{noCmp:1})).join('')}</div>
     <div class="note">${jp.length?`材料入面有 <b>${jp.length} 件極品</b>。合成出嚟係一件全新裝備，數值重新抽，<b>未必係極品</b>。`:''}${en.length?`${jp.length?'<br>':''}有 <b>${en.length} 件強化過</b>（${en.map(o=>'+'+o.e).join('、')}），強化<b>唔會跟過去</b>新裝備。`:''}${weak?`${jp.length||en.length?'<br>':''}出嚟係 <b style="color:${QN[grp.q+1].c}">${QN[grp.q+1].n}${craftNames(grp).map(esc).join('／')}</b>，${pv.lab}大約 <b>${pv.L}–${pv.H}</b>，<b style="color:#ff7a9a">弱過你用緊嘅 ${esc(iName(pv.cur))}（${pv.cs}）</b>，升到滿級 Lv ${pv.mx} 都追唔上（唔計強化）。想要強啲嘅款，就用高款啲嘅材料合成。`:''}</div>`+cardBtns(btns)); bindCard(btns); }
-function craft(key){ const grp=craftGroups().find(x=>x.k===key); if(!grp) return; const q=grp.q, use=craftUse(grp), bm=use.some(o=>o.bm);
+function craft(key){ rsn('craft'); const grp=craftGroups().find(x=>x.k===key); if(!grp) return; const q=grp.q, use=craftUse(grp), bm=use.some(o=>o.bm);
   const fee=craftFee(use,q); if(S.cash<fee){ toast('錢唔夠俾手工'); return; } S.cash-=fee; cnt('craft');
   if(Math.random()>=CRAFTP[q+1]){ const lost=use[rnd(3)]; S.inv=S.inv.filter(o=>o!==lost); SFX.lose(); const m=`合成失手！燒咗 ${iName(lost)}，其餘兩件仲喺度`; toast(m); log(m); save(); return; }
   const cands=craftCands(grp); S.inv=S.inv.filter(o=>!use.includes(o)); const o=mkItem(cands[rnd(cands.length)],q+1); o.nw=now(); { const w=craftWl(grp); if(w&&wlOK(o)) o.wl=Math.min(w,wlMax(o)); }
@@ -1482,7 +1482,7 @@ const TRIB=[0,.05,.1,.18,.3];
 function tribute(v,hrs){ const p=Math.min(24,hrs)/24*.12*luckM(); if(Math.random()>=p) return null; const d=(now()-((S.kSince||{})[v.id]||now()))/86400000; return dropBox(d<1?1:d<3?2:3); }
 /* ---- district treasury: gang holding a landmark, once a day ---- */
 const myDistricts=()=>{ if(holdersDirty||now()-holdT>5000) computeHolders(); return DIST.filter(d=>HOLD[d.n]&&HOLD[d.n].gid===myGid()).map(d=>d.n); };
-async function claimVault(){ const d=today(); if(S.vault===d||!myDistricts().length) return; S.vault=d; const G=GST();
+async function claimVault(){ rsn('vault'); const d=today(); if(S.vault===d||!myDistricts().length) return; S.vault=d; const G=GST();
   if(G&&!S.gang.solo){ const q=rollQ([0,60,30,8.5,1.5]), slot=rollSlot(), o=mkItem(pickBase(slot,S.lv+2),q); save();
     try{ await G.vault(o); gstat({c:5}); const m=`區霸寶庫：開到 ${iName(o)}，放咗入字頭倉庫`; toast(m); feed(m); log(m); if(q>=3) shoutLoot(o); WH.t=0; save(); return; }
     catch(e){ if(String(e&&e.message||e).includes('vault_today')){ toast('你今日已經開過寶庫'); return; }
@@ -1663,7 +1663,36 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
 let S=store.get(KEY,null);
 if(S&&S.v!==3) S=null;
 const LOADED_SAVED=S&&S.saved?S.saved:0;
-function save(){ if(S&&!window.__adopt&&!window.__frozen){ S.saved=now(); store.set(KEY,S); } }
+/* 流水帳（12/14 老細：所有撳掣、收到咩都要有紀錄）。手機先存（最多 3,000 條），每 20 秒同切走 app 時上伺服器 events 表。
+   每次存檔對比上一次：物品（款.品質.強化.極品.神品#編號，@倉 私竇、@信箱 信箱暫存）、補給材料、錢、箱、雪花、等級。
+   rsn()＝今個動作嘅原因同動作編號；冇原因 = why:'?'（解釋唔到）。 */
+const EVQK='turf_evq'; let EVQ=null, LTAP=null, AUD=null, RSN=null, evBusy=false;
+function rsn(c){ try{ if(S&&AUD) audit(); }catch(e){} RSN={c:String(c).slice(0,40),op:now().toString(36)+Math.random().toString(36).slice(2,6),t:now()}; }
+function rsn0(c){ if(!RSN||now()-RSN.t>3000) rsn(c); }
+function evq(){ if(!EVQ){ try{ EVQ=JSON.parse(localStorage.getItem(EVQK)||'[]'); }catch(e){ EVQ=[]; } if(!Array.isArray(EVQ)) EVQ=[]; } return EVQ; }
+function evSave(){ try{ localStorage.setItem(EVQK,JSON.stringify(EVQ)); }catch(e){} }
+function evt(k,d){ const q=evq(); let dd={...(d||{}),...(LTAP&&now()-LTAP.t<15000?{tap:LTAP.s}:{})}; if(JSON.stringify(dd).length>3000) dd={cut:1,n:(d&&d.n)||0,why:d&&d.why,op:d&&d.op};
+  q.push({t:now(),k:String(k).slice(0,24),d:dd,v:String(window.__BUILD||'').slice(0,24)}); if(q.length>3000) q.splice(0,q.length-3000); evSave(); }
+async function evFlush(){ const W=window.__web; if(!W||!W.evlog||!MYID||evBusy) return; const q=evq(); if(!q.length) return; evBusy=true;
+  try{ const part=q.slice(0,200); if(await W.evlog(part)){ q.splice(0,part.length); evSave(); } }catch(e){} evBusy=false; }
+setInterval(evFlush,20000); document.addEventListener('visibilitychange',()=>{ if(document.hidden) evFlush(); });
+document.addEventListener('click',e=>{ const b=e.target&&e.target.closest&&e.target.closest('button,[role=button],a,.chip,.slot,.it'); if(!b) return;
+  const s=((b.textContent||'').replace(/\s+/g,' ').trim().slice(0,40))+(b.id?'#'+b.id:''); LTAP={t:now(),s}; evt('tap',{s}); },true);
+const audSpec=o=>[o.b,o.q,o.e||0,o.jp?1:0,o.gp?1:0].join('.')+'#'+o.id;
+function audSnap(){ const m=new Map(); for(const o of S.inv||[]) m.set(o.id,audSpec(o)); for(const o of S.cars||[]) m.set(o.id,audSpec(o)); for(const o of S.stash||[]) m.set(o.id,audSpec(o)+'@倉');
+  for(const x of S.mail||[]) if(x&&x.k==='hold') for(const o of x.os||[]) m.set(o.id,audSpec(o)+'@信箱');
+  return {s:S,m,bag:{...(S.bag||{})},sf:S.xm?S.xm.sf||0:0,cash:Math.round(S.cash||0),bank:Math.round(S.bank||0),box:(S.boxes||[]).length,lv:S.lv}; }
+function audit(){ if(!S||!S.inv) return; const A=audSnap(); if(AUD&&AUD.s===S){ const add=[],rem=[], W=RSN&&now()-RSN.t<20000?{why:RSN.c,op:RSN.op}:{why:'?'}; let any=0; const ev=(k,d)=>{ any=1; evt(k,{...d,...W}); };
+    for(const [id,sp] of A.m) if(AUD.m.get(id)!==sp) add.push(sp); for(const [id,sp] of AUD.m) if(A.m.get(id)!==sp) rem.push(sp);
+    const isL=x=>/^[a-z0-9]+\.4\./.test(x), aL=add.filter(isL), aN=add.filter(x=>!isL(x)), rL=rem.filter(isL), rN=rem.filter(x=>!isL(x));
+    for(let i=0;i<aN.length;i+=40) ev('item+',{n:aN.length,it:aN.slice(i,i+40)}); for(let i=0;i<rN.length;i+=40) ev('item-',{n:rN.length,it:rN.slice(i,i+40)});
+    if(aL.length) ev('item+L',{it:aL}); if(rL.length) ev('item-L',{it:rL});
+    const bd={}; for(const k of new Set([...Object.keys(A.bag),...Object.keys(AUD.bag)])){ const d=(A.bag[k]||0)-(AUD.bag[k]||0); if(d) bd[k]=d; } if(Object.keys(bd).length) ev('bag',bd);
+    if(A.cash!==AUD.cash||A.bank!==AUD.bank) ev('money',{cash:A.cash-AUD.cash,bank:A.bank-AUD.bank,now:A.cash,bk:A.bank});
+    if(A.box!==AUD.box) ev('boxes',{d:A.box-AUD.box,now:A.box}); if(A.sf!==AUD.sf) ev('xm',{d:A.sf-AUD.sf,now:A.sf}); if(A.lv!==AUD.lv) evt('lv',{lv:A.lv});
+    if(any&&RSN&&W.op===RSN.op) RSN=null; if(aL.length||rL.length) setTimeout(evFlush,500); }
+  AUD=A; }
+function save(){ if(S&&!window.__adopt&&!window.__frozen){ S.saved=now(); try{ audit(); }catch(e){} store.set(KEY,S); } }
 /* 2026-12-02: two tabs of the game each keep their own copy and overwrite each other (霸刀溟爺 lost a 史詩單車 that way, it seems).
    The newest tab wins; any older one stops saving and says so. 「喺呢度玩」 reloads it, which in turn pauses the other. */
 (()=>{ try{ const bc=new BroadcastChannel('turf_tab'), me=Date.now()+':'+Math.random();
@@ -1761,7 +1790,7 @@ function salvGain(o){ let [d,es]=SALV[o.q]; if(o.jp){ d*=2; es*=2; }
   d*=1+fx('salvp')/100;
   return {cash:Math.round(iVal(o)*.1),d:Math.floor(d),es:Math.floor(es),s3:ST3ON&&o.q===4&&o.jp?1:0}; }
 const salvOK=o=>!!o&&!o.lk&&isGear(ITEMS[o.b].s)&&!ITEMS[o.b].god&&!o.gp&&!Object.values(S.eq).includes(o.id);
-function salvage(list){ let cash=0,d=0,es=0,s3=0,n=0; for(const o of list){ if(!salvOK(o)) continue; const g=salvGain(o); cash+=g.cash; d+=g.d; es+=g.es; s3+=g.s3; n++; }
+function salvage(list){ rsn('salv'); let cash=0,d=0,es=0,s3=0,n=0; for(const o of list){ if(!salvOK(o)) continue; const g=salvGain(o); cash+=g.cash; d+=g.d; es+=g.es; s3+=g.s3; n++; }
   if(!n) return null; const ids=new Set(list.map(o=>o.id)); S.inv=S.inv.filter(o=>!ids.has(o.id)); S.cash+=cash; S.dust=(S.dust||0)+d; S.ess=(S.ess||0)+es; if(s3) S.bag.st3=(S.bag.st3||0)+s3; cnt('salv');
   const m=`分解咗 ${n} 件：$${fmt(cash)}、強化粉 ${d}${es?`、強化精華 ${es}`:''}${s3?`、彩虹石 ×${s3}`:''}`; toast(m); log(m); fxDirty(); save(); return {cash,d,es,n}; }
 const STONEC={st1:{d:30,es:0,c:200}, /* 2026-12-01 user: 30 粉 per 強化石 (was 10) */st2:{d:20,es:5,c:2000}};
@@ -1793,7 +1822,7 @@ const PROTM=[0,0,0,.5,.6,.8,1.2,1.6,2];
 /* 2026-12-01 (用戶): 防爆符 only stops the piece breaking; a miss still drops a level. Offered from +6 (where breaking starts). 神品 never break.
    Later: a 防跌級券 that only sometimes stops the drop (課金清單). */
 const protFee=o=>{ const e=o.e||0; return e>=3&&e<GEMAX?Math.round(enhCostI(o)*PROTM[e]):0; };
-function runEnh(o,prot){ const e=o.e||0, c=enhCostI(o)+(prot&&prot!=='item'?protFee(o):0), [sk,sn]=enhNeed(e); if(prot==='item'&&stoneN('pf')<1) prot=true; if(S.cash<c||stoneN(sk)<sn||(o.dur!=null&&o.dur<o.dm)){ if(stoneN(sk)<sn) toast(`要 ${ITEMS[sk].n} ×${sn}`); itemCard(o.id); return; }
+function runEnh(o,prot){ rsn('enh'); const e=o.e||0, c=enhCostI(o)+(prot&&prot!=='item'?protFee(o):0), [sk,sn]=enhNeed(e); if(prot==='item'&&stoneN('pf')<1) prot=true; if(S.cash<c||stoneN(sk)<sn||(o.dur!=null&&o.dur<o.dm)){ if(stoneN(sk)<sn) toast(`要 ${ITEMS[sk].n} ×${sn}`); itemCard(o.id); return; }
   delete o._ok; S.cash-=c; S.bag[sk]-=sn; if(prot==='item') S.bag.pf-=1; S.stats.enhSpent=(S.stats.enhSpent||0)+c; cnt('enh');
   /* the outcome is decided and saved first, so closing the app mid-animation cannot re-roll it */
   const nm0=iName(o), win=Math.random()<ENHP[e], boom=!win&&!prot&&Math.random()<ENHB[e];
@@ -2098,11 +2127,26 @@ async function cloudLoad(){ if(!DB||!MYID) return;
   if(r.d.w&&S.syncW!==r.d.w) store.set(KEY+'_bak_cloud_'+now().toString(36),r.c);
   cloudSave(true,true); }
 /* 管理員送嘢: grants/<uid> can only be written by the server (RLS). Each grant is applied once, quietly (no 彈幕). */
+/* 原件補返只出一次：伺服器 grant_claims 一行 = 一份補發。go = 呢部機出；seen = 出過；wait = 另一部機 10 分鐘內攞咗；err = 下次再試。
+   雲端存檔確認收到先標 done；中途閃退冇 done，10 分鐘後可以安全再出。接手要睇住舊值先改，兩部機同時接手只有一部成功。 */
+const DEVP=(()=>{ try{ let d=localStorage.getItem('turf_dev'); if(!d){ d=Math.random().toString(36).slice(2,12); localStorage.setItem('turf_dev',d); } return d; }catch(e){ return DEVID; } })();
+const EXQ=[];
+async function claimOnce(gid){ const W=window.__web; if(!W||!W.sb) return 'err';
+  try{ const r=await W.sb.from('grant_claims').insert({gid,dev:DEVP}); if(!r.error) return 'go'; if(r.error.code!=='23505') return 'err';
+    const q=await W.sb.from('grant_claims').select('dev,done,at').eq('gid',gid).maybeSingle(); if(q.error||!q.data) return 'err'; const row=q.data;
+    if(row.done) return 'seen';
+    let cl=null; try{ cl=(await readCloud()).c; }catch(e){ return 'err'; } if(cl&&(cl.grants||[]).includes(gid)){ await W.sb.from('grant_claims').update({done:true,done_at:new Date().toISOString()}).eq('gid',gid); return 'seen'; }
+    if(row.dev!==DEVP&&now()-Date.parse(row.at)<600000) return 'wait';
+    const u=await W.sb.from('grant_claims').update({dev:DEVP,at:new Date().toISOString()}).eq('gid',gid).eq('done',false).eq('dev',row.dev).eq('at',row.at).select('gid'); if(u.error) return 'err'; if(!u.data||!u.data.length) return 'wait'; evt('reClaim',{gid,from:row.dev}); return 'go'; }
+  catch(e){ return 'err'; } }
+async function claimDone(){ const W=window.__web; if(!EXQ.length||!W||!W.sb) return; for(const gid of EXQ.splice(0)){ try{ await W.sb.from('grant_claims').update({done:true,done_at:new Date().toISOString()}).eq('gid',gid); }catch(e){} } }
 async function checkGrants(){ if(!DB||!MYID||!S||!started||!mineSave()) return; let d=null; try{ const sn=await DB.doc('grants/'+MYID).get(); d=sn&&sn.data?sn.data():null; }catch(e){ return; }
   if(!d) return; S.grants=S.grants||[]; let got=0;
   /* list2 holds gift kinds older versions don't understand, so they can't swallow them */
   let mails=0; /* 2026-12-02: gifts of items (list) and anything in list3 arrive as 獎勵 letters in 信箱; older versions never read list3 */
-  for(const g of [...(Array.isArray(d.list)?d.list:[]),...(Array.isArray(d.list2)?d.list2:[]),...(Array.isArray(d.list3)?d.list3:[]),...(Array.isArray(d.list4)?d.list4:[])]){ /* list4（12/14 起）：可以送箱，舊版唔讀 */ if(!g||!g.id||S.grants.includes(String(g.id))) continue; S.grants.push(String(g.id)); let n=0;
+  for(const g of [...(Array.isArray(d.list)?d.list:[]),...(Array.isArray(d.list2)?d.list2:[]),...(Array.isArray(d.list3)?d.list3:[]),...(Array.isArray(d.list4)?d.list4:[]),...(Array.isArray(d.list5)?d.list5:[])]){ /* list5（v182 起）：原件補返，舊版唔讀 */ /* list4（12/14 起）：可以送箱，舊版唔讀 */ if(!g||!g.id||S.grants.includes(String(g.id))) continue;
+    if(Array.isArray(g.ex)&&g.ex.length){ const ok=await claimOnce(String(g.id).slice(0,64)); if(ok==='seen'){ S.grants.push(String(g.id)); continue; } if(ok!=='go') continue; EXQ.push(String(g.id).slice(0,64)); }
+    rsn('grant:'+String(g.id).slice(0,24)); S.grants.push(String(g.id)); let n=0;
     /* take back: remove exact item ids, then wear the best of what's left in any emptied slot */
     /* restore turf points (and the 龍頭 clock) for places, e.g. after lost progress */
     if(g.pts&&typeof g.pts==='object'){ let k=0; S.kSince=S.kSince||{}; for(const [vid,n] of Object.entries(g.pts)){ const v=VM[vid], x=Math.round(num(n,0,1e6)); if(!v||!x) continue; S.pts[vid]=(S.pts[vid]||0)+x; S.kSince[vid]=S.kSince[vid]||now(); k++; }
@@ -2113,8 +2157,9 @@ async function checkGrants(){ if(!DB||!MYID||!S||!started||!mineSave()) return; 
       for(const sl of slots){ const best=S.inv.filter(o=>ITEMS[o.b].s===sl).sort((a,b)=>(iStat(b)||iVal(b))-(iStat(a)||iVal(a)))[0]; if(best) equip(best); else if(sl==='w'||sl==='a'){ S.gear[sl]=sl+'1'; } }
       got+=k; const m=str(g.msg,60)||`收返 ${k} 件裝備`; toast(m); log(m); feed(m); continue; }
     const its=(Array.isArray(g.items)?g.items:Array.isArray(g.it)?g.it:[]).filter(x=>x&&ITEMS[x.b]).slice(0,8);
-    if(mailAdd({id:'g:'+g.id,t:now(),k:g.k==='ann'?'ann':'rew',ti:str(g.ti,40)||(g.k==='ann'?'公告':'管理員送嘢'),tx:str(g.msg||g.tx,2000),fr:str(g.fr,12)||'管理員',it:its,cash:num(g.money,0,1e7),bag:g.bag&&typeof g.bag==='object'?g.bag:{},bx:g.bx&&typeof g.bx==='object'?g.bx:undefined,exp:g.k==='ann'?0:now()+num(g.days,1,90)*MAILDAY||now()+REWDAYS*MAILDAY})) mails++; }
+    if(mailAdd({id:'g:'+g.id,t:now(),k:g.k==='ann'?'ann':'rew',ti:str(g.ti,40)||(g.k==='ann'?'公告':'管理員送嘢'),tx:str(g.msg||g.tx,2000),fr:str(g.fr,12)||'管理員',it:its,cash:num(g.money,0,1e7),bag:g.bag&&typeof g.bag==='object'?g.bag:{},bx:g.bx&&typeof g.bx==='object'?g.bx:undefined,ex:Array.isArray(g.ex)?g.ex.filter(x=>x&&x.id&&ITEMS[x.b]).slice(0,8):undefined,exp:g.k==='ann'?0:now()+num(g.days,1,90)*MAILDAY||now()+REWDAYS*MAILDAY})) mails++; }
   if(mails){ toast(`✉️ 你有新信：${mailL()[0].ti}`); feed('✉️ 你有新信，撳左邊「信箱」睇'); save(); refreshDots(); }
+  if(EXQ.length){ save(); await cloudSave(true); try{ const c=(await readCloud()).c; if(c&&EXQ.every(id=>(c.grants||[]).includes(id))) await claimDone(); }catch(e){} }
   if(got){ fxDirty(); dirtyPlayer(); save(); cloudSave(true); SFX.win&&SFX.win(); if(sheetKind==='bag') openBag(); } }
 /* ===== 信箱 (2026-12-02, 用戶): one list of letters, no tabs =====
    S.mail newest first: {id,t,k:'ann'|'rew'|'hold',ti,tx,fr,it:[{b,q,e,jp,bd,plain}],cash,bag:{key:n},os:[items] (hold),box:'bag'|'car',exp,rd,got,w}
@@ -2129,16 +2174,16 @@ const mailOpen=m=>m.k==='hold'?(m.os||(m.o?[m.o]:[])).length>0:m.k==='rew'?!m.go
 const mailNew=()=>mailL().filter(m=>mailOpen(m)||!m.rd).length;
 function mailAdd(m){ const L=mailL(); if(L.some(x=>x.id===m.id)) return false; L.unshift(m); mailL();
   S.mail=L.filter(x=>mailOpen(x)||!(x.rd&&now()-x.t>60*MAILDAY)).slice(0,120); return true; }
-function holdItem(o,force){ if(holdN()>=HOLDMAX&&!force) return false; const box=ITEMS[o.b].s==='r'?'car':'bag'; delete o.nw;
+function holdItem(o,force){ rsn0('hold'); if(holdN()>=HOLDMAX&&!force) return false; const box=ITEMS[o.b].s==='r'?'car':'bag'; delete o.nw;
   const L=mailL(), cur=L.find(m=>m.k==='hold'&&m.box===box&&!m.rd&&now()-m.t<30*60000&&m.os.length<10);
   if(cur){ cur.os.push(o); cur.n=(cur.n||cur.os.length-1)+1; } else mailAdd({id:'h'+o.id,t:now(),k:'hold',box,os:[o],n:1,exp:now()+HOLDDAYS*MAILDAY});
   shoutLoot(o); const m=`${box==='car'?'車房':'背包'}滿咗！${iName(o)} 暫存咗喺信箱，${HOLDDAYS} 日內要領`; toast(m); feed(m); log(m,{c:'mail'}); refreshDots(); return true; }
 const holdTitle=m=>`${m.box==='car'?'車房':'背包'}滿咗，暫存咗 ${m.n||m.os.length} 樣嘢`;
 const specName=x=>{ const k=sexKey(x.b), it=ITEMS[k]; return it?`${QN[clamp(Math.round(num(x.q,0,4)),0,4)].n}${it.n}${x.e?` +${x.e}`:''}`:''; };
 const bagName=k=>k==='tix'?'1 日機票':(ITEMS[k]||{n:k}).n;
-function rewLabels(m){ const a=[]; for(const x of m.it||[]) if(ITEMS[x.b]) a.push(specName(x)); for(const [t,n] of Object.entries(m.bx||{})) if(BOXN[+t]&&n>0) a.push(`${BOXN[+t]} ×${n}`); if(m.cash) a.push('$'+fmt(m.cash)); for(const [k,n] of Object.entries(m.bag||{})) if(n>0) a.push(`${bagName(k)} ×${n}`); return a; }
+function rewLabels(m){ const a=[]; for(const x of m.it||[]) if(ITEMS[x.b]) a.push(specName(x)); for(const x of m.ex||[]) if(ITEMS[x.b]) a.push(specName(x)+'（原件）'); for(const [t,n] of Object.entries(m.bx||{})) if(BOXN[+t]&&n>0) a.push(`${BOXN[+t]} ×${n}`); if(m.cash) a.push('$'+fmt(m.cash)); for(const [k,n] of Object.entries(m.bag||{})) if(n>0) a.push(`${bagName(k)} ×${n}`); return a; }
 /* returns how many things were taken; a 暫存 letter gives what fits and keeps the rest */
-function mailClaim(m,quiet){ if(!m) return 0;
+function mailClaim(m,quiet){ rsn('mail'); if(!m) return 0;
   if(m.k==='hold'){ let k=0; const keep=[], got=[];
     for(const o of m.os){ if(!o||!ITEMS[o.b]) continue; const car=ITEMS[o.b].s==='r';
       if(car){ carMig(); if(S.cars.length>=CARCAP){ keep.push(o); continue; } S.cars.push(o); }
@@ -2148,12 +2193,18 @@ function mailClaim(m,quiet){ if(!m) return 0;
     if(got.length) log(`由信箱領咗 ${got.join('、')}`,{c:'mail'}); if(keep.length&&!quiet) toast(`${m.box==='car'?'車房':'背包'}冇位，仲有 ${keep.length} 樣領唔到，清咗位再嚟`);
     if(k){ fxDirty(); dirtyPlayer(); } return k; }
   m.rd=1; if(m.k!=='rew'||m.got) return 0;
-  const its=(m.it||[]).filter(x=>x&&ITEMS[x.b]), nc=its.filter(x=>ITEMS[x.b].s==='r').length, ng=its.length-nc;
+  const has=id=>(S.inv||[]).some(o=>o.id===id)||(S.cars||[]).some(o=>o.id===id)||(S.stash||[]).some(o=>o.id===id)||(S.mail||[]).some(x=>x.k==='hold'&&(x.os||[]).some(o=>o.id===id));
+  const exs=(m.ex||[]).filter(x=>x&&x.id&&ITEMS[x.b]&&!has(String(x.id)));
+  const its=(m.it||[]).filter(x=>x&&ITEMS[x.b]), nc=its.filter(x=>ITEMS[x.b].s==='r').length+exs.filter(x=>ITEMS[x.b].s==='r').length, ng=its.length+exs.length-nc;
   if(ng&&S.inv.length+ng>invCap()){ if(!quiet) toast(`背包要有 ${ng} 個空位先領得`); return 0; }
   if(nc){ carMig(); if(S.cars.length+nc>CARCAP){ if(!quiet) toast(`車房要有 ${nc} 個空位先領得`); return 0; } }
   for(const x of its){ const q=clamp(Math.round(num(x.q,0,4)),0,4), o=mkItem(x.b,q,!!x.plain); o.e=clamp(Math.round(num(x.e,0,9)),0,ENHMAX);
     if(x.jp&&(ITEMS[x.b].a||ITEMS[x.b].d)){ o.jp=1; o.r=Math.round((q<4?QR[q+1][0]:QR[4][1])*rr(1.03,1.07)*1000)/1000; }
     o.gr=String(m.id); if(x.bd) o.bd=1; if(ITEMS[o.b].s==='r') S.cars.push(o); else { o.nw=now(); S.inv.push(o); } shoutLoot(o); }
+  /* 原件補返：照快照嘅完整裝備（同一個編號、品質、強化、詞條、極品、綁定），已經有同一個編號就唔再畀 */
+  if(exs.length) rsn('restore:'+String(m.id).slice(0,20));
+  for(const x of exs){ const o=JSON.parse(JSON.stringify(x)); o.id=String(x.id); o.q=clamp(Math.round(num(o.q,0,4)),0,4); o.e=clamp(Math.round(num(o.e||0,0,9)),0,ENHMAX); delete o.eqd; o.rs=String(m.id); o.gr=String(m.id);
+    if(ITEMS[o.b].s==='r'){ carMig(); S.cars.push(o); } else { o.nw=now(); S.inv.push(o); } }
   if(m.cash) S.bank=(S.bank||0)+Math.round(num(m.cash,0,1e7));
   for(const [t,n0] of Object.entries(m.bx||{})){ const tt=Math.round(num(t,0,3)), n=Math.round(num(n0,0,10)); S.boxes=S.boxes||[]; for(let i=0;i<n;i++) S.boxes.push({t:tt}); }
   for(const [k,n0] of Object.entries(m.bag||{})){ const n=Math.round(num(n0,0,99)); if(!n) continue; if(k==='tix') S.tix=(S.tix||0)+n; else if(ITEMS[k]&&!isGear(ITEMS[k].s)&&ITEMS[k].s!=='r') S.bag[k]=(S.bag[k]||0)+n; }
@@ -2161,7 +2212,7 @@ function mailClaim(m,quiet){ if(!m) return 0;
 function mailTick(){ if(!S||!started) return; const L=mailL(), gone=[];
   for(const m of L){ if(m.exp&&now()>m.exp&&mailOpen(m)) gone.push(m);
     else if(m.k==='hold'&&mailOpen(m)&&!m.w&&m.exp-now()<MAILDAY){ m.w=1; const s=`信箱：${holdTitle(m)}，唔夠 1 日就冇咗，記得領`; toast(s); log(s,{c:'mail'}); } }
-  if(gone.length){ S.mail=L.filter(m=>!gone.includes(m)); for(const m of gone) log(m.k==='hold'?`信箱暫存過咗期：${m.os.map(iName).join('、')} 冇咗`:`信箱獎勵「${m.ti}」過咗期`,{c:'mail'}); save(); }
+  if(gone.length){ rsn('mailExp'); S.mail=L.filter(m=>!gone.includes(m)); for(const m of gone) log(m.k==='hold'?`信箱暫存過咗期：${m.os.map(iName).join('、')} 冇咗`:`信箱獎勵「${m.ti}」過咗期`,{c:'mail'}); save(); }
   refreshDots(); }
 setInterval(mailTick,30000);
 async function checkMail(){ if(!DB||!S||!started) return; let d=null; try{ const sn=await DB.doc('mail/all').get(); d=sn&&sn.data?sn.data():null; }catch(e){ return; }
@@ -2348,7 +2399,7 @@ function gotHit(h){ if(!S||h.t<=(S.lastHit||0)||h.t>now()+600000) return; S.last
 async function sendGift(uid){ if(!DB||!MYID) return; cnt('gift'); const d=today(); if(S.giftOut.d!==d) S.giftOut={d,l:[]}; if(S.giftOut.l.includes(uid)||S.giftOut.l.length>=10) return;
   S.giftOut.l.push(uid); try{ xmFriend(true); }catch(e){} S.giftsSent=(S.giftsSent||[]).filter(g=>now()-g[1]<86400000).slice(-19); S.giftsSent.push([uid,now()]); save();
   await writeOutbox(); }
-function gotGift(g){ if(!S||g.t<=(S.lastGift||0)) return; S.lastGift=g.t; if(now()-g.t>86400000) return; const d=today(); if(S.giftIn.d!==d) S.giftIn={d,n:0}; if(S.giftIn.n>=10) return;
+function gotGift(g){ if(!S||g.t<=(S.lastGift||0)) return; rsn('gift'); S.lastGift=g.t; if(now()-g.t>86400000) return; const d=today(); if(S.giftIn.d!==d) S.giftIn={d,n:0}; if(S.giftIn.n>=10) return;
   S.giftIn.n++; try{ xmFriend(false); }catch(e){} S.en=Math.min(enMax()+20,S.en+5); feed(`${g.nm||'兄弟'} 送咗 5 精力畀你`); save(); }
 /* 全港傾偈: everyone online, one doc per player with their last few lines */
 let wchats=[], subW=null, BANNED=new Set(), subBan=null;
@@ -3080,7 +3131,7 @@ const B3=()=>{ if(Date.now()>=B3T) return true; try{ return localStorage.getItem
 const topD=()=>{ const d=S.topD; return d&&d.d===today()?d:{d:today(),n:0}; };
 const topCap=()=>TOPN8+(realHere()>1?TOPX:0), topLeft=()=>Math.max(0,topCap()-topD().n);
 const topLuck=()=>1+Math.min(LUCKCAP,Math.max(0,fx('luck')))/100;
-function doSpecial(v){ const s=SPECIAL[v.ty.sp]; if(!s||jailed()||!near(v)||S.lv<s.lv||S.en<s.en||(S.cd['x:'+v.id]||0)>now()||(s.risk&&S.hosp>now())) return;
+function doSpecial(v){ rsn('special'); const s=SPECIAL[v.ty.sp]; if(!s||jailed()||!near(v)||S.lv<s.lv||S.en<s.en||(S.cd['x:'+v.id]||0)>now()||(s.risk&&S.hosp>now())) return;
   S.en-=s.en; S.cd['x:'+v.id]=now()+30*60000; S.stats.jobs++; stoneLuck('special');
   if(s.risk&&Math.random()>robCh(atkPow(),vD(v)*s.risk*.8*NPCW)){ const dmg=Math.round(rr(12,26)); S.hp=Math.max(0,S.hp-dmg); SFX.lose(); toast(`${s.n}失手！-${dmg} 血`); feed(`${s.n}失手，畀保安打傷 -${dmg} 血`); log(`喺 ${v.n} ${s.n}失手，畀保安打傷 -${dmg} 血`,{v:v.id,c:'job'}); checkHosp(); maybeArrest(.45); gainXP(Math.round(s.xp/3)); save(); openVenue(v); return; }
   const real=realHere(), c=jobCash(v,s), cash=Math.round(rr(c[0],c[1])*real); S.cash+=cash; addPts(v,Math.round(s.en*1.5*real)); gainXP(s.xp); if(s.bank) cnt('bank'); cnt('special');
@@ -3410,7 +3461,19 @@ function qClaim(kind,i){ const L=kind==='d'?DQ:WQ, q=qPeriod(kind), t=L[i]; if(!
   S.bank+=r; gainXP(kind==='d'?10+S.lv:60+5*S.lv); SFX.coin(); toast(`${kind==='d'?'每日':'每週'}任務完成：${t[2]}，$${fmt(r)} 入咗銀行`); save(); refreshDots(); }
 function qClaimAll(kind){ const L=kind==='d'?DQ:WQ, q=qPeriod(kind); if(q.all||q.c.length<L.length) return; q.all=1; const g=kind==='d'?(B2()?null:dropGear(1)):dropGear(2,WQGEAR); /* 2026-12-02 玩家馬騮提議：週任唔好出普通；第二批：每日唔再送裝備 */ const sk=kind==='d'?'st1':'st2', sn=kind==='d'?(B2()?2:3):(B2()?1:2); S.bag[sk]=(S.bag[sk]||0)+sn; const m=`${kind==='d'?'每日':'每週'}全部完成！獎勵：${g?g.lab+'、':''}${ITEMS[sk].n} ×${sn}`; SFX.level(); toast(m); feed(m); log(m); save(); refreshDots(); }
 const missionsReady=()=>MISSIONS.some((m,i)=>!S.mdone.includes(i)&&mprog(m)>=m[1])||qReady('d')||qReady('w');
-function refreshDots(){ if(!S) return; if($('shopNew')) $('shopNew').hidden=!!S.shopSeen;
+/* 12/15 老細：意見箱留言要收到。伺服器 admins 表有你個帳號先用得（admin_feedback，每次查都記低）；新留言喺設定齒輪出紅點 */
+const ADM={on:false,nw:0,rows:[],t:0};
+async function admCheck(force){ const W=window.__web; if(!W||!W.sb||!MYID) return; if(!force&&now()-ADM.t<300000) return; ADM.t=now();
+  try{ if(!ADM.ok){ const a=await W.sb.rpc('am_admin'); if(a.error) return; ADM.ok=1; ADM.on=!!a.data; } if(!ADM.on) return;
+    const r=await W.sb.rpc('admin_feedback',{lim:200}); if(r.error) return; ADM.rows=r.data||[]; ADM.nw=ADM.rows.filter(x=>+x.t>(S.fbSeen||0)).length; refreshDots(); }catch(e){} }
+function openAdminFb(){ const seen=S.fbSeen||0; S.fbSeen=Math.max(seen,...ADM.rows.map(x=>+x.t||0),0); ADM.nw=0; save(); refreshDots();
+  const kn={general:'意見',venue:'地方',bug:'bug',report:'舉報'};
+  openSheet('admfb',H('玩家意見',`共 ${ADM.rows.length} 條 · 只有你見到`,'<span class="ic" style="background:#3a3145;display:grid;place-items:center;font-size:20px">📬</span>'),
+    ADM.rows.length?`<div class="fbl">${ADM.rows.map(x=>`<div class="fbi ${+x.t>seen?'nw':''}"><div class="fh"><b>${esc(x.nm||'（冇名）')}</b><span>${+x.t>seen?'<b style="color:#ffd23f">新 · </b>':''}${new Date(+x.t).toLocaleString('zh-HK',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})} · ${kn[x.kind]||esc(x.kind||'')}${x.vid?` · ${esc((VM[x.vid]||{}).n||x.vid)}`:''}</span></div><div class="ft">${esc(x.txt||'')}</div></div>`).join('')}</div>
+     <button class="btn ghost" id="admRf" style="margin-top:12px">重新整理</button>`:'<div class="note">暫時冇人留言。</div>','admfb');
+  if($('admRf')) $('admRf').onclick=async()=>{ await admCheck(true); openAdminFb(); }; }
+setInterval(()=>{ if(S&&started) admCheck(); },60000); setTimeout(()=>admCheck(true),8000);
+function refreshDots(){ if(!S) return; { const sb=$('setBtn'); if(sb){ let d=$('setDot'); if(!d){ d=document.createElement('span'); d.className='dot'; d.id='setDot'; d.style.cssText='top:-2px;right:-2px'; sb.style.position='relative'; sb.appendChild(d); } d.hidden=!ADM.nw; } } if($('shopNew')) $('shopNew').hidden=!!S.shopSeen;
   if($('mailN')&&typeof mailNew==='function'){ const n=mailNew(); $('mailN').hidden=!n; $('mailN').textContent=n>9?'9+':n; }
   { const amt=Math.floor(myBoardVenues().reduce((a,v)=>a+accrued(v),0)+myFlags().reduce((a,f)=>a+scholarship(f),0)), el=$('turfAmt'); el.hidden=amt<30; el.textContent='$'+fmt(amt);
     const nb=$('bagBdg'); nb.hidden=!S.newIt; nb.textContent=S.newIt>9?'9+':S.newIt; } $('turfDot').hidden=true; $('jhDot').hidden=true; if($('missDot')) $('missDot').hidden=!missionsReady(); if($('frDot')) $('frDot').hidden=!frPending().length; if($('logDot')) $('logDot').hidden=!(S.log&&S.log[0]&&S.log[0][0]>(S.logSeen||0)&&sheetKind!=='log'); chatDots(); const cb=$('crewBdg'), jr=jobsReady().length; cb.hidden=!jr; cb.textContent=jr; }
@@ -3756,7 +3819,7 @@ function bindCard(list){ ov.querySelectorAll('[data-cb]').forEach(el=>el.onclick
 /* spare 普通 pieces, except sets of 3 identical ones kept for crafting */
 /* v154: no crafting any more, so every spare 普通 counts (but not ones you have levelled or enhanced) */
 function junkList(){ const eq=new Set(Object.values(S.eq)); return S.inv.filter(o=>!eq.has(o.id)&&o.q===0&&!o.e&&!o.wl&&!o.lk); }
-function sellJunk(){ const js=junkList(); if(!js.length) return; const mul=svcHere(SELLK)?.3:.2; let cash=0; for(const o of js) cash+=Math.round(iVal(o)*mul);
+function sellJunk(){ rsn('sellJunk'); const js=junkList(); if(!js.length) return; const mul=svcHere(SELLK)?.3:.2; let cash=0; for(const o of js) cash+=Math.round(iVal(o)*mul);
   S.inv=S.inv.filter(o=>!js.includes(o)); S.cash+=cash; SFX.coin(); const m=`賣咗 ${js.length} 件普通貨，收 $${fmt(cash)}`; toast(m); log(m,{c:'buy'}); save(); openBag(); }
 function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; save(); } const it=ITEMS[o.b], Q=QN[o.q], s=it.s, on=Object.values(S.eq).includes(o.id), atPawn=svcHere(SELLK), atFix=svcHere(FIXK);
   const rg=(it.a||it.d)?statRange(o.b,o.q):null;
@@ -3787,7 +3850,7 @@ function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; s
   /* 2026-12-01: gear has its own level now (裝備等級, wlBox / wlBtns) instead of following yours */
   if(!on&&o.lk) btns.push({t:'鎖住咗，唔賣得',s:'撳下面「解鎖」先賣得、分解得',c:'ghost',dis:true,f:()=>{}});
   if(!on&&!o.lk){ const pr=Math.round(iVal(o)*(atPawn?.3:.2)), ps=svcNearest(SELLK);
-    btns.push({t:`${atPawn?'賣':'網上放售'} $${fmt(pr)}`,s:atPawn?'':ps?`喺 ${ps.n}（${kmTxt(dist(ps,P))}）賣有 $${fmt(Math.round(iVal(o)*.3))}`:'大押、金行、找換店賣價高啲',c:'ghost',f:()=>{ S.inv=S.inv.filter(x=>x!==o); S.cash+=pr; log(`賣咗 ${iName(o)}：$${fmt(pr)}`,{c:'buy'}); SFX.coin(); save(); closeOv(); openBag(); }}); }
+    btns.push({t:`${atPawn?'賣':'網上放售'} $${fmt(pr)}`,s:atPawn?'':ps?`喺 ${ps.n}（${kmTxt(dist(ps,P))}）賣有 $${fmt(Math.round(iVal(o)*.3))}`:'大押、金行、找換店賣價高啲',c:'ghost',f:()=>{ rsn('sell'); S.inv=S.inv.filter(x=>x!==o); S.cash+=pr; log(`賣咗 ${iName(o)}：$${fmt(pr)}`,{c:'buy'}); SFX.coin(); save(); closeOv(); openBag(); }}); }
   if(salvOK(o)){ const g=salvGain(o); btns.push({t:'分解',s:`$${fmt(g.cash)} · 強化粉 ${g.d}${g.es?` · 強化精華 ${g.es}`:''}（件裝備會冇咗）`,c:'ghost',f:()=>{ const b2=[{t:'確定分解',c:'red',f:()=>{ salvage([o]); closeOv(); openBag(); }},{t:'唔拆住',c:'ghost',f:()=>itemCard(o.id)}]; openOv(`<h2 style="font-size:19px">分解 ${esc(iName(o))}？</h2><div class="note">拆咗就冇返。得到 $${fmt(g.cash)}、強化粉 ${g.d}${g.es?`、強化精華 ${g.es}`:''}。</div>`+cardBtns(b2)); bindCard(b2); }}); }
   /* 12/7 老細：🔒 鎖住，一鍵分解、賣晒普通貨、背包滿自動賣都唔會郁佢 */
   btns.push({t:o.lk?'🔓 解鎖':'🔒 鎖住',s:o.lk?'解鎖之後先可以賣同分解':'鎖住就唔會被賣、被分解，一鍵分解都唔會揀佢',c:'ghost',f:()=>{ if(o.lk) delete o.lk; else o.lk=1; save(); toast(o.lk?`鎖住咗 ${iName(o)}`:`解鎖咗 ${iName(o)}`); if(!sheet.hidden&&sheetKind==='bag') openBag(); itemCard(o.id); }});
@@ -3826,11 +3889,16 @@ function wlUp(o,to){ const l=wlOf(o); to=Math.min(to,wlTop(o)); if(to<=l) return
 function fixBtn(list,after){ const base=list.reduce((a,o)=>a+repairCost(o),0); if(!base) return null; const fs=svcNearest(FIXK);
   if(svcHere(FIXK)) return {t:`維修 · $${fmt(base)}`,s:B2A()?'喺邊度都係正價':'附近有師傅，正價',c:'jade',dis:S.cash<base,f:()=>{ if(fixAll(list,1)) after(); }};
   return {t:`叫師傅上門維修 · $${fmt(base*2)}`,s:fs?`雙倍價。去 ${fs.n}（${kmTxt(dist(fs,P))}）整只要 $${fmt(base)}`:'雙倍價。車房、大押、金行整就正價',c:'jade',dis:S.cash<base*2,f:()=>{ if(fixAll(list,2)) after(); }}; }
-function useCard(k){ const it=ITEMS[k]; const eff=it.buff?'防守 +25%（24 小時）':[it.hp?`血 +${it.hp}`:'',it.en?`精力 +${it.en}`:'',it.st?`體力 +${it.st}`:''].filter(Boolean).join(' · ');
-  const btns=[{t:`用（剩 ${S.bag[k]||0}）`,c:'gold',dis:!S.bag[k],f:()=>{ if(!S.bag[k]) return; if(it.hp&&!it.en&&S.hosp>now()){ toast(`入咗院用唔到補血，${mins(S.hosp-now())} 分鐘後出院；想即刻出院去跌打館或者涼茶舖`); return; } S.bag[k]--; if(it.hp) S.hp=Math.min(hpMax(),S.hp+it.hp); if(it.en) S.en=Math.min(enMax(),S.en+it.en); if(it.st) S.st=Math.min(stMax(),S.st+it.st); if(it.buff){ S.buff[it.buff]=now()+86400000; dirtyPlayer(); } SFX.coin(); toast(`${it.n}：${eff}`); save(); S.bag[k]?useCard(k):(closeOv(),openBag()); }},{t:'返去',c:'ghost',f:()=>{ closeOv(); openBag(); }}];
+/* 12/15 老細：用補品時睇到條血條。深色 = 而家，淡色 = 今次補到；補完條會郁上去；超出上限另外寫 */
+function vbar(lab,cur,add,max,col,from){ cur=Math.max(0,Math.min(max,cur)); const to=Math.min(max,cur+add), over=Math.max(0,Math.ceil(cur+add-max)), pc=x=>Math.max(0,Math.min(100,x/max*100)).toFixed(1);
+  return `<div class="vbar"><div class="vl"><span>${lab}</span><span><b>${Math.floor(cur)}</b>${add>0&&to>cur?` → <b style="color:${col}">${Math.floor(to)}</b>`:''} ／ ${max}</span></div><div class="vt"><i class="add" style="width:${pc(to)}%;background:${col}"></i><i class="cur" data-w="${pc(cur)}" style="width:${pc(from==null?cur:Math.max(0,Math.min(max,from)))}%;background:${col}"></i></div>${cur>=max?'<div class="vo">已經滿咗</div>':over?`<div class="vo">${over} 點超出上限，會嘥咗</div>`:''}</div>`; }
+function vbarGo(){ requestAnimationFrame(()=>requestAnimationFrame(()=>ov.querySelectorAll('.vbar i.cur[data-w]').forEach(el=>el.style.width=el.dataset.w+'%'))); }
+function useCard(k){ rsn('card'); const it=ITEMS[k]; const eff=it.buff?'防守 +25%（24 小時）':[it.hp?`血 +${it.hp}`:'',it.en?`精力 +${it.en}`:'',it.st?`體力 +${it.st}`:''].filter(Boolean).join(' · ');
+  const btns=[{t:`用（剩 ${S.bag[k]||0}）`,c:'gold',dis:!S.bag[k],f:()=>{ if(!S.bag[k]) return; if(it.hp&&!it.en&&S.hosp>now()){ toast(`入咗院用唔到補血，${mins(S.hosp-now())} 分鐘後出院；想即刻出院去跌打館或者涼茶舖`); return; } useCard.prev={hp:S.hp,en:S.en,st:S.st,t:now()}; S.bag[k]--; if(it.hp) S.hp=Math.min(hpMax(),S.hp+it.hp); if(it.en) S.en=Math.min(enMax(),S.en+it.en); if(it.st) S.st=Math.min(stMax(),S.st+it.st); if(it.buff){ S.buff[it.buff]=now()+86400000; dirtyPlayer(); } SFX.coin(); toast(`${it.n}：${eff}`); save(); S.bag[k]?useCard(k):(closeOv(),openBag()); }},{t:'返去',c:'ghost',f:()=>{ closeOv(); openBag(); }}];
   if(it.hp&&!it.en){ const miss=Math.max(0,Math.ceil(hpMax()-S.hp)); if(miss) btns.splice(1,0,{t:'補滿（揀最慳）',s:'預覽會用咩先確認',c:'jade',f:()=>healAll(()=>openBag())}); }
-  const real=it.hp?`<div>血 ${Math.floor(S.hp)}／${hpMax()}，差 ${Math.max(0,Math.ceil(hpMax()-S.hp))} · 本次實際回復 ${Math.min(it.hp,Math.max(0,Math.ceil(hpMax()-S.hp)))}${it.hp>hpMax()-S.hp&&S.hp<hpMax()?`（${Math.ceil(it.hp-(hpMax()-S.hp))} 點超出上限）`:''}</div>`:'';
-  openOv(cardHead(artURL(k),'#3ccf91',`${it.n}${hpSize(k)}`,'補給')+descHTML(k)+`<div class="istat"><div>${eff}</div>${real}</div>`+cardBtns(btns)); bindCard(btns); }
+  const pv=useCard.prev&&now()-useCard.prev.t<3000?useCard.prev:null; useCard.prev=null;
+  const real=(it.hp?vbar('血',S.hp,it.hp,hpMax(),'#e5484d',pv&&pv.hp):'')+(it.en?vbar('精力',S.en,it.en,enMax(),'#3b93f0',pv&&pv.en):'')+(it.st?vbar('體力',S.st,it.st,stMax(),'#f0a020',pv&&pv.st):'');
+  openOv(cardHead(artURL(k),'#3ccf91',`${it.n}${hpSize(k)}`,'補給')+descHTML(k)+`<div class="istat"><div>${eff}</div>${real}</div>`+cardBtns(btns)); bindCard(btns); vbarGo(); }
 function tatCard(slot){ slot=slot||'t'; const list=Object.entries(TATS), other=S.eq[slot==='t'?'t2':'t'];
   const h=`<h2 style="font-size:19px">${slot==='t'?'紋身一':'紋身二'} · 揀一個紋上身</h2><div class="note" style="font-size:12px">紋身永久唔會壞。可以同時紋兩個（唔可以重複）。撳已解鎖嘅紋身可以強化（+1 至 +9）；強化到 +5 就可以升品（普通→精良→稀有→史詩→傳說），強化等級會保留。</div>
     <div class="inv">${list.map(([k,t])=>{ const has=(S.tatU||[]).includes(k), g=tatS(k), on=S.eq.t===k?'紋一':S.eq.t2===k?'紋二':''; return `<div class="shopt ${has?'':'lock'}">${keyTile(k,{e:has?g.e:0,c:has?QN[g.q].c:'#3a3145',attr:has?`data-tat="${k}"`:'',tag:on||(has&&g.e?'+'+g.e:'')})}<small>${t.n}</small></div>`; }).join('')}</div>
@@ -3872,7 +3940,7 @@ function carCard(pick){ carMig(); const cur=curCar(); const sel=(pick&&S.cars.fi
     /* 2026-12-03: 載具都用強化石（以前漏咗淨係俾錢）；+4 起失手跌一級（+7 至 +9 最低跌返 +6），載具唔會爆 */
     btns.push({t:`強化 +${e+1}`,s:`$${fmt(c)} ＋ ${ITEMS[sk].n} ×${sn}（你有 ${stoneN(sk)}）`,c:on?'':'alt',dis:S.cash<c||lack,f:()=>{ if(S.cash<c||stoneN(sk)<sn) return; S.cash-=c; S.bag[sk]-=sn; cnt('enh');
       if(Math.random()<ENHP[e]){ sel.e=e+1; SFX.level(); toast(`強化成功！+${e+1}`); if(sel.e>=7) log(`${iName(sel)} 強化成功`); } else { if(e>=4&&e!==6) sel.e=e-1; SFX.lose(); toast(e>=4&&e!==6?`失手，跌返 +${e-1}`:'強化失手'); } fxDirty(); dirtyPlayer(); save(); carCard(sel.id); }}); }
-  if(!on&&sel.b!=='r0'){ const v=Math.round(iVal(sel)*.3); btns.push({t:`賣咗佢 · $${fmt(v)}`,c:'ghost',f:()=>{ S.cars=S.cars.filter(x=>x!==sel); S.cash+=v; log(`賣咗載具 ${iName(sel)}：$${fmt(v)}`,{c:'buy'}); SFX.coin(); save(); carCard(); }}); }
+  if(!on&&sel.b!=='r0'){ const v=Math.round(iVal(sel)*.3); btns.push({t:`賣咗佢 · $${fmt(v)}`,c:'ghost',f:()=>{ rsn('sellCar'); S.cars=S.cars.filter(x=>x!==sel); S.cash+=v; log(`賣咗載具 ${iName(sel)}：$${fmt(v)}`,{c:'buy'}); SFX.coin(); save(); carCard(); }}); }
   btns.push({t:'返去',c:'ghost',f:()=>{ closeOv(); openBag(); }}); openOv(h+cardBtns(btns)); bindCard(btns);
   ov.querySelector('.ovx').onclick=()=>{ closeOv(); };
   ov.querySelectorAll('[data-carp]').forEach(el=>el.onclick=()=>carCard(el.dataset.carp)); }
@@ -3940,7 +4008,7 @@ function shopCard(k,jb){ const it=ITEMS[k], pr=itemPrice(k), lock=it.lv>S.lv, li
   const have=isGear(it.s)?S.inv.filter(o=>o.b===k).length:it.s==='r'?(carHas(k)?1:0):(S.bag[k]||0);
   const btns=[{t:lock?`Lv ${it.lv} 先買得`:lim===0?'今日買晒':jb?`再買一件 $${fmt(pr)}`:`買 $${fmt(pr)}`,s:lim!=null&&lim>0?`今日仲可以買 ${lim} 件`:'',c:'gold',dis:lock||S.cash<pr||lim===0,f:()=>{
       if(S.cash<pr||lock||buyLeft(k)===0) return;
-      if(isGear(it.s)){ if(S.inv.length>=invCap()){ toast('背包滿咗，可以喺背包開多啲格'); return; } S.cash-=pr; const o=mkItem(k,0,true); o.nw=now(); o.bm=1; S.inv.push(o); const cur=eqItem(it.s); if(!cur||(cur.q===0&&iStat(cur)<iStat(o))) equip(o); }
+      if(isGear(it.s)){ if(S.inv.length>=invCap()){ toast('背包滿咗，可以喺背包開多啲格'); return; } rsn('shop:'+k); S.cash-=pr; const o=mkItem(k,0,true); o.nw=now(); o.bm=1; S.inv.push(o); const cur=eqItem(it.s); if(!cur||(cur.q===0&&iStat(cur)<iStat(o))) equip(o); }
       else if(it.s==='r'){ carMig(); if(it.nobuy||it.xm||it.noshop){ toast('呢架黑市冇得賣'); return; } if(carHas(k)){ toast('你已經有呢架'); return; } S.cash-=pr; const o=mkItem(k,0,true); o.bm=1; addCar(o); if((ITEMS[curCar().b]||{p:0}).p<it.p) wearCar(o); }
       else { if(it.s==='tk'&&(S.bag[k]||0)>=TKCAP[k]){ toast(`${it.n}最多可以儲 ${TKCAP[k]} 張`); return; } S.cash-=pr; S.bag[k]=(S.bag[k]||0)+1; noteBuy(k); }
       logAgg('buy:'+k,a=>`黑市買咗 ${it.n}${a.n>1?` ×${a.n}`:''}：$${fmt(a.c)}`,{n:1,c:pr},{c:'buy'}); SFX.coin(); toast(`買咗 ${it.n}`); save(); pushPresence(true); shopCard(k,1); }},...(jb?[{t:'去背包睇',c:'jade',f:()=>{ closeOv(); closeSheet(); openBag(); }}]:[]),{t:'返去',c:'ghost',f:()=>{ closeOv(); openShop('bm',shopSubOf(k)); }}];
@@ -4275,9 +4343,9 @@ function stashHTML(){ S.stash=S.stash||[]; const cap=stashCap(), eqIds=new Set(O
 function bindStash(){
   if($('goHq')) $('goHq').onclick=()=>{ closeSheet(); openMe(); setTimeout(()=>{ const e=$('hqUp')||document.querySelector('.hqtrack'); if(e) e.scrollIntoView({block:'center'}); },300); };
   on('[data-sb]',d=>{ const o=S.inv.find(x=>x.id===d.sb); if(!o||Object.values(S.eq).includes(o.id)) return; S.stash=S.stash||[]; if(S.stash.length>=stashCap()){ toast('私竇倉庫滿咗，裝修私竇加格'); return; }
-    S.inv=S.inv.filter(x=>x!==o); delete o.nw; S.stash.push(o); save(); SFX.coin(); openBag('stash'); });
+    rsn('stashIn'); S.inv=S.inv.filter(x=>x!==o); delete o.nw; S.stash.push(o); save(); SFX.coin(); openBag('stash'); });
   on('[data-st]',d=>{ S.stash=S.stash||[]; const o=S.stash.find(x=>x.id===d.st); if(!o) return; if(S.inv.length>=invCap()){ toast(`背包滿咗（${invCap()} 格）`); return; }
-    S.stash=S.stash.filter(x=>x!==o); S.inv.push(o); save(); SFX.coin(); openBag('stash'); }); }
+    rsn('stashOut'); S.stash=S.stash.filter(x=>x!==o); S.inv.push(o); save(); SFX.coin(); openBag('stash'); }); }
 /* the warehouse is laid out like the bag: the 字頭's slots (filled and empty) on top, your own bag underneath;
    tap a piece in your bag to put it in, tap a piece in the warehouse to ask for it (or hand it out). Opens from 背包 or 字頭. */
 let whFrom='gang';
@@ -4322,7 +4390,7 @@ function whPutCard(o){ const c=whC(o), it=ITEMS[o.b];
   const btns=[{t:'存入倉',s:`得 ${c} 點字頭貢獻 · 存咗就係字頭嘅`,c:'gold',f:()=>whPut(o)},{t:'返去',c:'ghost',f:closeOv}];
   openOv(`<h2>存 <span style="color:${QN[o.q].c}">${esc(iName(o))}</span> 入倉？</h2><div class="inv" style="grid-template-columns:repeat(4,1fr)">${tileHTML(o,{noCmp:1})}</div>
     <div class="istat">${it.s!=='j'?`<div>${it.s==='w'?'攻擊':'防守'} <b>${iStat(o)}</b></div>`:''}<div>要 Lv <b>${it.lv||1}</b></div></div><div class="note">存咗之後件嘢屬於字頭，你要攞返都要坐館或者白紙扇派。</div>`+cardBtns(btns)); bindCard(btns); }
-async function whPut(o){ openOv('<h2>存緊…</h2><div class="note">同伺服器對緊存檔</div>');
+async function whPut(o){ rsn('gstPut'); openOv('<h2>存緊…</h2><div class="note">同伺服器對緊存檔</div>');
   try{ await syncNow(); await GST().put(o.id); S.inv=S.inv.filter(x=>x.id!==o.id); const c=whC(o); gstat({c}); fxDirty(); save(); cloudSave(true); SFX.coin(); toast(`存咗 ${iName(o)} 入倉，貢獻 +${c}`); }
   catch(e){ toast(whErr(e)); }
   await whLoad(true); closeOv(); whReopen(); }
@@ -4330,7 +4398,7 @@ async function whPut(o){ openOv('<h2>存緊…</h2><div class="note">同伺服�
 let whT=0;
 async function whTick(){ const G=GST(); if(!G||!S||!started||!MYID||now()-whT<20000) return; whT=now();
   try{ const rows=await G.mine(); if(!rows.length) return; S.whg=S.whg||[]; const got=[];
-    for(const r of rows) if(!S.whg.includes(r.id)){ const it=r.item; if(it&&!S.inv.some(o=>o.id===it.id)){ const o={...it,nw:now()}; delete o.eqd; S.inv.push(o); noteUpgrade(o); } S.whg=S.whg.concat(r.id).slice(-100); got.push(r); }
+    for(const r of rows) if(!S.whg.includes(r.id)){ rsn('gstGet'); const it=r.item; if(it&&!S.inv.some(o=>o.id===it.id)){ const o={...it,nw:now()}; delete o.eqd; S.inv.push(o); noteUpgrade(o); } S.whg=S.whg.concat(r.id).slice(-100); got.push(r); }
     if(got.length){ S.newIt=(S.newIt||0)+got.length; save(); await cloudSave(true); const m=`字頭倉庫派咗 ${got.map(r=>iName(r.item)).join('、')} 畀你（${whNm(got[0].out_by)} 派）`; toast(m); feed(m); log(m); SFX.win(); }
     await G.got(rows.map(r=>r.id)); }catch(e){} }
 function memberCard(uid){ const gid=S.gang.id, p=PL[uid]; if(!p) return; const boss=gid===me(), role=roleOf(gid,uid), R=ROLE[role];
@@ -4563,6 +4631,7 @@ function openSettings(){ if(!S) return;
      <div class="sec">位置私隱</div>${privOptions()}
      <div class="sec">遊戲</div><button class="btn ghost" id="sfxT">音效：${SET.sfx?'開':'關'}</button><button class="btn ghost" id="bxT" style="margin-top:8px">開箱動畫：${SET.boxAnim===false?'關（直接出貨）':'開'}<small>開住都可以撳一下跳過</small></button>
      <div class="sec">幫助</div><button class="btn alt" id="helpT">玩法同字眼解釋</button>
+     ${ADM.on?`<div class="sec">管理員</div><button class="btn gold" id="admFb">📬 玩家意見${ADM.nw?` <span style="background:var(--red);color:#fff;border-radius:9px;padding:0 7px;font-size:12px">${ADM.nw} 新</span>`:''}<small>只有你見到 · 全部玩家喺意見箱寫嘅嘢</small></button>`:''}
      <div class="sec">意見箱</div><div class="say"><input id="fbMe" maxlength="140" placeholder="有 bug、想加咩玩法，寫喺度…" aria-label="意見"><button class="mini gold" id="fbMeGo">送出</button></div>
      <div class="sec">其他</div><div class="note"><b>私隱</b>：其他玩家只會見到你嘅花名、字頭、等級、裝備同你喺各地方嘅分數。你嘅位置跟上面「位置私隱」設定，可以隨時收埋。</div>
      <div class="note" style="font-size:11.5px">地方資料：© OpenStreetMap contributors（ODbL）。地圖資料：運輸署道路網絡（DATA.GOV.HK）、Paulkit/hkmap 分區界線、fungyip/MTR 車站位置。${DISCLAIMER}</div>`,'set');
@@ -4570,6 +4639,7 @@ function openSettings(){ if(!S) return;
   $('sfxT').onclick=()=>{ SET.sfx=!SET.sfx; store.set('turf_set',SET); openSettings(); };
   $('bxT').onclick=()=>{ SET.boxAnim=SET.boxAnim===false; store.set('turf_set',SET); openSettings(); };
   if($('accBtn')){ $('accBtn').onclick=openAccount; accountNote().then(h=>{ if($('accNote')) $('accNote').innerHTML=h; }); }
+  if($('admFb')) $('admFb').onclick=()=>openAdminFb();
   $('fbMeGo').onclick=()=>sendFeedback('general','',$('fbMe').value).then(ok=>{ if(ok) $('fbMe').value=''; });
   $('helpT').onclick=()=>{ closeSheet(); showHelp(); };
   $('avPick').onclick=openAvPick;
@@ -5018,7 +5088,7 @@ function tradePick(){ const w=TW; if(!w) return; w.picking=true; const d=trSide(
       try{ await syncNow(); await TRD().set(w.id,[...sel],cash); w.picking=false; await tradeRefresh(); if(TW===w) renderTrade(); }catch(e){ toast(trErr(e)); $('tpGo').disabled=false; $('tpGo').textContent='放上去'; } }; };
   render(); }
 /* a finished trade: hand over my side, take theirs (once per trade, even if the app was closed when it finished) */
-function applyTrade(r,show){ S.trd=S.trd||[]; if(S.trd.includes(r.id)) return; const d=trSide(r), nm=(PL[d.other]||{}).nm||'朋友';
+function applyTrade(r,show){ S.trd=S.trd||[]; if(S.trd.includes(r.id)) return; rsn('trade:'+r.id); const d=trSide(r), nm=(PL[d.other]||{}).nm||'朋友';
   const gave=new Set(d.mine.map(o=>o.id)); for(const [k,v] of Object.entries(S.eq)) if(gave.has(v)){ delete S.eq[k]; if(k==='w'||k==='a'){ S.gear[k]=k+'1'; } }
   S.inv=S.inv.filter(o=>!gave.has(o.id)); const carX=d.mine.some(o=>ITEMS[o.b]&&ITEMS[o.b].s==='r')||d.theirs.some(o=>ITEMS[o.b]&&ITEMS[o.b].s==='r');
   if(S.cars){ if(gave.has(S.eq.r)){ delete S.eq.r; S.gear.r='r0'; } S.cars=S.cars.filter(o=>!gave.has(o.id)); }
@@ -5504,7 +5574,7 @@ setInterval(()=>{ if(S&&started) hud(); },400);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ save(); cloudSave(true); } else if(S&&started){ pushPresence(true); setTimeout(()=>pushPresence(true),2500); } });
 
 cam.x=1800; cam.y=4600; cam.z=.06;
-window.__turf={_bag:t=>openBag(t),_mailUI:()=>openMail(),_give:o=>giveItem(o),_mk:(b,q)=>mkItem(b,q),_holdN:()=>holdN(),_xm:{fw:()=>xmFWSpots(),openXmas:t=>openXmas(t),xmEarn:k=>xmEarn(k),xmS:()=>xmS(),xmSign:()=>xmSign(),xmTree:()=>xmTree(),xmBuy:k=>xmBuy(k),openWardrobe:()=>openWardrobe(),trees:()=>xmTrees(),cosPct:()=>cosPct(),xmAdd:(n,w)=>xmAdd(n,w),xmTick:()=>xmTick(),atk:()=>atkPow(),def:()=>defPow()},_map:{me:()=>me(),sx:x=>sx(x),sy:y=>sy(y),cam:()=>cam,openPeer:pr=>openPeer(pr),pvp:pr=>pvp(pr),pState:u=>pState(u),turf:u=>peerTurfNear(u)},_q:{any:e=>{ const v=anyPlace(e); return v?{t:v.t,n:v.n,stn:!!v.stn}:null; }},_vet:()=>{ /* 試玩版：一鍵變 Lv15 老玩家（只限冇伺服器嘅 app.html／test 版用） */ if(WEB) return 'web'; if(S.vetDone&&S.lv>=15) return 'ok'; S.vetDone=1; S.lv=15; S.xp=0; S.cash=60000; S.bank=250000; S.hq=4; S.q=Math.min(QUESTS.length-1,12);
+window.__turf={_mclaim:m=>mailClaim(m,true),_openN:(n,t)=>openAllBoxes(n,t),_adm:o=>{ Object.assign(ADM,o); refreshDots(); },_admOpen:()=>openAdminFb(),_set:()=>openSettings(),_use:k=>useCard(k),_bag:t=>openBag(t),_mailUI:()=>openMail(),_give:o=>giveItem(o),_mk:(b,q)=>mkItem(b,q),_holdN:()=>holdN(),_xm:{fw:()=>xmFWSpots(),openXmas:t=>openXmas(t),xmEarn:k=>xmEarn(k),xmS:()=>xmS(),xmSign:()=>xmSign(),xmTree:()=>xmTree(),xmBuy:k=>xmBuy(k),openWardrobe:()=>openWardrobe(),trees:()=>xmTrees(),cosPct:()=>cosPct(),xmAdd:(n,w)=>xmAdd(n,w),xmTick:()=>xmTick(),atk:()=>atkPow(),def:()=>defPow()},_map:{me:()=>me(),sx:x=>sx(x),sy:y=>sy(y),cam:()=>cam,openPeer:pr=>openPeer(pr),pvp:pr=>pvp(pr),pState:u=>pState(u),turf:u=>peerTurfNear(u)},_q:{any:e=>{ const v=anyPlace(e); return v?{t:v.t,n:v.n,stn:!!v.stn}:null; }},_vet:()=>{ /* 試玩版：一鍵變 Lv15 老玩家（只限冇伺服器嘅 app.html／test 版用） */ if(WEB) return 'web'; if(S.vetDone&&S.lv>=15) return 'ok'; S.vetDone=1; S.lv=15; S.xp=0; S.cash=60000; S.bank=250000; S.hq=4; S.q=Math.min(QUESTS.length-1,12);
   for(const sl of GSL){ const k=sl==='j'?'j4':(typeof sexKey==='function'?sexKey(topBase(sl,15)):topBase(sl,15)); if(!ITEMS[k]) continue; const o=mkItem(k,sl==='w'?3:2,true); o.e=sl==='w'?4:3; giveItem(o); equip(o); }
   for(let i=0;i<6;i++){ const sl=GSL[i%GSL.length]; const k=sl==='j'?'j1':(typeof sexKey==='function'?sexKey(topBase(sl,12)):topBase(sl,12)); if(ITEMS[k]) giveItem(mkItem(k,i%3,true)); }
   S.bag=Object.assign(S.bag||{},{st1:30,st2:8,st3:1,pf:2,tk1:5,tk2:2,c1:5,c5:2,c4:3,c7:2}); S.boxes=[{b:0,t:0},{b:1,t:1},{b:2,t:2},{b:3,t:3}];
@@ -5540,11 +5610,11 @@ const XMSHOPM=Object.fromEntries(XMSHOP.map(x=>[x.k,x]));
 function xmS(){ if(!S) return null;
   const X=S.xm||(S.xm={sf:0,tot:0,dd:0,ds:0,dt:{d:0,tree:0,w:0,j:0},vd:0,vdd:0,ms:[],sg:{n:0,d:0},tour:[],tc:[],fr:{d:0,n:0},wd:[],hero:0,fw:0,buy:{},goal:'cos'});
   const d=today(); if(X.dd!==d){ X.dd=d; X.ds=0; } if(!X.dt||X.dt.d!==d) X.dt={d,tree:0,w:0,j:0}; if(!X.fr||X.fr.d!==d) X.fr={d,n:0}; return X; }
-function xmAdd(n,why,quiet){ const X=xmS(); if(!X||n<=0) return 0; X.sf+=n; X.tot+=n; if(!quiet) toast(`❄ ${why}：雪花 +${n}`); xmHud(); return n; }
+function xmAdd(n,why,quiet){ const X=xmS(); if(!X||n<=0) return 0; rsn0('xm:'+String(why||'').slice(0,12)); X.sf+=n; X.tot+=n; if(!quiet) toast(`❄ ${why}：雪花 +${n}`); xmHud(); return n; }
 /* 日常雪花：做嘢 2、打贏 3、搜查 2、開箱 5、聖誕樹送禮 10，每日合共 80 */
 function xmEarn(kind){ if(!S||!xmEarnOn()) return 0; const X=xmS();
   if(kind==='job') X.dt.j++; else if(kind==='win') X.dt.w++; else if(kind==='tree') X.dt.tree=1;
-  const got=Math.min(Math.max(0,XMCAP-X.ds),XMV[kind]||0); if(got){ X.ds+=got; X.sf+=got; X.tot+=got; if(X.ds>=XMCAP) toast('❄ 今日日常雪花已滿 80 片。簽到、懸紅、通緝、巡禮、送禮畀朋友仲有得攞'); }
+  const got=Math.min(Math.max(0,XMCAP-X.ds),XMV[kind]||0); rsn0('xm:'+kind); if(got<(XMV[kind]||0)) evt('xmCap',{kind,want:XMV[kind]||0,got,ds:X.ds}); if(got){ X.ds+=got; X.sf+=got; X.tot+=got; if(X.ds>=XMCAP) toast('❄ 今日日常雪花已滿 80 片。簽到、懸紅、通緝、巡禮、送禮畀朋友仲有得攞'); }
   xmValid(); xmHud(); return got; }
 /* 有效活動日：送出聖誕樹禮物／打贏 5 次／做嘢 10 次，任兩項；第 3／6／9 個有效日各 100 */
 function xmValid(){ const X=xmS(), d=today(); if(X.vdd===d) return; const n=(X.dt.tree?1:0)+(X.dt.w>=5?1:0)+(X.dt.j>=10?1:0); if(n<2) return;
@@ -5618,7 +5688,7 @@ async function xmShare(){ const W=720,H=1080, c=document.createElement('canvas')
   openOv(`<h2 style="font-size:19px">分享出去？</h2><img src="${u}" alt="分享卡" style="width:100%;border-radius:16px;display:block">`+cardBtns(btns)); bindCard(btns); cnt('sharexm'); }
 /* 兌換 */
 function xmBought(k){ const X=xmS(); return X.buy[k]||0; }
-function xmBuy(k){ const it=XMSHOPM[k], X=xmS(); if(!it||!xmShopOn()) return; if(xmBuy.lk&&now()-xmBuy.lk<350) return; xmBuy.lk=now(); if(xmBought(k)>=it.max){ toast('已經換晒'); return; } if(X.sf<it.p){ toast(`雪花唔夠（仲差 ${it.p-X.sf} 片）`); return; }
+function xmBuy(k){ const it=XMSHOPM[k], X=xmS(); if(!it||!xmShopOn()) return; if(xmBuy.lk&&now()-xmBuy.lk<350) return; xmBuy.lk=now(); rsn('xmBuy:'+k); if(xmBought(k)>=it.max){ toast('已經換晒'); return; } if(X.sf<it.p){ toast(`雪花唔夠（仲差 ${it.p-X.sf} 片）`); return; }
   const go=()=>{ if(X.sf<it.p||xmBought(k)>=it.max) return; X.sf-=it.p; X.buy[k]=(X.buy[k]||0)+1; let m='';
     if(k==='cos'){ const C=cosS(); if(!C.own.includes('xm26')) C.own.push('xm26'); C.on='xm26'; C.hide=false; m=`換咗 ${it.n()}，已經穿上（打開衣櫃可以換）`; fxDirty&&fxDirty(); }
     else if(k==='r7'){ const o=mkItem('r7',4); delete o.gp; o.r=3.35; o.fx=[]; /* §68 全部固定，所有雪橇一樣 */ o.eqd=1; o.xm=1; X.sl=1; { const C=cosS(); C.sk=C.sk||[]; if(!C.sk.includes('r7')) C.sk.push('r7'); } const r=giveItem(o); m=typeof r==='string'&&/滿/.test(r)?`換咗 聖誕麋鹿雪橇：${r}`:'換咗 聖誕麋鹿雪橇（傳說），已放入車房'; }

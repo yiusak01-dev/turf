@@ -126,5 +126,8 @@ const gstore={
   async mine(){ const uid=await ensureUser(); const {data,error}=await withAuth(()=>sb.from('gstore').select('*').eq('to_uid',uid).eq('st','out').eq('got',false).limit(20)); if(error) throw new Error(error.message); return data||[]; } };
 /* one ping per Hong Kong day the game is open: the server keeps act(uid, day) for retention numbers */
 const markActive=lv=>rpc('mark_active',{p_lv:Math.round(lv||1)});
-window.__web={sb,acct,trade,gstore,markActive};
+/* 流水帳上載（events 表：玩家只可以寫自己嘅，唔可以睇改刪）。一批壞咗（格式唔啱）就跳過，唔好卡死條隊 */
+const evlog=async rows=>{ try{ const uid=await ensureUser(); const {error}=await sb.from('events').insert(rows.map(r=>({uid,ct:r.t,k:r.k,d:r.d,v:r.v})));
+    if(!error) return true; if(isAuthErr(error)){ await refreshAuth(); return false; } return /^(23|22)/.test(String(error.code||'')); }catch(e){ return false; } };
+window.__web={sb,acct,trade,gstore,markActive,evlog};
 })();
