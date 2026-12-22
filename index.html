@@ -926,7 +926,7 @@ body:has(#evHall) #toast{top:calc(env(safe-area-inset-top,0px) + 4px);width:max-
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="c536f778bd";</script>
+<script>window.__BUILD="45ec681023";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=182a"></script>
@@ -3250,7 +3250,7 @@ function doSearch(v){ if(jailed()||!near(v)||S.en<2||(S.cd['s:'+v.id]||0)>now())
 const REALX=1.5, realHere=()=>S.trip?1:REALX;
 /* 2026-12-23 12:00 平衡日（12/20 預告，老細＋ChatGPT 12/12 傾掂）：踩場／截金 金箱 30% → 金 6%＋銀 20%，
    每日頭 8 次（兩個玩法共用、香港日期重置；親身到場再多 2 次）先有機會跌箱，之後照有錢同經驗；執寶運同其他地方一樣最多計 +50%。已有箱照留 */
-const B3T=Date.UTC(2026,11,23,4,0,0), TOPG=.06, TOPS=.20, TOPN8=8, TOPX=2; /* 老細 12/12 15:47：親身到場（冇搭車）每日多 2 次「到場加碼」 */
+const B3T=Infinity, /* 12/22 老細：取消 12/23 自動轉換，新規則（金 20%＋銀 30%、頭 8 次）另外預告先上 */ TOPG=.06, TOPS=.20, TOPN8=8, TOPX=2; /* 老細 12/12 15:47：親身到場（冇搭車）每日多 2 次「到場加碼」 */
 const B3=()=>{ if(Date.now()>=B3T) return true; try{ return localStorage.getItem('turf_b3')==='1'; }catch(e){ return false; } };
 const topD=()=>{ const d=S.topD; return d&&d.d===today()?d:{d:today(),n:0}; };
 const topCap=()=>TOPN8+(realHere()>1?TOPX:0), topLeft=()=>Math.max(0,topCap()-topD().n);
