@@ -815,9 +815,33 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 
 /* 2026 聖誕 */
 .me.xmframe #meImg{box-shadow:0 0 0 3px #c0261b,0 0 0 5px #ffd36a,0 0 12px #ffd36a}
+.trpill{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 118px);z-index:60;background:#1c2a22;color:#e8fff2;border:1px solid #3ccf91;border-radius:18px;padding:6px 12px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.5);max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trpill b{color:#ffd23f}
+.hpk{position:fixed;inset:0;z-index:9500;background:rgba(4,6,14,.6);display:grid;place-items:end center}.hpkc{width:min(420px,100%);background:#121726;border:1px solid #3ccf91;border-radius:16px 16px 0 0;padding:12px;display:grid;gap:6px}.hpkc>b{color:#fff;font-size:15px}.hpkc>small{color:#9aa5b8;font-size:12px}.hpkc button{position:relative;text-align:left;background:#1b2233;border:1px solid #33405a;border-radius:10px;color:#fff;padding:8px 10px}.hpkc button:disabled{opacity:.45}.hpkc button small{display:block;color:#a8cde6;font-size:12px}.hpkc button em{position:absolute;right:10px;top:10px;font-style:normal;color:#3ccf91;font-size:12px}.hpkc .hpkx{text-align:center}
+.stbrk{font-size:12.5px;color:#cfd6e0;margin:2px 0 4px}.stbrk b{color:#fff}
+.pwprev{background:#141b28;border:1px solid #2c3a55;border-radius:12px;padding:8px 10px;margin:8px 0;font-size:13.5px;color:#cfd6e0}.pwprev>b{display:block;color:#fff;margin-bottom:2px}.pwprev em{font-style:normal;font-weight:900}.pwprev em.up{color:#3ccf91}.pwprev em.dn{color:#ff7a9a}.pwprev small{display:block;color:#8b93a7;font-size:11.5px;margin-top:3px}
+.hsimg{width:26px;height:26px;object-fit:contain;vertical-align:middle;margin-right:6px}.hslot{-webkit-touch-callout:none;user-select:none}.hsseg{display:flex;gap:6px}.hsseg button{flex:1;background:#1b2233;border:1px solid #33405a;border-radius:10px;color:#fff;padding:8px 0;font-weight:700}.hsseg button[aria-pressed=true]{background:#1f7a55;border-color:#3ccf91}.hsrow{display:flex;align-items:center;gap:8px;background:#1b2233;border:1px solid #33405a;border-radius:10px;padding:6px 8px}.hsrow img{width:36px;height:36px;object-fit:contain}.hsrow span{flex:1}.hsrow small{display:block;color:#a8cde6;font-size:12px}.hsud{display:flex;gap:4px}.hsud button{width:34px;height:30px;background:#232b3e;border:1px solid #3a4560;border-radius:8px;color:#fff}.hsud button:disabled{opacity:.35}.hspick.on .hsrow{border-color:#3ccf91}.hspick em{font-style:normal;color:#3ccf91;font-size:12px}
 .mini.jade{background:#1f7a55;color:#fff;border-color:#3ccf91}.vbar{margin:6px 0 2px}.vbar .vl{display:flex;justify-content:space-between;font-size:12.5px;color:#cfc8bd;margin-bottom:4px}.vbar .vl b{color:#F2E8D5}.vbar .vt{position:relative;height:14px;border-radius:7px;background:#20252c;border:1px solid #333a43;overflow:hidden}.vbar .vt i{position:absolute;top:0;bottom:0;left:0;border-radius:7px;transition:width .55s ease}.vbar .vt i.add{opacity:.45}.vbar .vo{font-size:11.5px;color:#9299A3;margin-top:3px}.fbl{display:flex;flex-direction:column;gap:8px}.fbi{background:#15191E;border:1px solid #2a2f36;border-radius:10px;padding:9px 11px}.fbi.nw{border-color:#c8a24a}.fbi .fh{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#9299A3;margin-bottom:3px}.fbi .fh b{color:#F2E8D5;font-size:13px}.fbi .ft{font-size:14px;line-height:1.5;color:#F2E8D5;word-break:break-word}.hprow{display:flex;align-items:center;gap:8px;justify-content:space-between;background:#15191E;border:1px solid #2a2f36;border-radius:10px;padding:6px 10px;margin:6px 0;font-size:13px}.hprow b{color:#ff7a9a}
 .xmfab .xmico{font-size:22px;line-height:1;color:#bfe9ff}
 .doll2.cosbg{background:linear-gradient(90deg,rgba(11,13,16,.55),rgba(11,13,16,0) 22%,rgba(11,13,16,0) 78%,rgba(11,13,16,.55)),var(--cosbg) 100% center/cover;border-radius:16px}
+.xmhero{position:relative;margin:-4px -4px 10px;padding:14px 12px 10px;border-radius:16px;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#24396e 0%,#101a36 45%,#070912 100%);border:1px solid #3a2a5e;box-shadow:0 0 0 1px rgba(255,59,141,.15) inset}
+.xmhero .xmsky{position:absolute;left:0;right:0;top:34px;width:100%;height:96px;opacity:.9;pointer-events:none}
+.xmhero>*:not(.xmsky){position:relative}
+.xmneon{text-align:center;margin-bottom:64px}.xmneon b{display:block;font-family:"Noto Serif HK",serif;font-size:28px;letter-spacing:4px;color:#ffe3f0;text-shadow:0 0 4px #ff3b8d,0 0 12px #ff3b8d,0 0 24px #ff3b8d}.xmneon span{font-size:12px;letter-spacing:3px;color:#9ff3ff;text-shadow:0 0 6px #2fd8ff}
+.xmhs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.xmhp,.xmnx{background:rgba(8,10,22,.9);border:1px solid rgba(126,232,255,.35);border-radius:12px;padding:8px 10px}
+.xmhp small,.xmnx small{display:block;color:#a8cde6;font-size:11px}.xmhp b{display:block;font-size:24px;color:#fff}.xmhp b em{font-style:normal;font-size:13px;color:#a8cde6}.xmhp i{display:block;height:8px;border-radius:4px;background:#22283a;margin:4px 0;overflow:hidden}.xmhp u{display:block;height:100%;background:linear-gradient(90deg,#7ee8ff,#ff3b8d)}
+.xmnx{border-color:rgba(255,210,63,.55)}.xmnx b{display:block;font-size:14px;color:#fff;line-height:1.3}.xmnx span{display:block;color:#ffd23f;font-weight:900;font-size:13px;margin:2px 0 4px}
+.xmmore{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.xmchip{flex:1 1 45%;min-width:0;background:rgba(8,10,22,.9);border:1px solid #3a4560;border-radius:10px;color:#e8f6ff;font-size:12px;padding:6px 8px;text-align:left}.xmchip em{font-style:normal;color:#ffd23f;font-weight:900}
+.xm3{margin-top:8px;background:rgba(8,10,22,.9);border:1px solid #3a4560;border-radius:10px;padding:6px 8px;font-size:12px;color:#cfd6e0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.xm3 b{width:100%;color:#fff;font-size:12.5px}.xm3 span.ok{color:#3ccf91}.xm3 em{font-style:normal;color:#3ccf91;font-weight:900}
+.xmshort{display:block;color:#ff9db4;font-weight:700}.xmprev{background:#141b28;border:1px solid #2c3a55;border-radius:12px;padding:8px 10px;margin:8px 0;font-size:13px;color:#cfd6e0;display:grid;gap:4px}.xmprev b{color:#fff}
+.xmdate{margin-top:8px;font-size:11px;color:#b9c4dc;text-align:center}
+.xgfx{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;background:rgba(4,6,14,.72)}.xgc{position:relative;width:min(300px,84vw);text-align:center}
+.xgbox img{width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 0 18px #ffd23f);animation:xgshake .5s ease-in-out 2}
+.xgres{opacity:0;transform:scale(.8);transition:all .35s ease;background:#121726;border:1px solid #ffd23f;border-radius:16px;padding:14px;margin-top:-40px}
+.xgres small{display:block;color:#a8cde6;font-size:12px}.xgres b{display:block;font-size:20px;color:#fff;margin:4px 0}.xgres span{display:block;color:#7ee8ff;font-weight:700;margin-bottom:10px}
+.xgskip{color:#8b93a7;font-size:12px;margin-top:10px}
+.xgfx.done .xgbox img{animation:xgpop .35s ease forwards}.xgfx.done .xgres{opacity:1;transform:none}.xgfx.done .xgskip{display:none}
+@keyframes xgshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}@keyframes xgpop{to{transform:scale(1.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){.xgbox img{animation:none}}
 .xmhead{display:grid;grid-template-columns:1fr 1.2fr .8fr;gap:6px;margin:10px 0 6px}.xmhead>div{background:linear-gradient(180deg,#123250,#141a24);border:1px solid #2c5a86;border-radius:12px;padding:8px;text-align:center}.xmhead small{display:block;color:#a8cde6;font-size:11px}.xmhead b{display:block;font-size:17px;color:#e8f6ff}.xmhead .mini{margin-top:4px}
 .xmday{position:relative;height:22px;border-radius:8px;background:#20262E;overflow:hidden;font-size:12px;margin-bottom:8px}.xmday span{position:relative;z-index:1;display:block;text-align:center;line-height:22px;font-weight:700}.xmday i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#2c5a86,#7fd8ff)}
 .xmtabs button{font-size:13px!important}
@@ -833,6 +857,22 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 .xmfx{display:flex;flex-direction:column;gap:4px;background:#15191E;border:1px solid #2a2f36;border-radius:12px;padding:8px 10px;font-size:13px}.xmfx div{display:flex;gap:8px;align-items:baseline}.xmfx span{color:#9299A3;min-width:88px}.xmfx small{color:#9299A3}
 .xmwgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.xmwc{border-radius:12px;border:2px solid #3a3145;background:#1b1722;color:#F2E8D5;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;padding:4px}.xmwc img{height:84px;object-fit:contain}.xmwc small{color:#9299A3;font-size:10.5px}.xmwc.on{border-color:#ffd36a}.xmwc.lock b{font-size:30px;color:#4a4256}
 .quest.xmq{border-color:#3ccf91!important}
+
+body:has(#evHall) #toast{top:calc(env(safe-area-inset-top,0px) + 4px);width:max-content;max-width:92vw;pointer-events:none}
+#xmPage .xmgrid{grid-template-columns:repeat(3,minmax(0,1fr))}#xmPage .xmtc{min-width:0}#xmPage .xmtc small{white-space:normal}
+#evHall{color:#f6f5fe;text-align:left}
+#evHall header{background:radial-gradient(ellipse at 85% 130%,#983042,transparent 62%),linear-gradient(125deg,#122341,#28182e);border:1px solid #976842;border-radius:16px;padding:15px;position:relative;overflow:hidden}
+#evHall header:after{content:'✦';font-size:110px;color:#ffd38724;position:absolute;right:12px;top:1px}
+#evHall h2{font-size:27px;margin:6px 0;color:#ffe09c;text-align:left}
+#evHall small,#evHall p{display:block;text-align:left;color:#c8d6e7;font-size:14px;line-height:1.45}
+#evHall h3{font-size:16px;color:#ffda90;margin:16px 0 6px}
+#evHall em{float:right;color:#8fe7fb;font-style:normal}
+#evHall [data-hall],#evBack{display:flex;width:100%;align-items:center;text-align:left;justify-content:space-between;background:linear-gradient(115deg,#222e42,#171b28);border:1px solid #405169;padding:11px 12px;border-radius:12px;margin:6px 0;color:white;gap:6px;font-size:16px;min-height:46px}
+#evHall [data-hall]:active{background:#344e63}
+#evHall strong{font-size:14px;color:#ffdb8e;flex-shrink:0}
+#evHall [data-hall=stone]{border-color:#8867b1;background:linear-gradient(120deg,#3a2650,#191823);margin-top:14px}
+#evBack{width:auto;color:#ffe0a6;margin-top:0}
+#evHall .ovx,#xmPage .ovx{z-index:9;min-height:44px;min-width:44px}
 </style>
 </head>
 <body>
@@ -862,7 +902,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
   <button class="fab" id="frBtn" aria-label="朋友"><img class="gi" data-art="icons/n_fr" alt="">朋友<span class="dot" id="frDot" hidden style="top:-3px;right:-3px"></span></button>
   <button class="fab" id="mailBtn" aria-label="信箱"><svg viewBox="0 0 32 32" class="gi"><defs><linearGradient id="envb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE6A0"/><stop offset=".5" stop-color="#F5BF49"/><stop offset="1" stop-color="#C78B23"/></linearGradient></defs><rect x="3" y="8" width="26" height="18" rx="3" fill="url(#envb)" stroke="#5a3d0c"/><path d="M4 10l12 9 12-9" fill="none" stroke="#5a3d0c" stroke-width="2"/><circle cx="16" cy="19" r="3" fill="#c0262d"/></svg>信箱<span class="nd" id="mailN" hidden></span></button>
   <button class="fab" id="missBtn" aria-label="任務"><img class="gi" data-art="icons/n_miss" alt="">任務<span class="dot" id="missDot" hidden style="top:-3px;right:-3px"></span></button>
-  <button class="fab xmfab" id="xmBtn" aria-label="聖誕活動" hidden><span class="xmico">❄</span>聖誕<span class="dot" id="xmN" hidden style="top:-3px;right:-3px"></span></button>
+  <button class="fab xmfab" id="xmBtn" aria-label="活動大廳" hidden><span class="xmico">✦</span>活動<span class="dot" id="xmN" hidden style="top:-3px;right:-3px"></span></button>
   <button class="fab" id="logBtn" aria-label="記錄"><img class="gi" data-art="icons/n_log" alt="">記錄<span class="dot" id="logDot" hidden style="top:-3px;right:-3px"></span></button>
 </div>
 <div class="side">
@@ -886,7 +926,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="0638a6d0b5";</script>
+<script>window.__BUILD="c536f778bd";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=182a"></script>
@@ -1025,7 +1065,60 @@ function healAll(back){ if(S.hosp>now()){ toast(`入咗院用唔到補血，${mi
   const go=()=>{ const Q=healPlan(); for(const [k,n] of Object.entries(Q.use)) S.bag[k]=Math.max(0,(S.bag[k]||0)-n); S.hp=Math.min(hpMax(),S.hp+Q.gain+Q.over); SFX.coin(); toast(`用咗 ${healTxt(Q)}：血 +${Q.gain}`); save(); hud(); closeOv(); if(back) back(); else if(sheetKind==='bag') openBag(); };
   const btns=[{t:'確認補血',c:'jade',f:go},{t:'返去',c:'ghost',f:()=>{ closeOv(); if(back) back(); }}];
   openOv(`<h2 style="font-size:19px">補血</h2><div class="note">血 <b>${Math.floor(S.hp)}／${hpMax()}</b>，差 <b>${P.miss}</b></div><div class="note">會用 <b>${esc(healTxt(P))}</b>，回復 <b>${P.gain}</b> 血${P.over?`，<span style="color:#ffd36a">${P.over} 點超出上限</span>`:''}${P.enough?'':'<br>補品唔夠，最多補到 '+Math.floor(S.hp+P.gain)+'／'+hpMax()}</div>${P.miss<=20?`<div class="note" style="font-size:12px">只差少少，等自然回血都得。</div>`:''}`+cardBtns(btns)); bindCard(btns); }
-function bestHeal(){ const own=['c1','c5','c6'].filter(k=>S.bag[k]>0); if(!own.length) return undefined; const miss=hpMax()-S.hp; return own.find(k=>ITEMS[k].hp>=miss)||own.at(-1); }
+/* 12/18（玩家委託）：戰後補血可以揀指定補品（記住），或者自動最少浪費。揀咗嗰款用晒：掣會寫明，唔會自動改用其他（尤其貴湯）。 */
+const HEALK=['c1','c5','c6'], hasHeal=()=>HEALK.some(k=>S.bag[k]>0), hpShow=()=>Math.floor(S.hp), hpGap=()=>Math.max(0,hpMax()-hpShow()), healGain=k=>Math.min(ITEMS[k].hp,hpGap()), healOver=k=>ITEMS[k].hp-healGain(k); /* v185.1：同頂部血條一樣向下取整；實回＋超出＝面值 */
+const healPrefTxt=()=>SET.healK&&SET.healK!=='auto'?`已揀：${ITEMS[SET.healK].n}`:'已揀：自動・最少浪費';
+const healLab=k=>`飲${ITEMS[k].n}（剩 ${S.bag[k]||0}）`, healSub=k=>`實回 +${healGain(k)}${healOver(k)?` · 超出 ${healOver(k)}`:''} · ${SET.healK&&SET.healK!=='auto'?'你揀定嘅':'自動揀最少浪費'}`;
+function drinkMsg(h){ const n=S.bag[h]||0; return `飲咗${ITEMS[h].n}：血 ${hpShow()}／${hpMax()} · 剩 ${n} 件${n?'':`（${ITEMS[h].n}用晒）`}`; }
+function healPicker(db){ let el=$('hpk'); if(el) el.remove(); el=document.createElement('div'); el.id='hpk'; el.className='hpk';
+  const opt=k=>{ const n=S.bag[k]||0; return `<button data-hk="${k}" ${n?'':'disabled'}><b>${ITEMS[k].n}${hpSize(k)}</b><small>${n?`剩 ${n} · 實回 +${healGain(k)}${healOver(k)?` · 超出 ${healOver(k)}`:''}`:'冇存貨'}</small>${SET.healK===k?'<em>已揀</em>':''}</button>`; };
+  const ak=autoHeal();
+  el.innerHTML=`<div class="hpkc"><b>戰後補血用邊款？</b><small>揀咗會記住，下次打完直接用；用晒會提你，唔會自動換第二款。</small>${HEALK.map(opt).join('')}
+    <button data-hk="auto" ${ak?'':'disabled'}><b>自動・最少浪費</b><small>${ak?`今次會用 ${ITEMS[ak].n}（實回 +${healGain(ak)}${healOver(ak)?` · 超出 ${healOver(ak)}`:''}）`:'冇補血補品'}</small>${!SET.healK||SET.healK==='auto'?'<em>已揀</em>':''}</button>
+    <button data-hk="x" class="hpkx">返去</button></div>`;
+  document.body.appendChild(el);
+  el.querySelectorAll('[data-hk]').forEach(b=>b.onclick=()=>{ const k=b.dataset.hk; el.remove(); if(k==='x') return; SET.healK=k; store.set('turf_set',SET); const h=k==='auto'?autoHeal():k; if(h&&S.bag[h]>0) db.f(h); else toast('冇存貨'); }); }
+/* v185 快捷補血格（玩家確認方案）：
+   短撳＝飲一件（按模式揀）；長按或者撳「⚙ 快捷補血設定」改模式。揀模式、調次序、儲存一律唔會飲。
+   順序：預設跌打酒→燉雞湯→人參燉湯，有存貨嗰款先飲，用晒就跳下一款，等玩家再撳先飲。
+   指定：淨係用揀定嗰款，用晒留空，唔擅自轉。自動：超出最少，一樣就揀實回最多。
+   滿血、入院、冇血（打低咗）唔飲得。舊玩家 v184 揀過嘅（指定／自動）照保留，冇揀過預設順序。 */
+const healMode=()=>SET.healMode||(SET.healK&&SET.healK!=='auto'?'fix':SET.healK==='auto'?'auto':'seq');
+const healOrd=()=>{ const o=Array.isArray(SET.healOrd)?SET.healOrd.filter(k=>HEALK.includes(k)):[]; for(const k of HEALK) if(!o.includes(k)) o.push(k); return o; };
+const healModeTxt=()=>{ const m=healMode(); return m==='seq'?`順序：${healOrd().map(k=>ITEMS[k].n).join('→')}`:m==='fix'?`指定：${ITEMS[SET.healK]?ITEMS[SET.healK].n:'未揀'}（用晒唔轉）`:'自動：超出最少'; };
+function healNext(){ const m=healMode(); if(m==='fix') return S.bag[SET.healK]>0?SET.healK:null; if(m==='auto') return autoHeal()||null; return healOrd().find(k=>S.bag[k]>0)||null; }
+function healState(k,down){ if(S.hosp>now()) return {ok:0,lab:'入院中',why:'入咗院唔可以飲補品'}; if(down||S.hp<=0) return {ok:0,lab:'冇血，打低咗',why:'打低咗，唔可以飲補品'};
+  if(hpGap()<=0) return {ok:0,lab:'血滿',why:'血滿咗，唔使飲'};
+  if(!k) return {ok:0,lab:healMode()==='fix'&&ITEMS[SET.healK]?`${ITEMS[SET.healK].n} 用晒`:'冇補血補品',why:healMode()==='fix'?'指定嗰款用晒，唔會自動轉；可以喺設定改':'冇補血補品'};
+  return {ok:1,lab:`飲${ITEMS[k].n}（剩 ${S.bag[k]||0}）`,sub:`實回 +${healGain(k)}${healOver(k)?` · 超出 ${healOver(k)}`:''} · ${healMode()==='seq'?'順序':healMode()==='fix'?'指定':'自動'}`}; }
+const healSlotT=(down)=>{ const k=healNext(), st=healState(k,down); return {k,st,t:`<span class="hslot">${k?`<img class="hsimg" src="${artURL(k)}" alt="">`:''}${esc(st.lab)}</span>`,s:st.ok?st.sub:st.why}; };
+function healSlot(after,down){ const H=healSlotT(down);
+  return [{t:H.t,s:H.s,c:H.st.ok?'jade':'ghost',dis:!H.st.ok,lp:()=>healSettings(),f:()=>{ const k=healNext(), st=healState(k,down); if(!st.ok){ toast(st.why); return; } drinkHeal(k); toast(drinkMsg(k)); after(k); }},
+          {t:'<span class="hset">⚙ 快捷補血設定</span>',s:healModeTxt(),c:'ghost',f:()=>healSettings()}]; }
+function healSlotRefresh(){ const sp=document.querySelector('.hslot'); if(!sp) return; const b=sp.closest('button'); const H=healSlotT(b&&b.dataset.down==='1'); if(!b) return;
+  b.innerHTML=H.t+(H.s?`<small>${H.s}</small>`:''); b.disabled=!H.st.ok; b.className='btn '+(H.st.ok?'jade':'ghost'); const sb=document.querySelector('.hset'); if(sb){ const bb=sb.closest('button'); const sm=bb&&bb.querySelector('small'); if(sm) sm.textContent=healModeTxt(); } }
+function healLP(el,fn){ if(!el) return; let T=null, fired=false; const st=()=>{ fired=false; clearTimeout(T); T=setTimeout(()=>{ fired=true; fn(); setTimeout(()=>{ fired=false; },1500); },550); }, cl=()=>clearTimeout(T);
+  el.addEventListener('pointerdown',st); ['pointerup','pointerleave','pointercancel'].forEach(k=>el.addEventListener(k,cl)); el.addEventListener('contextmenu',e=>e.preventDefault());
+  el.addEventListener('click',e=>{ if(fired){ fired=false; e.stopImmediatePropagation(); e.preventDefault(); } },true); }
+function healSettings(){ const tmp={m:healMode(),ord:healOrd(),k:HEALK.includes(SET.healK)?SET.healK:'c1'}; let el=$('hps'); if(el) el.remove(); el=document.createElement('div'); el.id='hps'; el.className='hpk'; document.body.appendChild(el);
+  const row=(k,x)=>`<div class="hsrow"><img src="${artURL(k)}" alt=""><span><b>${ITEMS[k].n}${hpSize(k)}</b><small>回 ${ITEMS[k].hp} · 剩 ${S.bag[k]||0} · 而家實回 +${healGain(k)}${healOver(k)?`（超出 ${healOver(k)}）`:''}</small></span>${x||''}</div>`;
+  const draw=()=>{ el.innerHTML=`<div class="hpkc"><b>快捷補血設定</b><small>喺度揀、調次序、儲存都<b>唔會飲</b>；返戰鬥畫面短撳快捷格先飲一件。</small>
+    <div class="hsseg">${[['seq','順序'],['fix','指定'],['auto','自動']].map(([m,n])=>`<button data-hm="${m}" aria-pressed="${tmp.m===m}">${n}</button>`).join('')}</div>
+    ${tmp.m==='seq'?`<small>由上至下，有存貨嗰款先飲；用晒就跳下一款，等你再撳先飲。</small>${tmp.ord.map((k,i)=>row(k,`<span class="hsud"><button data-up="${i}" ${i?'':'disabled'} aria-label="上移">↑</button><button data-dn="${i}" ${i<tmp.ord.length-1?'':'disabled'} aria-label="下移">↓</button></span>`)).join('')}`
+     :tmp.m==='fix'?`<small>淨係用你揀嗰款；用晒就留空，唔會自動轉。</small>${HEALK.map(k=>`<div data-pk="${k}" class="hspick ${tmp.k===k?'on':''}">${row(k,`<em>${tmp.k===k?'✓ 已揀':''}</em>`)}</div>`).join('')}`
+     :`<small>每次揀超出最少嗰款；一樣就揀實回最多。</small>${HEALK.map(k=>row(k)).join('')}`}
+    <div class="row2"><button class="btn ghost" id="hsX">取消</button><button class="btn gold" id="hsOk">儲存（唔會飲）</button></div></div>`;
+    el.querySelectorAll('[data-hm]').forEach(b=>b.onclick=()=>{ tmp.m=b.dataset.hm; draw(); });
+    el.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.up; [tmp.ord[i-1],tmp.ord[i]]=[tmp.ord[i],tmp.ord[i-1]]; draw(); });
+    el.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.dn; [tmp.ord[i+1],tmp.ord[i]]=[tmp.ord[i],tmp.ord[i+1]]; draw(); });
+    el.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{ tmp.k=b.dataset.pk; draw(); });
+    $('hsX').onclick=()=>{ el.remove(); toast('冇改設定'); };
+    $('hsOk').onclick=()=>{ SET.healMode=tmp.m; SET.healOrd=tmp.ord.slice(); if(tmp.m==='fix') SET.healK=tmp.k; else if(tmp.m==='auto') SET.healK='auto'; store.set('turf_set',SET); el.remove(); toast('已儲存快捷補血設定（冇飲任何嘢）'); healSlotRefresh(); }; };
+  draw(); }
+function bestHeal(){ return healNext()||undefined; }
+function bestHealOld(){ const pk=SET.healK; if(pk&&pk!=='auto') return S.bag[pk]>0?pk:undefined; return autoHeal(); }
+/* 自動・最少浪費：超出最少優先；一樣就揀補得多啲；再一樣揀平啲（舊做法係「夠補滿嘅最細，唔夠就最大」，會用貴湯超出好多） */
+function autoHeal(){ const own=HEALK.filter(k=>S.bag[k]>0); if(!own.length) return undefined; return own.slice().sort((a,b)=>healOver(a)-healOver(b)||healGain(b)-healGain(a)||(ITEMS[a].p||0)-(ITEMS[b].p||0))[0]; }
 /* 2026-11-30: refills cost the same at every level and every level can buy every size (the user: the same soup should not cost more because you levelled) */
 /* tickets keep the old fare perks: a vehicle's 車費 discount and the 油站 龍頭 20% now take money off the ticket */
 const itemPrice=k=>ITEMS[k].s==='tk'&&typeof RD==='function'&&S?Math.round(ITEMS[k].p*(1-RD().fd)*(fuelKing()?.8:1)*(1-Math.min(50,fx('tkd'))/100)):ITEMS[k].p;
@@ -1283,12 +1376,13 @@ function noteUpgrade(o){ const sl=ITEMS[o.b].s; if(!isGear(sl)) return; const cu
   if(i>=0){ if(slotPow(inst(q[i]))>=slotPow(o)){ S.upq=q; return; } q.splice(i,1); } q.push(o.id); S.upq=q; }
 function upgradeTick(){ if(!S||!started||!S.upq||!S.upq.length||!ov.hidden||brawling||talking) return;
   const id=S.upq.shift(), o=inst(id); save(); if(!o) return; const sl=ITEMS[o.b].s, cur=eqItem(sl); if(Object.values(S.eq).includes(o.id)||(cur&&slotPow(o)<=slotPow(cur))) return;
-  const sellP=cur?Math.round(iVal(cur)*(svcHere(SELLK)?.3:.2)):0, gain=sl==='j'?'':` · ${sl==='w'?'攻擊':'防守'} ${cur?iStat(cur):0} → <b>${iStat(o)}</b>`;
+  const gain=sl==='j'?'':` · ${sl==='w'?'攻擊':'防守'} ${cur?iStat(cur):0} → <b>${iStat(o)}</b>`;
   const btns=[];
-  if(cur) btns.push({t:'換上，舊嗰件賣咗佢',s:`收 $${fmt(sellP)}${cur.e?` · 舊嗰件有 +${cur.e} 強化`:''}`,c:'gold',f:()=>{ equip(o); S.inv=S.inv.filter(x=>x!==cur); S.cash+=sellP; delete o.nw; SFX.coin(); const m=`換上 ${iName(o)}，賣咗 ${iName(cur)}（$${fmt(sellP)}）`; toast(m); log(m); save(); closeOv(); }});
-  btns.push({t:cur?'換上，舊嗰件留低':'即刻換上',c:cur?'':'gold',f:()=>{ equip(o); delete o.nw; SFX.card(); toast(`換上 ${iName(o)}`); save(); closeOv(); }});
+  /* v185.3：取消「換上兼賣舊裝」一撳過；預設換上、舊嗰件留喺背包；史詩／傳說著咗會綁定 */
+  const bindN=o.q>=BINDQ&&!o.eqd?'著咗會綁定（解綁要俾錢先交易得）':'';
+  btns.push({t:cur?'換上，舊嗰件留低':'即刻換上',s:[cur?'舊嗰件放返背包，想賣再喺背包賣':'',bindN].filter(Boolean).join(' · '),c:'gold',f:()=>{ equip(o); delete o.nw; SFX.card(); toast(`換上 ${iName(o)}`); save(); closeOv(); }});
   btns.push({t:'遲啲先',s:'可以喺背包度換',c:'ghost',f:closeOv});
-  openOv(cardHead(artURL(o.b),QN[o.q].c,'有新貨！',`${esc(iName(o))}`)+`<div class="note">呢件${esc(SLOTN[sl])}好過你而家用緊嘅${cur?` <b>${esc(iName(cur))}</b>`:''}${gain}。</div>`+cardBtns(btns)); bindCard(btns); }
+  openOv(cardHead(artURL(o.b),QN[o.q].c,'有新貨！',`${esc(iName(o))}`)+`<div class="note">呢件${esc(SLOTN[sl])}好過你而家用緊嘅${cur?` <b>${esc(iName(cur))}</b>`:''}${gain}。${o.q>=BINDQ&&!o.eqd?`<br><b>⚠️ ${esc(QN[o.q].n)}：著咗就會綁定</b>，之後要俾錢解綁先可以交易。`:''}</div>`+cardBtns(btns)); bindCard(btns); }
 /* bag full: never throw away something good — sell whichever is worth less, the new piece or the cheapest spare in the bag */
 /* 12/14：自動賣走嘅裝備記低（最多 200 條，跟存檔上伺服器），方便查玩家投訴 */
 function soldLog(o,cash,why){ evt('sold',{it:audSpec(o),cash,how:why,...(RSN&&now()-RSN.t<20000?{why:RSN.c,op:RSN.op}:{why:'?'})}); S.soldL=(S.soldL||[]); S.soldL.unshift([now(),o.b,o.q,o.e||0,o.jp?1:0,cash,why]); if(S.soldL.length>200) S.soldL.length=200; }
@@ -1336,7 +1430,7 @@ function dropBox(src,qw,slot,tier,why){ const b=qw?(tier==null?3:clamp(tier,0,3)
 /* v154: crafting is gone; everyone gets some stones once and a note on how it works now */
 setInterval(()=>{ if(!S||!started||S.matMig||brawling||talking||!ov.hidden||!S.adult) return; S.matMig=1; S.bag=S.bag||{}; S.bag.st1=(S.bag.st1||0)+20; S.bag.st2=(S.bag.st2||0)+3; save();
   const b2=[{t:'去睇分解',c:'gold',f:()=>{ closeOv(); openBag('salv'); }},{t:'知道',c:'ghost',f:closeOv}];
-  openOv(`<h2 style="font-size:20px">裝備玩法更新</h2><div class="note"><b>取消合成</b>：好裝備靠跌（打交、做嘢、懸紅、開箱）。<br><b>分解</b>：唔要嘅裝備拆做錢同強化粉，史詩、傳說仲有強化精華，儲夠就合成強化石。<br><b>強化要用石</b>：每次 1 粒，+1 至 +3 用強化石、+4 至 +6 用高級強化石、+7 至 +9 用彩虹石（強化上限 +9）；+1 至 +3 失手冇損失，+4 起失手會跌一級（+7 以上最低跌返 +6），冇防爆符有機會爆；每級加成提高咗（新 +3 等於舊 +5）。<br>你已有嘅裝備、強化同等級全部冇變。送你<b>強化石 ×20</b>、<b>高級強化石 ×3</b>。</div>`+cardBtns(b2)); bindCard(b2); },2500);
+  openOv(`<h2 style="font-size:20px">裝備玩法更新</h2><div class="note"><b>取消合成</b>：好裝備靠跌（打交、做嘢、懸紅、開箱）。<br><b>分解</b>：唔要嘅裝備拆做錢同強化粉，史詩、傳說仲有強化精華，儲夠就合成強化石。<br><b>強化要用石</b>：每次 1 粒，+1 至 +3 用強化石、+4 至 +6 用高級強化石、+7 至 +9 用彩虹石（強化上限 +9）；+1 至 +3 失手唔跌級，+4 起失手跌一級（+3、+6 保底），冇防爆符有機會爆；每級加成提高咗（新 +3 等於舊 +5）。<br>你已有嘅裝備、強化同等級全部冇變。送你<b>強化石 ×20</b>、<b>高級強化石 ×3</b>。</div>`+cardBtns(b2)); bindCard(b2); },2500);
 /* 2026-12-02 (用戶): everyone has a sex, picked once. Players from before choose now; if 女, their 衫頭褲鞋 turn into the 女裝 twins,
    keeping grade, 強化, 等級 and effects — nobody loses anything */
 function sexConvert(sx){ S.sex=sx; if(sx!=='f') return; const cv=o=>{ if(o&&ITEMS[o.b]&&ITEMS[o.b].sx==='m'&&ITEMS[o.b+'f']) o.b=o.b+'f'; };
@@ -1360,20 +1454,22 @@ setInterval(()=>{ if(!boxAsk||!S||!started||brawling||talking||!ov.hidden||!(S.b
 /* 12/7 老細：批量開箱。同一個一個開完全一樣（機率、保底、變色、食物、強化石），只係唔播動畫，開完出清單 */
 /* 12/14 老細：唔好一嘢開晒——先問開幾多，按背包＋信箱空位建議，講明信箱暫存有上限 */
 function openBoxesAsk(t0){ const all=S.boxes||[]; if(!all.length) return; let t=t0==null?-1:t0;
-  const cntT=tt=>tt<0?all.length:all.filter(x=>x.t===tt).length, bagFree=Math.max(0,invCap()-S.inv.length), holdFree=Math.max(0,HOLDMAX-holdN());
-  const draw=()=>{ const N=cntT(t), sug=Math.max(1,Math.min(N,bagFree+holdFree)); let n=Math.min(N,sug);
+  const cntT=tt=>tt<0?all.length:all.filter(x=>x.t===tt).length;
+  let bagFree=0, holdFree=0; const room=()=>{ bagFree=Math.max(0,invCap()-S.inv.length); holdFree=Math.max(0,HOLDMAX-holdN()); };
+  const draw=()=>{ room(); const N=cntT(t), sug=Math.min(N,bagFree); let n=Math.max(1,sug); /* 12/22 老細：建議只計背包空位，唔計信箱 */
+    const warn=v=>v>bagFree+holdFree?`<b style="color:#ff9b6b">超出空位 ${v-bagFree-holdFree} 個：普通、精良裝備會自動賣（三成價）</b>，稀有以上照放信箱。`:v>bagFree?`<b style="color:#ffcf6e">${bagFree?`背包得 ${bagFree} 格，多出 ${v-bagFree} 件會放入信箱`:'背包滿咗，建議清咗位先開'}</b>${bagFree?'':'；照開嘅話會放入信箱'}。`:'背包夠位，全部放得落。';
     const types=[...new Set(all.map(x=>x.t))].sort((a,b)=>a-b);
     openOv(`<button class="ovx" aria-label="關閉">✕</button><h2>📦 批量開箱</h2>
       <div class="note" style="margin-top:0">背包剩 <b>${bagFree}</b> 格 · 信箱暫存剩 <b>${holdFree}</b> 件（最多 ${HOLDMAX} 件）</div>
       <div class="tsec">開邊種箱</div><div class="chips" style="display:flex;flex-wrap:wrap;gap:6px">${[-1,...types].map(tt=>`<button class="mini ${tt===t?'gold':'alt'}" data-bxt="${tt}">${tt<0?'全部':BOXI[tt]+' '+BOXN[tt]} ×${cntT(tt)}</button>`).join('')}</div>
       <div class="tsec">開幾多個</div><div style="display:flex;align-items:center;gap:10px"><input type="range" id="bxR" min="1" max="${N}" value="${n}" style="flex:1"><b id="bxV" style="min-width:3em;text-align:right;font-size:18px">${n}</b></div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${[...new Set([1,10,30,sug,N].filter(x=>x>=1&&x<=N))].sort((a,b)=>a-b).map(x=>`<button class="mini alt" data-bxq="${x}">${x===sug?`建議 ${x}`:x===N?`全部 ${x}`:x}</button>`).join('')}</div>
-      <div class="note" id="bxW">${n>bagFree+holdFree?`<b style="color:#ff9b6b">超出空位 ${n-bagFree-holdFree} 個：普通、精良裝備會自動賣（三成價）</b>，稀有以上照放信箱。`:'背包滿咗會先放入信箱，稀有以上永遠唔會自動賣。'}</div>
+      <div class="note" id="bxW">${warn(n)}</div>
       <button class="btn gold" id="bxGo" style="margin-top:8px">開 ${n} 個${t<0?'箱':BOXN[t]}</button>${t>=0?`<button class="btn alt" id="bxOne" style="margin-top:6px">開 1 個（睇開箱動畫）</button>`:''}`);
-    const upd=v=>{ n=v; $('bxR').value=v; $('bxV').textContent=v; $('bxGo').textContent=`開 ${v} 個${t<0?'箱':BOXN[t]}`; $('bxW').innerHTML=v>bagFree+holdFree?`<b style="color:#ff9b6b">超出空位 ${v-bagFree-holdFree} 個：普通、精良裝備會自動賣（三成價）</b>，稀有以上照放信箱。`:'背包滿咗會先放入信箱，稀有以上永遠唔會自動賣。'; };
+    const upd=v=>{ n=v; $('bxR').value=v; $('bxV').textContent=v; $('bxGo').textContent=`開 ${v} 個${t<0?'箱':BOXN[t]}`; $('bxW').innerHTML=warn(v); };
     $('bxR').oninput=e=>upd(+e.target.value); ov.querySelectorAll('[data-bxq]').forEach(b=>b.onclick=()=>upd(+b.dataset.bxq));
     ov.querySelectorAll('[data-bxt]').forEach(b=>b.onclick=()=>{ t=+b.dataset.bxt; draw(); });
-    $('bxGo').onclick=()=>openAllBoxes(n,t); if($('bxOne')) $('bxOne').onclick=()=>openBox2(t); };
+    $('bxGo').onclick=()=>{ const b0=bagFree; room(); if(bagFree<b0&&n>bagFree){ toast('背包空位啱啱變咗，請再揀一次'); return draw(); } openAllBoxes(n,t); }; if($('bxOne')) $('bxOne').onclick=()=>openBox2(t); };
   draw(); }
 function openAllBoxes(max,tt){ rsn('boxN'); const L=(S.boxes||[]).filter(x=>tt==null||tt<0||x.t===tt).slice(0,max||Infinity); if(!L.length) return; const rows=[], food={}; let best=null;
   for(const bx of L){ const i=S.boxes.indexOf(bx); if(i<0) continue; S.boxes.splice(i,1); try{ xmEarn('box'); }catch(e){}
@@ -1816,7 +1912,10 @@ const STLUCK={job:[['st1',.03]],fight:[['st1',.04]],special:[['st1',.1],['st2',.
 function stoneLuck(src){ const L=1+Math.min(LUCKCAP,Math.max(0,fx('luck')))/200; for(const [k,p] of STLUCK[src]||[]) if(Math.random()<p*L){ S.bag[k]=(S.bag[k]||0)+1; const m=`執到 ${ITEMS[k].n}！`; toast(m); log(m); feed(m); } }
 const stoneMax=k=>{ const r=STONEC[k]; return Math.max(0,Math.min(Math.floor((S.dust||0)/r.d),r.es?Math.floor((S.ess||0)/r.es):1e9,Math.floor(S.cash/r.c))); };
 function makeStone(k,n){ n=Math.min(n,stoneMax(k)); if(n<1){ toast('材料或者錢唔夠'); return; } const r=STONEC[k]; S.dust-=r.d*n; S.ess=(S.ess||0)-r.es*n; S.cash-=r.c*n; S.bag[k]=(S.bag[k]||0)+n; SFX.level(); toast(`合成咗 ${ITEMS[k].n} ×${n}`); log(`用粉合成 ${ITEMS[k].n} ×${n}`); save(); }
-const enhRisk=e=>e<3?'失手唔跌級':e===3?'失手唔跌級，但有機會爆':e===6?'失手保住 +6，但有機會爆':'失手跌一級，或者會爆';
+/* v185.3：同 runEnh 一致——衝 +1～+3 失手唔跌；+3、+6 保底；其他級失手跌一級；+4 起冇防爆符有機會爆 */
+const enhFail=e=>e<3?'失手唔跌級':e===3?'失手保住 +3':e===6?'失手保住 +6':`失手跌返 +${e-1}`;
+const enhRisk=e=>e<3?'失手唔跌級，唔會爆':`${enhFail(e)}，冇防爆符有機會爆`;
+const PFTXT='強化 +4 至 +9 用：保證唔會爆。失手照計跌級——衝 +4、+7 失手保住 +3、+6，其他級跌一級。';
 /* 防爆符: from +4 up a failed 強化 can drop or break the piece; pay a little extra and a failure costs only the money */
 const PROTM=[0,0,0,.5,.6,.8,1.2,1.6,2];
 /* 2026-12-01 (用戶): 防爆符 only stops the piece breaking; a miss still drops a level. Offered from +6 (where breaking starts). 神品 never break.
@@ -2688,25 +2787,41 @@ let BOX=[];
 function tickBox(){ if(!S) return; BOX=BOX.filter(b=>b.exp>now()&&dist(b,P)<3000);
   if(!S.boxT) S.boxT=now()+rr(3,8)*60000;
   const sh=sharedBoxes().filter(b=>!(S.bxo||[]).includes(b.key)&&boxClaims(b.key)<BOXCAP&&dist(b,P)<1200);
-  if(sh.length&&S.boxSl!==boxSlot()){ S.boxSl=boxSlot(); feed('附近有個共享黑貨箱！最多 10 個人開得，快啲去'); }
+  if(sh.length&&S.boxSl!==boxSlot()){ S.boxSl=boxSlot(); feed(xmBoxOn()?'🎁 附近有個聖誕禮物箱！最多 10 個人開得，每開一個雪花 +5':'附近有個共享黑貨箱！最多 10 個人開得，快啲去'); }
   /* quiet areas still get a private crate, always at a shop / estate / station door, never on a road */
   if(now()>=S.boxT&&BOX.length<1&&!sh.length){ const c=venuesNear(P.x,P.y,1000).filter(v=>!v.ty.safe&&v.k!=='flag'&&dist(v,P)>150&&dist(v,P)<1000&&!nearSchool(v.x,v.y));
     if(c.length){ const v=c[rnd(c.length)], a=rr(0,6.28); BOX.push({x:v.x+Math.cos(a)*22,y:v.y+Math.sin(a)*22,v,exp:now()+30*60000,ph:rr(0,6)}); S.boxT=now()+rr(20,40)*60000; feed(`附近有個黑貨箱，喺 ${v.n} 門口，30 分鐘內去開`); } } }
-function drawBox(t){ if(cam.z<.06||mapMode()==='ppl') return; for(const b of visibleBoxes()){ const x=sx(b.x), y=sy(b.y); if(x<-40||x>Wd+40||y<-40||y>Ht+40) continue; const bob=Math.sin(t/300+b.ph)*3;
+/* 箱／禮物同你個人物撞埋（40px 內）就畫喺人物側邊，唔會俾頭像遮住；實際位置唔變，開箱距離照計 */
+const boxScr=b=>{ const x=sx(b.x), y=sy(b.y), mx=sx(P.x), my=sy(P.y); return Math.hypot(x-mx,y-my)<40?{x:mx+(x>=mx?46:-46),y:my+10,mv:1}:{x,y}; };
+function drawBox(t){ if(cam.z<.06||mapMode()==='ppl') return; for(const b of visibleBoxes()){ const bp=boxScr(b), x=bp.x, y=bp.y; if(x<-40||x>Wd+40||y<-40||y>Ht+40) continue; const bob=Math.sin(t/300+b.ph)*3;
   const pr=(Math.sin(t/400+b.ph)+1)/2; ctx.save(); ctx.strokeStyle=`rgba(255,210,63,${.7-pr*.5})`; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(x,y-12+bob,24+pr*8,0,7); ctx.stroke();
-  if(xmShopOn()){ const gi=imgOf(artSrc('xmas/gift')); if(gi.complete&&gi.naturalWidth){ ctx.shadowColor='#ffd23f'; ctx.shadowBlur=14; ctx.drawImage(gi,x-21,y-44+bob,42,44); ctx.restore();
-    if(b.shared&&cam.z>.08){ const left=BOXCAP-boxClaims(b.key); ctx.font='900 11px "Noto Sans HK",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineWidth=3; ctx.strokeStyle='rgba(10,8,14,.92)'; ctx.strokeText(`剩 ${left}/${BOXCAP}`,x,y+12); ctx.fillStyle='#ffd23f'; ctx.fillText(`剩 ${left}/${BOXCAP}`,x,y+12); } continue; } }
+  if(xmBoxOn()){ const gi=imgOf(artSrc('xmas/gift')); if(gi.complete&&gi.naturalWidth){ ctx.shadowColor='#ffd23f'; ctx.shadowBlur=14; ctx.drawImage(gi,x-21,y-44+bob,42,44); ctx.restore();
+    if(b.shared&&cam.z>.08){ const left=BOXCAP-boxClaims(b.key), tx=`剩 ${left}/${BOXCAP}`; ctx.font='900 11px "Noto Sans HK",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; const w=ctx.measureText(tx).width+10;
+      ctx.fillStyle='rgba(10,8,14,.85)'; ctx.beginPath(); ctx.roundRect?ctx.roundRect(x-w/2,y+4,w,16,8):ctx.rect(x-w/2,y+4,w,16); ctx.fill(); ctx.fillStyle='#ffd23f'; ctx.fillText(tx,x,y+12); } continue; } }
   ctx.shadowColor='#ffd23f'; ctx.shadowBlur=18; ctx.fillStyle='#ffd23f'; ctx.beginPath(); ctx.roundRect?ctx.roundRect(x-17,y-26+bob,34,26,5):ctx.rect(x-17,y-26+bob,34,26); ctx.fill(); ctx.restore();
   ctx.fillStyle='#3a2a14'; ctx.fillRect(x-17,y-18+bob,34,3); ctx.font='900 12px "Noto Sans HK",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('黑貨',x,y-8+bob);
   if(b.shared&&cam.z>.08){ const left=BOXCAP-boxClaims(b.key); ctx.font='900 11px "Noto Sans HK",sans-serif'; ctx.lineWidth=3; ctx.strokeStyle='rgba(10,8,14,.92)'; ctx.strokeText(`剩 ${left}/${BOXCAP}`,x,y+12); ctx.fillStyle='#ffd23f'; ctx.fillText(`剩 ${left}/${BOXCAP}`,x,y+12); } } }
-function openBox(b){ if(wantOnly()){ toast('坐緊免費車，只可以打全港通緝'); return; } const d=dist(b,P);
+/* 12/18 Codex 回報：聖誕期間地圖係禮物盒，但重疊選單寫「黑貨箱」、詳情寫「聖誕禮物箱 · 共享黑貨箱」、結果又寫「共享黑貨箱」。
+   統一：活動賺雪花期間（xmEarnOn）共享／私人箱都叫「聖誕禮物箱」；之前寫低嘅紀錄唔改（保留當時名稱）。獎池、機率、10 人上限照舊。 */
+const xmBoxOn=()=>xmShopOn()&&xmEarnOn();
+const boxName=b=>xmBoxOn()?'聖誕禮物箱':(b&&b.shared?'共享黑貨箱':'黑貨箱');
+function openBox(b){ if(b.exp&&b.exp<=now()){ toast('呢個箱已經冇咗'); return; } if(wantOnly()){ toast('坐緊免費車，只可以打全港通緝'); return; } const d=dist(b,P);
   const left=b.shared?BOXCAP-boxClaims(b.key):1;
-  if(d>RANGE||!gpsOK()){ openSheet('box',H((xmShopOn()&&xmEarnOn()?'🎁 聖誕禮物箱 · ':'')+(b.shared?'共享黑貨箱':'黑貨箱'),`${(d/1000).toFixed(1)} 公里外 · ${mins(b.exp-now())} 分鐘後冇咗`,icoBox('箱','#ffd23f')),`<div class="note">有人收埋咗批貨喺${b.v?` <b>${esc(b.v.n)}</b> 門口`:'度'}。${b.shared?`全港玩家都見到呢個箱，最多 10 個人開得，<b>仲剩 ${left} 個位</b>。頭 3 個開嘅運氣好啲。`:'行過去就可以開。'}可能有裝備、補給或者錢。</div><div class="note" style="font-size:12px">行路睇路，唔好望住手機過馬路。</div><button class="btn alt" id="goB">行過去</button>`); $('goB').onclick=()=>{ closeSheet(); walkTo(b.x,b.y); }; return; }
-  if(left<=0){ toast('呢個箱已經俾人開晒'); return; }
+  if(d>RANGE||!gpsOK()){ openSheet('box',H((xmBoxOn()?'🎁 ':'')+boxName(b),`${d<1000?Math.round(d)+' 米':(d/1000).toFixed(1)+' 公里'}外 · ${mins(b.exp-now())} 分鐘後冇咗`,icoBox(xmBoxOn()?'🎁':'箱','#ffd23f')),`${xmBoxOn()?`<div class="note" style="margin-top:0">聖誕期間共享黑貨箱換咗禮物包裝，開法同獎品照舊；每開一個 ❄ 雪花 +5（計入今日 ${XMCAP} 片，今日已有 ${xmS().ds}）。</div>`:''}<div class="note">${xmBoxOn()?'有份禮物放咗喺':'有人收埋咗批貨喺'}${b.v?` <b>${esc(b.v.n)}</b> 門口`:'度'}。${b.shared?`全港玩家都見到呢個箱，最多 10 個人開得，<b>仲剩 ${left} 個位</b>。頭 3 個開嘅運氣好啲。`:'行過去就可以開。'}可能有裝備、補給或者錢。</div><div class="note" style="font-size:12px">行路睇路，唔好望住手機過馬路。</div><button class="btn alt" id="goB">行過去</button>`); $('goB').onclick=()=>{ closeSheet(); walkTo(b.x,b.y); }; return; }
+  if(b.shared&&(S.bxo||[]).includes(b.key)){ toast(`你已經開過呢個${boxName(b)}`); return; }
+  if(left<=0){ toast(`呢個${boxName(b)}已經俾人開晒（${BOXCAP}／${BOXCAP}）`); return; }
   let rank=0; if(b.shared){ rank=BOXCAP-left; S.bxo=(S.bxo||[]).slice(-29); S.bxo.push(b.key); dirtyPlayer(); flushPlayer(true); } else BOX=BOX.filter(x=>x!==b);
   const lucky=b.shared&&rank<3, r=Math.random()*(lucky?.7:1); let m;
   if(r<.35){ const g=dropGear(lucky?2:1); m=`開到 ${g.lab}`; } else if(r<.65){ const k=['c1','c2','c4','c3','c5'][rnd(5)]; S.bag[k]=(S.bag[k]||0)+1; m=`開到 ${ITEMS[k].n}`; } else { const c=Math.round(rr(40,90)*(1+.12*S.lv)); S.cash+=c; m=`開到 $${fmt(c)}`; }
-  cnt('box'); gainXP(fightXP(S.lv,.5)); SFX.win(); const pre=b.shared?`共享黑貨箱（第 ${rank+1} 個開）`:'黑貨箱'; toast(`${pre}：${m}`); feed(`${pre}：${m}`); save(); }
+  const X0=xmEarnOn()?xmS():null, sf0=X0?X0.sf:0; cnt('box'); gainXP(fightXP(S.lv,.5)); SFX.win();
+  const pre=b.shared?`${boxName(b)}（第 ${rank+1} 個開）`:boxName(b), gs=X0?X0.sf-sf0:0,
+    sfT=X0?(gs?`❄ 雪花 +${gs}（今日 ${X0.ds}／${XMCAP}）`:`❄ 今日日常雪花已滿 ${XMCAP} 片，今次冇雪花`):'', msg=`${pre}：${m}${sfT?' · '+sfT:''}`;
+  feed(msg); log(msg); if(xmBoxOn()&&!SET.xmLow) xmGiftFx(pre,m,sfT); else toast(msg); save(); }
+/* 拆禮物：禮物盒搖兩下再爆開（約 1 秒），撳任何位置即刻跳到結果；「減少特效」直接出結果 */
+function xmGiftFx(pre,m,sfT){ let el=$('xgfx'); if(el) el.remove(); el=document.createElement('div'); el.id='xgfx'; el.className='xgfx';
+  el.innerHTML=`<div class="xgc"><div class="xgbox"><img src="${artSrc('xmas/gift')}" alt=""></div><div class="xgres"><small>${esc(pre)}</small><b>${esc(m.replace(/^開到 /,''))}</b>${sfT?`<span>${esc(sfT)}</span>`:''}<button class="btn gold" id="xgOk">收下</button></div><div class="xgskip">撳一下略過</div></div>`;
+  document.body.appendChild(el); const fin=()=>{ if(!el.classList.contains('done')) el.classList.add('done'); }; const T=setTimeout(fin,1100);
+  el.onclick=e=>{ if(e.target&&e.target.id==='xgOk'){ clearTimeout(T); el.remove(); return; } if(!el.classList.contains('done')){ clearTimeout(T); fin(); } }; }
 function drawEnc(t){
   for(const e of ENC){ const x=sx(e.x), y=sy(e.y); if(x<-40||x>Wd+40||y<-40||y>Ht+40) continue;
     const b=Math.sin(t/250+e.ph)*3, s=32;
@@ -2832,7 +2947,7 @@ function tap(px,py){
   const ppl=mapMode()==='ppl', hits=[], tx=wx(px), ty=wy(py);
   /* 12/8 老細：地圖上「懸」字撳唔到（之前撳中淨係當行路）。懸紅、全港通緝都加入可以撳 */
   if(!ppl){ const WL=wantLive(); for(const B of WL?[...curBosses(),WL]:curBosses()){ if(bossState(B.key).ko) continue; const x=sx(B.v.x), y=sy(B.v.y); if(Math.hypot(x-24-px,y-28-py)<24||Math.hypot(x-24-px,y-10-py)<18||Math.hypot(x-px,y-py)<30) hits.push({n:B.n,s:`${B.wanted?'全港通緝':'懸紅'} · ${esc(B.v.n)}`,ic:'懸',c:'#ff3b6b',f:()=>openVenue(B.v)}); } }
-  if(!ppl) for(const b of visibleBoxes()){ if(cam.z>=.06&&Math.hypot(sx(b.x)-px,sy(b.y)-9-py)<26) hits.push({n:'黑貨箱',s:'行過去開',ic:'箱',c:'#ffd23f',f:()=>openBox(b)}); }
+  if(!ppl) for(const b of visibleBoxes()){ const bp=boxScr(b); if(cam.z>=.06&&(Math.hypot(sx(b.x)-px,sy(b.y)-9-py)<26||Math.hypot(bp.x-px,bp.y-18-py)<28)) { const bl=b.shared?BOXCAP-boxClaims(b.key):1, near=dist(b,P)<=RANGE&&gpsOK(); hits.push({gift:1,n:boxName(b),s:`${b.shared?`剩 ${bl}／${BOXCAP} 個位 · `:''}${near?'喺你身邊，撳嚟開':'行過去開'}`,ic:xmBoxOn()?'🎁':'箱',c:xmBoxOn()?'#c8102e':'#ffd23f',f:()=>openBox(b)}); } }
   for(const e of ENC){ if(Math.hypot(sx(e.x)-px,sy(e.y)-6-py)<24) hits.push({n:e.c.n,s:`街頭人物 · Lv ${e.c.lv}`,img:crewURL(e.c),f:()=>openEnc(e)}); }
   for(const o of peerSpots()){ if(Math.hypot(o.x-px,o.y-20-py)<26) hits.push({n:str(o.pr.nm,16)||'玩家',s:`${str(o.pr.g,16)?esc(str(o.pr.g,16))+' · ':''}Lv ${Math.round(num(o.pr.lv,1,40))}${o.pr.stale?' · 唔喺線':''}`,img:peerURL(o.pr),f:()=>openPeer(o.pr)}); }
   if(Math.hypot(sx(P.x)-px,sy(P.y)-25-py)<22) hits.push({n:`${S.nm}（你）`,s:'你嘅資料、私竇',img:meURL(),f:openMe});
@@ -2842,7 +2957,8 @@ function tap(px,py){
   if(!hits.length){ walkTo(tx,ty); return; }
   { const bh=hits.filter(h=>h.ic==='懸'); if(bh.length===1&&hits.every(h=>h.ic==='懸'||h.vn)){ bh[0].f(); return; } } /* 撳懸紅：旁邊淨係舖頭就直接開懸紅 */
   if(hits.length===1){ hits[0].f(); return; }
-  openSheet('pick',H('呢度有幾樣嘢','揀你想撳邊個'),`<div class="list">${hits.slice(0,7).map((h,i)=>`<div class="mcard" data-pk="${i}" style="cursor:pointer"><span class="av">${h.img?`<img src="${h.img}" alt="">`:`<span class="pkav" style="background:${h.c}">${esc(h.ic)}</span>`}</span><span class="t"><b>${esc(h.n)}</b><small>${h.s}</small></span></div>`).join('')}</div>
+  hits.sort((a,b)=>(b.gift||0)-(a.gift||0)); /* 禮物箱置頂；唔再截頭 7 個，人多都唔會漏 */
+  openSheet('pick',H('呢度有幾樣嘢','揀你想撳邊個'),`<div class="list">${hits.map((h,i)=>`<div class="mcard" data-pk="${i}" style="cursor:pointer"><span class="av">${h.img?`<img src="${h.img}" alt="">`:`<span class="pkav" style="background:${h.c}">${esc(h.ic)}</span>`}</span><span class="t"><b>${esc(h.n)}</b><small>${h.s}</small></span></div>`).join('')}</div>
     <button class="btn ghost" id="pkWalk">都唔係，行去呢度</button>`);
   on('[data-pk]',d=>{ closeSheet(); hits[+d.pk].f(); }); $('pkWalk').onclick=()=>{ closeSheet(); walkTo(tx,ty); };
 }
@@ -2945,12 +3061,12 @@ function openVenue(v){ if(v.ty.safe) return openSchool(v);
   if(inR&&S.trip&&!v.stn&&!(v.ty&&v.ty.safe)) h+=`<div class="note" style="font-size:12.5px">搭車過嚟做嘢冇真身加成；真係行嚟做嘢，分數同錢 <b>+50%</b>。</div>`;
   if(!inR){ h+=`<div class="note">要行到 ${RANGE} 米內先做得嘢。而家距離 ${(d_/1000).toFixed(1)} 公里。<div style="margin-top:6px;font-size:12.5px">📍 真係行到去做嘢：分數同錢 <b style="color:#3ccf91">+50%</b></div></div><div class="row2">${d_<3500*RD().sp?`<button class="btn alt" id="walk">行過去</button>`:''}${(()=>{ const st=nearestStation(v); return st&&dist(st,P)>RANGE?`<button class="btn ghost" id="ride">${RD().fly?'飛':st.pier?'搭渡輪':'搭港鐵'}去${esc(st.zh)}<small>用 1 張港鐵渡輪飛（你有 ${tkN('tk1')} 張）</small></button>`:''; })()}</div>${v.stn?'':(islandOf(v)||islandOf(P))&&!RD().fly?`<button class="btn ghost" disabled style="margin-top:8px">🚕 ${islandOf(v)?'的士去唔到離島':'你喺離島，冇的士'}<small>長洲、南丫島、坪洲、愉景灣要搭渡輪${islandOf(v)?'':'出去'}</small></button>`
     :`<button class="btn ${tkN('tk2')?'gold':'ghost'}" id="taxi" style="margin-top:8px">${RD().fly?(S.gear.r==='r7'?'🦌 雪橇飛去門口':'🚁 直升機飛去門口'):`🚕 搭${taxiTag(v)}去門口`} · 用 1 張的士飛<small>你有 ${tkN('tk2')} 張${tkN('tk2')?'':`（黑市 $${ITEMS.tk2.p}，每日買 ${DLIM.tk2} 張）`} · ${(d_/1000).toFixed(1)} 公里${S.trip?` · 轉車唔會重新計時`:` · 留 ${stayMin()} 分鐘`}</small></button>`}`; }
-  { const rx=inR?realHere():1; h+=`<div class="sec">做嘢${qm('做嘢')} · 用精力賺分、錢同經驗${rx>1?' · 已計真身 +50%':''}</div><div class="tasks">${Object.entries(TASKS).map(([id,t])=>{ const why=taskWhy(v,t), c=jobCash(v,t); return `<button class="task" data-task="${id}" ${why?'disabled':''}><b>${t.n}</b><small>${t.en} 精力 · +${Math.round(t.pts*rx)} 分</small><small>$${Math.round(c[0]*rx)}–${Math.round(c[1]*rx)}${t.risk?` · ${Math.round(chance(atkPow(),vD(v)*t.risk*.7*NPCW)*100)}%`:''}</small></button>`; }).join('')}</div>`; }
+  { const rx=inR?realHere():1; h+=`<div class="sec">做嘢${qm('做嘢')} · 用精力賺分、錢同經驗${rx>1?' · 已計真身 +50%':''}</div><div class="tasks">${Object.entries(TASKS).map(([id,t])=>{ const why=taskWhy(v,t), c=jobCash(v,t); return `<button class="task" data-task="${id}" ${why?'disabled':''}><b>${t.n}</b><small>${t.en} 精力 · +${Math.round(t.pts*rx)} 分</small><small>$${Math.round(c[0]*rx)}–${Math.round(c[1]*rx)}${t.risk?` · ${Math.round(robCh(atkPow(),vD(v)*t.risk*.7*NPCW)*100)}%`:''}</small></button>`; }).join('')}</div>`; }
   h+=`<div class="note" style="font-size:12px;padding:6px 10px">唔明邊個做咩？撳：巡場${qm('巡場')} 搞事${qm('搞事')} 勒索${qm('勒索')} 收爛數${qm('收爛數')} 搜查${qm('搜查')}</div>`;
   const scd=(S.cd['s:'+v.id]||0)-now();
   h+=`<button class="btn ghost" id="search" ${inR&&S.en>=2&&scd<=0?'':'disabled'}>搜查 · 2 精力<small>${scd>0?`${mins(scd)} 分鐘後再搜`:'可能搵到貨、跌打酒或者奇怪嘢'}</small></button>`;
   if(v.ty.sp){ const s=SPECIAL[v.ty.sp], xcd=(S.cd['x:'+v.id]||0)-now(), why=!inR?'行近啲先得':S.lv<s.lv?`Lv ${s.lv} 先做得`:xcd>0?`${mins(xcd)} 分鐘後再嚟`:S.en<s.en?'精力唔夠':s.risk&&S.hosp>now()?'入咗院':''; const c=jobCash(v,s);
-    h+=`<div class="sec">大茶飯${qm('大茶飯')} · 只有${esc(v.ty.n)}先有</div><div class="note" style="font-size:12.5px">一單大生意：錢同經驗多好多，但要夠級，做完要等一陣先再做得${s.risk?'，仲有機會失手入院或者俾差佬拉':''}。</div><button class="btn gold" id="sp" ${why?'disabled':''}>${s.n} · ${s.en} 精力<small>$${c[0]}–${c[1]} · ${s.xp} 經驗${s.risk?` · 成功率 ${Math.round(chance(atkPow(),vD(v)*s.risk*.8*NPCW)*100)}%`:''}${why?' · '+why:''}</small></button>${s.top&&B3()?`<div class="note" style="font-size:12.5px;margin-top:6px">${(()=>{ const n=topD().n, a=Math.max(0,TOPN8-n), b=Math.max(0,TOPN8+TOPX-n), odds=`每次 金箱 ${Math.round(TOPG*topLuck()*1000)/10}%、銀箱 ${Math.round(TOPS*topLuck()*1000)/10}%${topLuck()>1?'（已計執寶運）':''}`;
+    h+=`<div class="sec">大茶飯${qm('大茶飯')} · 只有${esc(v.ty.n)}先有</div><div class="note" style="font-size:12.5px">一單大生意：錢同經驗多好多，但要夠級，做完要等一陣先再做得${s.risk?'，仲有機會失手入院或者俾差佬拉':''}。</div><button class="btn gold" id="sp" ${why?'disabled':''}>${s.n} · ${s.en} 精力<small>$${c[0]}–${c[1]} · ${s.xp} 經驗${s.risk?` · 成功率 ${Math.round(robCh(atkPow(),vD(v)*s.risk*.8*NPCW)*100)}%`:''}${why?' · '+why:''}</small></button>${s.top&&B3()?`<div class="note" style="font-size:12.5px;margin-top:6px">${(()=>{ const n=topD().n, a=Math.max(0,TOPN8-n), b=Math.max(0,TOPN8+TOPX-n), odds=`每次 金箱 ${Math.round(TOPG*topLuck()*1000)/10}%、銀箱 ${Math.round(TOPS*topLuck()*1000)/10}%${topLuck()>1?'（已計執寶運）':''}`;
       return b<=0?`今日大茶飯跌箱機會用完（${TOPN8+TOPX} 次），照樣有錢同經驗，聽日再嚟`:a<=0?`基本機會已用完 · <b>親身到場可額外抽 ${b} 次</b>（搭車去冇）· ${odds}`:`今日大茶飯跌箱機會：已用 ${n} 次｜搭車尚可 <b>${a}</b> 次｜親身到場尚可 <b>${b}</b> 次（踩場、截金共用）· ${odds}`; })()}</div>`:''}`; }
   if(FIXK.includes(v.k)){ const rc=repairAll(), dS=k=>{ const o=eqItem(k); return o&&o.dur!=null?`${o.dur}/${o.dm}`:'—'; };
     h+=`<button class="btn ghost" id="repair" ${inR&&rc>0&&S.cash>=rc?'':'disabled'}>維修身上裝備 · $${fmt(rc)}<small>武器耐久 ${dS('w')} · 衫耐久 ${dS('a')}${rc?'':' · 冇損壞'}${inR?'':' · 行近啲先得'}</small></button>`; }
@@ -3089,6 +3205,12 @@ function openFly(){ if(!S) return; const inTrip=S.trip&&S.trip.fly; const newbie
     S.cash-=c; S.flights=(S.flights||0)+1; closeSheet();
     S.trip={hx:P.x,hy:P.y,until:now()+n*86400000,to:'機場',fly:1}; const ang=rr(0,Math.PI*2); P.x=a.x+Math.cos(ang)*60; P.y=a.y+Math.sin(ang)*60; P.dx=null; cam.follow=true; cam.x=P.x; cam.y=P.y; cam.z=ZOOM;
     cnt('fly'); const m=`坐飛機嚟到香港，可以留 ${n} 日`; feed(m); log(m); toast(m); SFX.win(); ENC=[]; tickEnc(); gpsUI(); save(); pushPresence(true); }); }
+/* 12/18（玩家委託）：提早返要先確認；確認框開住期間夠鐘，會自動返同埋關框 */
+function tripBackAsk(){ if(!S.trip) return; const want=!!S.trip.want;
+  openOv(`<div id="tbAsk"><h2 style="font-size:19px">提早返去自己位置？</h2><div class="note">而家喺 <b>${esc(S.trip.to||'')}</b>，仲可以留 <b id="tbLeft">${mmss(S.trip.until-now())}</b>。<br>提早返，剩低嘅時間唔會退。${want?'通緝免費車返去唔使等。':`返到之後要等 <b>${Math.round(RIDECD/60000)} 分鐘</b>先可以再搭車（夠鐘自動返都一樣要等）。`}</div><div class="row2"><button class="btn ghost" id="tbNo">取消，照留</button><button class="btn gold" id="tbGo">確認提早返</button></div></div>`);
+  const T=setInterval(()=>{ if(!$('tbAsk')){ clearInterval(T); return; } if(!S.trip){ clearInterval(T); closeOv(); toast('已經夠鐘，自動返咗去自己位置'); return; } const el=$('tbLeft'); if(el) el.textContent=mmss(Math.max(0,S.trip.until-now())); },500);
+  $('tbNo').onclick=()=>{ clearInterval(T); closeOv(); toast('照留，冇郁'); };
+  $('tbGo').onclick=()=>{ clearInterval(T); closeOv(); if(!S.trip){ toast('已經夠鐘返咗'); return; } endTrip('提早返咗去自己位置'); }; }
 function endTrip(msg){ if(!S.trip) return; if(!S.trip.fly&&!S.trip.want) S.rideCD=now()+RIDECD; setTimeout(gpsUI,0); P.x=S.trip.hx; P.y=S.trip.hy; P.dx=null; cam.follow=true; cam.x=P.x; cam.y=P.y; S.trip=null; tickEnc(); feed(msg); toast(msg); save(); pushPresence(true); }
 const mmss=ms=>{ const t=Math.max(0,Math.ceil(ms/1000)); return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`; };
 const tkOf=s=>s&&s.taxi?'tk2':'tk1', tkN=k=>S.bag[k]||0;
@@ -3097,6 +3219,8 @@ function ride(s){ if(!s) return; if(WEB&&GPS.out&&!S.trip){ openFly(); return; }
   if(S.trip&&S.trip.fly){ S.bag[tk]--; closeSheet(); const ang=rr(0,Math.PI*2); [P.x,P.y]=snapLand(s.x+Math.cos(ang)*land,s.y+Math.sin(ang)*land); P.dx=null; cam.follow=true; cam.x=P.x; cam.y=P.y; cam.z=ZOOM; S.trip.to=s.zh;
     cnt('mtr'); feed(`搭車去咗 ${s.zh}`); tickEnc(); save(); pushPresence(true); rideOpen(s); return; }
   if(!S.trip&&(S.rideCD||0)>now()){ toast(`啱啱搭完車返嚟，${mmss(S.rideCD-now())} 後先可以再搭`); return; }
+  if(S.trip&&!s._xok){ const b2=[{t:`轉車去 ${s.zh} · 用 1 張${ITEMS[tk].n}`,s:`停留時間唔會重置，仲有 ${mmss(S.trip.until-now())}`,c:'gold',f:()=>{ closeOv(); if(!S.trip){ toast('啱啱夠鐘返咗，轉車取消'); return; } s._xok=1; ride(s); }},{t:'唔轉住',c:'ghost',f:closeOv}];
+    closeSheet(); openOv(`<h2 style="font-size:19px">轉車</h2><div class="note">轉車<b>唔會</b>重新計時：到咗 ${esc(s.zh)} 仍然係仲有 <b>${mmss(S.trip.until-now())}</b> 就要返。</div>`+cardBtns(b2)); bindCard(b2); return; }
   const xfer=!!S.trip; S.bag[tk]--; closeSheet(); if(!S.trip) S.trip={hx:P.x,hy:P.y,until:now()+stayMin()*60000}; S.trip.to=s.zh; const ang=rr(0,Math.PI*2); [P.x,P.y]=snapLand(s.x+Math.cos(ang)*land,s.y+Math.sin(ang)*land); S.trip.ax=P.x; S.trip.ay=P.y; P.dx=null; cam.follow=true; cam.x=P.x; cam.y=P.y; cam.z=ZOOM;
   cnt('mtr'); const how=RD().fly?(S.gear.r==='r7'?'揸聖誕雪橇飛咗':'揸直升機飛咗'):s.taxi?`搭${taxiKind(s)[0]}`:s.pier?'搭船':'搭車'; feed(xfer?`轉車去 ${s.zh}，仲有 ${mmss(S.trip.until-now())} 就要返（用咗 1 張${ITEMS[tk].n}）`:`${how}去 ${s.zh}（用咗 1 張${ITEMS[tk].n}），可以喺附近 ${tripR()} 米內留 ${stayMin()} 分鐘`); tickEnc(); save(); pushPresence(true); rideOpen(s); }
 /* 12/7 ChatGPT 測試：搭的士去一個地方（例如懸紅），到咗自動打開嗰個地方 */
@@ -3181,7 +3305,7 @@ function showBrawl(L,R,res,title){ return new Promise(done=>{
     setTimeout(step,reduce?250:720); };
   setTimeout(step,450); }); }
 function brawlEnd(cls,txt,sum,btns){ const r=$('fRes'); if(!r) return; r.textContent=txt; r.className='res '+cls; const be=$('bEnd'); be.innerHTML=(sum?`<div class="bsum">${sum}</div>`:'')+btns.map((b,i)=>`<button class="btn ${b.c||''}" data-be="${i}" ${b.dis?'disabled':''}>${b.t}${b.s?`<small>${b.s}</small>`:''}</button>`).join('');
-  be.querySelectorAll('[data-be]').forEach(el=>el.onclick=()=>btns[+el.dataset.be].f()); }
+  be.querySelectorAll('[data-be]').forEach(el=>el.onclick=()=>btns[+el.dataset.be].f()); btns.forEach((b,i)=>{ if(b.lp) healLP(be.querySelector(`[data-be="${i}"]`),b.lp); }); }
 /* short street fights (encounters, PvP): best of up to 5 exchanges */
 const QF={ex:5,kL:.16,kR:.16,flee:.12};
 function winP(L,R){ let w=0; for(let i=0;i<200;i++){ const r=simFight(L,R,QF); if(r.end==='ko'||(r.end==='time'&&r.dealt/R.hm>r.taken/L.hm)) w++; } return w/200; }
@@ -3191,7 +3315,10 @@ async function quickFight(R){ const L=meFighter(); const res=simFight(L,R,QF);
   await showBrawl(L,R,res); S.hp=Math.max(0,res.lh); wear('w',1); if(res.taken>0) wear('a',1);
   const win=res.end==='ko'||(res.end==='time'&&res.dealt/R.hm>res.taken/L.hm);
   const r=$('fRes'); if(r){ r.textContent=win?'贏咗！':res.end==='flee'?'頂唔順，走佬…':'輸咗…'; r.className='res '+(win?'win':'lose'); }
-  (win?SFX.win:SFX.lose)(); await new Promise(z=>setTimeout(z,950)); closeOv(); return {win,dmg:res.taken}; }
+  (win?SFX.win:SFX.lose)(); await new Promise(z=>setTimeout(z,950));
+  if(R&&R.post){ const down=S.hp<=0; await new Promise(done=>{ let note=''; const mk=()=>[...healSlot(h=>{ note=`<br><b style="color:#3ccf91">飲咗${ITEMS[h].n}，血而家 ${hpShow()}/${hpMax()}</b>`; brawlEnd(win?'win':'lose',r?r.textContent:'',`血 ${hpShow()}／${hpMax()}${note}`,mk()); },down),
+      {t:win?R.post:'返地圖',c:win?'gold':'ghost',f:()=>{ closeOv(); done(); }}]; brawlEnd(win?'win':'lose',r?r.textContent:'',`血 ${hpShow()}／${hpMax()}`,mk()); }); return {win,dmg:res.taken}; }
+  closeOv(); return {win,dmg:res.taken}; }
 function injure(n,m){ const sq=squad(); for(let i=0;i<Math.min(n,sq.length);i++) sq[rnd(sq.length)].inj=now()+m*60000; }
 /* leaderboard fight: wear them down over several fights; knock the 龍頭 out and the seat is yours */
 /* ===== taking turns: one fight at a time per target =====
@@ -3260,7 +3387,7 @@ async function bossFight(v){ const B=bossAtVenue(v); if(!B||brawling||queued||!n
   const sum=st.ko?`<b>${esc(B.n)}</b> 畀打低咗！獎勵已經派咗，睇吓背包同記錄。`:`佢仲有 ${fmt(Math.round(F.hm*(1-st.f)))}/${fmt(F.hm)} 血。你總共出咗 <b>${Math.round(mine/tot*100)}%</b> 力，而家排第 <b>${Object.values(st.dmg).filter(x=>x>mine).length+1}</b>。${B.wanted?'打低之後：第 1 名金箱 ×2、第 2–5 名同尾刀金箱、出力 1% 以上銀箱、有份打鐵箱，錢按出力分。':'打低之後，第 1 名（或者補最後一刀）、第 2–3 名分到嘅裝備最好，錢按出力分。'}`;
   const bc=res.end==='ko'||res.end==='time'?'win':'lose';
   const mk=()=>{ const btns=[]; if(!st.ko&&!down&&near(v)) btns.push({t:'再打 · 1 體力',s:fightDisabled()||'排返去隊尾',dis:!!fightDisabled(),f:()=>{ closeOv(); bossFight(v); }});
-    const heal=bestHeal(); if(!down&&heal&&S.hp<hpMax()) btns.push({t:`飲${ITEMS[heal].n}（剩 ${S.bag[heal]}）`,s:`血 ${Math.floor(S.hp)}／${hpMax()} · 實際回復 ${Math.min(ITEMS[heal].hp,Math.ceil(hpMax()-S.hp))}${ITEMS[heal].hp>hpMax()-S.hp?`（超出 ${Math.ceil(ITEMS[heal].hp-(hpMax()-S.hp))}）`:''}`,c:'jade',f:()=>{ drinkHeal(heal); brawlEnd(bc,txt,sum+`<br><b style="color:#3ccf91">飲咗${ITEMS[heal].n}，血而家 ${Math.round(S.hp)}/${hpMax()}</b>`,mk()); }});
+    const heal=bestHeal(); btns.push(...healSlot((h)=>{ brawlEnd(bc,txt,sum+`<br><b style="color:#3ccf91">飲咗${ITEMS[h].n}，血而家 ${hpShow()}/${hpMax()}</b>`,mk()); },down));
     btns.push({t:'收工',c:'ghost',f:()=>{ closeOv(); openVenue(v); }}); return btns; };
   brawlEnd(bc,txt,sum,mk()); }
 let brawling=false;
@@ -3295,12 +3422,12 @@ async function brawl(v,fid,inLine){
   let drank='';
   const mk=()=>{ const heal=bestHeal(), fd=fightDisabled(), canMore=!down&&left>0&&!ko&&near(v); const btns=[];
     if(canMore) btns.push({t:'乘勝追擊 · 1 體力',s:fd||`你血 ${Math.round(S.hp)}/${hpMax()} · 佢血 ${left}/${F.hm}`,dis:!!fd,f:()=>{ closeOv(); queueFight(v,fid); }});
-    if(!down&&heal&&S.hp<hpMax()) btns.push({t:`飲${ITEMS[heal].n}（剩 ${S.bag[heal]}）`,s:`血 ${Math.floor(S.hp)}／${hpMax()} · 實際回復 ${Math.min(ITEMS[heal].hp,Math.ceil(hpMax()-S.hp))}${ITEMS[heal].hp>hpMax()-S.hp?`（超出 ${Math.ceil(ITEMS[heal].hp-(hpMax()-S.hp))}）`:''}`,c:'jade',f:()=>{ drinkHeal(heal); drank=`<br><b style="color:#3ccf91">飲咗${ITEMS[heal].n}，血而家 ${Math.round(S.hp)}/${hpMax()}</b>`; brawlEnd(cls,txt,sum+lootTxt+drank,mk()); }});
+    btns.push(...healSlot((h)=>{ drank=`<br><b style="color:#3ccf91">飲咗${ITEMS[h].n}，血而家 ${hpShow()}/${hpMax()}</b>`; brawlEnd(cls,txt,sum+lootTxt+drank,mk()); },down));
     btns.push({t:'收工',c:'ghost',f:()=>{ closeOv(); openVenue(v); }}); return btns; };
   brawlEnd(cls,txt,sum+lootTxt,mk());
 }
 function drinkHeal(heal){ S.bag[heal]--; S.hp=Math.min(hpMax(),S.hp+ITEMS[heal].hp); if(ITEMS[heal].st) S.st=Math.min(stMax(),S.st+ITEMS[heal].st); SFX.coin(); save(); hud();
-  /* 12/7 ChatGPT 第三輪：打交畫面上面自己條血都要即刻更新 */ const bar=$('hbL'), hn=$('hnL'); if(bar&&hn){ const v=Math.round(S.hp), m=hpMax(), p=Math.round(100*v/m); bar.style.width=p+'%'; bar.className=hpCls(p); hn.textContent=`${v}/${m}`; } }
+  /* 12/7 ChatGPT 第三輪：打交畫面上面自己條血都要即刻更新 */ const bar=$('hbL'), hn=$('hnL'); if(bar&&hn){ const v=Math.floor(S.hp), m=hpMax(), p=Math.round(100*v/m); bar.style.width=p+'%'; bar.className=hpCls(p); hn.textContent=`${v}/${m}`; } }
 
 /* ================= encounters & recruiting ================= */
 function openEnc(e){
@@ -3315,7 +3442,7 @@ function openEnc(e){
 }
 async function fightEnc(e){
   if(fightDisabled()||wantOnly()) return; S.st-=1; closeSheet();
-  const c=e.c; const {win}=await quickFight(encFoe(c));
+  const c=e.c; const {win}=await quickFight({...encFoe(c),post:'繼續（收小弟）'});
   ENC=ENC.filter(x=>x!==e); if(e.key){ S.ecx=(S.ecx||[]).concat(e.key).slice(-40); if(win){ S.eco=(S.eco||[]).concat(e.key).slice(-30); dirtyPlayer(); } }
   if(!win){ injure(1,2); feed(`畀 ${c.n} 走甩咗`); checkHosp(); save(); return; }
   const cash=Math.round(rr(12,22)*(1+c.r)*c.lv), xp=fightXP(c.lv,1.2*(1+.5*c.r));
@@ -3408,7 +3535,7 @@ async function pvp(pr){
   const sum=`${ko?'佢入院 10 分鐘，出院後有 15 分鐘保護。':`佢仲有 ${left}/${F.hm} 血（每分鐘回 2%），可以再打。`}${steal?`<br>喺 ${esc(tv.v.n)} 搶咗 <b>${steal} 分</b>${ko&&tv.king?'，做咗龍頭！':''}`:''}${cash?`<br>+$${fmt(cash)}`:''}`;
   if(uid&&rv) vpres({}); dirtyPlayer(); feed(ko?`將 ${nm} 打到入院${steal?`，搶咗 ${steal} 分`:''}`:won?`喺街打贏 ${nm}${steal?`，搶咗 ${steal} 分`:''}`:`挑 ${nm} 唔過`); log(txt.replace(/<[^>]+>/g,'')); checkHosp(); save(); brawling=false;
   const mk=()=>{ const btns=[], heal=bestHeal(), fd=fightDisabled(); if(!down&&!ko&&left>0&&Math.hypot(pr.x-P.x,pr.y-P.y)<RANGE) btns.push({t:'乘勝追擊 · 1 體力',s:fd||`你血 ${Math.round(S.hp)}/${hpMax()} · 佢血 ${left}/${F.hm}`,dis:!!fd,f:()=>{ closeOv(); pvp(pr); }});
-    if(!down&&heal&&S.hp<hpMax()) btns.push({t:`飲${ITEMS[heal].n}（剩 ${S.bag[heal]}）`,s:`血 ${Math.floor(S.hp)}／${hpMax()} · 實際回復 ${Math.min(ITEMS[heal].hp,Math.ceil(hpMax()-S.hp))}${ITEMS[heal].hp>hpMax()-S.hp?`（超出 ${Math.ceil(ITEMS[heal].hp-(hpMax()-S.hp))}）`:''}`,c:'jade',f:()=>{ drinkHeal(heal); brawlEnd(ko||won?'win':'lose',txt,sum+`<br><b style="color:#3ccf91">飲咗${ITEMS[heal].n}，血而家 ${Math.round(S.hp)}/${hpMax()}</b>`,mk()); }});
+    btns.push(...healSlot((h)=>{ brawlEnd(ko||won?'win':'lose',txt,sum+`<br><b style="color:#3ccf91">飲咗${ITEMS[h].n}，血而家 ${hpShow()}/${hpMax()}</b>`,mk()); },down));
     btns.push({t:'收工',c:'ghost',f:()=>closeOv()}); return btns; };
   brawlEnd(ko||won?'win':'lose',txt,sum,mk());
 }
@@ -3821,15 +3948,22 @@ function bindCard(list){ ov.querySelectorAll('[data-cb]').forEach(el=>el.onclick
 function junkList(){ const eq=new Set(Object.values(S.eq)); return S.inv.filter(o=>!eq.has(o.id)&&o.q===0&&!o.e&&!o.wl&&!o.lk); }
 function sellJunk(){ rsn('sellJunk'); const js=junkList(); if(!js.length) return; const mul=svcHere(SELLK)?.3:.2; let cash=0; for(const o of js) cash+=Math.round(iVal(o)*mul);
   S.inv=S.inv.filter(o=>!js.includes(o)); S.cash+=cash; SFX.coin(); const m=`賣咗 ${js.length} 件普通貨，收 $${fmt(cash)}`; toast(m); log(m,{c:'buy'}); save(); openBag(); }
+/* 12/18：換裝試算。暫時換上→計攻守→即刻還原（唔會綁定、唔會存檔），所以計齊舊件、載具、字頭、活動加成 */
+function powPrev(apply){ const keep={eq:{...S.eq},gear:{...S.gear},off:S.eqOff?{...S.eqOff}:null}; fxDirty(); const a0=atkPow(), d0=defPow(); let a1=a0, d1=d0;
+  try{ apply(); fxDirty(); a1=atkPow(); d1=defPow(); }catch(e){} S.eq=keep.eq; S.gear=keep.gear; if(keep.off) S.eqOff=keep.off; else delete S.eqOff; fxDirty(); return {a0,d0,a1,d1}; }
+const powDiff=(x,y)=>{ const d=y-x; return `${fmt(x)} → <b>${fmt(y)}</b> <em class="${d>0?'up':d<0?'dn':''}">${d>0?'▲ +'+fmt(d):d<0?'▼ '+fmt(d):'＝'}</em>`; };
+const powPrevHTML=P=>`<div class="pwprev"><b>換上之後你嘅攻守</b><div>攻擊 ${powDiff(P.a0,P.a1)}</div><div>防守 ${powDiff(P.d0,P.d1)}</div><small>已計：換走舊件、載具、字頭、活動加成（時裝、雪橇）</small></div>`;
+const powPrevS=P=>{ const t=(n,x,y)=>`${n} ${fmt(x)}→${fmt(y)}${y-x>0?` ▲+${fmt(y-x)}`:y-x<0?` ▼${fmt(y-x)}`:''}`; return `${t('攻',P.a0,P.a1)} · ${t('守',P.d0,P.d1)}`; };
 function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; save(); } const it=ITEMS[o.b], Q=QN[o.q], s=it.s, on=Object.values(S.eq).includes(o.id), atPawn=svcHere(SELLK), atFix=svcHere(FIXK);
   const rg=(it.a||it.d)?statRange(o.b,o.q):null;
-  const main=s==='w'||ARMS.includes(s)?`${s==='w'?'攻擊':'防守'} <b>+${iStat(o)}</b>${o.jp?' <span class="fxc" style="background:linear-gradient(135deg,#fff3a0,#ffd23f);color:#140f19">極品</span>':''}<br><small style="color:var(--tx2);font-size:12px">${QN[o.q].n}${ITEMS[o.b].n}（+0）一般 ${rg[0]}–${rg[1]}</small>`:'';
+  const st0=(s==='w'||ARMS.includes(s))?iStat({...o,e:0}):0, stT=(s==='w'||ARMS.includes(s))?iStat(o):0; /* 12/18：同一件（同品質、同裝備等級）+0 數值＋強化差額＝總值；爛咗兩邊都已減半 */
+  const main=s==='w'||ARMS.includes(s)?`${s==='w'?'攻擊':'防守'} <b>+${iStat(o)}</b><div class="stbrk">+0 數值 <b>${st0}</b>${(o.e||0)?` ＋ 強化 +${o.e} 加 <b>${stT-st0}</b>`:'（未強化）'} ＝ 總值 <b>${stT}</b>${broken(o)?' · 已計爛咗減半':''}</div>${o.jp?' <span class="fxc" style="background:linear-gradient(135deg,#fff3a0,#ffd23f);color:#140f19">極品</span>':''}<br><small style="color:var(--tx2);font-size:12px">${QN[o.q].n}${ITEMS[o.b].n}（+0）一般 ${rg[0]}–${rg[1]}</small>`:'';
   const fxs=iFx(o).map(([k,v])=>`<span class="fxc">${fxStr(k,v)}</span>`).join('');
   const e=o.e||0, c=enhCostI(o);
   let h=cardHead(artURL(o.b),Q.c,iName(o),`${Q.n} · ${it.odd?(s==='w'?'奇兵':`搞笑${SLOTN[s]}`):SLOTN[s]}${wlOK(o)?` · Lv ${wlOf(o)}`:''}${on?' · 用緊':''}`)+descHTML(o.b)+(it.excl||o.bd||o.eqd?`<div style="display:flex;gap:6px;flex-wrap:wrap">${o.eqd&&!o.bd?'<span class="fxc" style="border:1px solid #8f98a3;color:#c4cad1">🔒 著過・綁定咗（史詩、傳說先會綁）</span>':''}${it.excl?`<span class="fxc" style="background:linear-gradient(135deg,#fff3a0,#ffd23f);color:#140f19">${esc(it.excl)}</span>`:''}${o.bd?'<span class="fxc" style="border:1px solid #ff3b6b;color:#ff9db4">綁定・唔可以交易</span>':''}</div>`:'');
   h+=`<div class="istat">${main?`<div>${main}${broken(o)?' <span style="color:#ff3b6b">（爛咗，減半）</span>':''}</div>`:''}${fxs?`<div style="display:grid;gap:6px">${iFx(o).map(([k,v])=>`<div style="display:flex;align-items:baseline;gap:8px"><span class="fxc" style="flex:none">${fxStr(k,v)}</span><span style="color:var(--tx2);font-size:12.5px">${FXD[k]||''}</span></div>`).join('')}</div>`:''}
     ${o.dur!=null?`<div class="durl"><span>耐久${qm('耐久')} ${o.dur}/${o.dm}</span><b class="dur big"><i style="width:${Math.round(100*o.dur/o.dm)}%"></i></b></div>`:''}
-    <div style="color:var(--tx2);font-size:12px">價值 $${fmt(iVal(o))}</div></div>`+'<!--TRK-->'+compareHTML(o);
+    <div style="color:var(--tx2);font-size:12px">價值 $${fmt(iVal(o))}</div></div>`+'<!--TRK-->'+(!on&&sexOK(o)?powPrevHTML(powPrev(()=>{ S.eq[s]=o.id; if(S.eqOff) delete S.eqOff[s]; if(s==='w'||s==='a') S.gear[s]=o.b; })):'')+compareHTML(o);
   const btns=[];
   if(!on&&!sexOK(o)) btns.push({t:`${ITEMS[o.b].sx==='f'?'女':'男'}裝，你著唔到`,s:'可以交易畀朋友、存入字頭倉庫或者賣',c:'ghost',dis:true,f:()=>{}});
   else if(!on) btns.push({t:'換上',c:'gold',f:()=>{ equip(o); SFX.card(); save(); closeOv(); openBag(); }});
@@ -3841,9 +3975,9 @@ function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; s
     const [sk,sn]=enhNeed(e), lack=stoneN(sk)<sn;
     enB={t:`強化 +${e+1}`,s:why||(lack?`要 ${ITEMS[sk].n} ×${sn}（你有 ${stoneN(sk)}）`:`${ITEMS[sk].n} ×${sn} ＋ $${fmt(c)} · ${enhRisk(e)}`),c:e>=3?'red':'',dis:S.cash<c||worn||lack,f:()=>{ if(S.cash<c||lack||(o.dur!=null&&o.dur<o.dm)) return;
       if(e>=3&&!o._ok){ const b2=[{t:`照搏`,s:`$${fmt(c)}`,c:'red',f:()=>{ o._ok=1; runEnh(o,false); }},
-          ...(pf&&stoneN('pf')>0?[{t:`用防爆符 ×1（你有 ${stoneN('pf')} 張）`,s:`保證唔會爆（失手照跌級）· $${fmt(c)}`,c:'jade',dis:S.cash<c,f:()=>runEnh(o,'item')}]:[]),
-          ...(pf&&stoneN('pf')<1?[{t:`去黑市買防爆符 · $${fmt(PFP)} 一張`,s:buyLeft('pf')?`保證唔會爆（失手照跌級）· 今日仲買得 ${buyLeft('pf')} 張`:'今日買晒，聽日再買',c:'jade',dis:!buyLeft('pf'),f:()=>toolCard('pf',()=>itemCard(o.id))}]:[]),{t:'唔搏住',c:'ghost',f:()=>itemCard(o.id)}];
-        openOv(`<h2 style="font-size:19px">⚠️ 會爆㗎</h2><div class="note"><b>${esc(iName(o))}</b> 強化到 +${e+1}，越高級越難成功。<br>${e>3?`失手會跌返 +${e-1}`:'失手唔會跌級'}；仲有機會<b>件裝備爆咗，永久冇咗</b>。手工錢唔退。<br>用<b>防爆符</b>：保證唔會爆，但失手照樣跌一級。</div>`+cardBtns(b2)); bindCard(b2); return; }
+          ...(pf&&stoneN('pf')>0?[{t:`用防爆符 ×1（你有 ${stoneN('pf')} 張）`,s:`保證唔會爆 · ${enhFail(e)} · $${fmt(c)}`,c:'jade',dis:S.cash<c,f:()=>runEnh(o,'item')}]:[]),
+          ...(pf&&stoneN('pf')<1?[{t:`去黑市買防爆符 · $${fmt(PFP)} 一張`,s:buyLeft('pf')?`保證唔會爆 · ${enhFail(e)} · 今日仲買得 ${buyLeft('pf')} 張`:'今日買晒，聽日再買',c:'jade',dis:!buyLeft('pf'),f:()=>toolCard('pf',()=>itemCard(o.id))}]:[]),{t:'唔搏住',c:'ghost',f:()=>itemCard(o.id)}];
+        openOv(`<h2 style="font-size:19px">⚠️ 會爆㗎</h2><div class="note"><b>${esc(iName(o))}</b> 強化到 +${e+1}，越高級越難成功。<br>${enhFail(e)}；冇防爆符仲有機會<b>件裝備爆咗，永久冇咗</b>。手工錢唔退。<br>用<b>防爆符</b>：保證唔會爆；跌級照計（+3、+6 保底），即係${enhFail(e)}。</div>`+cardBtns(b2)); bindCard(b2); return; }
       runEnh(o,false); }};
   }
   { const fb=fixBtn([o],()=>itemCard(o.id)); if(fb) btns.splice(on?0:1,0,fb); }
@@ -3918,7 +4052,7 @@ function tatOne(k,slot){ const t=TATS[k], g=tatS(k), Q=QN[g.q], ec=tatEnhCost(k)
   if(where!==slot&&S.eq[slot==='t'?'t2':'t']!==k) btns.push({t:`紋喺${slot==='t'?'紋身一':'紋身二'}`,c:'gold',f:()=>{ S.eq[slot]=k; fxDirty(); SFX.level(); toast(`紋咗${t.n}`); save(); tatOne(k,slot); }});
   /* 2026-12-03 (用戶): 紋身同裝備一樣用強化石：+1–+3 強化石、+4–+6 高級強化石、+7–+9 彩虹石；+4 起失手跌一級（+7 至 +9 最低跌返 +6），紋身唔會爆 */
   const [tk,tn]=enhNeed(g.e), tlack=stoneN(tk)<tn;
-  if(g.e<ENHMAX) btns.push({t:`強化 +${g.e+1}`,s:`$${fmt(ec)} ＋ ${ITEMS[tk].n} ×${tn}（你有 ${stoneN(tk)}）${g.e>=3?' · 失手跌一級':''}`,c:'',dis:S.cash<ec||tlack,f:()=>{ if(S.cash<ec||stoneN(tk)<tn) return; S.cash-=ec; S.bag[tk]-=tn; cnt('enh');
+  if(g.e<ENHMAX) btns.push({t:`強化 +${g.e+1}`,s:`$${fmt(ec)} ＋ ${ITEMS[tk].n} ×${tn}（你有 ${stoneN(tk)}）${g.e>=3?` · ${enhFail(g.e)}，紋身唔會爆`:''}`,c:'',dis:S.cash<ec||tlack,f:()=>{ if(S.cash<ec||stoneN(tk)<tn) return; S.cash-=ec; S.bag[tk]-=tn; cnt('enh');
     const e0=g.e; if(Math.random()<ENHP[e0]){ g.e++; SFX.level(); toast(`${t.n} 強化成功 +${g.e}`); if(g.e>=7) log(`紋身${t.n}強化到 +${g.e}`); } else { if(e0>=4&&e0!==6) g.e--; SFX.lose(); toast(e0>=4&&e0!==6?`失手，跌返 +${g.e}`:'強化失手'); } fxDirty(); dirtyPlayer(); save(); tatOne(k,slot); }});
   const un=g.q+1; /* 升品：精良 1、稀有 2、史詩 3、傳說 4 粒高級強化石 */
   if(g.q<4) btns.push({t:`升品到${QN[g.q+1].n}`,s:g.e<5?'要強化到 +5 先升得':`$${fmt(uc)} ＋ 高級強化石 ×${un}（你有 ${stoneN('st2')}）`,c:'jade',dis:g.e<5||S.cash<uc||stoneN('st2')<un,f:()=>{ if(g.e<5||S.cash<uc||stoneN('st2')<un) return; S.cash-=uc; S.bag.st2-=un; g.q++; SFX.win(); toast(`${t.n} 升到${QN[g.q].n}！`); log(`紋身${t.n}升到${QN[g.q].n}`); if(g.q>=3) shoutLoot({q:g.q,b:k,tat:t.n},'紋身'); fxDirty(); dirtyPlayer(); save(); tatOne(k,slot); }});
@@ -3934,18 +4068,18 @@ function carCard(pick){ carMig(); const cur=curCar(); const sel=(pick&&S.cars.fi
     <div class="tsec">你嘅車房（${S.cars.length}/${CARCAP}）</div><div class="inv">${S.cars.map(o=>tileHTML(o,{attr:`data-carp="${o.id}"`,on:o.id===cur.id,noCmp:1})).join('')}</div>
     <div class="note" style="font-size:12px;color:var(--tx2)">載具同武器一樣有品質、極品、神品、強化。黑市只賣滑板、單車、電單車（普通）；私家車、跑車、直升機同精良以上要開箱，或者喺車房做大茶飯「搬車」。</div>`;
   const btns=[];
-  if(!on) btns.push({t:`換上${esc(iName(sel))}`,s:sel.b==='r7'&&S.lv<10?'Lv10 起先用得':'',c:'gold',dis:sel.b==='r7'&&S.lv<10,f:()=>{ if(sel.b==='r7'&&S.lv<10) return; wearCar(sel); SFX.card&&SFX.card(); save(); carCard(sel.id); }});
+  if(!on) btns.push({t:`換上${esc(iName(sel))}`,s:sel.b==='r7'&&S.lv<10?'Lv10 起先用得':powPrevS(powPrev(()=>{ S.eq.r=sel.id; S.gear.r=sel.b; })),c:'gold',dis:sel.b==='r7'&&S.lv<10,f:()=>{ if(sel.b==='r7'&&S.lv<10) return; wearCar(sel); SFX.card&&SFX.card(); save(); carCard(sel.id); }});
   /* §68 取消套用外觀 */
   if(it.ra&&(sel.e||0)<GEMAX){ const e=sel.e||0, c=Math.round(Math.max(300,it.p*.4)*(1+.5*sel.q)*Math.pow(1.6,Math.min(e,6))*hq6d()), [sk,sn]=enhNeed(e), lack=stoneN(sk)<sn;
     /* 2026-12-03: 載具都用強化石（以前漏咗淨係俾錢）；+4 起失手跌一級（+7 至 +9 最低跌返 +6），載具唔會爆 */
-    btns.push({t:`強化 +${e+1}`,s:`$${fmt(c)} ＋ ${ITEMS[sk].n} ×${sn}（你有 ${stoneN(sk)}）`,c:on?'':'alt',dis:S.cash<c||lack,f:()=>{ if(S.cash<c||stoneN(sk)<sn) return; S.cash-=c; S.bag[sk]-=sn; cnt('enh');
+    btns.push({t:`強化 +${e+1}`,s:`$${fmt(c)} ＋ ${ITEMS[sk].n} ×${sn}（你有 ${stoneN(sk)}）${e>=3?` · ${enhFail(e)}，載具唔會爆`:''}`,c:on?'':'alt',dis:S.cash<c||lack,f:()=>{ if(S.cash<c||stoneN(sk)<sn) return; S.cash-=c; S.bag[sk]-=sn; cnt('enh');
       if(Math.random()<ENHP[e]){ sel.e=e+1; SFX.level(); toast(`強化成功！+${e+1}`); if(sel.e>=7) log(`${iName(sel)} 強化成功`); } else { if(e>=4&&e!==6) sel.e=e-1; SFX.lose(); toast(e>=4&&e!==6?`失手，跌返 +${e-1}`:'強化失手'); } fxDirty(); dirtyPlayer(); save(); carCard(sel.id); }}); }
   if(!on&&sel.b!=='r0'){ const v=Math.round(iVal(sel)*.3); btns.push({t:`賣咗佢 · $${fmt(v)}`,c:'ghost',f:()=>{ rsn('sellCar'); S.cars=S.cars.filter(x=>x!==sel); S.cash+=v; log(`賣咗載具 ${iName(sel)}：$${fmt(v)}`,{c:'buy'}); SFX.coin(); save(); carCard(); }}); }
   btns.push({t:'返去',c:'ghost',f:()=>{ closeOv(); openBag(); }}); openOv(h+cardBtns(btns)); bindCard(btns);
   ov.querySelector('.ovx').onclick=()=>{ closeOv(); };
   ov.querySelectorAll('[data-carp]').forEach(el=>el.onclick=()=>carCard(el.dataset.carp)); }
-function matCard(k){ const it=ITEMS[k], b2=[...(k==='st1'?[{t:`黑市買 $${fmt(it.p)}`,s:`今日仲可以買 ${buyLeft(k)} 粒`,c:'gold',dis:!buyLeft(k)||S.cash<it.p,f:()=>shopCard(k)}]:k==='st2'?[{t:`黑市買 $${fmt(ST2P)}`,s:`今日仲可以買 ${buyLeft(k)} 粒`,c:'gold',dis:!buyLeft(k)||S.cash<ST2P,f:()=>toolCard('st2',()=>matCard('st2'))}]:k==='pf'?[{t:`黑市買 $${fmt(PFP)}`,s:`今日仲可以買 ${buyLeft(k)} 張`,c:'gold',dis:!buyLeft(k)||S.cash<PFP,f:()=>toolCard('pf',()=>matCard('pf'))}]:[]),{t:'去分解頁合成',c:'jade',f:()=>{ closeOv(); openBag('salv'); }},{t:'返去',c:'ghost',f:closeOv}];
-  openOv(cardHead(artURL(k),k==='pf'?'#d33b3b':k==='st3'?'#ffd23f':k==='st2'?'#c77dff':'#3b93f0',it.n,`材料 · 你有 ${stoneN(k)} 粒`)+`<div class="note">${k==='pf'?'強化 +4 至 +9 用：用咗一定唔會爆，但失手照樣跌級。黑市每日買到 3 張（$5,000），簽到箱都有機會抽到。':k==='st1'?'強化 +1 至 +3 用，每次 1 粒。分解裝備得到強化粉，30 粉合 1 粒；黑市每日買到 10 粒；每日任務做晒送 3 粒；做嘢、打交都有機會執到。':k==='st2'?'強化 +4 至 +6 用，每次 1 粒。分解史詩、傳說得到強化精華嚟合；每週任務做晒送 2 粒；懸紅、大茶飯、銀箱金箱都有機會。黑市每日買到 5 粒（$5,000）。':'強化 +7 至 +9 用，每次 1 粒，成功機會好低。好難攞：全港通緝前列、懸紅第 1 名或者尾刀有機會，金箱好細機會，分解極品傳說有 1 粒。'}</div>`+cardBtns(b2)); bindCard(b2); }
+function matCard(k){ if(k==='st3') return eventHall(true); const it=ITEMS[k], b2=[...(k==='st1'?[{t:`黑市買 $${fmt(it.p)}`,s:`今日仲可以買 ${buyLeft(k)} 粒`,c:'gold',dis:!buyLeft(k)||S.cash<it.p,f:()=>shopCard(k)}]:k==='st2'?[{t:`黑市買 $${fmt(ST2P)}`,s:`今日仲可以買 ${buyLeft(k)} 粒`,c:'gold',dis:!buyLeft(k)||S.cash<ST2P,f:()=>toolCard('st2',()=>matCard('st2'))}]:k==='pf'?[{t:`黑市買 $${fmt(PFP)}`,s:`今日仲可以買 ${buyLeft(k)} 張`,c:'gold',dis:!buyLeft(k)||S.cash<PFP,f:()=>toolCard('pf',()=>matCard('pf'))}]:[]),{t:'去分解頁合成',c:'jade',f:()=>{ closeOv(); openBag('salv'); }},{t:'返去',c:'ghost',f:closeOv}];
+  openOv(cardHead(artURL(k),k==='pf'?'#d33b3b':k==='st3'?'#ffd23f':k==='st2'?'#c77dff':'#3b93f0',it.n,`材料 · 你有 ${stoneN(k)} 粒`)+`<div class="note">${k==='pf'?PFTXT+'黑市每日買到 3 張（$5,000），簽到箱都有機會抽到。':k==='st1'?'強化 +1 至 +3 用，每次 1 粒。分解裝備得到強化粉，30 粉合 1 粒；黑市每日買到 10 粒；每日任務做晒送 3 粒；做嘢、打交都有機會執到。':k==='st2'?'強化 +4 至 +6 用，每次 1 粒。分解史詩、傳說得到強化精華嚟合；每週任務做晒送 2 粒；懸紅、大茶飯、銀箱金箱都有機會。黑市每日買到 5 粒（$5,000）。':'強化 +7 至 +9 用，每次 1 粒，成功機會好低。好難攞：全港通緝前列、懸紅第 1 名或者尾刀有機會，金箱好細機會，分解極品傳說有 1 粒。'}</div>`+cardBtns(b2)); bindCard(b2); }
 /* ===== 商店 (2026-12-01): own gold 「舖」 button on the map. 黑市 = game money, 金條商店 = after launch.
    黑市 pages: 道具 (強化石, 防爆符, 加成卡, 車飛, 機票, 背包格, 解綁) / 補給 / 裝備 (普通 only) / 載具 ===== */
 let shopTab='bm', shopSub='tool';
@@ -3964,7 +4098,7 @@ function openShop(tab,sub){ if(tab) shopTab=tab; shopTab='bm'; /* 2026-12-01 use
     if(shopSub==='tool'){
       const T=(id,img,n,d,p,tag,cls)=>`<button class="shgi ${cls||''}" data-tool="${id}">${tag?`<span class="tag">${tag}</span>`:''}${img}<b>${n}</b><small>${d}</small><span class="p">${p}</span></button>`;
       const lim=k=>buyLeft(k)===0?'今日買晒':`今日剩 ${buyLeft(k)}／${DLIM[k]}`, im=k=>`<img src="${artURL(k)}" alt="">`, em=e=>`<span class="em">${e}</span>`;
-      body+=`<div class="shsec">強化</div><div class="shgr">${T('st1',im('st1'),'強化石',`+1 至 +3 · 你有 ${stoneN('st1')}`,'$'+fmt(itemPrice('st1')),lim('st1'))}${T('st2',im('st2'),'高級強化石',`+4 至 +6 · 你有 ${stoneN('st2')}`,'$'+fmt(ST2P),lim('st2'))}${T('pf',im('pf'),'防爆符',`+4 至 +6 唔爆 · 你有 ${stoneN('pf')}`,'$'+fmt(PFP),lim('pf'))}</div>
+      body+=`<div class="shsec">強化</div><div class="shgr">${T('st1',im('st1'),'強化石',`+1 至 +3 · 你有 ${stoneN('st1')}`,'$'+fmt(itemPrice('st1')),lim('st1'))}${T('st2',im('st2'),'高級強化石',`+4 至 +6 · 你有 ${stoneN('st2')}`,'$'+fmt(ST2P),lim('st2'))}${T('pf',im('pf'),'防爆符',`+4 至 +9 唔爆 · 你有 ${stoneN('pf')}`,'$'+fmt(PFP),lim('pf'))}</div>
         <div class="shsec">加成卡（買咗即刻開始，1 個鐘）</div><div class="shgr">${Object.entries(BST).map(([k,b])=>T(k,em(b.em),b.n,bstOn(b.k)?`生效中 · 仲有 ${Math.ceil(bstLeft(b.k)/60000)} 分鐘`:'1 個鐘','$'+fmt(b.p),lim(k),bstOn(b.k)?'on':'')).join('')}</div>
         <div class="shsec">搭車同出行</div><div class="shgr">${T('tk1',im('tk1'),'港鐵渡輪飛',`一程 · 你有 ${S.bag.tk1||0}`,'$'+fmt(itemPrice('tk1')),lim('tk1'))}${T('tk2',im('tk2'),'的士飛',`去門口 · 你有 ${S.bag.tk2||0}`,'$'+fmt(itemPrice('tk2')),lim('tk2'))}${T('tix',em('✈️'),'機票',`1 日 · 你有 ${S.tix||0}`,'$'+fmt(ticketPrice()),'')}</div>
         <div class="shsec">背包</div><div class="shgr">${T('slot',em('🎒'),'背包格',`${invCap()}/${BAGMAX} 格`,invCap()>=BAGMAX?'開晒':'$'+fmt(slotPrice((S.bagX||0)+1))+' 起','')}${T('unb',em('🔓'),'解綁','史詩、傳說','價值兩成','')}</div>`;
@@ -3993,7 +4127,7 @@ function toolCard(id,back){ const bk=back||(()=>{ closeOv(); openShop('bm','tool
     ov.querySelectorAll('[data-ub]').forEach(el=>el.onclick=()=>itemCard(el.dataset.ub)); return; }
   const b=BST[id], pr=id==='pf'?PFP:id==='st2'?ST2P:id==='tix'?ticketPrice():b.p, lim=buyLeft(id);
   const nm=id==='st2'?'高級強化石':id==='pf'?'防爆符':id==='tix'?'1 日機票':`加成卡 · ${b.n}`;
-  const desc=id==='st2'?`強化 +4 至 +6 用，每次 1 粒。你有 ${stoneN('st2')} 粒。分解史詩、傳說、每週任務、懸紅都攞到。`:id==='pf'?`強化 +4 至 +6 用：用咗一定唔會爆，但失手照樣跌一級。你有 ${stoneN('pf')} 張。`
+  const desc=id==='st2'?`強化 +4 至 +6 用，每次 1 粒。你有 ${stoneN('st2')} 粒。分解史詩、傳說、每週任務、懸紅都攞到。`:id==='pf'?`${PFTXT}你有 ${stoneN('pf')} 張。`
     :id==='tix'?`喺香港以外先用得：飛嚟香港玩 1 日。你有 ${S.tix||0} 張。都可以喺朋友頁送畀喺外地嘅朋友。`
     :`${b.d}。買咗即刻開始計，唔可以儲起。${b.k==='inc'?'只計呢個鐘入面賺到嘅，之前儲落未收嘅唔會加倍。':''}${bstOn(b.k)?`<br><b style="color:#3ccf91">而家生效緊，仲有 ${Math.ceil(bstLeft(b.k)/60000)} 分鐘</b>；再買會接住加長 1 個鐘。`:''}`;
   const btns=[{t:lim===0?'今日買晒，聽日再買':`買 $${fmt(pr)}`,s:lim!=null&&lim>0?`今日仲可以買 ${lim} ${id==='pf'?'張':id==='st2'?'粒':'次'}`:'',c:'gold',dis:S.cash<pr||lim===0,f:()=>{
@@ -5027,17 +5161,35 @@ function carWhy(o){ if(!o||!ITEMS[o.b]||ITEMS[o.b].s!=='r') return 'notcar'; if(
 const TRERR={car_lv:'Lv10 先可以換車',not_friends:'要係朋友或者同字頭先交易得',daily_me:'你今日已經交易咗 10 次，聽日再嚟',daily_them:'佢今日已經交易夠 10 次',too_many_open:'你同時開咗太多單交易，完成或者取消啲先',gone:'呢單交易已經冇咗',cash:'身上錢唔夠',banned:'你畀人禁咗言，唔可以交易',no_save:'存檔未上到雲端，等一陣再試',not_in_bag:'有件裝備已經唔喺背包',worn:'著緊嘅裝備唔交易得',bound:'綁定咗嘅裝備要先解綁',odd_item:'有件裝備有問題',too_many:'每次最多 6 件',cash_cap:'超過今日轉錢上限',empty:'兩邊都未放嘢'};
 const trErr=e=>{ const m=String(e&&e.message||e), k=Object.keys(TRERR).find(k=>m.includes(k)); return k?TRERR[k]:'連唔到伺服器，遲啲再試'; };
 async function syncNow(){ for(let i=0;i<25&&syncBusy;i++) await sleep(200); await cloudSave(true); }
-let TW=null;
-async function openTrade(uid){ const T=TRD(); if(!T) return; const p=PL[uid];
-  try{ openOv('<h2>交易</h2><div class="note">開緊…</div>'); const id=await T.open(uid); TW={id,other:uid,nm:(p&&p.nm)||'朋友',busy:false}; await tradeRefresh(); tradePoll(); }
-  catch(e){ toast(trErr(e)); closeOv(); } }
+let TW=null, TRX=null;
+/* 12/18 交易（玩家委託）：由「開緊…」起已經可以收起或退出；收起照玩，對方有更新只出提示同頂部膠囊，唔會蓋住其他畫面。
+   網絡：每個步驟最多等 12 秒；結果不明唔會重送，會先向伺服器查返狀態（伺服器嗰邊會唔會重複成交，離線版驗唔到）。 */
+const TRNET=12000;
+function netTry(p,ms){ return Promise.race([Promise.resolve(p).then(v=>({ok:1,v}),e=>({err:e})),sleep(ms||TRNET).then(()=>({timeout:1}))]); }
+function trPill(msg){ let el=$('trPill'); if(!TW&&!TRX){ if(el) el.remove(); return; } if(!el){ el=document.createElement('button'); el.id='trPill'; el.className='trpill'; document.body.appendChild(el); }
+  if(!TW&&TRX){ el.innerHTML=`🤝 同 ${esc(TRX.nm)} 嘅交易已取消 · <b>重開</b>`; el.onclick=()=>{ const u=TRX.other; TRX=null; trPill(); openTrade(u); }; return; }
+  el.innerHTML=`🤝 交易中：${esc(TW.nm)}${TW.opening?' · 開緊…':''}${msg?` · <b>${esc(msg)}</b>`:''}`; el.onclick=()=>trShow(); }
+function trShow(){ const w=TW; if(!w) return; w.min=false; trPill(); if(w.opening||!w.row) trOpenUI(w); else { w.sig=''; renderTrade(); } }
+function trOpenUI(w,msg){ if(w.min) return; openOv(`<div id="trOpen"><h2>交易</h2><div class="note">${msg||`同 ${esc(w.nm)} 開緊交易…`}</div><div class="row2"><button class="btn ghost" id="trMin">收起，照玩</button><button class="btn ghost" id="trQuit">退出</button></div></div>`); $('trMin').onclick=trMin; $('trQuit').onclick=trQuit; }
+function trMin(){ if(!TW) return; TW.min=true; if($('trWin')||$('trOpen')) closeOv(); trPill(); toast('交易收起咗，撳頂部「🤝 交易中」返去'); }
+function trGone(w,msg){ TW=null; TRX={other:w.other,nm:w.nm,t:now()}; trPill(); setTimeout(()=>{ if(TRX&&now()-TRX.t>=59000){ TRX=null; trPill(); } },60000); if(msg) toast(msg); }
+async function trQuit(){ const w=TW; if(!w) return; w.quit=1; if($('trWin')||$('trOpen')) closeOv(); trGone(w,'退出咗交易'); if(w.id){ const r=await netTry(TRD().cancel(w.id)); if(!r.ok) toast('網絡慢：取消未確認，佢嗰邊未必即刻見到'); } }
+async function trFindOpen(uid){ const T=TRD(); for(let i=0;i<3;i++){ const r=await netTry(T.mine()); if(r.ok){ const row=(r.v||[]).find(x=>x.st==='open'&&(x.a===uid||x.b===uid)); return row?{ok:1,v:row.id}:{ok:0}; } await sleep(1500); } return {timeout:1}; }
+async function openTrade(uid){ const T=TRD(); if(!T) return; if(TW){ if(TW.other!==uid) toast(`你同 ${TW.nm} 嘅交易未完，先完咗佢`); trShow(); return; }
+  const p=PL[uid], w=TW={id:null,other:uid,nm:(p&&p.nm)||'朋友',busy:false,opening:true}; TRX=null; trPill(); trOpenUI(w);
+  let r=await netTry(T.open(uid));
+  if(r.timeout){ if(TW===w) trOpenUI(w,'網絡慢，查緊交易有冇開到（唔會重開多張）…'); r=await trFindOpen(uid); }
+  if(TW!==w){ if(r&&r.ok&&r.v) try{ await T.cancel(r.v); }catch(e){} return; } /* 退出咗之後先開到：即刻取消 */
+  if(!r||!r.ok||!r.v){ TW=null; trPill(); if($('trOpen')) closeOv(); toast(r&&r.err?trErr(r.err):'開唔到交易，網絡唔穩，可以再試'); return; }
+  w.id=r.v; w.opening=false; trPill(); await tradeRefresh().catch(()=>{}); tradePoll(); }
 /* keep watching the trade even if another card covers the window, so a finished deal is applied straight away */
 async function tradePoll(){ const w=TW, t0=now(); while(TW===w&&now()-t0<31*60000){ await sleep(2000); if(TW!==w) break; try{ await tradeRefresh(); }catch(e){} } }
 async function tradeRefresh(){ const w=TW; if(!w) return; const r=await TRD().get(w.id); if(TW!==w) return; w.row=r;
-  if(!r||r.st==='cancel'){ TW=null; toast('交易取消咗'); closeOv(); return; }
-  if(r.st==='done'){ TW=null; applyTrade(r,!!$('trWin')||ov.hidden); return; }
+  if(!r||r.st==='cancel'){ const op=$('trWin'); trGone(w,w.cancelling?'取消咗交易（頂部可以重開）':`同 ${w.nm} 嘅交易已經取消（頂部可以重開）`); if(op) closeOv(); return; } /* v185.3：唔知邊個取消就唔講係對方 */
+  if(r.st==='done'){ TW=null; trPill(); const sh=!!$('trWin')||(ov.hidden&&sheet.hidden&&!brawling); if(!sh) toast(`🤝 同 ${w.nm} 嘅交易完成咗`); applyTrade(r,sh); return; }
   /* redraw only when something changed (it used to redraw every 2 s and flicker) */
   const sig=JSON.stringify([r.st,(r.ia||[]).map(o=>o.id),(r.ib||[]).map(o=>o.id),r.ca,r.cb,r.oka,r.okb]);
+  if(w.min){ if(w.sig&&sig!==w.sig){ toast(`🤝 ${w.nm} 更新咗交易`); trPill('有更新'); } w.sig=sig; return; }
   if(!w.busy&&($('trWin')||!w.shown)&&(sig!==w.sig||!$('trWin'))){ w.sig=sig; w.shown=true; renderTrade(); } }
 function trSide(r){ const a=r.a===MYID; return {mine:a?r.ia:r.ib, theirs:a?r.ib:r.ia, mc:a?r.ca:r.cb, tc:a?r.cb:r.ca, mok:a?r.oka:r.okb, tok:a?r.okb:r.oka, other:a?r.b:r.a}; }
 /* laid out like the warehouse: what they give, what you give, then your bag — tap a piece in your bag to put it up, tap
@@ -5061,9 +5213,9 @@ function renderTrade(){ const w=TW, r=w&&w.row; if(!r) return; const d=trSide(r)
     <div class="say" style="margin-top:6px"><input id="trCash" type="number" inputmode="numeric" min="0" step="100" value="${d.mc||''}" placeholder="再加錢（今日最多 $${fmt(maxC)}）" aria-label="加錢"><button class="mini gold" id="trCashGo">放錢</button></div>
     <div class="chips" style="margin-top:12px"><b style="color:#fff">你嘅背包</b><span class="cap">撳件嘢睇詳細，再決定放唔放</span></div>${(o=>o?trDetail(o,'mine')+`<button class="btn ${mine.has(o.id)?'ghost':'gold'}" id="trPut" style="margin:6px 0">${mine.has(o.id)?'拎返呢件':'放上去畀佢'}</button>`:'')(bag.find(o=>o.id===w.det))}${bagHTML}
     ${w.warn?`<div class="note" style="background:#2a2112;border:1px solid #806A46;color:#FFD36A">${w.warn}</div>`:''}<div class="note" style="font-size:12px" id="trMsg">兩邊都撳「確認」先成交；任何一邊改咗嘢，要重新確認。史詩、傳說著過要先解綁。錢收 5% 手續費。每日最多 10 次。</div>
-    <div class="row2"><button class="btn ghost" id="trX">取消交易</button><button class="btn gold" id="trOk" ${d.mok||(!d.mine.length&&!d.theirs.length&&!d.mc&&!d.tc)?'disabled':''}>${d.mok?'等緊佢確認…':'確認交易'}</button></div></div>`);
+    <button class="btn ghost" id="trMinB" style="margin-bottom:6px">收起，照玩</button><div class="row2"><button class="btn ghost" id="trX">取消交易</button><button class="btn gold" id="trOk" ${d.mok||(!d.mine.length&&!d.theirs.length&&!d.mc&&!d.tc)?'disabled':''}>${d.mok?'等緊佢確認…':'確認交易'}</button></div></div>`);
   const offer=async(ids,cash)=>{ if(w.busy) return; w.busy=true; if($('trMsg')) $('trMsg').textContent='上緊…';
-    try{ await syncNow(); await TRD().set(w.id,ids,Math.max(0,Math.min(maxC,Math.round(cash||0)))); }catch(e){ toast(trErr(e)); }
+    try{ await syncNow(); const rr=await netTry(TRD().set(w.id,ids,Math.max(0,Math.min(maxC,Math.round(cash||0))))); if(rr.timeout) toast('網絡慢：放貨結果未知，唔會重送，查緊狀態'); else if(rr.err) toast(trErr(rr.err)); }catch(e){ toast(trErr(e)); }
     w.busy=false; w.sig=''; await tradeRefresh().catch(()=>{}); };
   ov.querySelectorAll('[data-tb]').forEach(el=>el.onclick=()=>{ const o=inst(el.dataset.tb); if(!o) return; w.det=w.det===o.id?null:o.id; renderTrade(); });
   ov.querySelectorAll('[data-tt]').forEach(el=>el.onclick=()=>{ w.det=w.det===el.dataset.tt?null:el.dataset.tt; renderTrade(); });
@@ -5073,8 +5225,11 @@ function renderTrade(){ const w=TW, r=w&&w.row; if(!r) return; const d=trSide(r)
     const ids=[...mine]; w.det=null; if(mine.has(o.id)) offer(ids.filter(x=>x!==o.id),d.mc); else if(ids.length>=6) toast('每次最多 6 件'); else offer(ids.concat(o.id),d.mc); };
   ov.querySelectorAll('[data-tm]').forEach(el=>el.onclick=()=>offer([...mine].filter(x=>x!==el.dataset.tm),d.mc));
   $('trCashGo').onclick=()=>offer([...mine],+$('trCash').value||0);
-  $('trX').onclick=async()=>{ try{ await TRD().cancel(w.id); }catch(e){} TW=null; closeOv(); toast('取消咗交易'); };
-  $('trOk').onclick=async()=>{ if(w.busy) return; w.busy=true; $('trOk').disabled=true; try{ const res=await TRD().ok(w.id); if(String(res).startsWith('changed')) toast('有嘢變咗，要兩邊重新確認'); }catch(e){ toast(trErr(e)); } w.busy=false; w.sig=''; await tradeRefresh().catch(()=>{}); }; }
+  $('trMinB').onclick=trMin;
+  $('trX').onclick=async()=>{ if(w.busy) return; w.busy=true; w.cancelling=true; $('trX').disabled=true; $('trX').textContent='取消緊…'; const r=await netTry(TRD().cancel(w.id)); let st=r.ok?'cancel':null;
+    if(!r.ok){ const g=await netTry(TRD().get(w.id)); st=g.ok?(g.v?g.v.st:'cancel'):null; } w.busy=false; if(TW!==w) return;
+    if(st==='cancel'){ closeOv(); trGone(w,'取消咗交易（頂部可以重開）'); } else if(st==='done'){ w.sig=''; await tradeRefresh().catch(()=>{}); } else { w.cancelling=false; toast('網絡慢：取消未確認，可以再撳（唔會重複）'); w.sig=''; renderTrade(); } };
+  $('trOk').onclick=async()=>{ if(w.busy) return; w.busy=true; $('trOk').disabled=true; { const rr=await netTry(TRD().ok(w.id)); if(rr.timeout) toast('網絡慢：確認結果未知，唔會重送，查緊狀態'); else if(rr.err) toast(trErr(rr.err)); else if(String(rr.v).startsWith('changed')) toast('有嘢變咗，要兩邊重新確認'); } w.busy=false; w.sig=''; await tradeRefresh().catch(()=>{}); }; }
 function tradePick(){ const w=TW; if(!w) return; w.picking=true; const d=trSide(w.row); const sel=new Set(d.mine.map(o=>o.id).filter(id=>inst(id))); let cash=d.mc||0;
   const left=Math.max(0,txCap()-txToday()), maxC=Math.max(0,Math.min(Math.floor(S.cash),left));
   const render=()=>{ const list=S.inv.filter(tradable), bound=S.inv.filter(o=>o.eqd&&!Object.values(S.eq).includes(o.id)).length;
@@ -5177,7 +5332,7 @@ $('mtrBtn').onclick=ready(()=>{ if(WEB&&GPS.out&&!(S.trip)) openFly(); else open
 document.querySelectorAll('[data-art]').forEach(im=>{ im.src=artSrc(im.dataset.art); });
 $('findBtn').onclick=ready(openFind);
 $('shopBtn').onclick=ready(()=>openShop());
-$('tripPill').onclick=ready(()=>{ if(S.trip&&S.trip.fly) openFly(); else endTrip('提早返咗去自己位置'); });
+$('tripPill').onclick=ready(()=>{ if(S.trip&&S.trip.fly) openFly(); else tripBackAsk(); });
 /* 12/8 老細：出院唔一定要去跌打館（有啲人附近冇）。喺度叫醫生上門，同保釋一樣價；去跌打館照舊平好多 */
 const docFee=()=>bailFee();
 $('hospPill').onclick=ready(()=>{ if(jailed()){ payBail(); hud(); return; } if(!(S.hosp>now())) return; const v=V.filter(v=>v.ty.heal).sort((a,b)=>dist(a,P)-dist(b,P))[0], d=v?Math.round(dist(v,P)):0, f=docFee();
@@ -5434,7 +5589,7 @@ const GLOSS={
   私竇:'你自己嘅竇口，最高 10 級。每級加精力上限、體力上限、收入同私竇倉庫格數；2、4、6、8、10 級仲會解鎖夾萬、私家醫生、兵器房、小弟房、金漆招牌。裝修要時間，越高級越耐。私竇倉庫喺背包 →「私竇」。',
   職位:'入咗字頭先有：坐館（開字頭嗰個，話事人）；白紙扇、紅棍、草鞋由坐館封，其他人係四九仔。職位係份工：白紙扇、草鞋 7 日內有上線，成個字頭先有加成。坐館會睇兄弟表現決定封邊個。散仔冇職位。',
   入院:'血打到冇就要入院（10 分鐘，同坐監一樣），等夠鐘或者去涼茶舖睇跌打先出得。畀人打低之後，你其他地盤有 15 分鐘保護，人哋打唔到你；但你自己出手打人，保護即刻冇咗。',
-  防爆符:'強化 +7 或以上（本來會爆嘅級數）先用得：俾多啲錢，保證唔會爆，但失手照樣跌一級。神品本身唔會爆。',
+  防爆符:'強化 +4 至 +9（+4 起本來有機會爆）先用得：保證唔會爆。失手照計跌級——衝 +4、+7 失手保住 +3、+6，其他級跌一級。神品都一樣會爆，一樣用得。',
   裝修:'做龍頭嘅地方先有：一次過俾錢，收數每級 +30%，最多 3 級。失咗龍頭，裝修就冇。',
   睇場:'做龍頭嘅地方先有：每次請 24 個鐘，最多請定 3 日。期間電腦字頭搶唔到你分，真人打你防守 +30%。',
   保護:'畀人打低之後 15 分鐘，人哋打唔到你其他地盤。你自己出手打人（打人、打旗、搶龍頭都計），保護即刻冇咗。',
@@ -5481,10 +5636,10 @@ function showHelp(){
    ['gear','裝備',`
     <div class="note"><b>背包</b>：下面「背包」。撳件裝備會同你用緊嗰件比較，▲ 即係好啲。</div>
     <div class="note"><b>商店</b>：地圖右邊金色「商店」掣 →「黑市」：道具（強化石、高級強化石、防爆符、加成卡、車飛、背包格）、補給（跌打酒、凍檸茶、菠蘿油）、普通裝備同載具。</div>
-    <div class="note"><b>一鍵分解、鎖住、批量開箱</b>：分解頁「⚡ 一鍵分解」揀品質一次拆晒（用緊、鎖住、極品、強化過、升過級唔會拆）；想留低嘅裝備撳入去揀「🔒 鎖住」，就唔會被賣或者拆。背包補給有兩個箱以上，撳「批量開箱」，揀開幾多個（會按背包同信箱空位建議），唔睇動畫，開完出清單。信箱暫存最多 50 件，滿咗之後普通、精良會自動賣。</div>
+    <div class="note"><b>一鍵分解、鎖住、批量開箱</b>：分解頁「⚡ 一鍵分解」揀品質一次拆晒（用緊、鎖住、極品、強化過、升過級唔會拆）；想留低嘅裝備撳入去揀「🔒 鎖住」，就唔會被賣或者拆。背包補給有兩個箱以上，撳「批量開箱」，揀開幾多個（建議數量＝背包仲有幾多格），唔睇動畫，開完出清單。信箱暫存最多 50 件，滿咗之後普通、精良會自動賣。</div>
     <div class="note"><b>分解</b>：背包 →「分解」，唔要嘅裝備拆做錢同強化粉（史詩、傳說仲有強化精華）。粉同精華儲夠，喺分解頁換強化石。好裝備靠跌，裝備本身唔可以合成。</div>
         <div class="note"><b>裝備等級</b>：武器、衫、頭、褲、鞋每件都有自己嘅等級，由 Lv 0 開始，撳件裝備就升得。每級個底 +4%，一定成功，只收錢。最高升到：普通 10、精良 15、稀有 20、史詩 25、傳說 30，極品多 5 級；唔可以高過你自己嘅等級。神裝（神品、專屬款）最高 Lv 40，唔受你等級限制。頭幾級好平，越後越貴。同強化 +0 至 +9 分開計。</div>
-    <div class="note"><b>強化</b>：撳件裝備 →「強化」，+1 至 +9。<b>耐久要 100% 先強化得</b>，有損耗就先維修。每次用一粒石：+1 至 +3 用<b>強化石</b>，+4 至 +6 用<b>高級強化石</b>，+7 至 +9 用<b>🌈 彩虹石</b>（好難攞，成功機會好低）。+1 至 +3 失手冇損失；+4 至 +6 失手跌一級；+7 至 +9 失手都會跌一級，但最低跌返 +6。+4 起失手有機會<b>爆，永久冇咗</b>，用<b>防爆符</b>就唔會爆。紋身、載具都係用石，失手唔會爆。強化前張卡會寫成功之後加幾多。+3 起裝備框會發光（品質色），+6 轉紅色，+9 七彩。<br><b>石喺邊度攞</b>：強化石：分解、黑市、每日任務、做嘢打交有機會跌；高級強化石：分解史詩傳說、每週任務、懸紅、黑市（$5,000，每日 5 粒）；彩虹石：懸紅第 1 名、全港通緝、金箱（好少）。</div>
+    <div class="note"><b>強化</b>：撳件裝備 →「強化」，+1 至 +9。<b>耐久要 100% 先強化得</b>，有損耗就先維修。每次用一粒石：+1 至 +3 用<b>強化石</b>，+4 至 +6 用<b>高級強化石</b>，+7 至 +9 用<b>🌈 彩虹石</b>（好難攞，成功機會好低）。+1 至 +3 失手唔跌級；+4 起失手跌一級，但 <b>+3、+6 係保底</b>（衝 +4 失手保住 +3、衝 +7 失手保住 +6）。+4 起失手有機會<b>爆，永久冇咗</b>，用<b>防爆符</b>就唔會爆（跌級照計）。紋身、載具都係用石，失手唔會爆。強化前張卡會寫成功之後加幾多。+3 起裝備框會發光（品質色），+6 轉紅色，+9 七彩。<br><b>石喺邊度攞</b>：強化石：分解、黑市、每日任務、做嘢打交有機會跌；高級強化石：分解史詩傳說、每週任務、懸紅、黑市（$5,000，每日 5 粒）；彩虹石：懸紅第 1 名、全港通緝、金箱（好少）。</div>
     ${B2A()?`<div class="note"><b>開箱機率</b>：背包「補給」同跌箱彈窗都撳得「ⓘ 開箱機率」。${oddsHTML()}</div>`:''}
     <div class="note"><b>極品</b>：每件裝備嘅數值都喺品質範圍入面隨機。每件新裝備（搞事、搜查、大茶飯、打交、黑貨箱、懸紅、小弟帶返嚟，連黑市買嘅都計）都有大約 2% 機會係<b>極品</b>（金色「極」字），數值會超過高一級品質嘅最低值，例如極品稀有可以強過普通史詩。攞到會全港彈幕。</div>
     <div class="note"><b>維修</b>：每次用都會蝕耐久，用完能力減半。${B2A()?'喺邊度維修都係正價；私竇 6 級兵器房打八折。</div>':`喺車房、大押、金行整係正價，喺其他地方叫師傅上門要雙倍。<br>${gBtn(['gar','pawn','gold'])}</div>`}
@@ -5586,14 +5741,14 @@ Object.assign(window.__turf,{cloudSave:(f,t)=>cloudSave(f,t),codex:()=>{ const i
   const types={}; for(const [k,t] of Object.entries(TYPES)) types[k]={n:t.n,g:t.g,t:t.t,sp:t.sp||'',pk:t.pk||0,heal:t.heal||0,safe:t.safe||0,pawn:t.pawn||0};
   const cnt={}; for(const v of V) cnt[v.k]=(cnt[v.k]||0)+1;
   return {items,tats,types,cnt,QN,QR,TQM,FXN,FXD,FXR,SPECIAL,TASKS,ENHP,ENHB,CRAFTP,RANKS,QW:typeof QW!=='undefined'?QW:null}; },checkGrants,sharedBoxes,visibleBoxes,openBox,boxClaims,setPeers:a=>{ lobbyPeers=a; },shareDemo,openShare,rooms:()=>({cells:[...CROOMS.keys()],fr:[...FROOMS.keys()],my:MYFR&&MYFR.name,cell:myCell}),setRoomPeers:(n,peers)=>{ const r=CROOMS.get(n)||FROOMS.get(n); if(r) r.peers=peers; },syncRooms:()=>syncRooms(),pushPresence,openSchool,schoolBoard,flagFoe,flagFight,plantSchool,guardFlag,flagHolder,myFlags,scholarship,flush:()=>{ dirtyPlayer(); flushPlayer(true); },fcode,addFriendByCode,friendCard,openDM,transferCard,sendJob,claimJob,jobsReady,openFly,leashR,walkTo,turfCache,GPS,fuelKing,fare,openJh,crewCard});
-/*XMAS-BEGIN 2026 聖誕活動（決定總表 §44–§55）。12/18 00:00 HKT 開始；1/2 完就唔再有雪花；1/5 完就唔再兌換。
+/*XMAS-BEGIN 2026 聖誕活動（決定總表 §44–§55）。12/18 00:00 HKT 開始；1/2 完就唔再有雪花；1/6 完就唔再兌換（12/22 老細：多一日）。
   localStorage turf_xm=1 只係測試用，提早開活動 */
-const XM_T0=Date.UTC(2026,11,18,11,15), XM_EARN_END=Date.UTC(2027,0,2,16), XM_SHOP_END=Date.UTC(2027,0,5,16);
+const XM_T0=Date.UTC(2026,11,18,11,15), XM_EARN_END=Date.UTC(2027,0,2,16), XM_SHOP_END=Date.UTC(2027,0,6,16);
 const XM_FW0=Date.UTC(2026,11,31,15,30), XM_FW1=Date.UTC(2026,11,31,16,30);
 function xmTest(){ try{ return localStorage.getItem('turf_xm')==='1'; }catch(e){ return false; } }
 function xmStarted(){ return now()>=Date.UTC(2026,11,18,11,15)||xmTest(); }
 function xmEarnOn(){ return xmStarted()&&now()<Date.UTC(2027,0,2,16); }
-function xmShopOn(){ return xmStarted()&&now()<Date.UTC(2027,0,5,16); }
+function xmShopOn(){ return xmStarted()&&now()<Date.UTC(2027,0,6,16); }
 const XMD=(m,d)=>Math.floor(Date.UTC(m===12?2026:2027,m===12?11:0,d)/86400000);
 const XMCAP=80, XMV={job:2,win:3,search:2,box:5,tree:10};
 const XMSIGN=[{sf:20},{sf:20},{sf:20,it:['st1',5]},{sf:20},{sf:20,it:['pf',2]},{sf:20},{sf:20,it:['st2',2]},{sf:20},{sf:20},{sf:120,it:['st3',1]}];
@@ -5634,14 +5789,16 @@ function xmNearTree(){ for(const T of xmTrees()) if(near(T.v)) return T; return 
 function xmNearestTree(){ let b=null,bd=1e12; for(const T of xmTrees()){ const dd=dist(T.v,P); if(dd<bd){ bd=dd; b=T; } } return b?{...b,dist:bd}:null; }
 /* 12/14 修正：地方名單冇「海旁／摩天輪」，改用真實座標（320 米內） */
 const xmFWSpots=()=>xmFWSpots.c||(xmFWSpots.c=[['fw-tst','尖沙咀海旁',114.1716,22.2935],['fw-hkcec','會展',114.1733,22.2833],['fw-wheel','中環摩天輪',114.1622,22.2855]].map(([id,n,lo,la])=>({id,n,...toWorld(lo,la)})));
-function xmTick(){ if(!S||!started) return; const show=xmShopOn(); const b=$('xmBtn'); if(b) b.hidden=!show; if(!show){ xmPill(null); return; }
+function xmTick(){ if(!S||!started) return; const show=xmShopOn(); const b=$('xmBtn'); if(b) b.hidden=false; if(!show){ xmPill(null); if($('xmPage')){ closeOv(); toast('聖誕活動已經完咗'); } return; }
   const X=xmS(); let dirty=false;
   if(xmEarnOn()) for(const T of xmTrees()) if(!X.tour.includes(T.d)&&near(T.v)){ X.tour.push(T.d); dirty=true; toast(`🎄 燈飾巡禮打卡：${T.d}（${X.tour.length}／18 區）`); log(`聖誕燈飾巡禮打卡：${T.d}`); }
   if(xmEarnOn()&&!X.fw&&now()>=XM_FW0&&now()<XM_FW1&&xmFWSpots().some(v=>near(v))){ X.fw=1; dirty=true; xmAdd(50,'除夕煙花現場'); toast('🎆 攞到除夕煙花紀念章'); }
   const T=xmEarnOn()&&!X.dt.tree?xmNearTree():null; xmPill(T);
   if(dirty) save(); xmHud(); }
 function xmPill(T){ let el=$('xmPill'); if(!el){ const w=$('wantPill'); if(!w) return; el=document.createElement('button'); el.className='quest xmq'; el.id='xmPill'; w.parentNode.insertBefore(el,w); }
-  if(!T){ el.hidden=true; return; } el.hidden=false; el.innerHTML=`<b>🎄</b><span>你喺 ${esc(T.d)} 聖誕樹旁 · 送出聖誕禮物 雪花 +10</span><i>送禮</i>`; el.onclick=()=>xmTree(); }
+  if(!T){ el.hidden=true; return; } el.hidden=false; el.innerHTML=`<b>🎄</b><span>你喺 ${esc(T.d)} 聖誕樹旁 · 送出聖誕禮物 ${xmTreeTxt()}</span><i>送禮</i>`; el.onclick=()=>xmTree(); }
+const xmTreeG=()=>{ const X=xmS(); return Math.max(0,Math.min(XMV.tree,XMCAP-X.ds)); };
+const xmTreeTxt=()=>{ const g=xmTreeG(); return g>=XMV.tree?`雪花 +${g}`:g>0?`雪花 +${g}（今日只剩 ${g} 片額度）`:'今日雪花已滿 80，只計有效日任務'; };
 function xmTree(){ if(!xmEarnOn()) return; const X=xmS(), T=xmNearTree(); if(!T){ toast('要行到聖誕樹（亮燈地標）附近先送得'); return; } if(X.dt.tree){ toast('今日已經送過聖誕禮物'); return; }
   const got=xmEarn('tree'); if(!X.tour.includes(T.d)) X.tour.push(T.d); SFX.win&&SFX.win(); toast(got?`🎁 送禮成功 · 雪花 +${got}`:'🎁 送禮成功（今日雪花額度已用完，有效日任務照計）'); log(`喺 ${T.d} 聖誕樹送出聖誕禮物`); save(); xmPill(null); if(sheetKind==='xmas'||$('xmPage')) openXmas(); }
 /* 時裝（衣櫃）：穿上 +3%；每收藏一個活動嘅時裝 +1%（最多計 5 個活動），另計一層，唔計入裝備上限 */
@@ -5688,35 +5845,67 @@ async function xmShare(){ const W=720,H=1080, c=document.createElement('canvas')
   openOv(`<h2 style="font-size:19px">分享出去？</h2><img src="${u}" alt="分享卡" style="width:100%;border-radius:16px;display:block">`+cardBtns(btns)); bindCard(btns); cnt('sharexm'); }
 /* 兌換 */
 function xmBought(k){ const X=xmS(); return X.buy[k]||0; }
-function xmBuy(k){ const it=XMSHOPM[k], X=xmS(); if(!it||!xmShopOn()) return; if(xmBuy.lk&&now()-xmBuy.lk<350) return; xmBuy.lk=now(); rsn('xmBuy:'+k); if(xmBought(k)>=it.max){ toast('已經換晒'); return; } if(X.sf<it.p){ toast(`雪花唔夠（仲差 ${it.p-X.sf} 片）`); return; }
-  const go=()=>{ if(X.sf<it.p||xmBought(k)>=it.max) return; X.sf-=it.p; X.buy[k]=(X.buy[k]||0)+1; let m='';
+/* 兌換預覽：收藏按活動只計一次；時裝兌換後自動著上；雪橇入車房，Lv10 起揸住先有 +8%；合共最多 +12% */
+function xmBuyPrev(k,it){ const X=xmS(), C=cosS(), had=(C.own||[]).includes('xm26')||(C.sk||[]).includes('r7'), L=[];
+  if(k==='cos'||k==='r7') L.push(`聖誕活動收藏 +1%：${had?'<b>已經計咗</b>，今次唔會再加（同一活動只計一次）':'兌換後即刻計（同一活動只計一次）'}`);
+  if(k==='cos') L.push('時裝：兌換後<b>自動著上</b>，著住 +3%（衣櫃可以除低）');
+  if(k==='r7') L.push(`雪橇：兌換後放入<b>車房</b>，${S.lv>=10?'要喺車房換上':'<b>Lv10 起</b>先揸得'}，揸住先有 +8%`);
+  if(k==='cos'||k==='r7') L.push(`著住時裝＋揸住雪橇：活動攻防合共 <b>+12%</b>（3＋8＋收藏 1），乘喺裝備加成之上，唔計裝備上限。你而家：+${cosPct()}%`);
+  if(k==='r7') L.push(`分別：<b>放喺車房唔揸</b>＝只有收藏 +1%；<b>揸緊</b>＝收藏 +1%＋雪橇 +8%（再著時裝＋3%）`);
+  L.push(X.sf>=it.p?`雪花：❄ ${fmt(X.sf)} → <b>${fmt(X.sf-it.p)}</b>；撳「取消」唔會扣`:`雪花：你有 ❄ ${fmt(X.sf)}，<b>仲差 ${fmt(it.p-X.sf)}</b>；而家只可以預覽`);
+  L.push(`限購：已換 ${xmBought(k)}／${it.max} · 兌換到 1/6 23:59（香港時間）`);
+  return `<div class="xmprev">${L.map(t=>`<div>${t}</div>`).join('')}</div>`; }
+function xmBuy(k){ const it=XMSHOPM[k], X=xmS(); if(!it) return; if(!xmShopOn()){ toast('兌換已截止，冇扣雪花'); return; } if(xmBuy.lk&&now()-xmBuy.lk<350) return; xmBuy.lk=now(); rsn('xmBuy:'+k); if(xmBought(k)>=it.max){ toast('已經換晒'); return; } const poor=X.sf<it.p;
+  /* v185.4-1A：七款都出確認頁；撳「兌換」嗰下再驗兌換期、雪花、限購；同一個確認頁只會扣一次 */
+  let used=false;
+  const go=()=>{ if(used) return; if(!xmShopOn()){ used=true; toast('兌換已截止，冇扣雪花'); closeOv(); return; } if(X.sf<it.p){ toast(`雪花唔夠（仲差 ${fmt(it.p-X.sf)} 片），冇扣雪花`); return openXmas('shop'); } if(xmBought(k)>=it.max){ toast('已經換晒，冇扣雪花'); return openXmas('shop'); } used=true; X.sf-=it.p; X.buy[k]=(X.buy[k]||0)+1; let m='';
     if(k==='cos'){ const C=cosS(); if(!C.own.includes('xm26')) C.own.push('xm26'); C.on='xm26'; C.hide=false; m=`換咗 ${it.n()}，已經穿上（打開衣櫃可以換）`; fxDirty&&fxDirty(); }
     else if(k==='r7'){ const o=mkItem('r7',4); delete o.gp; o.r=3.35; o.fx=[]; /* §68 全部固定，所有雪橇一樣 */ o.eqd=1; o.xm=1; X.sl=1; { const C=cosS(); C.sk=C.sk||[]; if(!C.sk.includes('r7')) C.sk.push('r7'); } const r=giveItem(o); m=typeof r==='string'&&/滿/.test(r)?`換咗 聖誕麋鹿雪橇：${r}`:'換咗 聖誕麋鹿雪橇（傳說），已放入車房'; }
     else if(k==='frame'){ X.frame=1; m='換咗 聖誕頭像框'; }
     else { S.bag[k]=(S.bag[k]||0)+1; m=`換咗 ${it.n()}`; }
-    SFX.win&&SFX.win(); toast(m); log(`聖誕兌換：${m}（雪花 -${it.p}）`); save(); dirtyPlayer&&dirtyPlayer(); openXmas('shop'); };
-  if(k==='r7'||k==='cos'||it.p>=300){ openOv(`<button class="ovx" aria-label="關閉">✕</button><h2>確認兌換</h2><div class="xmconf"><img src="${it.img()}" alt=""><div><b>${esc(it.n())}</b><small>${esc(it.d)}</small></div></div>
-      <div class="note">用 <b>${fmt(it.p)}</b> 雪花兌換。兌換後雪花不會退回。${k==='r7'?'<br>每帳戶只可兌換一部，賣出或交易後不能再兌換。<br>賣咗或者交易咗之後，人物框雪橇背景會消失；衣櫃收藏 +1% 照計。':''}</div>`+cardBtns([{t:`兌換（${fmt(it.p)} 雪花）`,c:'gold',f:go},{t:'取消',c:'ghost',f:()=>openXmas('shop')}])); bindCard([{f:go},{f:()=>openXmas('shop')}]); }
-  else go(); }
+    SFX.win&&SFX.win(); toast(`${m} · ❄ -${fmt(it.p)}，剩 ${fmt(X.sf)}`); log(`聖誕兌換：${m}（雪花 -${it.p}）`); save(); dirtyPlayer&&dirtyPlayer(); openXmas('shop'); };
+  { openOv(`<button class="ovx" aria-label="關閉">✕</button><h2>確認兌換</h2><div class="xmconf"><img src="${it.img()}" alt=""><div><b>${esc(it.n())}</b><small>${esc(it.d)}</small></div></div>
+      <div class="note">用 <b>${fmt(it.p)}</b> 雪花兌換。兌換後雪花不會退回。${k==='r7'?'<br>每帳戶只可兌換一部，賣出或交易後不能再兌換。<br>賣咗或者交易咗之後，人物框雪橇背景會消失；衣櫃收藏 +1% 照計。':''}</div>`+xmBuyPrev(k,it)+cardBtns([poor?{t:`仲差 ${fmt(it.p-X.sf)} 雪花`,s:'夠雪花先兌換得',c:'ghost',dis:true,f:()=>{}}:{t:`兌換（${fmt(it.p)} 雪花）`,c:'gold',f:go},{t:poor?'返去':'取消',c:'ghost',f:()=>openXmas('shop')}])); bindCard([poor?{f:()=>{}}:{f:go},{f:()=>openXmas('shop')}]); } }
 /* 簽到（10 次，按累計次數，唔按日曆） */
 function xmSign(){ const X=xmS(); if(!xmEarnOn()||X.sg.d===today()||X.sg.n>=10) return; const R=XMSIGN[X.sg.n]; X.sg.n++; X.sg.d=today(); xmAdd(R.sf,`聖誕簽到第 ${X.sg.n} 次`,true);
   let m=`聖誕簽到第 ${X.sg.n} 次：雪花 +${R.sf}`; if(R.it){ S.bag[R.it[0]]=(S.bag[R.it[0]]||0)+R.it[1]; m+=`、${ITEMS[R.it[0]].n} ×${R.it[1]}`; } SFX.win&&SFX.win(); toast(m); log(m); save(); openXmas(); }
-function xmTourClaim(n){ const X=xmS(), R=XMTOUR.find(r=>r[0]===n); if(!R||X.tc.includes(n)||X.tour.length<n) return; X.tc.push(n); xmAdd(R[1],`燈飾巡禮 ${n} 區`); if(n===18) toast('🎄 解鎖稱號「燈飾巡禮者」'); save(); openXmas('tour'); }
+function xmTourClaim(n){ if(!xmShopOn()){ closeOv(); toast('聖誕活動已經完咗'); return; } const X=xmS(), R=XMTOUR.find(r=>r[0]===n); if(!R||X.tc.includes(n)||X.tour.length<n) return; X.tc.push(n); xmAdd(R[1],`燈飾巡禮 ${n} 區`); if(n===18) toast('🎄 解鎖稱號「燈飾巡禮者」'); save(); openXmas('tour'); }
 function xmFwClaim(){ const X=xmS(); if(X.fw||now()<XM_FW1||!xmShopOn()) return; X.fw=2; X.sf+=50; X.tot+=50; toast('🎆 除夕煙花補領：雪花 +50'); log('除夕煙花補領：雪花 +50'); save(); openXmas(); }
 function xmHud(){ const b=$('xmBtn'); if(!b||!S||!S.xm) return; const n=$('xmN'); if(!n) return; const X=S.xm, todo=xmEarnOn()&&((X.sg&&X.sg.d!==today()&&X.sg.n<10)||(X.tour&&XMTOUR.some(([k])=>X.tour.length>=k&&!(X.tc||[]).includes(k)))); n.hidden=!todo; }
 const xmGoalP=g=>g==='both'?2200:g==='r7'?1000:1200;
 const xmGoalN=g=>g==='both'?'時裝＋雪橇':g==='r7'?'聖誕麋鹿雪橇':'聖誕時裝';
 const hkDate=t=>{ const d=new Date(t+8*3600000); return `${d.getUTCMonth()+1}/${d.getUTCDate()}`; };
 let xmTab='today';
+/* 活動頁主視覺：港式霓虹維港夜景＋今日雪花進度＋下一份獎＋最近可做（只係顯示，數值照舊） */
+function xmNext(X,earn){ const N=[], vt=(X.dt.tree?1:0)+(X.dt.w>=5?1:0)+(X.dt.j>=10?1:0);
+  if(earn&&X.sg.d!==today()&&X.sg.n<10){ const r=XMSIGN[X.sg.n]; N.push({t:`聖誕簽到第 ${X.sg.n+1} 次`,r:`❄ +${r.sf}${r.it?` · ${ITEMS[r.it[0]].n} ×${r.it[1]}`:''}`,xa:'sign',b:'領取'}); }
+  if(earn&&!X.dt.tree){ const nt=xmNearTree(), T=xmNearestTree(); const tg=xmTreeG(), tr=tg?`❄ +${tg}`:'雪花已滿 · 只計任務'; N.push(nt?{t:`你喺 ${nt.d} 聖誕樹旁`,r:tr,xa:'tree',b:'送禮'}:{t:`聖誕樹送禮${T?` · 最近 ${T.dist<1000?Math.round(T.dist)+' 米':(T.dist/1000).toFixed(1)+' 公里'}`:''}`,r:tr,xa:'find',b:'去搵'}); }
+  if(!X.fw&&now()>=XM_FW1) N.push({t:'除夕煙花補領',r:'❄ +50',xa:'fw',b:'領取'});
+  const tm=XMTOUR.find(([n])=>!X.tc.includes(n)); if(tm&&X.tour.length>=tm[0]) N.push({t:`燈飾巡禮 ${tm[0]} 區`,r:`❄ +${tm[1]}`,xt:'tour',b:'領取'});
+  const nm=[3,6,9].find(n=>!X.ms.includes(n)); if(earn&&nm) N.push({t:`有效活動日 ${X.vd}／${nm}${X.vdd===today()?' · 今日已計 ✓':` · 今日 ${vt}／2 項`}`,r:'❄ +100'});
+  if(earn&&tm&&X.tour.length<tm[0]) N.push({t:`燈飾巡禮 ${X.tour.length}／${tm[0]} 區`,r:`❄ +${tm[1]}`,xt:'tour',b:'睇地標'});
+  return N; }
+function xmSky(){ let b=''; const H=[[0,46,20],[18,60,16],[32,38,22],[52,86,12],[62,70,18],[78,52,20],[96,96,14],[108,64,22],[128,44,18],[144,72,16],[158,58,20],[176,40,24],[198,66,18],[214,50,20],[232,78,14],[244,46,22],[264,62,18],[280,36,20]];
+  for(const [x,h,w] of H){ b+=`<rect x="${x}" y="${110-h}" width="${w}" height="${h}" fill="#0b0f1d"/>`; for(let yy=110-h+6;yy<104;yy+=8) for(let xx=x+3;xx<x+w-3;xx+=5) if(((xx*7+yy*13)%11)<4) b+=`<rect x="${xx}" y="${yy}" width="2" height="3" fill="${((xx+yy)%3)?'#ffd27a':'#7ee8ff'}" opacity=".85"/>`; }
+  return `<svg class="xmsky" viewBox="0 0 300 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="xmw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3d6e" stop-opacity=".0"/><stop offset="1" stop-color="#ff3b8d" stop-opacity=".35"/></linearGradient></defs>
+    <polygon points="104,110 110,14 116,14 122,110" fill="#0b0f1d"/><rect x="111" y="8" width="4" height="8" fill="#0b0f1d"/>${b}<rect x="0" y="110" width="300" height="10" fill="url(#xmw)"/></svg>`; }
+function xmHero(X,earn){ if(xmTab!=='today') return `<div class="xmhero" style="min-height:0;padding:10px 14px"><div style="position:relative;font-weight:900;color:#ffda92;font-size:17px">${earn?'維港聖誕夜':'收集已截止 · 最後兌換期'}</div><div style="position:relative;font-size:13.5px">${earn?'雪花攞到 1/2 · ':''}兌換到 1/6 23:59（香港時間）</div></div>`; /* 其他頁用細標題，一入去就見到內容 */
+  const N=xmNext(X,earn), nx=N[0], more=N.slice(1,3), pct=Math.round(100*X.ds/XMCAP);
+  return `<div class="xmhero">${xmSky()}<div class="xmneon"><b>聖誕快樂</b><span>維港夜 · 爭地盤</span></div>
+    <div class="xmhs"><div class="xmhp"><small>今日日常雪花</small><b>❄ ${X.ds}<em>／${XMCAP}</em></b><i><u style="width:${pct}%"></u></i><small>${earn?(X.ds>=XMCAP?'今日已滿，簽到、懸紅、通緝、巡禮另計':`仲可以攞 ${XMCAP-X.ds} 片`):'雪花收集已截止，可以兌換到 1/6 23:59'}</small></div>
+    ${nx?`<div class="xmnx"><small>下一份獎</small><b>${esc(nx.t)}</b><span>${esc(nx.r)}</span>${nx.b?`<button class="mini gold" ${nx.xa?`data-xa="${nx.xa}"`:`data-xt="${nx.xt}"`}>${nx.b}</button>`:''}</div>`:''}</div>
+    ${earn?`<div class="xm3"><b>今日任務 ${Math.min(2,(X.dt.tree?1:0)+(X.dt.w>=5?1:0)+(X.dt.j>=10?1:0))}／2（三揀二，計 1 個有效日）</b><span class="${X.dt.tree?'ok':''}">聖誕樹送禮 ${X.dt.tree?'✓':'✗'}</span><span class="${X.dt.w>=5?'ok':''}">打贏 ${Math.min(5,X.dt.w)}／5</span><span class="${X.dt.j>=10?'ok':''}">做嘢 ${Math.min(10,X.dt.j)}／10</span>${X.vdd===today()?'<em>今日已計 ✓</em>':''}</div>`:''}
+    ${more.length?`<div class="xmmore">${more.map(o=>`<button class="xmchip" ${o.xa?`data-xa="${o.xa}"`:o.xt?`data-xt="${o.xt}"`:'disabled'}>${esc(o.t)} <em>${esc(o.r)}</em></button>`).join('')}</div>`:''}
+    <div class="xmdate">收集雪花：12/18 – 1/2 23:59 · 兌換：到 1/6 23:59（香港時間）</div></div>`; }
 function openXmas(tab){ if(!S||!xmShopOn()){ toast('聖誕活動已經完咗'); return; } if(tab) xmTab=tab; const X=xmS(), earn=xmEarnOn();
   const left=Math.max(0,xmGoalP(X.goal)-X.sf-(X.goal==='both'?(xmBought('cos')?1200:0)+(xmBought('r7')?1000:0):X.goal==='r7'?(xmBought('r7')?1000:0):(xmBought('cos')?1200:0)));
-  const head=`<div class="xmhead"><div><small>持有雪花</small><b>❄ ${fmt(X.sf)}</b></div><div><small>目標：${xmGoalN(X.goal)}</small><b>${(X.goal==='both'?xmBought('cos')&&xmBought('r7'):xmBought(X.goal==='r7'?'r7':'cos'))?'已兌換 ✓':left?`還差 ${fmt(left)}`:'夠晒 ✓'}</b><button class="mini" id="xmGoal">轉目標</button></div><div><small>${earn?'雪花收集截止':'兌換截止'}</small><b>${earn?'1/2':'1/5'}</b><small>23:59 香港時間</small></div></div>
-    <div class="xmday"><span>今日日常雪花 ${X.ds}／${XMCAP}</span><i style="width:${Math.round(100*X.ds/XMCAP)}%"></i></div>`;
+  let head=`<div class="xmhead"><div><small>持有雪花</small><b>❄ ${fmt(X.sf)}</b></div><div><small>目標：${xmGoalN(X.goal)}</small><b>${(X.goal==='both'?xmBought('cos')&&xmBought('r7'):xmBought(X.goal==='r7'?'r7':'cos'))?'已兌換 ✓':left?`還差 ${fmt(left)}`:'夠晒 ✓'}</b><button class="mini" id="xmGoal">轉目標</button></div><div><small>${earn?'雪花收集截止':'兌換截止'}</small><b>${earn?'1/2':'1/6'}</b><small>23:59 香港時間</small></div></div>
+`; /* 今日雪花進度移咗去主視覺 */
   const tabs=`<div class="btabs xmtabs">${[['today','今日'],['sign','簽到'],['tour','燈飾巡禮'],['shop','兌換'],['help','玩法說明']].map(([k,n])=>`<button data-xt="${k}" aria-pressed="${xmTab===k}">${n}</button>`).join('')}</div>`;
   let body='';
   if(xmTab==='today'){ const L=[], T=xmNearestTree(), vt=(X.dt.tree?1:0)+(X.dt.w>=5?1:0)+(X.dt.j>=10?1:0);
     if(earn&&X.sg.d!==today()&&X.sg.n<10) L.push([`聖誕簽到可領 · 雪花 +${XMSIGN[X.sg.n].sf}${XMSIGN[X.sg.n].it?` · ${ITEMS[XMSIGN[X.sg.n].it[0]].n} ×${XMSIGN[X.sg.n].it[1]}`:''}`,'領取','sign']);
-    if(earn&&!X.dt.tree){ const N=xmNearTree(); L.push(N?[`你喺 ${N.d} 聖誕樹旁 · 送出聖誕禮物 雪花 +10（計入今日 80 片）`,'送禮','tree']:[`聖誕樹送禮 · 雪花 +10（計入今日 80 片）${T?` · 最近 ${T.dist<1000?Math.round(T.dist)+' 米':(T.dist/1000).toFixed(1)+' 公里'}（${T.d}）`:''}`,'去搵','find']); }
+    if(earn&&!X.dt.tree){ const N=xmNearTree(); L.push(N?[`你喺 ${N.d} 聖誕樹旁 · 送出聖誕禮物 ${xmTreeTxt()}`,'送禮','tree']:[`聖誕樹送禮 · ${xmTreeTxt()}${T?` · 最近 ${T.dist<1000?Math.round(T.dist)+' 米':(T.dist/1000).toFixed(1)+' 公里'}（${T.d}）`:''}`,'去搵','find']); }
     if(earn&&X.vdd!==today()) L.push([`今日任務 ${vt}／2（任選兩項，計 1 個有效日）· 聖誕樹送禮 ${X.dt.tree?'✓':'✗'} · 打贏 ${Math.min(5,X.dt.w)}／5 · 做嘢 ${Math.min(10,X.dt.j)}／10\n已累計 ${X.vd} 個有效日`,'','']);
     else if(earn) L.push([`今日已計有效活動日 ✓ · 聖誕樹送禮 ${X.dt.tree?'✓':'✗'} · 打贏 ${Math.min(5,X.dt.w)}／5 · 做嘢 ${Math.min(10,X.dt.j)}／10\n已累計 ${X.vd} 個有效日`,'','']);
     const nm=[3,6,9].find(n=>!X.ms.includes(n)); if(earn&&nm) L.push([`下一個里程：第 ${nm} 個有效日 · 雪花 +100（而家 ${X.vd} 日）`,'','']);
@@ -5724,22 +5913,23 @@ function openXmas(tab){ if(!S||!xmShopOn()){ toast('聖誕活動已經完咗'); 
     if(earn){ const W=wantedOf&&wantedOf(); const sp=today()===XMD(12,24)||today()===XMD(12,25); if(W&&!X.wd.includes(today())) L.push([`晚上 9 點${sp?'聖誕特別通緝 · 雪花 +80＋「聖誕救星」':'全港通緝 · 雪花 +40'}（出力 1% 或出手 3 次）`,'查看','want']); }
     if(!X.fw&&now()>=XM_FW1) L.push(['除夕煙花補領 · 雪花 +50','領取','fw']);
     else if(earn&&!X.fw&&now()<XM_FW1&&today()>=XMD(12,28)) L.push(['12/31 晚 11:30 至 12:30，到尖沙咀海旁、會展或摩天輪附近有除夕煙花紀念章','','']);
-    if(!earn) L.push(['活動已經停止賺取雪花，1/5 之前可以繼續兌換','兌換','shop']);
+    if(!earn) L.push(['活動已經停止賺取雪花，可以兌換到 1/6 23:59','兌換','shop']);
     body=`<div class="tsec">今日清單</div><div class="xmlist">${L.map(([t,b,a])=>`<div class="xmrow"><span>${esc(t)}</span>${b?`<button class="mini gold" data-xa="${a}">${b}</button>`:''}</div>`).join('')}</div>
-      <div class="xmtree"><img src="${artSrc('xmas/gift')}" alt=""><div><b>聖誕樹送禮</b><small>到任何一個亮燈地標（18 區地標，地圖上有 🎄），撳「送出聖誕禮物」，雪花 +10。每日一次。</small></div></div>
+      <div class="xmtree"${earn?'':' style="display:none"'}><img src="${artSrc('xmas/gift')}" alt=""><div><b>聖誕樹送禮</b><small>到任何一個亮燈地標（18 區地標，地圖上有 🎄），撳「送出聖誕禮物」，${xmTreeTxt()}。每日一次，計入每日 80 片。</small></div></div>
       <div class="tsec">氣氛設定</div><label class="xmtg"><input type="checkbox" id="xmSnow" ${SET.xmSnow===false?'':'checked'}> 地圖飄雪</label><label class="xmtg"><input type="checkbox" id="xmLow" ${SET.xmLow?'checked':''}> 減少特效（停止飄雪）</label>`; }
   else if(xmTab==='sign'){ body=`<div class="note" style="margin-top:0">按「簽咗幾多次」計，唔按日曆；漏一日唔會斷。每日可以簽一次，共 10 次。</div><div class="xmcal">${XMSIGN.map((r,i)=>{ const done=i<X.sg.n, big=i===4||i===9; return `<div class="xmd ${done?'done':''} ${big?'big':''}"><b>第 ${i+1} 次</b>${done?'✓ ':''}${r.sf} ❄${r.it?`<span>${esc(ITEMS[r.it[0]].n)} ×${r.it[1]}</span>`:''}</div>`; }).join('')}</div>
-      ${earn&&X.sg.d!==today()&&X.sg.n<10?'<button class="btn gold" id="xmSignB">簽到</button>':`<div class="note">${X.sg.n>=10?'已經簽滿 10 次 ✓':'今日已經簽到，聽日再嚟'}</div>`}`; }
+      ${earn&&X.sg.d!==today()&&X.sg.n<10?'<button class="btn gold" id="xmSignB">簽到</button>':`<div class="note">${X.sg.n>=10?'已經簽滿 10 次 ✓':earn?'今日已經簽到，聽日再嚟':`簽到已截止 · 累計 ${X.sg.n} 次`}</div>`}`; }
   else if(xmTab==='tour'){ const done=new Set(X.tour); body=`<div class="note" style="margin-top:0">活動期間到 18 區嘅亮燈地標（地圖上有 🎄 嗰個），行到附近就自動打卡。已打卡 <b>${X.tour.length}／18</b> 區。</div>
       <div class="xmlist">${XMTOUR.map(([n,sf])=>`<div class="xmrow"><span>${n} 區 · 雪花 +${sf}${n===18?'＋稱號「燈飾巡禮者」':''}</span>${X.tc.includes(n)?'<em>已領 ✓</em>':X.tour.length>=n?`<button class="mini gold" data-xtc="${n}">領取</button>`:`<em>${X.tour.length}／${n}</em>`}</div>`).join('')}</div>
       <div class="xmgrid">${xmTrees().map(T=>({...T,dd:dist(T.v,P)})).sort((a,b)=>(done.has(a.d)-done.has(b.d))||(a.dd-b.dd)).map(T=>`<button class="xmtc ${done.has(T.d)?'on':''}" data-xgo="${T.v.id}"><b>${done.has(T.d)?'✓':'🎄'}</b>${esc(T.d)}<small>${esc(T.v.n)}${done.has(T.d)?'':` · ${T.dd<1000?Math.round(T.dd)+' 米':(T.dd/1000).toFixed(1)+' 公里'}`}</small></button>`).join('')}</div>`; }
-  else if(xmTab==='shop'){ body=`<div class="note" style="margin-top:0">${earn?'1/2 23:59 之後唔再有雪花；1/5 23:59（香港時間）之前要換完':'1/5 23:59（香港時間）之前要換完，之後雪花作廢'}。時裝＋雪橇共 2,200 雪花。</div><div class="xmshop">${XMSHOP.map(it=>{ const n=xmBought(it.k), out=n>=it.max, poor=X.sf<it.p; return `<div class="xmit ${out?'out':''}"><img src="${it.img()}" alt=""><b>${esc(it.n())}</b><small>${esc(it.d)}</small><button class="mini ${out||poor?'':'gold'}" data-xb="${it.k}" ${out?'disabled':''}>${out?'已換':`${fmt(it.p)} ❄`}</button>${it.max>1?`<small>已換 ${n}／${it.max}</small>`:''}</div>`; }).join('')}</div>`; }
-  else { body=`<div class="tsec">共用每日 80 片</div><div class="xmhelp"><p><b>做嘢、打交、搜查、開箱</b>：做嘢 2、打贏 3、搜查 2、開箱 5。</p><p><b>聖誕樹送禮</b>：到任何亮燈地標撳「送出聖誕禮物」，+10，每日一次。</p></div>
+  else if(xmTab==='shop'){ body=`<div class="note" style="margin-top:0">${earn?'1/2 23:59 之後唔再有雪花；1/6 23:59（香港時間）之前要換完':'1/6 23:59（香港時間）之前要換完，之後雪花作廢'}。時裝＋雪橇共 2,200 雪花。</div><div class="xmshop">${XMSHOP.map(it=>{ const n=xmBought(it.k), out=n>=it.max, poor=X.sf<it.p; return `<div class="xmit ${out?'out':''}"><img src="${it.img()}" alt=""><b>${esc(it.n())}</b><small>${esc(it.d)}</small><button class="mini ${out||poor?'':'gold'}" data-xb="${it.k}" ${out?'disabled':''}>${out?'已換':`${fmt(it.p)} ❄`}</button>${it.max>1?`<small>已換 ${n}／${it.max}</small>`:''}${!out&&poor?`<small class="xmshort">仲差 ${fmt(it.p-X.sf)} ❄</small>`:''}</div>`; }).join('')}</div>`; }
+  else { body=`<div class="tsec">共用每日 80 片</div><div class="xmhelp"><p><b>做嘢、打交、搜查、開箱</b>：做嘢 2、打贏 3、搜查 2、開箱 5。</p><p><b>聖誕樹送禮</b>：到任何亮燈地標撳「送出聖誕禮物」，雪花最多 +10，每日一次，計入每日 80 片；今日仲可以攞 ${xmTreeG()} 片（滿咗照計有效日任務）。</p></div>
       <div class="tsec">另計獎勵（唔計入 80 片）</div><div class="xmhelp"><p><b>懸紅</b>：每日頭兩張懸紅令各 +15。</p><p><b>全港通緝</b>（每晚 9 點）：出力 1% 或出手 3 次，+40。</p><p><b>送禮畀朋友</b>：每次雙方各 +3，每人每日收送合共最多 15。</p></div>
       <div class="tsec">累計領取</div><div class="xmhelp"><p><b>聖誕簽到</b>：共 10 次，每次 20；第 3 次強化石 ×5、第 5 次防爆符 ×2、第 7 次高級強化石 ×2、第 10 次彩虹石 ×1＋100。</p><p><b>燈飾巡禮</b>：行到 18 區亮燈地標附近自動打卡；3 區 50、6 區 100、18 區 200＋稱號「燈飾巡禮者」，喺「燈飾巡禮」頁領。</p><p><b>活動里程</b>：一日內完成「聖誕樹送禮、打贏 5 次、做嘢 10 次」其中兩項，就計 1 個有效日；第 3、6、9 個有效日各 +100（可以隔日累積）。</p></div>
-      <div class="tsec">限時活動</div><div class="xmhelp"><p><b>聖誕特別通緝</b>：12/24、12/25 晚 9 點，達標各 +80；任一晚達標有稱號「聖誕救星」。</p><p><b>除夕煙花</b>：12/31 晚 11:30 至 12:30，到尖沙咀海旁、會展或摩天輪附近，有紀念章＋50；錯過咗 1/1 至 1/5 可以喺「今日」頁補領 50。</p></div>
-      <div class="tsec">兌換</div><div class="xmhelp"><p>喺「兌換」頁揀獎勵：時裝、雪橇、頭像框、彩虹石會先問你確認；強化石、高級強化石、防爆符一撳即換。即時發放。1/2 23:59 停止賺取雪花，1/5 23:59 停止兌換（香港時間）。</p><p><b>聖誕時裝</b>：穿上攻擊及防守 +3%；收藏 +1%。適用於所有戰鬥。</p><p><b>聖誕麋鹿雪橇</b>：傳說品質。揸住攻擊及防守 +8%（同時裝一齊計，唔計裝備上限）；速度 ×4.2、散步圈 380 米、會飛去得離島；🦌 麋鹿飛送：每日首 5 單送貨，交收範圍 +75 米、收入 +25%。Lv10 起用，每帳戶限兌換一部，兌換後綁定，解綁後可以交易。活動限定。</p></div>`; }
-  openOv(`<div id="xmPage"><button class="ovx" aria-label="關閉">✕</button><h2>❄ 聖誕活動</h2><div class="note" style="margin-top:0">活動：12/18 – 1/2 23:59<br>兌換：到 1/5 23:59（香港時間）</div>${head}${tabs}${body}</div>`);
+      <div class="tsec">限時活動</div><div class="xmhelp"><p><b>聖誕特別通緝</b>：12/24、12/25 晚 9 點，達標各 +80；任一晚達標有稱號「聖誕救星」。</p><p><b>除夕煙花</b>：12/31 晚 11:30 至 12:30，到尖沙咀海旁、會展或摩天輪附近，有紀念章＋50；錯過咗 1/1 至 1/6 可以喺「今日」頁補領 50。</p></div>
+      <div class="tsec">兌換</div><div class="xmhelp"><p>喺「兌換」頁揀獎勵：七款獎勵都會先出確認頁，寫明兌換前後雪花同限購；撳「取消」唔會扣。確認後即時發放。1/2 23:59 停止賺取雪花，1/6 23:59 停止兌換（香港時間）。</p><p><b>聖誕時裝</b>：穿上攻擊及防守 +3%；收藏 +1%。適用於所有戰鬥。</p><p><b>聖誕麋鹿雪橇</b>：傳說品質。揸住攻擊及防守 +8%（同時裝一齊計，唔計裝備上限）；速度 ×4.2、散步圈 380 米、會飛去得離島；🦌 麋鹿飛送：每日首 5 單送貨，交收範圍 +75 米、收入 +25%。Lv10 起用，每帳戶限兌換一部，兌換後綁定，解綁後可以交易。活動限定。</p></div>`; }
+  openOv(`<div id="xmPage"><button id="evBack">‹ 活動大廳</button><button class="ovx" aria-label="關閉">✕</button>${xmHero(X,earn)}${head}${tabs}${body}</div>`);
+  $('evBack').onclick=()=>eventHall();
   ov.querySelectorAll('[data-xt]').forEach(b=>b.onclick=()=>openXmas(b.dataset.xt));
   ov.querySelectorAll('[data-xb]').forEach(b=>b.onclick=()=>xmBuy(b.dataset.xb));
   ov.querySelectorAll('[data-xtc]').forEach(b=>b.onclick=()=>xmTourClaim(+b.dataset.xtc));
@@ -5753,7 +5943,7 @@ function openXmas(tab){ if(!S||!xmShopOn()){ toast('聖誕活動已經完咗'); 
   if($('xmLow')) $('xmLow').onchange=e=>{ SET.xmLow=e.target.checked; store.set('turf_set',SET); }; }
 /* 地圖：18 區亮燈地標聖誕樹＋暖光；細雪（預設 30 粒，「減少特效」全停） */
 const XSNOW=[]; let xsLast=0;
-function drawXmas(t){ if(!S||!xmShopOn()||mapMode()==='ppl'||cam.z<.045) return; const sc=clamp(cam.z/.12,.7,1.2);
+function drawXmas(t){ if(!S||!xmEarnOn()||mapMode()==='ppl'||cam.z<.045) return; const sc=clamp(cam.z/.12,.7,1.2);
   for(const T of xmTrees()){ const x=sx(T.v.x), y=sy(T.v.y); if(x<-60||x>Wd+60||y<-60||y>Ht+60) continue;
     ctx.save(); const g=ctx.createRadialGradient(x,y,2,x,y,34*sc); g.addColorStop(0,'rgba(255,196,92,.38)'); g.addColorStop(1,'rgba(255,196,92,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,34*sc,0,7); ctx.fill(); ctx.restore();
     if(cam.z>=.08){ const ti=imgOf(artSrc('xmas/tree')), h=40*sc; if(ti.complete&&ti.naturalWidth){ const w=h*ti.naturalWidth/ti.naturalHeight; ctx.drawImage(ti,x-26*sc-w/2,y-h+4*sc,w,h); } } } }
@@ -5763,7 +5953,37 @@ function drawSnow(t){ if(!S||!xmShopOn()||SET.xmSnow===false||SET.xmLow||documen
   for(const p of XSNOW){ p.y+=p.s*dt*.06; p.x+=Math.sin(t/1400+p.w)*.25; if(p.y>Ht+4){ p.y=-4; p.x=Math.random()*Wd; } const edge=Math.abs(p.x-Wd/2)/(Wd/2); if(edge<.35&&p.r>2) continue; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); }
   ctx.restore(); }
 setInterval(xmTick,3000);
-if($('xmBtn')) $('xmBtn').onclick=()=>openXmas();
+function eventHall(stones=false){
+ if(!S)return;
+ const day=today(),W=wantedOf(day),on=xmShopOn(),earn=on&&xmEarnOn(),X=on?xmS():null;
+ const ended=W&&(now()>=W.t1||bossState(W.key).ko), live=W&&!ended&&now()>=W.t0;
+ const sign=earn&&X.sg.d!==day&&X.sg.n<10;
+ const tile=(id,n,d,cta)=>`<button type="button" data-hall="${id}"><span><b>${n}</b><small>${d}</small></span><strong>${cta} ›</strong></button>`;
+ const cost=XMSHOPM.st3.p;
+ const shop=on?tile('shop','彩虹石 ×1',xmBought('st3')?'今期已兌換':`❄ ${cost} · ${X.sf>=cost?'夠雪花兌換':'仲差 '+(cost-X.sf)+' 片'}`,'睇獎品'):'';
+ const signTile=earn?tile('sign',sign?'今日可以簽到':X.sg.n>=10?'簽到完成':'今日已簽到',`累積 ${X.sg.n}/10 · 第 10 次送彩虹石`,sign?'去簽到':'進度'):'';
+ openOv(`<section id="evHall"><button class="ovx" aria-label="關閉">✕</button>
+ <header><small>爭地盤　 /　${stones?'強化材料':'今日活動'}</small><h2>${stones?'彩虹石':'活動大廳'}</h2><b>${stones?'持有 '+stoneN('st3')+' 粒':(d=>`${d.getUTCMonth()+1} 月 ${d.getUTCDate()}`)(new Date(day*86400000))+' 日　香港時間'}</b></header>
+ ${stones?`<h3>固定取得</h3>${signTile}${shop}<p>分解可拆嘅極品傳說裝備，必得 1 粒。分解會失去件裝備。</p>
+ <h3>機會取得</h3><p>開金箱有機會開到。參加活動（全港通緝、懸紅）都有機會攞到。</p>
+ <h3>有咩用</h3><p>強化 +7 至 +9 專用，每次用 1 粒。</p>
+ <h3>⚠️ 小心啲</h3><p>+7 至 +9 好難成功。失手有機會跌級，亦有機會爆裝，爆咗件裝備就冇咗。用防爆符可以防爆，但係防唔到跌級。</p>${tile('back','活動大廳','查看今日活動','返回')}`:
+ `${on?`<h3>維港聖誕夜 <em>❄ ${fmt(X.sf)}</em></h3>${tile('today',earn?'今日雪花　'+X.ds+' / '+XMCAP:'收集已完結',earn?'收集至 1 月 2 日 · 兌換至 1 月 6 日':'1 月 6 日 23:59 兌換截止','進入')}${signTile}${tile('tour','燈飾巡禮',X.tour.length+' / 18 區已打卡','查看')}${tile('shop','雪花兌換','時裝、雪橇、彩虹石','睇獎品')}`:''}
+ <h3>全港通緝 <em>21:00 – 21:30</em></h3>
+ ${W&&!ended?tile('boss',esc(W.n)+' · '+(live?'進行中':'未開始'),esc(W.v.n)+(earn?' · 出力 1% 或出手 3 次有雪花':''),'詳情'):'<p>今日場次已結束或暫無資料</p>'}
+ ${tile('stone','彩虹石點攞？','持有 '+stoneN('st3')+' 粒 · 來源及強化風險','查看')}`}
+ </section>`);
+ const h=$('evHall');h.parentElement.scrollTop=0;
+ h.querySelectorAll('[data-hall]').forEach(b=>b.onclick=()=>{
+ const k=b.dataset.hall;
+ if(k==='stone'||k==='back')return eventHall(k==='stone');
+ if(k==='boss')return today()===day&&now()<W.t1&&!bossState(W.key).ko?wantCard(W):eventHall();
+ if(!xmShopOn())return eventHall();
+ openXmas(k);
+ if(stones&&k==='shop')ov.querySelector('[data-xb="st3"]')?.scrollIntoView({block:'center'});
+ });
+}
+if($('xmBtn')) $('xmBtn').onclick=()=>eventHall();
 /*XMAS-END*/
 
 if(S&&S.gang) start();
