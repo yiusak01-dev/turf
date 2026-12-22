@@ -926,7 +926,7 @@ body:has(#evHall) #toast{top:calc(env(safe-area-inset-top,0px) + 4px);width:max-
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="45ec681023";</script>
+<script>window.__BUILD="954bf7a2a1";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=182a"></script>
@@ -1885,8 +1885,10 @@ function salvGain(o){ let [d,es]=SALV[o.q]; if(o.jp){ d*=2; es*=2; }
   for(let l=0;l<(o.e||0);l++){ const [k,n]=enhNeed(l); if(k==='st1') d+=n*5; else if(k==='st2'){ es+=n*2.5; d+=n*10; } else es+=n*5; }
   d*=1+fx('salvp')/100;
   return {cash:Math.round(iVal(o)*.1),d:Math.floor(d),es:Math.floor(es),s3:ST3ON&&o.q===4&&o.jp?1:0}; }
-const salvOK=o=>!!o&&!o.lk&&isGear(ITEMS[o.b].s)&&!ITEMS[o.b].god&&!o.gp&&!Object.values(S.eq).includes(o.id);
-function salvage(list){ rsn('salv'); let cash=0,d=0,es=0,s3=0,n=0; for(const o of list){ if(!salvOK(o)) continue; const g=salvGain(o); cash+=g.cash; d+=g.d; es+=g.es; s3+=g.s3; n++; }
+/* 放緊喺交易嘅嘢（收起咗都計） */
+function inTrade(id){ try{ return !!(TW&&TW.row&&trSide(TW.row).mine.some(x=>x.id===id)); }catch(e){ return false; } }
+const salvOK=o=>!!o&&!o.lk&&isGear(ITEMS[o.b].s)&&!ITEMS[o.b].god&&!o.gp&&!Object.values(S.eq).includes(o.id)&&!inTrade(o.id);
+function salvage(list){ /* 操作嗰刻再對背包：唔喺度、重複、唔拆得嘅全部剔走 */ list=[...new Set(list.map(o=>o&&S.inv.find(x=>x.id===o.id)))].filter(salvOK); if(!list.length){ toast('冇嘢可以分解，冇入到錢'); return null; } rsn('salv'); let cash=0,d=0,es=0,s3=0,n=0; for(const o of list){ if(!salvOK(o)) continue; const g=salvGain(o); cash+=g.cash; d+=g.d; es+=g.es; s3+=g.s3; n++; }
   if(!n) return null; const ids=new Set(list.map(o=>o.id)); S.inv=S.inv.filter(o=>!ids.has(o.id)); S.cash+=cash; S.dust=(S.dust||0)+d; S.ess=(S.ess||0)+es; if(s3) S.bag.st3=(S.bag.st3||0)+s3; cnt('salv');
   const m=`分解咗 ${n} 件：$${fmt(cash)}、強化粉 ${d}${es?`、強化精華 ${es}`:''}${s3?`、彩虹石 ×${s3}`:''}`; toast(m); log(m); fxDirty(); save(); return {cash,d,es,n}; }
 const STONEC={st1:{d:30,es:0,c:200}, /* 2026-12-01 user: 30 粉 per 強化石 (was 10) */st2:{d:20,es:5,c:2000}};
@@ -1921,7 +1923,7 @@ const PROTM=[0,0,0,.5,.6,.8,1.2,1.6,2];
 /* 2026-12-01 (用戶): 防爆符 only stops the piece breaking; a miss still drops a level. Offered from +6 (where breaking starts). 神品 never break.
    Later: a 防跌級券 that only sometimes stops the drop (課金清單). */
 const protFee=o=>{ const e=o.e||0; return e>=3&&e<GEMAX?Math.round(enhCostI(o)*PROTM[e]):0; };
-function runEnh(o,prot){ rsn('enh'); const e=o.e||0, c=enhCostI(o)+(prot&&prot!=='item'?protFee(o):0), [sk,sn]=enhNeed(e); if(prot==='item'&&stoneN('pf')<1) prot=true; if(S.cash<c||stoneN(sk)<sn||(o.dur!=null&&o.dur<o.dm)){ if(stoneN(sk)<sn) toast(`要 ${ITEMS[sk].n} ×${sn}`); itemCard(o.id); return; }
+function runEnh(o,prot){ { const h=o&&inst(o.id); if(!h){ toast('件裝備已經唔喺你度，冇扣嘢'); return; } if(ITEMS[h.b].s==='r'){ carCard(h.id); return; } o=h; } rsn('enh'); const e=o.e||0, c=enhCostI(o)+(prot&&prot!=='item'?protFee(o):0), [sk,sn]=enhNeed(e); if(prot==='item'&&stoneN('pf')<1) prot=true; if(S.cash<c||stoneN(sk)<sn||(o.dur!=null&&o.dur<o.dm)){ if(stoneN(sk)<sn) toast(`要 ${ITEMS[sk].n} ×${sn}`); itemCard(o.id); return; }
   delete o._ok; S.cash-=c; S.bag[sk]-=sn; if(prot==='item') S.bag.pf-=1; S.stats.enhSpent=(S.stats.enhSpent||0)+c; cnt('enh');
   /* the outcome is decided and saved first, so closing the app mid-animation cannot re-roll it */
   const nm0=iName(o), win=Math.random()<ENHP[e], boom=!win&&!prot&&Math.random()<ENHB[e];
@@ -3945,7 +3947,7 @@ function cardBtns(list){ return `<div class="ibtns">${list.map((b,i)=>`<button c
 function bindCard(list){ ov.querySelectorAll('[data-cb]').forEach(el=>el.onclick=()=>list[+el.dataset.cb].f()); }
 /* spare 普通 pieces, except sets of 3 identical ones kept for crafting */
 /* v154: no crafting any more, so every spare 普通 counts (but not ones you have levelled or enhanced) */
-function junkList(){ const eq=new Set(Object.values(S.eq)); return S.inv.filter(o=>!eq.has(o.id)&&o.q===0&&!o.e&&!o.wl&&!o.lk); }
+function junkList(){ const eq=new Set(Object.values(S.eq)); return S.inv.filter(o=>!eq.has(o.id)&&!inTrade(o.id)&&o.q===0&&!o.e&&!o.wl&&!o.lk); }
 function sellJunk(){ rsn('sellJunk'); const js=junkList(); if(!js.length) return; const mul=svcHere(SELLK)?.3:.2; let cash=0; for(const o of js) cash+=Math.round(iVal(o)*mul);
   S.inv=S.inv.filter(o=>!js.includes(o)); S.cash+=cash; SFX.coin(); const m=`賣咗 ${js.length} 件普通貨，收 $${fmt(cash)}`; toast(m); log(m,{c:'buy'}); save(); openBag(); }
 /* 12/18：換裝試算。暫時換上→計攻守→即刻還原（唔會綁定、唔會存檔），所以計齊舊件、載具、字頭、活動加成 */
@@ -3954,7 +3956,7 @@ function powPrev(apply){ const keep={eq:{...S.eq},gear:{...S.gear},off:S.eqOff?{
 const powDiff=(x,y)=>{ const d=y-x; return `${fmt(x)} → <b>${fmt(y)}</b> <em class="${d>0?'up':d<0?'dn':''}">${d>0?'▲ +'+fmt(d):d<0?'▼ '+fmt(d):'＝'}</em>`; };
 const powPrevHTML=P=>`<div class="pwprev"><b>換上之後你嘅攻守</b><div>攻擊 ${powDiff(P.a0,P.a1)}</div><div>防守 ${powDiff(P.d0,P.d1)}</div><small>已計：換走舊件、載具、字頭、活動加成（時裝、雪橇）</small></div>`;
 const powPrevS=P=>{ const t=(n,x,y)=>`${n} ${fmt(x)}→${fmt(y)}${y-x>0?` ▲+${fmt(y-x)}`:y-x<0?` ▼${fmt(y-x)}`:''}`; return `${t('攻',P.a0,P.a1)} · ${t('守',P.d0,P.d1)}`; };
-function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; save(); } const it=ITEMS[o.b], Q=QN[o.q], s=it.s, on=Object.values(S.eq).includes(o.id), atPawn=svcHere(SELLK), atFix=svcHere(FIXK);
+function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; save(); } if(ITEMS[o.b].s==='r') return carCard(o.id); /* 載具有自己嘅車房頁（賣、強化規則唔同） */ const it=ITEMS[o.b], Q=QN[o.q], s=it.s, on=Object.values(S.eq).includes(o.id), atPawn=svcHere(SELLK), atFix=svcHere(FIXK);
   const rg=(it.a||it.d)?statRange(o.b,o.q):null;
   const st0=(s==='w'||ARMS.includes(s))?iStat({...o,e:0}):0, stT=(s==='w'||ARMS.includes(s))?iStat(o):0; /* 12/18：同一件（同品質、同裝備等級）+0 數值＋強化差額＝總值；爛咗兩邊都已減半 */
   const main=s==='w'||ARMS.includes(s)?`${s==='w'?'攻擊':'防守'} <b>+${iStat(o)}</b><div class="stbrk">+0 數值 <b>${st0}</b>${(o.e||0)?` ＋ 強化 +${o.e} 加 <b>${stT-st0}</b>`:'（未強化）'} ＝ 總值 <b>${stT}</b>${broken(o)?' · 已計爛咗減半':''}</div>${o.jp?' <span class="fxc" style="background:linear-gradient(135deg,#fff3a0,#ffd23f);color:#140f19">極品</span>':''}<br><small style="color:var(--tx2);font-size:12px">${QN[o.q].n}${ITEMS[o.b].n}（+0）一般 ${rg[0]}–${rg[1]}</small>`:'';
@@ -3984,7 +3986,7 @@ function itemCard(id){ const o=inst(id); if(!o) return; if(o.nw){ delete o.nw; s
   /* 2026-12-01: gear has its own level now (裝備等級, wlBox / wlBtns) instead of following yours */
   if(!on&&o.lk) btns.push({t:'鎖住咗，唔賣得',s:'撳下面「解鎖」先賣得、分解得',c:'ghost',dis:true,f:()=>{}});
   if(!on&&!o.lk){ const pr=Math.round(iVal(o)*(atPawn?.3:.2)), ps=svcNearest(SELLK);
-    btns.push({t:`${atPawn?'賣':'網上放售'} $${fmt(pr)}`,s:atPawn?'':ps?`喺 ${ps.n}（${kmTxt(dist(ps,P))}）賣有 $${fmt(Math.round(iVal(o)*.3))}`:'大押、金行、找換店賣價高啲',c:'ghost',f:()=>{ rsn('sell'); S.inv=S.inv.filter(x=>x!==o); S.cash+=pr; log(`賣咗 ${iName(o)}：$${fmt(pr)}`,{c:'buy'}); SFX.coin(); save(); closeOv(); openBag(); }}); }
+    btns.push({t:`${atPawn?'賣':'網上放售'} $${fmt(pr)}`,s:atPawn?'':ps?`喺 ${ps.n}（${kmTxt(dist(ps,P))}）賣有 $${fmt(Math.round(iVal(o)*.3))}`:'大押、金行、找換店賣價高啲',c:'ghost',f:()=>{ const h=S.inv.find(x=>x.id===o.id); if(!h||ITEMS[h.b].s==='r'){ toast('件嘢已經唔喺背包，冇入錢'); return; } if(h.lk||Object.values(S.eq).includes(h.id)){ toast('鎖住咗或者用緊，賣唔得'); return; } if(inTrade(h.id)){ toast('件嘢放咗喺交易，拎返先賣得'); return; } rsn('sell'); S.inv=S.inv.filter(x=>x!==h); if(S.inv.includes(h)) return; S.cash+=pr; log(`賣咗 ${iName(o)}：$${fmt(pr)}`,{c:'buy'}); SFX.coin(); save(); closeOv(); openBag(); }}); }
   if(salvOK(o)){ const g=salvGain(o); btns.push({t:'分解',s:`$${fmt(g.cash)} · 強化粉 ${g.d}${g.es?` · 強化精華 ${g.es}`:''}（件裝備會冇咗）`,c:'ghost',f:()=>{ const b2=[{t:'確定分解',c:'red',f:()=>{ salvage([o]); closeOv(); openBag(); }},{t:'唔拆住',c:'ghost',f:()=>itemCard(o.id)}]; openOv(`<h2 style="font-size:19px">分解 ${esc(iName(o))}？</h2><div class="note">拆咗就冇返。得到 $${fmt(g.cash)}、強化粉 ${g.d}${g.es?`、強化精華 ${g.es}`:''}。</div>`+cardBtns(b2)); bindCard(b2); }}); }
   /* 12/7 老細：🔒 鎖住，一鍵分解、賣晒普通貨、背包滿自動賣都唔會郁佢 */
   btns.push({t:o.lk?'🔓 解鎖':'🔒 鎖住',s:o.lk?'解鎖之後先可以賣同分解':'鎖住就唔會被賣、被分解，一鍵分解都唔會揀佢',c:'ghost',f:()=>{ if(o.lk) delete o.lk; else o.lk=1; save(); toast(o.lk?`鎖住咗 ${iName(o)}`:`解鎖咗 ${iName(o)}`); if(!sheet.hidden&&sheetKind==='bag') openBag(); itemCard(o.id); }});
@@ -4057,6 +4059,14 @@ function tatOne(k,slot){ const t=TATS[k], g=tatS(k), Q=QN[g.q], ec=tatEnhCost(k)
   const un=g.q+1; /* 升品：精良 1、稀有 2、史詩 3、傳說 4 粒高級強化石 */
   if(g.q<4) btns.push({t:`升品到${QN[g.q+1].n}`,s:g.e<5?'要強化到 +5 先升得':`$${fmt(uc)} ＋ 高級強化石 ×${un}（你有 ${stoneN('st2')}）`,c:'jade',dis:g.e<5||S.cash<uc||stoneN('st2')<un,f:()=>{ if(g.e<5||S.cash<uc||stoneN('st2')<un) return; S.cash-=uc; S.bag.st2-=un; g.q++; SFX.win(); toast(`${t.n} 升到${QN[g.q].n}！`); log(`紋身${t.n}升到${QN[g.q].n}`); if(g.q>=3) shoutLoot({q:g.q,b:k,tat:t.n},'紋身'); fxDirty(); dirtyPlayer(); save(); tatOne(k,slot); }});
   btns.push({t:'返去',c:'ghost',f:()=>tatCard(slot)}); openOv(h+cardBtns(btns)); bindCard(btns); }
+/* 賣車：操作嗰刻再驗——係載具、仲喺車房、冇揸緊、冇放喺交易、價錢同畫面一樣；移除成功先入錢。重按、重送第二次一定搵唔到架車 */
+const carHeld=id=>(S.cars||[]).find(x=>x.id===id&&ITEMS[x.b]&&ITEMS[x.b].s==='r')||null;
+function sellCar(id,shown){ const o=carHeld(id); if(!o||o.b==='r0'){ toast('架車已經唔喺車房，冇入錢'); return false; }
+  if(S.eq.r===id||curCar()===o){ toast('揸緊嘅車唔賣得，先換第二架'); return false; }
+  if(inTrade(id)){ toast('架車放咗喺交易，拎返先賣得'); return false; }
+  const v=Math.round(iVal(o)*.3); if(v!==shown){ toast('價錢變咗，睇清楚再撳'); carCard(id); return false; }
+  const rest=S.cars.filter(x=>x!==o); if(rest.length!==S.cars.length-1) return false;
+  rsn('sellCar'); S.cars=rest; S.cash+=v; log(`賣咗載具 ${iName(o)}：$${fmt(v)}`,{c:'buy'}); SFX.coin(); save(); carCard(); return true; }
 function carCard(pick){ carMig(); const cur=curCar(); const sel=(pick&&S.cars.find(o=>o.id===pick))||cur, it=ITEMS[sel.b], Q=QN[sel.q], on=sel.id===cur.id;
   const stay=stayOf(sel.b), walkR=walkOf(sel.b);
   const ra=Math.round(baseOf(sel,'ra')*mulOf(sel)*enhMul(sel.e)), rd=Math.round(baseOf(sel,'rd')*mulOf(sel)*enhMul(sel.e));
@@ -4068,13 +4078,13 @@ function carCard(pick){ carMig(); const cur=curCar(); const sel=(pick&&S.cars.fi
     <div class="tsec">你嘅車房（${S.cars.length}/${CARCAP}）</div><div class="inv">${S.cars.map(o=>tileHTML(o,{attr:`data-carp="${o.id}"`,on:o.id===cur.id,noCmp:1})).join('')}</div>
     <div class="note" style="font-size:12px;color:var(--tx2)">載具同武器一樣有品質、極品、神品、強化。黑市只賣滑板、單車、電單車（普通）；私家車、跑車、直升機同精良以上要開箱，或者喺車房做大茶飯「搬車」。</div>`;
   const btns=[];
-  if(!on) btns.push({t:`換上${esc(iName(sel))}`,s:sel.b==='r7'&&S.lv<10?'Lv10 起先用得':powPrevS(powPrev(()=>{ S.eq.r=sel.id; S.gear.r=sel.b; })),c:'gold',dis:sel.b==='r7'&&S.lv<10,f:()=>{ if(sel.b==='r7'&&S.lv<10) return; wearCar(sel); SFX.card&&SFX.card(); save(); carCard(sel.id); }});
+  if(!on) btns.push({t:`換上${esc(iName(sel))}`,s:sel.b==='r7'&&S.lv<10?'Lv10 起先用得':powPrevS(powPrev(()=>{ S.eq.r=sel.id; S.gear.r=sel.b; })),c:'gold',dis:sel.b==='r7'&&S.lv<10,f:()=>{ if(sel.b==='r7'&&S.lv<10) return; if(carHeld(sel.id)!==sel){ toast('架車已經唔喺車房'); carCard(); return; } wearCar(sel); SFX.card&&SFX.card(); save(); carCard(sel.id); }});
   /* §68 取消套用外觀 */
   if(it.ra&&(sel.e||0)<GEMAX){ const e=sel.e||0, c=Math.round(Math.max(300,it.p*.4)*(1+.5*sel.q)*Math.pow(1.6,Math.min(e,6))*hq6d()), [sk,sn]=enhNeed(e), lack=stoneN(sk)<sn;
     /* 2026-12-03: 載具都用強化石（以前漏咗淨係俾錢）；+4 起失手跌一級（+7 至 +9 最低跌返 +6），載具唔會爆 */
-    btns.push({t:`強化 +${e+1}`,s:`$${fmt(c)} ＋ ${ITEMS[sk].n} ×${sn}（你有 ${stoneN(sk)}）${e>=3?` · ${enhFail(e)}，載具唔會爆`:''}`,c:on?'':'alt',dis:S.cash<c||lack,f:()=>{ if(S.cash<c||stoneN(sk)<sn) return; S.cash-=c; S.bag[sk]-=sn; cnt('enh');
+    btns.push({t:`強化 +${e+1}`,s:`$${fmt(c)} ＋ ${ITEMS[sk].n} ×${sn}（你有 ${stoneN(sk)}）${e>=3?` · ${enhFail(e)}，載具唔會爆`:''}`,c:on?'':'alt',dis:S.cash<c||lack,f:()=>{ if(S.cash<c||stoneN(sk)<sn) return; if(carHeld(sel.id)!==sel||(sel.e||0)!==e){ toast('架車有變，冇扣嘢'); carCard(sel.id); return; } S.cash-=c; S.bag[sk]-=sn; cnt('enh');
       if(Math.random()<ENHP[e]){ sel.e=e+1; SFX.level(); toast(`強化成功！+${e+1}`); if(sel.e>=7) log(`${iName(sel)} 強化成功`); } else { if(e>=4&&e!==6) sel.e=e-1; SFX.lose(); toast(e>=4&&e!==6?`失手，跌返 +${e-1}`:'強化失手'); } fxDirty(); dirtyPlayer(); save(); carCard(sel.id); }}); }
-  if(!on&&sel.b!=='r0'){ const v=Math.round(iVal(sel)*.3); btns.push({t:`賣咗佢 · $${fmt(v)}`,c:'ghost',f:()=>{ rsn('sellCar'); S.cars=S.cars.filter(x=>x!==sel); S.cash+=v; log(`賣咗載具 ${iName(sel)}：$${fmt(v)}`,{c:'buy'}); SFX.coin(); save(); carCard(); }}); }
+  if(!on&&sel.b!=='r0'){ const v=Math.round(iVal(sel)*.3); btns.push({t:`賣咗佢 · $${fmt(v)}`,c:'ghost',f:()=>sellCar(sel.id,v)}); }
   btns.push({t:'返去',c:'ghost',f:()=>{ closeOv(); openBag(); }}); openOv(h+cardBtns(btns)); bindCard(btns);
   ov.querySelector('.ovx').onclick=()=>{ closeOv(); };
   ov.querySelectorAll('[data-carp]').forEach(el=>el.onclick=()=>carCard(el.dataset.carp)); }
