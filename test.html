@@ -5902,8 +5902,21 @@ function xmAdd(n,why,quiet){ const X=xmS(); if(!X||n<=0) return 0; rsn0('xm:'+St
 /* 日常雪花：做嘢 2、打贏 3、搜查 2、開箱 5、聖誕樹送禮 10，每日合共 80 */
 function xmEarn(kind){ if(!S||!xmEarnOn()) return 0; const X=xmS();
   if(kind==='job') X.dt.j++; else if(kind==='win') X.dt.w++; else if(kind==='tree') X.dt.tree=1;
-  const got=Math.min(Math.max(0,XMCAP-X.ds),XMV[kind]||0); rsn0('xm:'+kind); if(got<(XMV[kind]||0)) evt('xmCap',{kind,want:XMV[kind]||0,got,ds:X.ds}); if(got){ X.ds+=got; X.sf+=got; X.tot+=got; if(X.ds>=XMCAP) toast('❄ 今日日常雪花已滿 80 片。簽到、懸紅、通緝、巡禮、送禮畀朋友仲有得攞'); }
+  const got=Math.min(Math.max(0,XMCAP-X.ds),XMV[kind]||0); rsn0('xm:'+kind); if(got<(XMV[kind]||0)) evt('xmCap',{kind,want:XMV[kind]||0,got,ds:X.ds}); if(got){ X.ds+=got; X.sf+=got; X.tot+=got; if(X.ds>=XMCAP&&!xmMore().length) toast('❄ 今日日常雪花已滿 80 片'); }
   xmValid(); xmHud(); return got; }
+/* 滿 80 之後今日仲有乜額外攞得（懸紅頭兩張、全港通緝）；攞咗、打夠、過咗鐘嘅唔列 */
+function xmMore(){ if(!S||!xmEarnOn()) return []; const X=xmS(), d=today(), L=[], b=Math.max(0,2-(S.btk&&S.btk.d===d?S.btk.n:0)); 
+  if(b) L.push({k:'boss',t:'懸紅',g:'+15',d:b>1?`打低一隻 +15，今日仲有 ${b} 隻`:'今日仲有 1 隻',b:'去懸紅'});
+  const W=xmWDay(d)?wantedOf(d):null, r=(X.wr||{})[d]; if(W&&now()<W.t1&&!X.wd.includes(d)&&!(r&&r.n>=3)){ const sp=d===XMD(12,24)||d===XMD(12,25), live=now()>=W.t0; L.push({k:'want',t:sp?'聖誕特別通緝':'全港通緝',g:sp?'+80':'+40',d:`${live?'而家打緊，9:30 完':'今晚 9:00 至 9:30'} · ${W.v.n}`,b:'睇位置'}); }
+  return L; }
+/* 每日只彈一次；開住版、打緊交、傾緊偈、啱啱撳過畫面都唔彈，等返到地圖停低 3 秒先出 */
+let xmMapT=0, xmTapT=0; document.addEventListener('pointerdown',()=>{ xmTapT=now(); },true);
+function xmCapTick(){ if(!S||!started||!xmEarnOn()) return; const X=xmS(), d=today(); if(X.ds<XMCAP||X.cn===d) return;
+  if(!ov.hidden||!sheet.hidden||talking||TALKQ.length||nbOn()||wantOnly()||document.hidden){ xmMapT=0; return; } if(!xmMapT) xmMapT=now(); if(now()-Math.max(xmMapT,xmTapT)<3000) return;
+  const L=xmMore(); X.cn=d; save(); if(!L.length) return;
+  openOv(`<button class="ovx" aria-label="關閉">✕</button><h2 style="font-size:20px">❄ 今日 ${XMCAP} 片已滿</h2><div class="note" style="margin-top:0">做嘢、打交嗰啲聽日再計。今日仲有額外：</div>${L.map(x=>`<div class="note" style="display:flex;align-items:center;gap:10px"><div style="flex:1;min-width:0"><b>${x.t} <span style="color:#8fd3ff">❄ ${x.g}</span></b><br><span style="font-size:12.5px">${esc(x.d)}</span></div><button class="btn gold" data-xmgo="${x.k}" style="width:auto;margin:0;padding:10px 14px;flex-shrink:0">${x.b}</button></div>`).join('')}<button class="btn ghost" id="xmcOk">知道</button>`);
+  $('xmcOk').onclick=closeOv; ov.querySelectorAll('[data-xmgo]').forEach(b=>b.onclick=()=>{ closeOv(); if(b.dataset.xmgo==='boss'){ openJh('boss'); return; } const W=wantedOf(); if(!W) return; closeSheet(); cam.follow=false; cam.x=W.v.x; cam.y=W.v.y; toast(`全港通緝喺 ${W.v.n}，每晚 9:00 開始`); }); }
+setInterval(()=>{ try{ xmCapTick(); }catch(e){} },1000);
 /* 有效活動日：送出聖誕樹禮物／打贏 5 次／做嘢 10 次，任兩項；第 3／6／9 個有效日各 100 */
 function xmValid(){ const X=xmS(), d=today(); if(X.vdd===d) return; const n=(X.dt.tree?1:0)+(X.dt.w>=5?1:0)+(X.dt.j>=10?1:0); if(n<2) return;
   X.vdd=d; X.vd++; if([3,6,9].includes(X.vd)&&!X.ms.includes(X.vd)){ X.ms.push(X.vd); xmAdd(100,`活動里程（第 ${X.vd} 個有效日）`); } else toast(`❄ 今日已計 1 個有效活動日（累計 ${X.vd} 日）`); log(`聖誕活動：有效活動日累計 ${X.vd} 日`); save(); }
