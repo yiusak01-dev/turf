@@ -614,6 +614,7 @@ button.cash{color:inherit;font-family:var(--num);cursor:pointer}
 .bcmp small{display:block;font-size:12px;color:var(--tx2)}.bcmp .slot{width:64px;height:64px;margin:6px auto}.bcmp .nm{font-weight:900;font-size:14px;line-height:1.25;margin:4px 0}.bcmp .big{font:900 24px var(--num),sans-serif;line-height:1.2}.bcmp .bfx{border-top:1px dashed #3a3145;margin-top:7px;padding-top:6px;font-size:13px;color:#bff0cf}.bcmp .bfx span{display:block;text-align:center;line-height:1.5}.bcmp p{margin:0}.bxcard .tsec,.bxcard .bonus{margin:0}.bxcard .bonus span{padding:3px 9px;font-size:12.5px}.bcmp .nil{display:grid;align-content:center;gap:6px;color:var(--tx2)}.bcmpn{font-size:12px;color:var(--tx2);text-align:center}
 #pendC{display:flex;flex-direction:column;gap:8px}#pendC h2{font-size:19px;margin:0;text-align:center}#pendC .tsec{margin:2px 0 0}#pendC .btn{margin:0;width:100%}.pmore{text-align:center;font-size:12.5px;color:#ffcf6e}
 .pk{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;background:rgba(0,0,0,.28);border:1.5px solid #3a3145;border-radius:14px;padding:7px 10px;text-align:left;width:100%;color:var(--tx);font:inherit}.pk.wn{border-style:dashed}.pk.on{border-color:#ffd23f;background:#2a2412}.pk .slot{width:48px;height:48px;padding:4px}.pk b{font-size:14px;display:block}.pk b span{color:var(--tx2);font-size:12px;margin-right:8px}.pk small{font-size:12.5px;color:#cfc5db;line-height:1.4}.pk .pr{font-size:13px;font-weight:900;color:#ffd23f;text-align:right}.pkl{display:flex;flex-direction:column;gap:7px;max-height:38vh;overflow:auto}.pkall{background:none;border:0;color:#3bf0ff;text-decoration:underline;font-size:13px;padding:4px 8px;width:100%;min-height:30px;margin:0}
+.nbc{display:flex;flex-direction:column;gap:12px}.nbc h2{margin:0;text-align:center;font-size:21px}.nbc p{margin:0;font-size:14.5px}.nbc p.s{font-size:12.5px;color:var(--tx2)}.nbc .btn{width:100%;margin:0}.nbc .stp{font-size:12px;color:var(--tx2);text-align:center}.nbr{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;background:rgba(0,0,0,.28);border:1.5px solid #3a3145;border-radius:14px;padding:9px 11px}.nbr i{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:20px;font-style:normal;font-weight:900;color:#140f19}.nbr b{display:block;font-size:15px}.nbr small{font-size:12.5px;color:#cfc5db}
 .gcmp{display:flex;flex-direction:column;gap:4px;background:rgba(0,0,0,.28);border:1px solid #3a3145;border-radius:14px;padding:9px 12px;font-size:13px}
 .gcmp>.z0{border-top:1px dashed #3a3145;padding-top:5px}.gcmp>.z0 span:first-child{color:var(--tx2)}.gcmp>.zc{margin:2px 0 0;font-size:12.5px;color:#ffb36b}.gcmp>.zc b{color:#ffd23f}
 .gcmp>b{font-size:12px;color:var(--tx2);font-weight:700}
@@ -931,7 +932,7 @@ body:has(#evHall) #toast{top:calc(env(safe-area-inset-top,0px) + 4px);width:max-
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="220fd9ad6d";</script>
+<script>window.__BUILD="ef82dfccb1";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="claude-shim.js?v=182a"></script>
@@ -1526,8 +1527,8 @@ function openBoxesAsk(t0){ const all=S.boxes||[]; if(!all.length) return; let t=
   draw(); }
 function openAllBoxes(max,tt){ rsn('boxN'); const L=(S.boxes||[]).filter(x=>tt==null||tt<0||x.t===tt).slice(0,max||Infinity); if(!L.length) return; const rows=[], food={}; let best=null;
   for(const bx of L){ const i=S.boxes.indexOf(bx); if(i<0) continue; S.boxes.splice(i,1); try{ xmEarn('box'); }catch(e){}
-    const d=bx.sg?signPull(bx.t):bx.t===4?superItem():dropGear(bx.t,bx.qw,bx.sl); if(!bx.sg&&(bx.t===2||bx.t===3)) stoneLuck('box'+bx.t);
-    const F=bx.sg?null:BOXFOOD[bx.t]; if(F){ const n=F.n[0]+(Math.random()<.5?F.n[1]-F.n[0]:0); for(let k=0;k<n;k++){ const c=F.k[rnd(F.k.length)]; S.bag[c]=(S.bag[c]||0)+1; food[c]=(food[c]||0)+1; } }
+    const d=bx.nb?nbGift():bx.sg?signPull(bx.t):bx.t===4?superItem():dropGear(bx.t,bx.qw,bx.sl); if(!bx.sg&&!bx.nb&&(bx.t===2||bx.t===3)) stoneLuck('box'+bx.t);
+    const F=bx.sg||bx.nb?null:BOXFOOD[bx.t]; if(F){ const n=F.n[0]+(Math.random()<.5?F.n[1]-F.n[0]:0); for(let k=0;k<n;k++){ const c=F.k[rnd(F.k.length)]; S.bag[c]=(S.bag[c]||0)+1; food[c]=(food[c]||0)+1; } }
     rows.push({bx,d}); if(d.o&&(!best||d.q>best.q||(d.q===best.q&&iVal(d.o)>iVal(best.o)))) best=d; }
   save(); if(best&&best.q>=3) SFX.level(); else SFX.win&&SFX.win(); log(`一次開咗 ${rows.length} 個箱`); const leftN=(S.boxes||[]).length;
   rows.sort((a,b)=>b.d.q-a.d.q);
@@ -1542,13 +1543,13 @@ function openBox2(t,pick){ rsn('box'); const L=S.boxes||[]; const i=pick?L.index
   /* 2026-12-01: tap to skip, or turn the animation off in ⚙ 設定 (SET.boxAnim) */
   let tm1=0, tm2=0, done=false; const skip=()=>{ if(done) return; clearTimeout(tm1); clearTimeout(tm2); reveal(); };
   const tapSkip=()=>{ const c=ov.querySelector('.bxcard'); if(c) c.onclick=skip; };
-  const reveal=()=>{ if(done||OPENING!==tok) return; done=true; L.splice(L.indexOf(bx),1); try{ xmEarn('box'); }catch(e){} const d=bx.sg?signPull(bx.t):bx.t===4?superItem():dropGear(bx.t,bx.qw,bx.sl), Q=QN[d.q], o=d.o; if(!bx.sg&&(bx.t===2||bx.t===3)) stoneLuck('box'+bx.t);
+  const reveal=()=>{ if(done||OPENING!==tok) return; done=true; L.splice(L.indexOf(bx),1); try{ xmEarn('box'); }catch(e){} const d=bx.nb?nbGift():bx.sg?signPull(bx.t):bx.t===4?superItem():dropGear(bx.t,bx.qw,bx.sl), Q=QN[d.q], o=d.o; if(!bx.sg&&!bx.nb&&(bx.t===2||bx.t===3)) stoneLuck('box'+bx.t);
     if(!o){ save(); SFX.win&&SFX.win(); const left=(S.boxes||[]).length, nx=(S.boxes||[])[0], img=d.img==='cash'?null:artURL(d.img);
       if(!show(`<div style="position:relative;text-align:center"><div class="beam" style="--bc:${Q.c}"></div><div class="rays" style="--bc:${Q.c}"></div>${boxBig(bx.t,true)}</div><div class="bxname" style="color:${Q.c};text-shadow:0 0 16px ${Q.c}">${bx.why?esc(bx.why):'開到'}</div>
         <div class="bxitem" style="border-color:${Q.c};background:${Q.c}18">${img?`<img src="${img}" alt="">`:'<span style="font-size:40px">💰</span>'}<div><b style="color:${Q.c}">${esc(d.lab)}</b><small>已經放入${d.img==='cash'?'身上':'背包補給行'}</small></div></div>
         <button class="btn gold" id="bxOk" style="margin-top:12px">收低</button>${left?`<button class="btn alt" id="bxNext" style="margin-top:8px">再開一個（仲有 ${left} 個）</button>`:''}`)) return;
       $('bxOk').onclick=()=>{ OPENING=null; closeOv(); if(sheetKind==='bag') openBag(); }; if($('bxNext')) $('bxNext').onclick=()=>openBox2(nx.t,nx); return; }
-    const food=[]; const F=bx.sg?null:BOXFOOD[bx.t]; if(F){ const n=F.n[0]+(Math.random()<.5?F.n[1]-F.n[0]:0); for(let k=0;k<n;k++){ const c=F.k[rnd(F.k.length)]; S.bag[c]=(S.bag[c]||0)+1; food.push(c); } }
+    const food=[]; const F=bx.sg||bx.nb?null:BOXFOOD[bx.t]; if(F){ const n=F.n[0]+(Math.random()<.5?F.n[1]-F.n[0]:0); for(let k=0;k<n;k++){ const c=F.k[rnd(F.k.length)]; S.bag[c]=(S.bag[c]||0)+1; food.push(c); } }
     save(); if(d.q>=3) SFX.level(); else SFX.win&&SFX.win();
     const left=(S.boxes||[]).length, nx=(S.boxes||[])[0];
     S.upq=(S.upq||[]).filter(id=>id!==o.id); /* 呢版已經並排睇晒，唔使再彈「有新貨」 */
@@ -3440,7 +3441,7 @@ async function bossFight(v){ const B=bossAtVenue(v); if(!B||brawling||queued||!n
   const res=simFight(L,F,{ex:3,kL:B.wanted?.007:.14/BOSSX,kR:.09,flee:.15});
   await showBrawl(L,F,res,`${B.wanted?'全港通緝':'懸紅'}：${esc(B.n)}`);
   S.hp=Math.max(0,res.lh); wear('w',1); if(res.taken>0) wear('a',1);
-  addBlow(key,Math.min(1,res.dealt*(1+fx('bossd')/100)/F.hm),res.end==='ko',v.id,B.n,0); if(B.wanted) try{ xmHit(+String(key).split('|')[1],Math.min(1,res.dealt*(1+fx('bossd')/100)/F.hm)); }catch(e){} cnt('boss'); if(res.end==='ko') cnt('bosskill'); gainXP(fightXP(30,.6)); S.stats.fights++;
+  addBlow(key,Math.min(1,res.dealt*(1+fx('bossd')/100)/F.hm),res.end==='ko',v.id,B.n,0); if(B.wanted) cnt('want'); if(B.wanted) try{ xmHit(+String(key).split('|')[1],Math.min(1,res.dealt*(1+fx('bossd')/100)/F.hm)); }catch(e){} cnt('boss'); if(res.end==='ko') cnt('bosskill'); gainXP(fightXP(30,.6)); S.stats.fights++;
   brawling=false; if(r) vpres({}); dirtyPlayer(); const down=S.hp<=0; checkHosp(); save(); bossTick();
   const st=bossState(key), mine=st.dmg[me()]||0, tot=Object.values(st.dmg).reduce((a,b)=>a+b,0)||1;
   const txt=res.end==='ko'?'打低咗！':res.end==='flee'?'頂唔順，走佬！':res.end==='down'?'畀佢打瞓咗…':`扣咗 ${res.dealt} 血`;
@@ -4291,7 +4292,7 @@ function openTurf(){
   const SN={m:'收入',g:'分差',d:'地區'};
   openSheet('turf',H('地盤',`銀行 $${fmt(S.bank)} · 身上 $${fmt(S.cash)}`),
     `<div class="tsum"><div><b>${kings.length}</b><small>龍頭</small></div><div><b>$${fmt(Math.round(perH))}</b><small>每個鐘</small></div><div><b>${bossOf.size}</b><small>區霸</small></div></div>
-     <button class="btn gold big" id="collect" ${tot<1?'disabled':''}>收數 · 實收 $${fmt(Math.floor(tot*(1-upkeepRate())))} 入銀行<small>儲咗 $${fmt(Math.floor(tot))}，扣 ${Math.round(upkeepRate()*100)}% 睇場費 · 最多儲 24 個鐘 · 龍頭有機會出貢品裝備</small></button>
+     <button class="btn gold big" id="collect" ${tot<1?'disabled':''}>${tot<1?(perH>0?`大約 ${Math.max(1,Math.ceil((1-tot)/perH*60))} 分鐘後有得收`:'未有錢收'):`收數 · 實收 $${fmt(Math.floor(tot*(1-upkeepRate())))} 入銀行`}<small>儲咗 $${fmt(Math.floor(tot))}，扣 ${Math.round(upkeepRate()*100)}% 睇場費 · 最多儲 24 個鐘 · 龍頭有機會出貢品裝備</small></button>
      ${bossOf.size?`<button class="btn" id="vault" ${S.vault===today()?'disabled':''}>區霸寶庫 · 每日一個<small>${S.vault===today()?'今日領咗，聽日再嚟':`最少精良，四成機會稀有或以上${GST()&&!S.gang.solo?' · 開到嘅嘢入字頭倉庫':''}`}</small></button>`:''}
      ${list.length?`<div class="tctl"><div class="bf">${[['k',`龍頭 ${kings.length}`],['b',`上榜 ${list.length-kings.length}`],['r',`有危險 ${rk.length}`]].map(([k,n])=>`<button data-tt="${k}" aria-pressed="${turfTab===k}">${n}</button>`).join('')}</div><button class="bsrt" id="tSort">排序：${SN[turfSort]} ▾</button></div>
      ${turfTab==='b'?`<div class="note" style="font-size:12px">頭 ${TOPN()} 名先有錢收${B2()?'：龍頭 100%、第 2 名 15%、第 3 名 10%、第 4–10 名 5%，第 11 名之後冇':'，名次越高收越多'}。</div>`:''}
@@ -4690,6 +4691,7 @@ const invAll=()=>[...(S.inv||[]),...(S.stash||[])];
 const TROLE={boss:'👑',wz:'🪭',hg:'🔥',cx:'👟'};
 const TTL=[
   ...Object.keys(TROLE).map(k=>({id:'r.'+k,ic:TROLE[k],n:ROLE[k][0],k:'j',how:`字頭職位 · 做緊${ROLE[k][0]}先戴得`,ok:()=>!S.gang.solo&&roleOf(S.gang.id,me())===k})),
+  {id:'grad',ic:'🎓',n:'出師',k:'a',how:'完成新手 7 日全部目標',ok:()=>!!(S.nb&&S.nb.fin)},
   {id:'kings10',ic:'🐛',n:'地頭蟲',k:'s',how:'同時做 10 個地方嘅龍頭，少過 10 個就冇',ok:()=>myKings().length>=10,pr:()=>[myKings().length,10]},
   {id:'arena',ic:'🏆',n:'擂台主',k:'s',how:'擂台 · 即將推出',ok:()=>false,soon:1},
   {id:'win100',ic:'🥊',n:'街頭霸王',k:'a',how:'打贏 100 場',pr:()=>[S.stats.fights+S.stats.pvp,100]},
@@ -5490,7 +5492,7 @@ const QUESTS=[
   {ch:4,t:'升到 Lv 5',tip:'做嘢、打架、送貨都有經驗。',ok:()=>S.lv>=5,rw:300},
   {ch:4,t:'做一單大茶飯',tip:'酒吧、卡拉OK、麻雀館（Lv 2）、車房（Lv 3）、貨倉（Lv 4）先有。紅色箭咀帶你去最近嗰間，入去撳黃色大茶飯掣。',how:'大茶飯係大生意，一單賺好多過巡場。右上角 ⚙ 設定 →「玩法同字眼解釋」有齊邊度有、幾多級先做得。',tg:()=>nearestOf(Object.keys(TYPES).filter(k=>TYPES[k].sp&&SPECIAL[TYPES[k].sp].lv<=S.lv)),ok:()=>(S.cnt.special||0)>=1,rw:400,talk:[['ken','麻雀館抽水、酒吧睇場，呢啲先係大茶飯。']]},
   {ch:4,t:'做一個二星以上地方嘅 龍頭',tip:'麻雀館、酒吧、港鐵站、商業大廈都係二星。',ok:()=>myKings().some(v=>v.t>=2),rw:600},
-  {ch:5,t:'入字頭或者自己開山',tip:'撳下面「字頭」。',ok:()=>!S.gang.solo,rw:100,talk:[['hung','做散仔冇人罩。去搵個字頭入，或者自己開山做坐館，叫埋朋友入嚟。'],['ken','唔想俾人知你喺邊，可以揀「隱身」。']]},
+  {ch:5,t:'入字頭或者自己開山',skip:1,tip:'撳下面「字頭」。唔想入住都得，撳「遲啲先」。',ok:()=>!S.gang.solo,rw:100,talk:[['hung','做散仔冇人罩。去搵個字頭入，或者自己開山做坐館，叫埋朋友入嚟。'],['ken','唔想俾人知你喺邊，可以揀「隱身」。']]},
   {ch:5,t:'喺 2 個區都有 龍頭',tip:'搭車去第二區發展。',ok:()=>new Set(myKings().map(v=>v.dz)).size>=2,rw:800},
   {ch:5,t:'升到 Lv 10',ok:()=>S.lv>=10,rw:1000},
   {ch:6,t:'去夜總會或者酒店踩場成功',tip:'Lv 10 先做得，喺夜總會或者酒店。攻擊未夠，成功率好低。',tg:()=>nearestOf(['club','hotel']),ok:()=>(S.cnt.bank||0)>=1,rw:1500,talk:[['ken','踩人哋場要人夠夠薑，戰力未夠唔好去送死。']]},
@@ -5500,7 +5502,50 @@ const QUESTS=[
   {ch:6,t:'升到 Lv 20',ok:()=>S.lv>=20,rw:5000},
   {ch:7,t:'升到 Lv 40',ok:()=>S.lv>=40,rw:50000,talk:[['hung','我老喇。總有一日，呢張櫈係你嘅。']],done:[['hung','由今日起，你就係江湖元老。']]}
 ];
-function questTick(){ if(!S||!started||talking||!ov.hidden) return; const q=QUESTS[S.q]; if(!q){ S.qt=null; return; }
+/* ===== 新手頭 7 日（12/23 老細拍板 §84）：只限新開角色（S.nb）。st 0 開箱攞武器 → 1 搶第一個地盤 → 2 提可以入字頭 → 3 預告聽日 → 4 做完，之後每日介紹一樣 */
+const NBT=[
+  {k:'pkg',n:'送貨、收數',d:'去貨倉入貨，搭車送遠啲。你個地盤都幫你賺緊錢，記得去「地盤」收數。',ok:c=>c('pkg')>=1&&(S.cnt.collect||0)>=1,g:'成功送貨 1 次、收數 1 次',rw:{c2:2,tk1:1}},
+  {k:'special',n:'大茶飯',d:'麻雀館、酒吧、車房呢啲地方有大生意，錢同經驗多好多。',ok:c=>c('special')>=1,g:'大茶飯成功 1 次',rw:{c1:2,c2:1}},
+  {k:'enh',n:'強化裝備',d:'背包撳件裝備，用強化石加強。+1 至 +3 失手唔會跌、唔會爆。',ok:c=>c('enh')>=1,g:'強化 1 次',rw:{st1:3}},
+  {k:'boss',n:'打懸紅',d:'地圖上嘅懸紅頭目，可以同兄弟一齊打。',ok:c=>c('boss')>=1,g:'打懸紅或者通緝 1 場',rw:{c1:2,c4:1}},
+  {k:'want',n:'全港通緝',d:'每晚 9 點，全港一齊打一隻大嘅，仲有免費車接送。',ok:c=>c('want')>=1,g:'打全港通緝 1 場',rw:{c5:1,st1:2}},
+  {k:'kings',n:'多幾個地盤',d:'地盤越多，每個鐘入數越多。',ok:()=>myKings().length>=3||(S.nb&&S.nb.k3),g:'同時做 3 個龍頭',rw:{st1:3,tk2:1}}];
+const nbOn=()=>!!(S&&S.nb&&S.nb.st<4), nbRw=r=>Object.entries(r).map(([k,n])=>`${ITEMS[k].n} ×${n}`).join('、');
+const nbC=t=>k=>(S.cnt[k]||0)-((S.nb.base||{})[t.k]||0);
+function nbGift(){ const o=mkItem('w2',2); if(S.nb&&S.nb.st===0) S.nb.st=1; return {o,lab:giveItem(o),q:2}; }
+/* 最近而又打得贏嘅一星細舖 */
+function nbTarget(){ let best=null,bd=1e9,alt=null,ad=1e9; const a=atkPow(); for(const r of [1500,6000,15000]){ for(const v of venuesNear(P.x,P.y,r)){ if(v.ty.safe||v.t!==1||v.stn||!onLand(v.x,v.y)) continue; const k=board(v)[0]; if(!k||k.k!=='npc') continue; const F=foeOf(v,k,true); if(F.prot||F.ko) continue; const d=dist(v,P); if(a>=F.def&&d<bd){ bd=d; best=v; } const w=F.def*10+d/100; if(w<ad){ ad=w; alt=v; } } if(best) break; } return best||alt; }
+/* 免費行得到就行過去：散步圈入面揀一點，入到 RANGE 就得 */
+function goNear(v){ if(near(v)) return true; const c=GPS.on&&GPS.fix&&!S.trip?GPS.fix:null; if(!c||Math.hypot(v.x-c.x,v.y-c.y)<leashR()) return false; const D=Math.hypot(v.x-c.x,v.y-c.y);
+  for(let r=leashR()-6;r>=0;r-=12){ const x=c.x+(v.x-c.x)*r/D, y=c.y+(v.y-c.y)*r/D; if(Math.hypot(v.x-x,v.y-y)>=RANGE-12) return false; if(onLand(x,y)){ walkTo(x,y); return true; } } return false; }
+const nbFree=v=>near(v)||(()=>{ const c=GPS.on&&GPS.fix&&!S.trip?GPS.fix:null; return c?Math.hypot(v.x-c.x,v.y-c.y)<leashR()+RANGE-20:dist(v,P)<3000; })();
+const nbCard=h=>openOv(`<div class="nbc">${h}</div>`);
+let nbWait=0;
+function nbTick(){ if(!S||!started||!S.nb) return; const N=S.nb;
+  if(N.st===1&&myKings().length>=1){ N.st=2; /* 第一次收數即刻有得收 */ if(!(S.cnt.collect||0)) for(const v of myKings()) S.col[v.id]=Math.min(S.col[v.id]||now(),now()-8*3600000); save(); questUI(); }
+  if(N.st>=4) nbDays();
+  if(!ov.hidden||brawling||queued||(TALKQ.length&&!talking)||now()<nbWait||document.hidden) return;
+  if(N.st===0){ const bx=(S.boxes||[]).find(b=>b.nb); if(!bx){ (S.boxes=S.boxes||[]).push({b:2,t:2,nb:1}); save(); }
+    nbCard(`<div class="stp">1／4</div><h2>見面禮</h2><p>洪叔：「拖鞋打唔到人，開個箱睇下有咩用得。」</p><button class="btn gold" id="nbA">📦 開箱</button>`); $('nbA').onclick=()=>openBox2(2,S.boxes.find(b=>b.nb)); return; }
+  if(!sheet.hidden) return;
+  if(N.st===1){ if(N.seen1) return; N.seen1=1; save(); nbTurf(); return; }
+  if(N.st===2){ const c=accrued(myKings()[0]||{id:'-'})||0; if(!N.got){ N.got=1; save(); nbCard(`<h2>第一個地盤到手！</h2><p>以後每個鐘都有錢入。第一筆數已經有得收。</p><button class="btn gold" id="nbA">去收數</button><button class="btn alt" id="nbB">遲啲先</button>`); $('nbA').onclick=()=>{ closeOv(); nbWait=now()+1500; const b=[...document.querySelectorAll('.dock nav button')].find(x=>/地盤/.test(x.textContent)); if(b) b.click(); }; $('nbB').onclick=closeOv; return; }
+    N.st=3; save(); if(!S.gang.solo) return; nbCard(`<div class="stp">3／4</div><h2>可以入字頭喇</h2><p>有兄弟一齊搶地盤，收入同戰力都有加成。</p><button class="btn gold" id="nbA">去睇吓有咩字頭</button><button class="btn alt" id="nbB">遲啲先</button><p class="s">幾時想入，撳下面「字頭」就得。</p>`); $('nbA').onclick=()=>{ closeOv(); openGang(); }; $('nbB').onclick=closeOv; return; }
+  if(N.st===3){ N.st=4; N.ld=today(); save(); const r=(ic,c,t,d)=>`<div class="nbr"><i style="background:${c}">${ic}</i><div><b>${t}</b><small>${d}</small></div></div>`;
+    nbCard(`<div class="stp">4／4</div><h2>聽日返嚟有咩攞</h2>${r('簽','#ffd23f','每日簽到','有錢、精力同一個箱')}${r('$','#3ccf91','收數','你嘅地盤成晚都幫你賺緊錢')}${r('送','#3bf0ff','聽日主角：送貨','教你點樣賺快錢')}<div class="note" style="margin:0;text-align:center">有日冇玩都唔怕，下次接住做。<br>全部做齊，送稱號「<b>出師</b>」。</div><button class="btn gold" id="nbA">明白，去玩</button>`); $('nbA').onclick=()=>{ closeOv(); questUI(); }; } }
+function nbTurf(){ const v=nbTarget(); if(!v){ toast('附近搵唔到啱你打嘅地方，行遠少少再試'); return; } S.qt=v.id; const F=foeOf(v,board(v)[0],true), free=nbFree(v), d=dist(v,P);
+  nbCard(`<button class="ovx" aria-label="關閉">✕</button><div class="stp">2／4</div><h2>搶人生第一個地盤</h2><p>幫你揀咗附近最啱新手打嘅地方。</p><div class="nbr"><i style="background:#ffd23f">${esc(v.ty.g)}</i><div><b>${esc(v.n)}</b><small>離你 ${d<1000?Math.round(d)+' 米':(d/1000).toFixed(1)+' 公里'} · 對手防守 ${F.def}，你攻擊 ${atkPow()}</small></div></div><div class="note" style="margin:0">去到撳「搶龍頭」開打，打到佢冇血，嗰度就係你嘅。一次打唔冧可以再打。</div><button class="btn gold" id="nbA">${free?'帶我去':'免費搭車去'}<small>${free?'唔使買飛':S.nb.ride?'用 1 張的士飛':'第一程請你'}</small></button>`);
+  $('nbA').onclick=()=>{ closeOv(); if(near(v)){ openVenue(v); return; } if(free){ if(!goNear(v)) walkTo(v.x+(P.x>v.x?60:-60),v.y); const t0=now(), iv=setInterval(()=>{ if(near(v)&&ov.hidden){ clearInterval(iv); if(sheet.hidden) openVenue(v); } else if(now()-t0>60000) clearInterval(iv); },500); return; }
+    if(!S.nb.ride){ S.nb.ride=1; S.bag.tk2=(S.bag.tk2||0)+1; save(); } S.rideCD=0; ride({x:v.x+30,y:v.y+30,zh:v.n,taxi:1}); }; }
+/* 第 2 至 7 日：每個有返嚟玩嘅日子開多一樣；做完即刻派細獎；全部做齊有稱號 */
+function nbDays(){ const N=S.nb; if(N.fin) return; if(myKings().length>=3) N.k3=1;
+  if(N.n<NBT.length&&today()>N.ld&&ov.hidden&&sheet.hidden&&!brawling&&!queued&&!TALKQ.length&&now()>nbWait&&!signDue&&!document.hidden){ const t=NBT[N.n]; N.n++; N.ld=today(); N.base=N.base||{}; N.base[t.k]=S.cnt[t.k]||0; save(); nbDayCard(t); }
+  for(const t of NBT.slice(0,N.n)) if(!N.ok.includes(t.k)&&t.ok(nbC(t))){ N.ok.push(t.k); rsn('nb:'+t.k); for(const [k,n] of Object.entries(t.rw)) S.bag[k]=(S.bag[k]||0)+n; const m=`新手「${t.n}」完成：${nbRw(t.rw)}`; toast(m); feed(m); log(m); SFX.win(); save(); }
+  if(N.ok.length>=NBT.length){ N.fin=1; save(); titleTick(); } }
+function nbDayCard(t){ nbCard(`<div class="stp">新手第 ${NBT.indexOf(t)+2} 日</div><h2>今日主角：${t.n}</h2><p>${t.d}</p><div class="note" style="margin:0"><b>目標</b>：${t.g}<br><b>獎勵</b>：${nbRw(t.rw)}</div><button class="btn gold" id="nbA">明白</button><p class="s">撳上面「主線」可以再睇。唔急，今日做唔到，下次接住做。</p>`); $('nbA').onclick=closeOv; }
+const nbList=()=>!S.nb||S.nb.st<4||S.nb.fin?'':`<div class="sec">新手 7 日 · ${S.nb.ok.length}/${NBT.length} · 做齊送稱號「出師」</div><div class="list">${NBT.map((t,i)=>`<div class="lead"><i style="background:${S.nb.ok.includes(t.k)?'#3ccf91':i<S.nb.n?'#ffd23f':'#4a4252'}"></i><b>${i<S.nb.n?t.n:'第 '+(i+2)+' 日再揭曉'}</b><span style="font-size:12px">${S.nb.ok.includes(t.k)?'✓':i<S.nb.n?t.g:''}</span></div>`).join('')}</div>`;
+setInterval(()=>{ try{ nbTick(); }catch(e){} },1000);
+function questTick(){ if(S&&started&&S.gskip===1&&!S.gang.solo){ S.gskip=2; S.cash+=100; toast('入咗字頭，補返主線獎勵 $100'); save(); } if(!S||!started||talking||!ov.hidden) return; if(nbOn()){ questUI(); return; } const q=QUESTS[S.q]; if(!q){ S.qt=null; return; }
   if(q.tg==='pk'&&now()-(questTick.pt||0)>3000){ questTick.pt=now(); const v=S.pk.length?dropSpot():VM[nearestOf(['wh','pawn','ind'])]; const id=v?v.id:null; if(S.qt!==id) S.qt=id; }
   if(q.tg==='any'||q.tg==='easy'){ const k=S.q+':'+Math.round(P.x/40)+','+Math.round(P.y/40); if(questTick.k!==k||!S.qt){ questTick.k=k; const v=anyPlace(q.tg==='easy')||anyPlace(); S.qt=v?v.id:null; } }
   if(!S.qs){ S.qs=1; if(q.tg&&q.tg!=='keep'&&q.tg!=='any'&&q.tg!=='easy'&&q.tg!=='pk') S.qt=q.tg(); else if(!q.tg) S.qt=null;
@@ -5514,9 +5559,9 @@ function questTick(){ if(!S||!started||talking||!ov.hidden) return; const q=QUES
 function dropSpot(){ const p=S.pk&&S.pk[0], from=p&&VM[p.from]; if(!from) return null; let best=null,bd=1e9;
   for(const r of [2500,5000,9000]){ for(const v of venuesNear(P.x,P.y,r)){ if(v.ty.safe||dist(v,from)<1550) continue; const d=dist(v,P); if(d<bd){ bd=d; best=v; } } if(best) break; } return best; }
 function anyPlace(easy){ let best=null,bd=1e9; for(const v of venuesNear(P.x,P.y,1500)){ if(v.ty.safe||(easy&&(v.t!==1||v.stn))) continue; const d=dist(v,P); if(d<bd){ bd=d; best=v; } } return best; }
-function questUI(){ const b=$('quest'); if(!S||!started){ b.hidden=true; return; } const q=QUESTS[S.q]; if(!q){ b.hidden=false; b.innerHTML=`<b>江湖路</b><span>全部完成。你就係江湖元老。</span>`; return; }
+function questUI(){ const b=$('quest'); if(!S||!started){ b.hidden=true; return; } if(nbOn()){ b.hidden=false; b.innerHTML=`<b>新手 ${S.nb.st+1}/4</b><span>${['開個見面禮','搶第一個地盤','第一個地盤到手','睇聽日有咩攞'][S.nb.st]}</span><i>›</i>`; return; } const q=QUESTS[S.q]; if(!q){ b.hidden=false; b.innerHTML=`<b>江湖路</b><span>全部完成。你就係江湖元老。</span>`; return; }
   b.hidden=false; b.innerHTML=`<b>主線 ${S.q+1}/${QUESTS.length}</b><span>${esc(q.t)}</span><i>›</i>`; }
-function openQuest(){ const q=QUESTS[S.q]; if(!q) return; if(q.tg==='any'||q.tg==='easy'){ const a=anyPlace(q.tg==='easy')||anyPlace(); S.qt=a?a.id:null; } if(q.tg==='pk'){ const a=S.pk.length?dropSpot():VM[nearestOf(['wh','pawn','ind'])]; S.qt=a?a.id:null; }
+function openQuest(){ if(nbOn()){ if(S.nb.st===1) nbTurf(); return; } const q=QUESTS[S.q]; if(!q) return; if(q.tg==='any'||q.tg==='easy'){ const a=anyPlace(q.tg==='easy')||anyPlace(); S.qt=a?a.id:null; } if(q.tg==='pk'){ const a=S.pk.length?dropSpot():VM[nearestOf(['wh','pawn','ind'])]; S.qt=a?a.id:null; }
   const v=S.qt&&VM[S.qt], here=v&&near(v), rideTo=q.tg==='pk'&&v&&!here&&dist(v,P)>tripR();
   openSheet('quest',H('江湖路',`${CHN[q.ch]} · ${S.q+1}/${QUESTS.length}`,icoBox('任','#ff3b6b')),
     `<div class="card2 on"><span class="gi" style="background:#ff3b6b">任</span><div class="t"><b style="white-space:normal">${esc(q.t)}</b><small>獎勵 $${fmt(q.rw)}</small></div></div>
@@ -5528,8 +5573,11 @@ function openQuest(){ const q=QUESTS[S.q]; if(!q) return; if(q.tg==='any'||q.tg=
         :`<button class="btn gold" id="qGo">帶我去 ${esc(v.n)}<small>${dist(v,P)<1000?Math.round(dist(v,P))+' 米':(dist(v,P)/1000).toFixed(1)+' 公里'} · 紅色箭咀帶路</small></button>`):''}
      <div class="note" style="font-size:12px;opacity:.8">江湖路係主線教學，跟住一步步做就識玩，每步都有錢同經驗。</div>
      ${q.talk?`<button class="btn ghost" id="qTalk">再聽一次</button>`:''}
+     ${q.skip?'<button class="btn alt" id="qSkip">遲啲先，行下一步<small>之後入咗字頭，獎勵照補</small></button>':''}
+     ${nbList()}
      <div class="sec">之前完成咗</div><div class="list">${QUESTS.slice(Math.max(0,S.q-4),S.q).reverse().map(x=>`<div class="lead"><i style="background:#3ccf91"></i><b>${esc(x.t)}</b><span style="font-size:12px">✓</span></div>`).join('')||'<div class="note">啱啱開始。</div>'}</div>`);
-  if($('qGo')) $('qGo').onclick=()=>{ closeSheet(); if(here){ openVenue(v); return; } cam.follow=false; cam.x=v.x; cam.y=v.y; cam.z=Math.max(cam.z,.16); if(!near(v)) walkTo(v.x+(P.x>v.x?60:-60),v.y); };
+  if($('qGo')) $('qGo').onclick=()=>{ closeSheet(); if(here){ openVenue(v); return; } cam.follow=false; cam.x=v.x; cam.y=v.y; cam.z=Math.max(cam.z,.16); if(!near(v)&&!goNear(v)) walkTo(v.x+(P.x>v.x?60:-60),v.y); };
+  if($('qSkip')) $('qSkip').onclick=()=>{ S.gskip=1; S.q++; S.qs=0; save(); closeSheet(); questUI(); };
   if($('qTalk')) $('qTalk').onclick=()=>{ closeSheet(); talk(q.talk); };
   if($('qRide')) $('qRide').onclick=()=>{ closeSheet(); ride({x:v.x+40,y:v.y+40,zh:v.n}); };
 }
@@ -5600,8 +5648,8 @@ function showSetup(){
     const nm=(nmKeep||'').trim().replace(/[<>]/g,'').slice(0,8)||nick;
     const jg=joinG&&open().find(g=>g.id===joinG);
     S={v:3,uid:MYID||undefined,born:now(),nm,gang:jg?{id:jg.id,n:jg.n,c:jg.c,ep:jg.ep||0}:{id:'solo.'+(MYID||'me'),n:'散仔',c:col,solo:1},pcol:col,jt:jg?now():0,lv:1,xp:0,cash:300,en:40,st:11,hp:100,
-      crew:[makeCrew(0,1,rnd(1e9)),makeCrew(0,1,rnd(1e9)),makeCrew(1,1,rnd(1e9))],sex,gear:{w:'w1',a:sex==='f'?'a1f':'a1',r:'r0'},bag:{c1:2,c2:1,st1:5},matMig:1,
-      pos:{x:h.x,y:h.y},adult:now(),pts:{},col:{},bank:0,pk:[],rep:0,cnt:{},mdone:[],npcl:{},npcHp:{},npcHosp:{},hosp:0,buff:{},giftIn:{d:0,n:0},giftOut:{d:0,l:[]},lastGift:now(),cd:{},flags:[],priv:'public',lastHit:now(),chatSeen:now(),q:0,qs:0,qt:null,day:today(),log:[],stats:{fights:0,taken:0,recruits:0,jobs:0,pvp:0},saved:now()};
+      crew:[makeCrew(0,1,rnd(1e9)),makeCrew(0,1,rnd(1e9)),makeCrew(1,1,rnd(1e9))],sex,gear:{w:'w1',a:sex==='f'?'a1f':'a1',r:'r0'},bag:{c1:2,c2:1,st1:5,tk1:5,tk2:2},matMig:1,
+      pos:{x:h.x,y:h.y},adult:now(),pts:{},col:{},bank:0,pk:[],rep:0,cnt:{},mdone:[],npcl:{},npcHp:{},npcHosp:{},hosp:0,buff:{},giftIn:{d:0,n:0},giftOut:{d:0,l:[]},lastGift:now(),cd:{},flags:[],priv:'gang',nb:{st:0,d0:today(),n:0,ld:0,base:{},ok:[]},tkMig:1,lastHit:now(),chatSeen:now(),q:0,qs:0,qt:null,day:today(),log:[],stats:{fights:0,taken:0,recruits:0,jobs:0,pvp:0},saved:now()};
     P.x=S.pos.x; P.y=S.pos.y; cam.x=P.x; cam.y=P.y; cam.z=ZOOM; cam.follow=true;
     save(); closeOv(); talk([['hung',`${S.nm}？好名。跟住我，教你點樣喺呢度搵食。`]]); start(); };
   const render=()=>{ const gl=open();
