@@ -932,10 +932,10 @@ body:has(#evHall) #toast{top:calc(env(safe-area-inset-top,0px) + 4px);width:max-
 <div id="ov" hidden></div>
 <div id="toast" style="opacity:0"></div>
 
-<script>window.__BUILD="9ef46ff0ac";</script>
+<script>window.__BUILD="d3a45369b7";</script>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
-<script src="claude-shim.js?v=182a"></script>
+<script src="claude-shim.js?v=194a"></script>
 <script>
 (()=>{
 'use strict';
@@ -2288,6 +2288,8 @@ const DEVID=Math.random().toString(36).slice(2,10);
 function fpOf(x){ if(!x) return ''; let ps=0; for(const k in (x.pts||{})) ps+=x.pts[k]||0;
   return [x.lv,x.xp,x.ren||0,x.rx||0,Math.round(x.cash||0),Math.round(x.bank||0),(x.inv||[]).map(o=>o.id+':'+(o.e||0)+':'+(o.dur==null?'':o.dur)).join(','),Math.round(ps),x.q||0,(x.flags||[]).length,(x.grants||[]).length,x.gang&&x.gang.id,...((x.pend||[]).length?[(x.pend||[]).map(o=>o&&o.id).join(',')]:[])].join('|'); }
 const dirtyLocal=()=>!S||!S.syncW||fpOf(S)!==S.syncFp;
+/* 只攞雲端版本號（幾十個字），唔下載成份存檔。冇呢個功能（舊 shim）就回 undefined，照舊讀成份 */
+async function cloudVer(){ const D=DB.doc(SAVEP()); if(!D.ver) return undefined; try{ return await D.ver(); }catch(e){ return undefined; } } /* 攞唔到版本號就照舊讀成份，唔會因此存唔到檔 */
 async function readCloud(){ const snap=await DB.doc(SAVEP()).get(); const d=snap&&snap.data?snap.data():null; let c=null; if(d&&typeof d.s==='string'){ try{ const x=JSON.parse(d.s); if(x&&x.v===3&&x.gang) c=x; }catch(e){} } return {d,c}; }
 function takeCloud(d,c,why){ const old=S; if(old&&progOf(old)>0&&fpOf(old)!==fpOf(c)) store.set(KEY+'_bak_local_'+now().toString(36),old);
   c.uid=MYID; c.syncW=d.w||null; c.syncFp=fpOf(c); if(!store.set(KEY,c)) try{ localStorage.removeItem(KEY); }catch(e){} /* 存唔到就唔好留舊版，重開由雲端攞 */
@@ -2435,7 +2437,7 @@ function mailCard(m){ m.rd=1; save(); refreshDots(); const hold=m.k==='hold', op
 const progOf=x=>x?(x.lv||0)*1e8+(x.ren||0)*1e6+(x.xp||0)+(x.rx||0):0;
 let syncBusy=false;
 async function cloudSave(force,takeover){ if(!DB||!MYID||!S||!mineSave()||window.__adopt||window.__frozen||syncBusy) return; if(!force&&now()-lastCloud<20000) return; lastCloud=now(); syncBusy=true;
-  try{ let r=null; try{ r=await readCloud(); }catch(e){ return; }
+  try{ let r=null; try{ const v=await cloudVer(); r=v&&v.w&&v.w===S.syncW?{d:v,c:null}:await readCloud(); }catch(e){ return; }
     if(r.c&&r.d.w&&r.d.w!==S.syncW&&!takeover){
       /* another device or browser uploaded since this copy last synced */
       if(pickCopy(r.d,r.c)==='cloud'){ const both=S.syncW&&dirtyLocal(); takeCloud(r.d,r.c,both?'你喺另一部機都玩緊同一個帳號，用咗玩得最遠嗰邊（呢部機嘅舊進度已經備份）。兩部機同時玩會互相蓋過，請只用一部。':'已經同步咗另一部機嘅最新進度'); return; }
@@ -2444,7 +2446,7 @@ async function cloudSave(force,takeover){ if(!DB||!MYID||!S||!mineSave()||window
     const keep={...S,log:(S.log||[]).slice(0,25),syncW:w,dv:DEVP}; delete keep.syncFp; const fp=fpOf(S);
     await DB.doc(SAVEP()).set({v:3,t:S.saved||now(),s:JSON.stringify(keep),w,pw:S.syncW||null,dev:DEVID,tk:takeover?1:0});
     /* confirm it stuck (the server drops stale uploads) */
-    let ok=true; try{ const chk=await readCloud(); ok=!chk.d||chk.d.w===w; }catch(e){}
+    let ok=true; try{ const v=await cloudVer(), chk=v===undefined?await readCloud():{d:v}; ok=!chk.d||chk.d.w===w; }catch(e){}
     if(ok){ S.syncW=w; S.syncFp=fp; save(); }
   } finally { syncBusy=false; } }
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&S&&started&&DB) setTimeout(()=>cloudSave(true),400); });
@@ -3374,12 +3376,12 @@ const WV={w10:'揸啤酒樽爆落去',w11:'揮縮骨遮',w12:'用士巴拿扑落
 function sideHTML(F,s){ const p=Math.round(100*F.hp/F.hm); return `<div class="bside ${s}"><div class="pic" id="pic${s}"><img src="${F.img}" alt=""><img class="wpn" id="wp${s}" src="${artURL(F.w)}" alt=""></div><b>${esc(F.n)}</b><div class="hpb big"><i id="hb${s}" class="${hpCls(p)}" style="width:${p}%"></i></div><span class="hpn" id="hn${s}">${F.hp}/${F.hm}</span></div>`; }
 function showBrawl(L,R,res,title){ return new Promise(done=>{
   openOv(`${title?`<h2 style="font-size:18px">${title}</h2>`:''}<div class="bt">${sideHTML(L,'L')}<span class="vsx">VS</span>${sideHTML(R,'R')}</div><div class="blog" id="blog"></div><div class="res" id="fRes">開打！</div><div id="bEnd" style="display:flex;flex-direction:column;gap:8px"></div>`,sceneURL('alley',rnd(6)));
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches; let k=0;
-  const step=()=>{ if(!$('blog')) return done();
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches, bl0=$('blog'); let k=0;
+  const step=()=>{ if($('blog')!==bl0) return done();
     if(k>=res.log.length) return done();
     const h=res.log[k++], atkS=h.s, tgtS=h.s==='L'?'R':'L', tgt=h.s==='L'?R:L, hp=h.s==='L'?h.rh:h.lh;
     const pic=$('pic'+tgtS), wp=$('wp'+atkS); wp.classList.remove('sw1'); void wp.offsetWidth; wp.classList.add('sw1');
-    setTimeout(()=>{ if(!pic) return; pic.classList.remove('shk'); void pic.offsetWidth; pic.classList.add('shk');
+    setTimeout(()=>{ if(!pic||$('blog')!==bl0) return; pic.classList.remove('shk'); void pic.offsetWidth; pic.classList.add('shk');
       const f=document.createElement('span'); f.className='dmg'+(h.c?' crit':''); f.innerHTML=`${h.c?'<small>爆擊！</small>':h.cb?'<small>連擊！</small>':''}-${h.d}`; pic.appendChild(f); setTimeout(()=>f.remove(),1000);
       for(const [sd,F,v] of [['L',L,h.lh],['R',R,h.rh]]){ const p=Math.round(100*v/F.hm), bar=$('hb'+sd); bar.style.width=Math.max(0,p)+'%'; bar.className=hpCls(p); $('hn'+sd).textContent=`${Math.max(0,v)}/${F.hm}`; }
       const who=h.s==='L'?'你':esc(R.n); const ln=document.createElement('div'); if(h.c) ln.className='c';
@@ -3414,6 +3416,8 @@ const fkey=(v,F)=>F.k==='npc'?npcKey(v,F.i):'p:'+F.uid;
 async function vroom(v){ if(!ROOM||!ROOM.join) return null; const name='v'+hash(v.id).toString(36); if(VR&&VRname===name) return VR;
   await vleave(); try{ const r=await ROOM.join(name); VR=r; VRname=name; VRpeers=[]; r.onPeers(ch=>{ if(VR===r) VRpeers=ch.peers||[]; },()=>{ if(VR===r){ VR=null; VRpeers=[]; } }); return r; }catch(e){ return null; } }
 async function vleave(){ const r=VR; VR=null; VRname=''; VRpeers=[]; if(r){ try{ await r.leave(); }catch(e){} } }
+/* 12/25 老細：連撳會同時開兩場。一撳即刻鎖，連房最多等 6 秒 */
+const vroomQ=v=>Promise.race([vroom(v),sleep(6000).then(()=>null)]);
 function vpres(o){ if(VR) VR.presence({u:SID,nm:S.nm,k:null,st:null,at:null,until:null,...o}).catch(()=>{}); }
 function qState(key){ const out=[]; for(const p of VRpeers){ if(p.isMe||p.kind==='agent') continue; const pr=p.presence||{}; if(pr.k!==key||str(pr.u,16)===SID) continue;
     const at=num(pr.at,0,1e15); if(now()-at>120000) continue; const st=pr.st==='f'?'f':pr.st==='q'?'q':''; if(!st) continue;
@@ -3422,8 +3426,8 @@ function lineInfo(key,myAt){ const q=qState(key), f=q.find(x=>x.st==='f'&&x.unti
 async function queueFight(v,fid){
   if(brawling||queued||!near(v)||fightDisabled()) return;
   const b0=board(v), i0=b0.findIndex(x=>fidOf(x)===fid), e0=b0[i0]; if(!e0) return; const F0=foeOf(v,e0,i0===0); if(F0.ko) return;
-  const r=await vroom(v); if(!r) return brawl(v,fid);
-  const key=fkey(v,F0), myAt=now(); queued={key,cancel:false}; closeSheet();
+  queued={key:fkey(v,F0),cancel:false}; closeSheet(); const r=await vroomQ(v); if(!r){ queued=null; return brawl(v,fid); }
+  const key=fkey(v,F0), myAt=now();
   vpres({k:key,st:'q',at:myAt}); await sleep(450);
   let waited=false, freeAt=0;
   for(;;){
@@ -3448,8 +3452,8 @@ async function queueFight(v,fid){
 
 /* bounty boss fight: same line-up rules as any other target */
 async function bossFight(v){ const B=bossAtVenue(v); if(!B||brawling||queued||!near(v)||fightDisabled()) return; let F=bossFoe(B); if(F.ko) return;
-  const r=await vroom(v), key=B.key, myAt=now();
-  if(r){ queued={key,cancel:false}; closeSheet(); vpres({k:key,st:'q',at:myAt}); await sleep(450); let waited=false, freeAt=0;
+  const key=B.key, myAt=now(); queued={key,cancel:false}; closeSheet(); const r=await vroomQ(v); if(!r) queued=null;
+  if(r){ vpres({k:key,st:'q',at:myAt}); await sleep(450); let waited=false, freeAt=0;
     for(;;){ if(!queued||queued.cancel){ vpres({}); queued=null; closeOv(); openVenue(v); return; }
       const Ln=lineInfo(key,myAt); F=bossFoe(B); if(F.ko||now()>B.t1){ vpres({}); queued=null; closeOv(); toast(`${B.n} 已經畀人打低咗`); openVenue(v); return; }
       if(!Ln.f&&!Ln.ahead.length){ if(!waited) break; if(!freeAt) freeAt=now(); if(now()-freeAt>900) break; } else { waited=true; freeAt=0; }
@@ -3458,7 +3462,7 @@ async function bossFight(v){ const B=bossAtVenue(v); if(!B||brawling||queued||!n
       if(!$('qX')) openOv(html); else { const c=ov.querySelector('.card'); if(c) c.innerHTML=html; } $('qX').onclick=()=>{ if(queued) queued.cancel=true; };
       if(now()-myAt>120000){ vpres({}); queued=null; closeOv(); toast('等太耐，下次再嚟'); openVenue(v); return; } await sleep(400); }
     queued=null; if($('qX')) closeOv(); vpres({k:key,st:'f',at:myAt,until:now()+15000}); }
-  F=bossFoe(B); if(F.ko||fightDisabled()){ if(r) vpres({}); return; }
+  F=bossFoe(B); if(brawling||F.ko||fightDisabled()){ if(r) vpres({}); return; }
   brawling=true; S.st-=1; closeSheet(); const L=meFighter();
   const res=simFight(L,F,{ex:3,kL:B.wanted?.007:.14/BOSSX,kR:.09,flee:.15});
   await showBrawl(L,F,res,`${B.wanted?'全港通緝':'懸紅'}：${esc(B.n)}`);
@@ -3580,7 +3584,7 @@ const peerHosp=(uid,st)=>Math.max(st?st.hosp:0,num((PL[uid]||{}).hs,0,1e15)||0);
 function peerTurfNear(uid){ let best=null; for(const v of venuesNear(P.x,P.y,RANGE)){ if(v.ty.safe||!near(v)) continue; const e=board(v).find(x=>x.k==='p'&&x.uid===uid); if(e&&(!best||e.pts>best.pts)) best={v,pts:e.pts,king:board(v)[0]===e}; } return best; }
 /* 12/8 老細：幾個人同時打同一個真人，要排隊，等前一個人打完、傷害同步咗先開打，唔會個個都當佢滿血。
    喺佢地盤：同龍虎榜打佢嘅人排同一條隊（同一間房、同一個 key）；街上：用佢身邊最近嗰間舖嘅房。 */
-async function lineUp(v,key,nm){ const r=await vroom(v); if(!r) return true; const myAt=now(); queued={key,cancel:false}; vpres({k:key,st:'q',at:myAt}); await sleep(450); let waited=false, freeAt=0;
+async function lineUp(v,key,nm){ queued={key,cancel:false}; const r=await vroomQ(v); if(!r){ queued=null; return true; } const myAt=now(); vpres({k:key,st:'q',at:myAt}); await sleep(450); let waited=false, freeAt=0;
   for(;;){ if(!queued||queued.cancel){ vpres({}); queued=null; closeOv(); return false; }
     const L=lineInfo(key,myAt);
     if(!L.f&&!L.ahead.length){ if(!waited) break; if(!freeAt) freeAt=now(); if(now()-freeAt>900) break; } else { waited=true; freeAt=0; }
@@ -3588,8 +3592,8 @@ async function lineUp(v,key,nm){ const r=await vroom(v); if(!r) return true; con
     if(!$('qX')) openOv(html); else { const c=ov.querySelector('.card'); if(c) c.innerHTML=html; } $('qX').onclick=()=>{ if(queued) queued.cancel=true; };
     if(now()-myAt>120000){ vpres({}); queued=null; closeOv(); toast('等太耐，下次再嚟'); return false; }
     await sleep(400); }
-  queued=null; if(!ov.hidden&&$('qX')) closeOv(); vpres({k:key,st:'f',at:myAt,until:now()+15000});
-  try{ if(window.__shimReload) await window.__shimReload('blows'); }catch(e){} rebuildBlows(); return true; }
+  if(!ov.hidden&&$('qX')) closeOv(); vpres({k:key,st:'f',at:myAt,until:now()+15000});
+  try{ if(window.__shimReload) await Promise.race([window.__shimReload('blows'),sleep(6000)]); }catch(e){} queued=null; rebuildBlows(); return true; }
 async function pvp(pr){
   if(fightDisabled()||wantOnly()){ if(wantOnly()) toast('坐緊免費車，只可以打全港通緝'); return; }
   const uid=pr.by||pr.uid, nm=str(pr.nm,16)||'玩家', st=uid&&PL[uid]?pState(uid):null;
@@ -3942,9 +3946,7 @@ function openBag(tab){ if(tab) bagTab=tab; if(bagTab==='craft') bagTab='salv'; i
     const bodyU=cosBody()||artSrc(mySex()==='f'?'body/f1':'body/m2');
     const P_=[['h',0,3,47,11],['a',0,26,46,30],['p',0,49,47,55],['f',0,72,45,92],['j',1,3,52,22],['t',1,22,58,30],['w',1,41,61,51],['t2',1,60,40,34],['r',1,79,55,96]];
     const slotOf=k=>k==='t'?tslot('t','紋身一'):k==='t2'?tslot('t2','紋身二'):k==='r'?`<div class="dslot">${(c=>c?tileHTML(c,{attr:'data-car-open="1"',noCmp:1}):keyTile(car,{c:'#4aa8ff',attr:'data-car-open="1"'}))(curCar())}<small>載具</small></div>`:sl(k);
-    const filled=k=>k==='t'||k==='t2'?!!(S.eq[k]&&TATS[S.eq[k]]):k==='r'?!!curCar():!!eqItem(k);
     body=`<div class="doll2${cosBody()?' cosbg':''}"${cosBody()?` style="--cosbg:url('${cosBg()}')"`:''}><div class="floor"></div><img class="body" src="${bodyU}" alt="">
-      <svg class="dlines" viewBox="0 0 100 100" preserveAspectRatio="none">${P_.filter(([k])=>filled(k)).map(([k,side,y,bx,by])=>`<line x1="${side?80:20}" y1="${y+8}" x2="${bx}" y2="${by}"/><circle cx="${bx}" cy="${by}" r=".9"/>`).join('')}</svg>
       ${P_.map(([k,side,y])=>`<div class="dp ${side?'r':'l'}" style="top:${y}%">${slotOf(k)}</div>`).join('')}
     </div>
     ${S.hp<hpMax()?`<div class="hprow"><span>血 <b>${Math.floor(S.hp)}／${hpMax()}</b>，差 ${Math.ceil(hpMax()-S.hp)}</span><button class="mini jade" id="bagHeal">補滿</button></div>`:''}

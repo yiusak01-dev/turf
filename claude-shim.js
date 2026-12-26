@@ -57,6 +57,7 @@ function query(name,wh){
 const db={
   collection:name=>query(name,[]),
   doc(path){ const [c,id]=key(path); return {
+    async ver(){ await ensureUser(); const {data,error}=await withAuth(()=>sb.from('docs').select('w:data->>w').eq('coll',c).eq('id',id).maybeSingle()); if(error) throw error; return data?{w:data.w}:null; },
     async get(){ await ensureUser(); const {data,error}=await withAuth(()=>sb.from('docs').select('data').eq('coll',c).eq('id',id).maybeSingle()); if(error) throw error; return {exists:!!data,data:()=>data?clone(data.data):undefined}; },
     async set(v){ await ensureUser(); const d=clone(v); const {error}=await withAuth(()=>sb.from('docs').upsert({coll:c,id,data:d})); if(error) throw error; const cc=CACHE.get(c); if(cc){ cc.rows.set(id,d); notify(cc); } },
     async delete(){ await ensureUser(); const {error}=await withAuth(()=>sb.from('docs').delete().eq('coll',c).eq('id',id)); if(error) throw error; const cc=CACHE.get(c); if(cc){ cc.rows.delete(id); notify(cc); } } }; } };
